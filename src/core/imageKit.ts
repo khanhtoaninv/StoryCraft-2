@@ -12,6 +12,7 @@ import {
   type QuestionType,
   type SuggestLevel,
 } from './audioKit';
+import { isCountry } from './countries';
 import { checkBox, checkPoint, type MapBox, type MapPoint } from './mapKit';
 
 export const PIN_KINDS = ['info', 'quiz', 'map'] as const;
@@ -64,6 +65,8 @@ export interface PinMap {
   /** Khung nhìn khi dạy; null = chưa chọn vị trí. */
   view: MapBox | null;
   marker?: MapPoint | null;
+  /** Nước được tô đường biên (mã ISO hai chữ); vắng mặt = không tô. */
+  country?: string;
 }
 export interface ImagePin {
   id: string;
@@ -244,6 +247,10 @@ export function checkImage(v: unknown): Checked<ImageInteractive> {
         const marker = checkPoint(m.marker);
         if (!marker) return bad(`${at}: tọa độ ghim không đúng.`);
         pin.map.marker = marker;
+      }
+      if (m.country !== null && m.country !== undefined) {
+        if (!isCountry(m.country)) return bad(`${at}: quốc gia không có trong danh sách.`);
+        pin.map.country = m.country;
       }
     }
     pins.push(pin);

@@ -1,6 +1,7 @@
 // Ảnh thu phóng kèm icon (SPEC §11.7 "Ảnh tương tác"): một thành phần dùng chung khung dạy và màn sửa nên vị trí
 // icon giống hệt hai nơi. Cuộn chuột phóng quanh con trỏ, nút + / −, chụm hai ngón, kéo để dời, "Đặt lại".
-// Thành phần tự đo khung (cả khi khung bị thu bằng `transform`); chỗ gọi đưa màu icon và cách vẽ hàng chân.
+// Thành phần tự đo khung (cả khi khung bị thu bằng `transform`); chỗ gọi đưa màu icon; màn sửa đưa thêm hàng nút
+// dưới ảnh.
 import {
   useCallback,
   useEffect,
@@ -91,7 +92,8 @@ export function PinStage({
   onPlace?: (x: number, y: number) => void;
   /** Có thì kéo icon được; gọi một lần khi thả. */
   onMove?: (id: string, x: number, y: number) => void;
-  footer: (c: StageControls) => ReactNode;
+  /** Hàng dưới ảnh (màn sửa); khung dạy không có. */
+  footer?: (c: StageControls) => ReactNode;
 }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0, k: 1 });
@@ -306,7 +308,7 @@ export function PinStage({
             );
           })}
       </div>
-      {footer({
+      {footer?.({
         percent: Math.round(view.s * 100),
         zoomIn: () => zoom(STEP),
         zoomOut: () => zoom(1 / STEP),

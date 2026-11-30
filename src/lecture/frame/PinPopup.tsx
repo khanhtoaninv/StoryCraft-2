@@ -1,5 +1,6 @@
 // Khung nổi của icon Thông tin, Map (và icon Quiz chưa có câu) ở khung Ảnh (SPEC §11.7): nền tối 60 % phủ khung,
-// rộng bằng một nửa của Chung màn, cao theo nội dung; đóng bằng ✕, Esc hoặc bấm vùng tối; đóng thì dừng âm và
+// một cỡ cố định (rộng bằng một nửa của Chung màn); Thông tin xếp ảnh / video sát mép trên, rồi Title, Content;
+// chỉ có ảnh / video thì khung ôm theo tỉ lệ của nó. Đóng bằng ✕, Esc hoặc bấm vùng tối; đóng thì dừng âm và
 // video. Toàn màn hình thì khung lên lớp trên cùng (popover) để phủ cả cửa sổ mà không dựng lại video, bản đồ.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PIN_NAME, youtubeOf } from '../../core/imageKit';
@@ -17,6 +18,10 @@ import type { FramePinPopup } from './types';
 
 const PAD = 32;
 const HEAD = 76;
+/** Ảnh, video đứng cùng chữ cao tối đa chừng này của khung (cao hơn thì cắt bớt mép). */
+const MEDIA_MAX = 0.62;
+/** Tỉ lệ rộng / cao khi chưa đọc được từ tệp (và của YouTube). */
+const WIDE = 16 / 9;
 
 export function PinPopup({
   course,
@@ -91,6 +96,11 @@ export function PinPopup({
     void el.play().catch(() => setPlaying(false));
   };
   const map = useRef<MapHandle>(null);
+  /** Tỉ lệ rộng / cao đọc được từ ảnh, video. */
+  const [natural, setNatural] = useState<{ src: string; ratio: number } | null>(null);
+  const read = (src: string, w: number, h: number) => {
+    if (w && h) setNatural({ src, ratio: w / h });
+  };
 
   const image = c.image ? assetSrc(course, c.image) : null;
   const clip = c.video ? assetSrc(course, c.video) : null;
@@ -99,6 +109,12 @@ export function PinPopup({
   const text = !!c.content?.trim();
   const title = c.title?.trim() ?? '';
   const head = popup.kind === 'info' ? title || popup.name : popup.name || PIN_NAME[popup.kind];
+  const source = image || clip;
+  const ratio = !tube && natural && natural.src === source ? natural.ratio : WIDE;
+  const hasMedia = popup.kind === 'info' && media;
+  /** Chỉ có ảnh / video: khung ôm theo tỉ lệ, bốn mép trùng nhau. */
+  const bare = hasMedia && !text && !title;
+  const empties = popup.kind === 'info' && !media && !text && !title && !audioSrc;
 
   const pill: CSSProperties = {
     height: 56 * s,
@@ -112,6 +128,67 @@ export function PinPopup({
     fontWeight: type.roles.label.w,
     gap: 10 * s,
   };
+  const round: CSSProperties = { ...pill, width: 56 * s, padding: 14 * s };
+  const fullButton = (on: boolean, testId: string, command: string) => (
+    <button
+      type="button"
+      className="lt-btn"
+      aria-label={on ? 'Thu nhỏ' : 'Toàn màn hình'}
+      title={on ? 'Thu nhỏ' : 'Toàn màn hình'}
+      data-testid={testId}
+      onClick={() => onRun(command)}
+      // Hình bốn góc thoáng hơn ✕ nên đệm ít hơn cho cân.
+      style={{ ...round, padding: 11 * s }}
+    >
+      <LectureIcon name={on ? 'shrink' : 'expand'} />
+    </button>
+  );
+  const closeButton = (
+    <button
+      ref={close}
+      type="button"
+      className="lt-btn lt-pinpop__close"
+      aria-label="Đóng"
+      title="Đóng"
+      data-testid="pin-popup-close"
+      onClick={() => onRun('close')}
+      style={round}
+    >
+      <LectureIcon name="close" />
+    </button>
+  );
+  const listenButton = audioSrc && (
+    <button
+      type="button"
+      className={bare ? 'lt-btn lt-pinpop__listen' : 'lt-btn'}
+      data-testid="pin-listen"
+      aria-pressed={playing}
+      onClick={listen}
+      style={pill}
+    >
+      <span style={{ width: 28 * s, height: 28 * s }}>
+        <LectureIcon name={playing ? 'pause' : 'play'} />
+      </span>
+      {playing ? 'Dừng' : 'Nghe'}
+    </button>
+  );
+  const heading = (words: string) => (
+    <h2
+      data-testid="pin-title"
+      style={{
+        fontSize: size('body') * zoom,
+        fontWeight: type.roles.h3.w,
+        lineHeight: type.roles.h3.line,
+      }}
+    >
+      {words}
+    </h2>
+  );
+  const headStyle: CSSProperties = {
+    minHeight: HEAD * s,
+    padding: `${16 * s}px ${PAD * s}px`,
+    gap: 14 * s,
+  };
   const empty = (words: string) => (
     <p
       className="lt-pinpop__empty"
@@ -120,6 +197,19 @@ export function PinPopup({
     >
       {words}
     </p>
+  );
+  const words = text && (
+    <div
+      className="lt-pinpop__text"
+      data-testid="pin-text"
+      style={{
+        fontSize: size('body') * zoom,
+        lineHeight: type.roles.body.line,
+        ...(hasMedia ? { margin: `0 ${PAD * s}px ${PAD * s}px` } : null),
+      }}
+    >
+      <RichText content={c.content!} theme={theme} />
+    </div>
   );
   let body: ReactNode;
   if (popup.kind === 'quiz') body = empty('(Chưa có câu hỏi)');
@@ -131,6 +221,7 @@ export function PinPopup({
           styleUrl={popup.mapUrl}
           view={c.view}
           marker={c.marker}
+          country={c.country}
           markerColor={pinColors(theme).kinds.quiz.bg}
         />
       </div>
@@ -142,62 +233,77 @@ export function PinPopup({
         {empty('Icon chưa chọn vị trí.')}
       </div>
     );
-  else if (!media && !text && !title && !audioSrc) body = empty('(Icon chưa có nội dung)');
+  else if (empties) body = empty('(Icon chưa có nội dung)');
+  else if (!hasMedia) body = words;
   else
     body = (
       <>
-        {media && (
-          <div
-            className={text ? 'lt-pinpop__media' : 'lt-pinpop__media is-alone'}
-            data-testid="pin-media"
-            style={{
-              borderRadius: popup.mediaFull ? 0 : 18 * s,
-              background: colorOf(theme, 'overlay'),
-            }}
-          >
-            {image && <img src={image} alt={head} />}
-            {clip && (
-              <video
-                ref={video}
-                src={clip}
-                controls
-                playsInline
-                controlsList="nofullscreen"
-                onPlay={() => sound.current?.pause()}
-              />
-            )}
-            {tube && (
-              <iframe
-                title="Video YouTube"
-                src={`https://www.youtube-nocookie.com/embed/${tube}?rel=0`}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            )}
-            <button
-              type="button"
-              // Video YouTube có điều khiển riêng ở đáy: nút đưa lên góc trên.
-              className={tube ? 'lt-btn lt-pinpop__full is-top' : 'lt-btn lt-pinpop__full'}
-              data-testid="pin-media-full"
-              onClick={() => onRun('mediaFull')}
-              style={pill}
-            >
-              {popup.mediaFull ? 'Thu nhỏ' : 'Toàn màn hình'}
-            </button>
+        <div
+          className="lt-pinpop__media"
+          data-testid="pin-media"
+          style={{
+            height: popup.mediaFull
+              ? undefined
+              : bare
+                ? '100%'
+                : Math.min(BOX.w / ratio, BOX.h * MEDIA_MAX) * u,
+            background: colorOf(theme, 'overlay'),
+          }}
+        >
+          {image && (
+            <img
+              src={image}
+              alt={head}
+              onLoad={(e) =>
+                read(image, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+              }
+            />
+          )}
+          {clip && (
+            <video
+              ref={video}
+              src={clip}
+              controls
+              playsInline
+              controlsList="nofullscreen"
+              onPlay={() => sound.current?.pause()}
+              onLoadedMetadata={(e) =>
+                read(clip, e.currentTarget.videoWidth, e.currentTarget.videoHeight)
+              }
+            />
+          )}
+          {tube && (
+            <iframe
+              title="Video YouTube"
+              src={`https://www.youtube-nocookie.com/embed/${tube}?rel=0`}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          )}
+          {/* Video có thanh điều khiển ở đáy: nút toàn màn hình đứng cạnh ✕, không đè lên. */}
+          <div className="lt-pinpop__tools" style={{ top: 18 * s, right: 18 * s, gap: 14 * s }}>
+            {!image && fullButton(popup.mediaFull, 'pin-media-full', 'mediaFull')}
+            {closeButton}
+          </div>
+          {image && (
+            <div className="lt-pinpop__corner" style={{ right: 18 * s, bottom: 18 * s }}>
+              {fullButton(popup.mediaFull, 'pin-media-full', 'mediaFull')}
+            </div>
+          )}
+          {bare && listenButton}
+        </div>
+        {!bare && (title || audioSrc) && (
+          <div className="lt-pinpop__head" style={headStyle}>
+            {heading(title)}
+            {listenButton}
           </div>
         )}
-        {text && (
-          <div
-            className="lt-pinpop__text"
-            data-testid="pin-text"
-            style={{ fontSize: size('body') * zoom, lineHeight: type.roles.body.line }}
-          >
-            <RichText content={c.content!} theme={theme} />
-          </div>
-        )}
+        {words}
       </>
     );
 
+  // Chỉ có ảnh / video: khung rộng tối đa bằng khung thường, không cao quá khung thường.
+  const fitW = Math.min(BOX.w, BOX.h * ratio);
   const slot: CSSProperties = full
     ? { inset: 0 }
     : { left: BOX.x * u, top: BOX.y * u, width: BOX.w * u, height: BOX.h * u };
@@ -219,83 +325,41 @@ export function PinPopup({
       <div className="lt-pinpop__slot" style={slot}>
         <div
           ref={box}
-          className={`lt-pinpop${popup.mediaFull ? ' is-media' : ''}${popup.mapFull ? ' is-map' : ''}`}
+          className={`lt-pinpop${hasMedia ? ' has-media' : ''}${popup.mediaFull ? ' is-media' : ''}${popup.mapFull ? ' is-map' : ''}`}
           data-testid="pin-popup-box"
           style={{
+            ...(bare && !full ? { width: fitW * u, height: (fitW / ratio) * u } : null),
             borderRadius: full ? 0 : (theme.tokens.radius.card ?? 0) * u,
             background: colorOf(theme, 'paper'),
             color: colorOf(theme, 'ink'),
             fontFamily: fontFamily(theme.tokens.font.body),
           }}
         >
-          <div
-            className="lt-pinpop__head"
-            style={{ minHeight: HEAD * s, padding: `${16 * s}px ${PAD * s}px`, gap: 14 * s }}
-          >
-            <h2
-              data-testid="pin-title"
-              style={{
-                fontSize: size('h3') * zoom,
-                fontWeight: type.roles.h3.w,
-                lineHeight: type.roles.h3.line,
-              }}
-            >
-              {head}
-            </h2>
-            {audioSrc && (
-              <button
-                type="button"
-                className="lt-btn"
-                data-testid="pin-listen"
-                aria-pressed={playing}
-                onClick={listen}
-                style={pill}
-              >
-                <span style={{ width: 28 * s, height: 28 * s }}>
-                  <LectureIcon name={playing ? 'pause' : 'play'} />
-                </span>
-                {playing ? 'Dừng' : 'Nghe'}
-              </button>
-            )}
-            {popup.kind === 'map' && (
-              <>
-                <button
-                  type="button"
-                  className="lt-btn"
-                  data-testid="pin-map-home"
-                  disabled={!c.view}
-                  onClick={() => c.view && map.current?.show(c.view)}
-                  style={{ ...pill, opacity: c.view ? 1 : 0.45 }}
-                >
-                  Về khung đã lưu
-                </button>
-                <button
-                  type="button"
-                  className="lt-btn"
-                  data-testid="pin-map-full"
-                  onClick={() => onRun('mapFull')}
-                  style={pill}
-                >
-                  {popup.mapFull ? 'Thu nhỏ' : 'Toàn màn hình'}
-                </button>
-              </>
-            )}
-            <button
-              ref={close}
-              type="button"
-              className="lt-btn"
-              aria-label="Đóng"
-              title="Đóng"
-              data-testid="pin-popup-close"
-              onClick={() => onRun('close')}
-              style={{ ...pill, width: 56 * s, padding: 14 * s }}
-            >
-              <LectureIcon name="close" />
-            </button>
-          </div>
+          {!hasMedia && (
+            <div className="lt-pinpop__head" style={headStyle}>
+              {heading(popup.kind === 'info' ? title || (empties ? popup.name : '') : head)}
+              {listenButton}
+              {popup.kind === 'map' && (
+                <>
+                  <button
+                    type="button"
+                    className="lt-btn"
+                    data-testid="pin-map-home"
+                    disabled={!c.view}
+                    onClick={() => c.view && map.current?.show(c.view)}
+                    style={{ ...pill, opacity: c.view ? 1 : 0.45 }}
+                  >
+                    Khung ban đầu
+                  </button>
+                  {fullButton(popup.mapFull, 'pin-map-full', 'mapFull')}
+                </>
+              )}
+              {closeButton}
+            </div>
+          )}
           <div
             className="lt-pinpop__body"
-            style={{ padding: `0 ${PAD * s}px ${PAD * s}px`, gap: 24 * s }}
+            style={hasMedia ? undefined : { padding: `0 ${PAD * s}px ${PAD * s}px`, gap: 24 * s }}
           >
             {body}
           </div>

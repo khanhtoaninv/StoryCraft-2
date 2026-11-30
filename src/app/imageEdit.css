@@ -145,8 +145,19 @@
   max-height: 96vh;
   overflow: auto;
 }
+.img-picker__find {
+  margin-top: 10px;
+}
+.img-picker__country {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.img-picker__country .ui-input {
+  width: 260px;
+}
 .img-picker__map {
-  width: min(100%, max(360px, calc((96vh - 260px) * 1.6)));
+  width: min(100%, max(360px, calc((96vh - 305px) * 1.6)));
   aspect-ratio: 16 / 10;
   margin: 0 auto;
   flex: none;

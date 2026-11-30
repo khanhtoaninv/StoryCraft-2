@@ -38,6 +38,8 @@ export interface PinContent {
   audio?: string;
   view?: MapBox | null;
   marker?: MapPoint | null;
+  /** Nước được tô đường biên (mã hai chữ). */
+  country?: string | null;
 }
 
 /** Phần khung đặt vào `config` của đối tượng `imageStage`. */
@@ -55,16 +57,15 @@ export interface ImageStageConfig {
   fit?: number;
   /** Icon đang mở khung nổi. */
   open?: string | null;
-  progress?: string;
 }
 
-/** Quiz của một icon: từng câu, đáp án 2 cột, không hiện dòng điểm và lượt (theo bản phác). */
+/** Quiz của một icon: từng câu, đáp án một cột, không hiện dòng điểm và lượt. */
 function pinQuiz(questions: AudioQuestion[]): QuizData {
   const base = quizData(questions);
   return {
     ...base,
     pages: 'one',
-    optView: { layout: 'row', cols: 2 },
+    optView: { layout: 'row', cols: 1 },
     parts: { ...base.parts, score: false },
   };
 }
@@ -95,7 +96,10 @@ export function imageCourse(src: ImageSource, theme: Theme): Course {
         ...(m && m.type !== 'youtube' ? { [m.type]: asset(`im_m_${i}`, m.type, m.file) } : {}),
         ...(p.info.audio ? { audio: asset(`im_a_${i}`, 'audio', p.info.audio.file) } : {}),
       };
-    } else if (p.map) contents[p.id] = { view: p.map.view, marker: p.map.marker ?? null };
+    } else if (p.map) {
+      const { view, marker = null, country = null } = p.map;
+      contents[p.id] = { view, marker, country };
+    }
   });
   const config: ImageStageConfig = {
     src: 'asset:im_picture',
@@ -187,33 +191,22 @@ function answered(layer: Layer, pin: string, runs: QuizRuns) {
   return !!list.length && list.every((q) => runs[card!.id]?.qs[q.id]?.done);
 }
 
-/** Icon đã xem hoặc đã làm, và số đếm ở hàng chân. */
-export function imageProgress(layer: Layer, s: ImageState, runs: QuizRuns) {
-  const done = (p: StagePin) =>
-    p.kind === 'quiz' ? answered(layer, p.id, runs) : s.seen.includes(p.id);
-  const all = configOf(layer).all;
-  const views = all.filter((p) => p.kind !== 'quiz');
-  const quizzes = all.filter((p) => p.kind === 'quiz' && cardOf(layer, p.id));
-  return {
-    done,
-    text: `Đã xem ${views.filter(done).length}/${views.length} · Quiz ${quizzes.filter(done).length}/${quizzes.length}`,
-  };
-}
+/** Icon đã xem (Thông tin, Map) hoặc đã làm hết câu (Quiz): hiện dấu ✓. */
+const isDone = (layer: Layer, s: ImageState, runs: QuizRuns, p: StagePin) =>
+  p.kind === 'quiz' ? answered(layer, p.id, runs) : s.seen.includes(p.id);
 
 function stageObject(layer: Layer, s: ImageState, runs: QuizRuns): Obj {
   const o = layer.objects.find((x) => x.id === IMAGE_IDS.stage)!;
-  const p = imageProgress(layer, s, runs);
   return {
     ...o,
     config: {
       ...o.config,
       pins: configOf(layer)
         .all.filter((x) => s[x.kind])
-        .map((x) => ({ ...x, done: p.done(x) })),
+        .map((x) => ({ ...x, done: isDone(layer, s, runs, x) })),
       names: s.names,
       fit: s.fit,
       open: s.open,
-      progress: p.text,
     },
   };
 }

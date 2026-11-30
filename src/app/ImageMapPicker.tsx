@@ -1,8 +1,10 @@
 // Màn "Chọn vị trí và tầm nhìn" của icon Map (SPEC §11.7): bản đồ xem trước cùng tỉ lệ 16:10 với khung khi dạy;
-// dán tọa độ hoặc link Google Maps, "Thế giới", bấm để đặt ghim.
+// dán tọa độ hoặc link Google Maps, ô "Quốc gia" và "Xem" (đưa tới nước đó, tô đậm đường biên), bấm để đặt ghim.
 import { useEffect, useRef, useState } from 'react';
+import { countryBox, countryList, countryPolygons, HOME_COUNTRY } from '../core/countries';
 import type { PinMap } from '../core/imageKit';
 import { readPlace, spanKm, WORLD, type MapBox, type MapPoint } from '../core/mapKit';
+import { loadAtlas } from '../lecture/map/countryData';
 import { MapView, type MapHandle } from '../lecture/map/MapView';
 import { IconButton } from '../ui/IconButton';
 import { toast } from '../ui/overlay';
@@ -29,6 +31,10 @@ export function ImageMapPicker({
   const [ready, setReady] = useState(false);
   const [box, setBox] = useState<MapBox>(first);
   const [paste, setPaste] = useState('');
+  /** Nước đang chọn ở ô (rỗng = Thế giới) và nước đang được tô trên bản đồ. */
+  const [choice, setChoice] = useState(value.country ?? HOME_COUNTRY);
+  const [country, setCountry] = useState(value.country ?? null);
+  const [finding, setFinding] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => input.current?.focus(), []);
 
@@ -38,6 +44,24 @@ export function ImageMapPicker({
     const point = { lat: at.lat, lng: at.lng };
     setMarker(point);
     map.current?.go(point, at.zoom);
+  };
+  const show = async () => {
+    if (!choice) {
+      setCountry(null);
+      map.current?.show(WORLD);
+      return;
+    }
+    setFinding(true);
+    try {
+      const area = countryBox(countryPolygons(await loadAtlas(), choice), choice);
+      if (!area) throw new Error(choice);
+      setCountry(choice);
+      map.current?.show(area);
+    } catch {
+      toast('Không tải được đường biên. Kiểm tra mạng.', 'error');
+    } finally {
+      setFinding(false);
+    }
   };
   const km = spanKm(box);
   return (
@@ -79,14 +103,32 @@ export function ImageMapPicker({
           >
             Đi tới
           </button>
+        </div>
+        <div className="acc-row img-picker__find">
+          <label className="img-picker__country">
+            <b>Quốc gia</b>
+            <select
+              className="ui-input"
+              value={choice}
+              data-testid="map-country"
+              onChange={(e) => setChoice(e.target.value)}
+            >
+              <option value="">Thế giới</option>
+              {countryList().map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             type="button"
             className="ui-btn ui-btn--line"
-            disabled={!ready}
-            data-testid="map-world"
-            onClick={() => map.current?.show(WORLD)}
+            disabled={!ready || finding}
+            data-testid="map-show"
+            onClick={() => void show()}
           >
-            Thế giới
+            {finding ? 'Đang tải…' : 'Xem'}
           </button>
         </div>
         <p className="acc-muted">
@@ -100,6 +142,7 @@ export function ImageMapPicker({
             view={first}
             marker={marker}
             markerColor={markerColor}
+            country={country}
             onPick={setMarker}
             onReady={() => setReady(true)}
             onMove={setBox}
@@ -129,7 +172,7 @@ export function ImageMapPicker({
             data-testid="map-use"
             onClick={() => {
               const view = map.current?.visible();
-              if (view) onUse({ view, marker });
+              if (view) onUse({ view, marker, ...(country ? { country } : {}) });
             }}
           >
             Dùng khung nhìn này

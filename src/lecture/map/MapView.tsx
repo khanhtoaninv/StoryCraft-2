@@ -11,11 +11,15 @@ import {
   type MapBox,
   type MapPoint,
 } from '../../core/mapKit';
+import { countryPolygons, outlineOf } from '../../core/countries';
+import { loadAtlas } from './countryData';
 import './mapView.css';
 
 export const MAP_NO_NET = 'Không tải được bản đồ. Kiểm tra mạng.';
 export const MAP_NO_GL = 'Máy này không chạy được bản đồ (cần WebGL).';
 const LOAD_MS = 25_000;
+/** Lớp đường biên của nước được chọn. */
+const BORDER = 'sc-country';
 
 export interface MapHandle {
   /** Vùng đang thấy trong khung. */
@@ -37,6 +41,7 @@ export function MapView({
   marker,
   still,
   markerColor,
+  country,
   onPick,
   onReady,
   onMove,
@@ -49,6 +54,8 @@ export function MapView({
   /** Chỉ xem (không kéo, không phóng). */
   still?: boolean;
   markerColor: string;
+  /** Nước được tô đậm đường biên (mã hai chữ). */
+  country?: string | null;
   /** Bấm lên bản đồ. */
   onPick?: (at: MapPoint) => void;
   onReady?: () => void;
@@ -84,6 +91,8 @@ export function MapView({
   const keep = useRef(view);
   const [note, setNote] = useState<string | null>('Đang tải bản đồ…');
   const [ready, setReady] = useState(false);
+  /** Nước đã vẽ đường biên. */
+  const [drawn, setDrawn] = useState<string | null>(null);
   const calls = useRef({ onPick, onReady, onMove });
   useEffect(() => {
     calls.current = { onPick, onReady, onMove };
@@ -217,12 +226,58 @@ export function MapView({
         : new lib.current.Marker({ color: markerColor }).setLngLat([lng, lat]).addTo(m);
   }, [ready, lat, lng, markerColor]);
 
+  useEffect(() => {
+    const m = map.current;
+    if (!ready || !m || !country) return;
+    let dead = false;
+    loadAtlas()
+      .then((atlas) => {
+        if (dead || map.current !== m) return;
+        m.addSource(BORDER, {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'MultiLineString',
+              coordinates: outlineOf(countryPolygons(atlas, country)),
+            },
+          },
+        });
+        // Đường biên nằm dưới chữ của bản đồ.
+        const words = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+        m.addLayer(
+          {
+            id: BORDER,
+            type: 'line',
+            source: BORDER,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-color': markerColor, 'line-width': 3 },
+          },
+          words,
+        );
+        setDrawn(country);
+      })
+      .catch(() => {
+        // Không tải được đường biên: bản đồ vẫn dùng được, chỉ không tô.
+      });
+    return () => {
+      dead = true;
+      setDrawn(null);
+      // Bản đồ đã bỏ thì không còn gì để gỡ.
+      if (map.current !== m) return;
+      if (m.getLayer(BORDER)) m.removeLayer(BORDER);
+      if (m.getSource(BORDER)) m.removeSource(BORDER);
+    };
+  }, [ready, country, markerColor]);
+
   return (
     <div
       className="map-view"
       ref={setFrame}
       data-testid="map"
       data-ready={ready && !note ? '1' : undefined}
+      data-country={drawn ?? undefined}
     >
       <div
         className="map-view__host"

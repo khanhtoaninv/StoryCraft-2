@@ -2,6 +2,21 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.112: Ảnh tương tác: bỏ hàng chân, ba khung nổi mới, chọn quốc gia trên bản đồ (30/11/2026; người dùng "Duyệt, code cả 5 điểm" sau khi xem bản phác 5 điểm)
+Đọc đặc tả: §11.7 "Ảnh tương tác" (thu phóng và icon, khi dạy, icon Thông tin, Quiz, Map, màn sửa, để sau); bản phác `docs/ban-phac/anh-tuong-tac/README.md`.
+
+1. **Khi dạy** bỏ hàng chân (− % +, "Đặt lại", "Đã xem · Quiz"); ảnh chiếm hết phần thân. Phóng bằng cuộn, chụm; về 100 % bằng menu. Màn sửa giữ thanh thu phóng.
+2. **Khung Thông tin:** ảnh / video sát mép trên, trái, phải rồi Title ("Nghe" cùng hàng), Content (chỉ chữ cuộn); ✕ nổi trên ảnh; chỉ có ảnh / video thì khung ôm theo tỉ lệ.
+3. **Khung Map:** tiêu đề nhỏ (cả ba khung), "Toàn màn hình" / "Thu nhỏ" thành icon (cả khung Thông tin), "Về khung đã lưu" thành "Khung ban đầu"; bản đồ lấp phần còn lại.
+4. **Khung Quiz:** cùng cỡ khung Thông tin, Map; đáp án một cột; hàng "Submit" ở đáy.
+5. **Chọn vị trí:** ô "Quốc gia" (mặc định Việt Nam) và "Xem" thay nút "Thế giới": đưa bản đồ tới nước đó, tô đậm đường biên; lưu theo icon, hiện khi dạy và ở ô xem trước. Dữ liệu đường biên: gói `world-atlas` 2.0.2 (Natural Earth 1:10 triệu, ISC; người dùng cho tải), tệp riêng khoảng 3,6 MB, chỉ tải khi cần.
+
+**Tự quyết:** mã nước (ISO hai chữ) là trường tùy chọn `pins[].map.country`, giữ `v: 1`, không đổi `formatVersion` (không phải dữ liệu course); app cũ đọc thì bỏ trường này. Mọi đảo trong vùng Hoàng Sa, Trường Sa tô cho Việt Nam, bỏ khỏi nước khác. Khung nhìn của nước lấy phần đất chính, đảo gần và mảng lớn (Pháp không kéo tới lãnh thổ xa); Việt Nam luôn thấy hai quần đảo. Ảnh, video đứng cùng chữ cao tối đa 62 % khung (quá thì cắt mép; toàn màn hình thấy trọn). Video, YouTube: nút toàn màn hình đứng cạnh ✕. Chỉ ảnh / video kèm âm: "Nghe" nổi trên ảnh. Không có Title thì bỏ dòng tiêu đề (khung trống vẫn ghi tên icon). Không tải được đường biên: bản đồ vẫn dùng, không tô.
+
+**Đề nghị sửa đặc tả** (người dùng đã duyệt hành vi; chưa vào `SPEC.md`): §11.7 "Ảnh: khi dạy" bỏ "Hàng chân"; khung nổi một cỡ cố định, đáp án một cột; "icon Thông tin" thứ tự và khung ôm ảnh; "icon Map" bỏ 16:10 khi dạy, đổi tên nút, thay "Thế giới" bằng "Quốc gia" + "Xem" và đường tô; "Ảnh: màn sửa" không đổi. Cùng đợt ghi: PDF tự lưu từ `0.12.103` (đặc tả còn ghi một nút "Lưu").
+
+**Còn lưu ý:** đảo nhỏ của Hoàng Sa, Trường Sa chỉ hiện thành chấm; đường biên theo Natural Earth, một số vùng tranh chấp vẽ theo thực tế kiểm soát, lệch nhẹ khi phóng sâu.
+
 ## Đợt 0.12.111: sửa 3 lỗi UI sau lần đánh giá lại (30/11/2026; "code 3 lỗi đi")
 Đọc đặc tả: không đọc thêm (sửa lỗi hình thức, không đổi hành vi).
 
@@ -35,6 +50,7 @@ Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Q
 - 30/11/2026 `0.12.110` · test mức 2: đơn vị 973/973 (lượt đầu 972/973: `sync.test.ts` #4 đo tốc độ chập chờn, chạy lại đạt), máy chủ 195/195, e2e 60/60 (`m12-anh`, `m12-video`, `m12-video-khung`, `m12-audio`, `m12-thu-vien`, `m6-quiz`). Không sửa mã.
 - 30/11/2026 `0.12.111` · sửa 3 lỗi UI (ô chọn xám, "Đang tải…" khi hỏi đổi ảnh, ✕ khung Quiz); build, lint, chụp đối chiếu; chưa chạy test.
 - 30/11/2026 `0.12.111` · test mức 2: đơn vị 973/973, máy chủ 195/195, e2e 6/6 (`m12-anh`, `m12-video`, `m12-video-khung`). Không sửa mã.
+- 30/11/2026 `0.12.112` · Ảnh tương tác: bỏ hàng chân, khung nổi mới, chọn quốc gia tô đường biên; build, lint, chụp đối chiếu; chưa chạy test.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.

@@ -59,13 +59,18 @@ describe('course tạm của Ảnh', () => {
   });
   it('mặc định: hiện ba loại, ẩn tên; menu lọc icon; đếm đã xem và quiz', () => {
     const s = IMAGE_INITIAL;
-    expect(config(s)).toMatchObject({ names: false, progress: 'Đã xem 0/2 · Quiz 0/1' });
+    const done = (x: ImageState, runs: QuizRuns = {}) =>
+      config(x, runs)
+        .pins!.filter((p) => p.done)
+        .map((p) => p.id);
+    expect(config(s)).toMatchObject({ names: false });
+    expect(done(s)).toEqual([]);
     expect(config(run(s, 'quiz')).pins!.map((p) => p.id)).toEqual(['i', 'm']);
     const seen = run(s, 'open:i', 'close', 'open:m', 'close');
-    expect(config(seen).progress).toBe('Đã xem 2/2 · Quiz 0/1');
+    expect(done(seen)).toEqual(['i', 'm']);
     const runs = { [pinCardId('q')]: { qs: { q1: { done: true } } } } as unknown as QuizRuns;
-    expect(config(seen, runs).progress).toBe('Đã xem 2/2 · Quiz 1/1');
-    expect(config(run(seen, 'retry')).progress).toBe('Đã xem 0/2 · Quiz 0/1');
+    expect(done(seen, runs)).toEqual(['i', 'q', 'm']);
+    expect(done(run(seen, 'retry'))).toEqual([]);
   });
   it('khung nổi theo loại; Esc lùi từng lớp', () => {
     expect(IMAGE_FRAME.popup!(layer(), run(IMAGE_INITIAL, 'open:q'))?.card.id).toBe(pinCardId('q'));

@@ -99,7 +99,6 @@ export function CuePopup({
                 ...paper,
                 color: colorOf(theme, 'ink'),
                 fontFamily: fontFamily(theme.tokens.font.body),
-                '--pinquiz-main': `${(BOX.h - 220) * u}px`,
                 // Viền và nền đáp án đang chọn: sắc xanh của khung Ảnh.
                 '--pinquiz-pick': pinColors(theme).select,
               } as CSSProperties
@@ -112,7 +111,8 @@ export function CuePopup({
               <h2
                 data-testid="cue-popup-title"
                 style={{
-                  fontSize: roleSize(type, 'h3', type.density[AUDIO_DENSITY]) * u,
+                  // Tiêu đề cùng cỡ với khung Thông tin, Map.
+                  fontSize: roleSize(type, 'body', type.density[AUDIO_DENSITY]) * u,
                   fontWeight: type.roles.h3.w,
                   lineHeight: type.roles.h3.line,
                 }}

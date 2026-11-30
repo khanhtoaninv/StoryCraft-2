@@ -2506,20 +2506,13 @@ div.lt-lesson__title {
   width: 100%;
   height: 100%;
 }
-.lt-imagestage__foot {
-  display: flex;
-  align-items: center;
-  flex: none;
-}
-.lt-imagestage__count {
-  margin-left: auto;
-}
-/* Chỗ của khung nổi: khung cao theo nội dung, đứng giữa; quá cao thì cuộn trong khung. */
+/* Chỗ của khung nổi: khung đứng giữa; nội dung dài thì cuộn trong khung. */
 .lt-pinpop__slot {
   position: absolute;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
   pointer-events: none;
 }
 .lt-pinpop {
@@ -2527,7 +2520,7 @@ div.lt-lesson__title {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-height: 100%;
+  height: 100%;
   overflow: hidden;
   pointer-events: auto;
 }
@@ -2542,8 +2535,7 @@ div.lt-lesson__title {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.lt-pinpop__head .lt-btn,
-.lt-pinpop__full {
+.lt-pinpop .lt-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2552,9 +2544,12 @@ div.lt-lesson__title {
 .lt-pinpop__body {
   display: flex;
   flex-direction: column;
-  flex: 0 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   overflow: auto;
+}
+.lt-pinpop.has-media .lt-pinpop__body {
+  overflow: hidden;
 }
 .lt-pinpop__empty {
   margin: 0;
@@ -2564,12 +2559,17 @@ div.lt-lesson__title {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* Đứng dưới ảnh, video: chỉ phần chữ cuộn, ảnh và nút giữ chỗ. */
+.lt-pinpop.has-media .lt-pinpop__text {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
 .lt-pinpop__media {
   position: relative;
   display: flex;
   flex: none;
   width: 100%;
-  aspect-ratio: 16 / 10;
   overflow: hidden;
 }
 .lt-pinpop__media > img,
@@ -2578,24 +2578,27 @@ div.lt-lesson__title {
   width: 100%;
   height: 100%;
   border: 0;
-  object-fit: contain;
+  object-fit: cover;
 }
-.lt-pinpop__full {
+.lt-pinpop__tools,
+.lt-pinpop__corner {
   position: absolute;
-  right: 0.5em;
-  bottom: 0.5em;
+  display: flex;
+}
+.lt-pinpop .lt-pinpop__listen {
+  position: absolute;
+  left: 0.8em;
+  bottom: 0.8em;
 }
 /* Video tải lên có thanh điều khiển ở đáy. */
-.lt-pinpop__media > video ~ .lt-pinpop__full,
-.lt-pinpop__full.is-top {
-  top: 0.5em;
-  bottom: auto;
+.lt-pinpop .lt-pinpop__media > video ~ .lt-pinpop__listen {
+  bottom: 3.6em;
 }
 .lt-pinpop__map {
   position: relative;
-  flex: none;
+  flex: 1 1 0;
+  min-height: 0;
   width: 100%;
-  aspect-ratio: 16 / 10;
   overflow: hidden;
 }
 .lt-pinpop__map.is-blank {
@@ -2617,29 +2620,28 @@ div.lt-lesson__title {
   border: 0;
 }
 .lt-pinpop.is-media .lt-pinpop__head,
-.lt-pinpop.is-media .lt-pinpop__text {
+.lt-pinpop.is-media .lt-pinpop__text,
+.lt-pinpop.is-media .lt-pinpop__close,
+.lt-pinpop.is-media .lt-pinpop__listen {
   display: none;
 }
-.lt-pinpop.is-media .lt-pinpop__body,
-.lt-pinpop.is-map .lt-pinpop__body {
-  flex: 1;
-}
-.lt-pinpop.is-media .lt-pinpop__body {
-  padding: 0 !important;
-}
-.lt-pinpop.is-media .lt-pinpop__media,
-.lt-pinpop.is-map .lt-pinpop__map {
+.lt-pinpop.is-media .lt-pinpop__media {
   flex: 1;
   min-height: 0;
-  aspect-ratio: auto;
+}
+/* Toàn màn hình: thấy trọn ảnh, video. */
+.lt-pinpop.is-media .lt-pinpop__media > img,
+.lt-pinpop.is-media .lt-pinpop__media > video {
+  object-fit: contain;
 }
 
-/* Khung nổi câu hỏi của icon Quiz trên ảnh: tên icon và ✕ ở đầu khung, thẻ cao theo câu hỏi, đáp án 2 cột. */
+/* Khung nổi câu hỏi của icon Quiz trên ảnh: cùng cỡ khung Thông tin, Map; tên icon và ✕ ở đầu khung, đáp án một
+   cột, hàng "Submit" ở đáy khung. */
 .lt-pinquiz {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-height: 100%;
+  height: 100%;
   overflow: hidden;
   pointer-events: auto;
 }
@@ -2650,11 +2652,16 @@ div.lt-lesson__title {
 .lt-pinquiz .lt-layer,
 .lt-pinquiz .lt-obj {
   position: static !important;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
   width: auto !important;
   height: auto !important;
 }
 .lt-pinquiz .lc.lq {
-  height: auto;
+  flex: 1 1 0;
+  min-height: 0;
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -2663,8 +2670,8 @@ div.lt-lesson__title {
   display: none;
 }
 .lt-pinquiz .lq-main {
-  flex: 0 1 auto;
-  max-height: var(--pinquiz-main);
+  flex: 1 1 0;
+  min-height: 0;
   padding-top: 0;
   overflow: auto;
 }

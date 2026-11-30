@@ -493,11 +493,12 @@ function MapFields({ pin, theme, mapUrl, locked, onPickPlace }: PinFormProps) {
         {map.view ? (
           <div className="img-minimap">
             <MapView
-              key={JSON.stringify(map.view)}
+              key={JSON.stringify([map.view, map.country])}
               still
               styleUrl={mapUrl}
               view={map.view}
               marker={map.marker}
+              country={map.country}
               markerColor={pinColors(theme).kinds.quiz.bg}
             />
           </div>

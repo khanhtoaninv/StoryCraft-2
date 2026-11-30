@@ -65,13 +65,19 @@ test('khung dạy: icon đúng chỗ, giữ cỡ khi phóng; không gọi ra ngo
   const start = await spot(page, 'i');
   expect(start.x).toBeCloseTo(30, 0);
   expect(start.y).toBeCloseTo(40, 0);
-  for (let k = 0; k < 3; k++) await page.getByTestId('image-zoom-in').click();
+  // Khung dạy không có hàng chân: phóng bằng cuộn chuột, về 100 % bằng menu.
+  await expect(page.getByTestId('image-zoom-in')).toHaveCount(0);
+  const stage = page.getByTestId('pin-stage');
+  const area = (await stage.boundingBox())!;
+  await page.mouse.move(area.x + area.width * 0.3, area.y + area.height * 0.4);
+  for (let k = 0; k < 3; k++) await page.mouse.wheel(0, -100);
+  await expect(stage).not.toHaveAttribute('data-zoom', '100');
   const zoomed = await spot(page, 'i');
   expect(zoomed.x).toBeCloseTo(30, 0);
   expect(zoomed.size).toBeCloseTo(start.size, 0);
-  await page.getByTestId('image-zoom-reset').click();
-  await expect(page.getByTestId('image-zoom')).toHaveText('100 %');
-  await expect(page.getByTestId('image-progress')).toHaveText('Đã xem 0/2 · Quiz 0/1');
+  await page.getByTestId('frame-fit').click();
+  await expect(stage).toHaveAttribute('data-zoom', '100');
+  await expect(page.locator('[data-pin][data-done]')).toHaveCount(0);
   expect(outside).toEqual([]);
   await gv.dispose();
 });
@@ -93,9 +99,9 @@ test('khung nổi: đã xem, quiz chấm, Esc, tiêu điểm về icon, bàn ph�
   await pop.getByText('Duck', { exact: true }).click();
   await pop.getByRole('button', { name: /Submit/ }).click();
   await page.getByTestId('cue-popup-close').click();
-  await expect(page.getByTestId('image-progress')).toHaveText('Đã xem 2/2 · Quiz 1/1');
+  await expect(page.locator('[data-pin][data-done]')).toHaveCount(3);
   await page.getByTestId('frame-retry').click();
-  await expect(page.getByTestId('image-progress')).toHaveText('Đã xem 0/2 · Quiz 0/1');
+  await expect(page.locator('[data-pin][data-done]')).toHaveCount(0);
   await gv.dispose();
 });
 
@@ -135,5 +141,7 @@ test('bản đồ: nguồn không tải được thì báo rõ', async ({ page }
     /Không tải được bản đồ|cần WebGL/,
   );
   await expect(page.getByTestId('map-use')).toBeDisabled();
+  await expect(page.getByTestId('map-country')).toHaveValue('VN');
+  await expect(page.getByTestId('map-show')).toBeDisabled();
   await gv.dispose();
 });
