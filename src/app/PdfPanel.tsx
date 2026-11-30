@@ -11,12 +11,12 @@ import {
   type PdfPage,
   type PdfRegion,
 } from '../core/pdfKit';
-import { readingFileUrl } from '../core/serverLib';
 import { Icon } from '../ui/Icon';
 import { confirmDialog, toast } from '../ui/overlay';
 import { findItem, mapItem, type EditCtx, type Tab } from './pdfEditCtx';
 import { uploadBlob } from './libUpload';
 import { PageCanvas } from './pdfView';
+import { PdfAudioScript } from './PdfScriptEdit';
 
 const KIND_NAME: Record<PdfRegion['kind'], string> = {
   fill: 'Điền',
@@ -30,21 +30,6 @@ const MEDIA_NAME: Record<PdfMedia['kind'], string> = {
   video: 'Video',
   image: 'Ảnh',
 };
-
-/** Thời lượng (giây) của một tệp âm tại `src`; 0 nếu không đọc được. */
-const durationOf = (src: string) =>
-  new Promise<number>((resolve) => {
-    const a = document.createElement('audio');
-    const done = (n: number) => {
-      a.removeAttribute('src');
-      resolve(n);
-    };
-    a.preload = 'metadata';
-    a.onloadedmetadata = () => done(Number.isFinite(a.duration) ? a.duration : 0);
-    a.onerror = () => done(0);
-    setTimeout(() => done(0), 8000);
-    a.src = src;
-  });
 
 export function PdfPanel({ ctx, empties }: { ctx: EditCtx; empties: number }) {
   const { page, data, tab } = ctx;
@@ -445,7 +430,7 @@ function MediaTab({ ctx }: { ctx: EditCtx }) {
     const m: PdfMedia =
       kind === 'image'
         ? { id: newId('m'), kind, x: 0.3, y: 0.3, w: 0.3, h: 0.2 }
-        : { id: newId('m'), kind, x: 0.46, y: 0.02, w: 0.06, h: 0.045 };
+        : { id: newId('m'), kind, x: 0.43, y: 0.45, w: 0.075, h: 0.052 };
     ctx.upPage((p) => ({ ...p, media: [...p.media, m] }));
     ctx.setSel([m.id]);
   };
@@ -461,40 +446,6 @@ function MediaTab({ ctx }: { ctx: EditCtx }) {
     } finally {
       setBusy(false);
     }
-  };
-  const makeScript = async () => {
-    if (!cur?.file) return;
-    const r = await confirmDialog({
-      title: 'Tạo script',
-      body: 'Dán chữ của bài nghe, mỗi dòng một câu. Thời gian chia đều theo độ dài tệp âm; bấm Lưu để ghi.',
-      confirmLabel: 'Tạo',
-      input: { label: 'Chữ của bài nghe', value: '', type: 'textarea', required: true },
-    });
-    if (!r.ok) return;
-    const lines = r.value
-      .split(/\r?\n/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const dur = (await durationOf(readingFileUrl(ctx.itemId, cur.file.hash))) || lines.length * 4;
-    const each = dur / lines.length;
-    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    ctx.upPage((p) =>
-      mapItem(
-        p,
-        cur.id,
-        (x) =>
-          ({
-            ...x,
-            script: {
-              lines: lines.map((l, i) => ({
-                t0: +(i * each).toFixed(2),
-                t1: +((i + 1) * each).toFixed(2),
-                html: esc(l),
-              })),
-            },
-          }) as typeof x,
-      ),
-    );
   };
   return (
     <div data-testid="pane-media">
@@ -590,31 +541,8 @@ function MediaTab({ ctx }: { ctx: EditCtx }) {
             >
               <Icon name="upload" /> {cur.file ? 'Đổi tệp' : 'Tải lên'}
             </button>
-            {cur.kind === 'audio' && cur.file && (
-              <>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="media-script"
-                  onClick={() => void makeScript()}
-                >
-                  {cur.script ? 'Tạo lại script' : 'Tạo script'}
-                </button>
-                {cur.script && (
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--danger-line"
-                    onClick={() =>
-                      ctx.upPage((p) => mapItem(p, cur.id, (x) => ({ ...x, script: undefined })))
-                    }
-                  >
-                    Xóa script
-                  </button>
-                )}
-              </>
-            )}
           </div>
-          {cur.script && <p className="acc-muted">Script: {cur.script.lines.length} dòng.</p>}
+          {cur.kind === 'audio' && cur.file && <PdfAudioScript ctx={ctx} media={cur} />}
         </section>
       )}
     </div>

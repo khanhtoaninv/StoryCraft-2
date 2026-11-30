@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.15**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.92` (màn sửa PDF theo bản phác), e2e PDF 3/3. Mức 3: `0.12.90` (950, 189, 764).
+- **Phiên bản app:** `0.12.93` (PDF: sửa 6 lỗi Dạy/Audio/Video), e2e PDF 7/7. Mức 3: `0.12.90` (950, 189, 764).
 - Course: `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.92`; chờ test, kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.93`; chờ test, kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **PDF `0.12.92`:** e2e `m12-pdf.spec.ts` (3 ca); màn sửa đã có icon, tab Trang, "Thử nhanh", gợi ý ở dưới. Chưa thử phiếu thật, chưa xem tối.
+- **PDF `0.12.93`:** e2e `m12-pdf.spec.ts` (7 ca); nút Audio/Video riêng, script Audio, thanh hover như app. Chưa thử phiếu thật, chưa xem tối.
 - **Thư mục Thư viện `0.12.90`** (`KE-HOACH-THU-MUC-THU-VIEN.md`; `LICH-SU.md` "Đợt 0.12.90", "Đề nghị sửa đặc tả: Thư mục"): code đợt 0–5; đạt mức 3. Kế: xem tay màn thư mục (SPEC 3.15, tự quyết đã duyệt).
 - **PDF tương tác `0.12.89`** (SPEC 3.14; `LICH-SU.md` "Đợt 0.12.89"): đạt mức 2; chưa e2e riêng, chưa thử phiếu thật. Kế: e2e PDF, mức 3, xem tay, đối chiếu bản phác, duyệt tự quyết.
 - **`0.12.88`**, **HTML `0.12.86`**: đạt mức 2; chờ xem tay (`LICH-SU.md` "Đợt 0.12.88").

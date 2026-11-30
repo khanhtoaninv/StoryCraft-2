@@ -33,7 +33,7 @@ export function useScriptRunning(assetId: string): boolean {
 /* ---- Đồng ý gửi ra ngoài (hỏi lần đầu, nhớ theo máy) ---- */
 const CONSENT = 'sc.ai.consent';
 type Sent = 'stt' | 'tts';
-async function consent(kinds: Sent[], title: string, body: string, confirmLabel: string) {
+export async function consent(kinds: Sent[], title: string, body: string, confirmLabel: string) {
   let done: Partial<Record<Sent, boolean>> = {};
   try {
     done = JSON.parse(localStorage.getItem(CONSENT) ?? '{}') as typeof done;

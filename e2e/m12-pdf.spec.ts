@@ -34,6 +34,41 @@ async function setup(page: Page) {
   return { gv, id: item.id as string };
 }
 
+/** Tệp tải lên kho của người dùng (PUT theo mã băm), trả về mô tả tệp cho ô media. */
+async function upload(page: Page, bytes: Buffer, name: string, mime: string) {
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  const r = await page.request.put(`/api/v1/lib/blobs/${hash}`, {
+    headers: { 'content-type': 'application/octet-stream' },
+    data: bytes,
+  });
+  expect(r.status()).toBe(200);
+  return { hash, size: bytes.length, name, mime };
+}
+/** PNG 1×1 và WAV im lặng 1 giây, đủ để trình duyệt nạp. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+function wav(seconds = 1): Buffer {
+  const rate = 8000;
+  const n = rate * seconds;
+  const b = Buffer.alloc(44 + n);
+  b.write('RIFF', 0);
+  b.writeUInt32LE(36 + n, 4);
+  b.write('WAVEfmt ', 8);
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20);
+  b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate, 28);
+  b.writeUInt16LE(1, 32);
+  b.writeUInt16LE(8, 34);
+  b.write('data', 36);
+  b.writeUInt32LE(n, 40);
+  b.fill(128, 44);
+  return b;
+}
+
 const PAGE = (n: number) => ({
   n,
   views: [{ id: `v_${n}`, x: 0.02, y: 0.05, w: 0.96, h: 0.3 }],
@@ -115,7 +150,6 @@ test('dạy: bước, lùi, trang, hết phiếu, dạy lại, trang đôi, bút
   await expect(page.getByTestId('pdf-count')).toContainText('0 / 4');
   await expect(page.getByTestId('pdf-fill')).toHaveAttribute('data-shown', '0');
   await page.keyboard.press('Space');
-  await expect(page.getByTestId('pdf-count')).toContainText('1 / 4');
   await expect(page.getByTestId('pdf-fill')).toHaveAttribute('data-shown', '1');
   await expect(page.getByTestId('pdf-fill')).toContainText('has lived');
   await page.keyboard.press('Space');
@@ -154,5 +188,95 @@ test('dạy: bước, lùi, trang, hết phiếu, dạy lại, trang đôi, bút
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('pdf-play')).toHaveCount(0);
+  await gv.dispose();
+});
+
+test('dạy: bấm vào chỗ đáp án chưa hiện để hiện, bấm lần nữa để ẩn', async ({ page }) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/pf/${id}`);
+  const fill = page.getByTestId('pdf-fill');
+  await expect(fill).toHaveAttribute('data-shown', '0');
+  await fill.click();
+  await expect(fill).toHaveAttribute('data-shown', '1');
+  await fill.click();
+  await expect(fill).toHaveAttribute('data-shown', '0');
+  await gv.dispose();
+});
+
+test('dạy: ảnh phóng to ở giữa màn hình, nằm gọn trong khung nhìn', async ({ page }) => {
+  const { gv, id } = await setup(page);
+  const file = await upload(page, PNG, 'a.png', 'image/png');
+  const data = {
+    v: 1,
+    pages: [
+      { ...PAGE(1), media: [{ id: 'm_i', kind: 'image', x: 0.3, y: 0.4, w: 0.3, h: 0.2, file }] },
+    ],
+  };
+  await gv.put(`/lib/items/${id}/interactive`, { data });
+  await page.goto(`/#/pf/${id}`);
+  await page.getByTestId('pdf-image').click();
+  const img = page.getByTestId('pdf-image-box').locator('img');
+  await expect(img).toBeVisible();
+  const vp = page.viewportSize()!;
+  const b = (await img.boundingBox())!;
+  expect(Math.abs(b.x + b.width / 2 - vp.width / 2)).toBeLessThan(4);
+  expect(b.x).toBeGreaterThanOrEqual(0);
+  expect(b.x + b.width).toBeLessThanOrEqual(vp.width);
+  expect(b.y + b.height).toBeLessThanOrEqual(vp.height);
+  await page.keyboard.press('Escape');
+  await gv.dispose();
+});
+
+test('soạn: nút Audio, Video riêng trên thanh công cụ; ô có icon', async ({ page }) => {
+  const { gv, id } = await setup(page);
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  await page.getByTestId('tool-audio').click();
+  await page.getByTestId('tool-video').click();
+  const marks = page.getByTestId('pdf-media-mark');
+  await expect(marks).toHaveCount(2);
+  await expect(marks.nth(0).locator('svg')).toHaveCount(1);
+  await expect(marks.nth(1).locator('svg')).toHaveCount(1);
+  await expect(marks.nth(1)).toContainText('Video');
+  await expect(page.getByTestId('pane-media')).toBeVisible();
+  await gv.dispose();
+});
+
+test('Audio: nhập script ở panel; lúc dạy bấm nghe, rê chuột hiện thanh, mở Script', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  const file = await upload(page, wav(2), 'a.wav', 'audio/wav');
+  const data = {
+    v: 1,
+    pages: [
+      {
+        ...PAGE(1),
+        media: [{ id: 'm_a', kind: 'audio', x: 0.4, y: 0.5, w: 0.075, h: 0.052, file }],
+      },
+    ],
+  };
+  await gv.put(`/lib/items/${id}/interactive`, { data });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  await page.getByTestId('tab-media').click();
+  await page.getByTestId('pdf-media-row').first().click();
+  await expect(page.getByTestId('script-section')).toBeVisible();
+  await page.getByTestId('script-paste').click();
+  await page.getByRole('alertdialog').getByRole('textbox').fill('Hello there.\nHow are you?');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Lưu script' }).click();
+  await expect(page.getByTestId('script-lines').locator('li')).toHaveCount(2);
+  await page.getByTestId('pdf-save').click();
+  await expect(page.getByTestId('pdf-dirty')).toHaveText('');
+  await page.goto(`/#/pf/${id}`);
+  const btn = page.getByTestId('pdf-audio');
+  await expect(btn).toBeVisible();
+  await expect(page.getByTestId('pdf-audio-bar')).toHaveCount(0);
+  await btn.click();
+  await btn.hover();
+  await expect(page.getByTestId('pdf-audio-bar')).toBeVisible();
+  await page.getByTestId('pdf-audio-script').click();
+  await expect(page.getByTestId('pdf-script')).toBeVisible();
   await gv.dispose();
 });

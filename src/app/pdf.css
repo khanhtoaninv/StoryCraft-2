@@ -45,14 +45,24 @@
 .pf-r {
   position: absolute;
   box-sizing: border-box;
-  display: none;
+  display: block;
   cursor: pointer;
+}
+/* Chưa hiện: vẫn là vùng bấm trong suốt (bấm để hiện, bấm lần nữa để ẩn). */
+.pf-r:not(.pf-r--on) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: transparent !important;
+  box-shadow: none !important;
+}
+.pf-r:not(.pf-r--on) svg {
+  visibility: hidden;
 }
 .pf-r--on {
   display: block;
 }
 .pf-r--fill {
-  display: none;
+  display: flex;
   align-items: center;
   color: var(--ui-accent);
   font-weight: 600;
@@ -79,13 +89,13 @@
   border: 0;
   border-radius: 4px;
   background: var(--ui-okSoft);
-  display: none;
-}
-.pf-ring--tick.pf-r--on {
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
+}
+.pf-ring--tick.pf-r--on {
+  display: flex;
 }
 .pf-ring--under {
   border: 0;
@@ -125,7 +135,8 @@
   padding: 0;
 }
 .pf-cover--open {
-  display: none;
+  background: transparent;
+  border-color: transparent;
 }
 .pf-zoom-chip {
   position: absolute;
@@ -241,46 +252,117 @@
 .pf-help p {
   margin: 0;
 }
-.pf-mbtn {
+/* Nút Audio / Video trên phiếu: cùng kiểu nút Audio của app (tròn 44, viền 2, icon volume / stop). */
+.pf-mb {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  background: var(--ui-primary);
-  color: var(--ui-onPrimary);
-  border: 0;
-  border-radius: 50%;
-  box-shadow: var(--ui-shadow);
-  cursor: pointer;
+  height: calc(44px * var(--u, 1));
   z-index: 4;
 }
-.pf-mbtn--on {
-  background: var(--ui-accent);
-  color: var(--ui-onAccent);
-}
-.pf-abar {
-  position: absolute;
-  transform: translateX(-50%);
-  display: flex;
+.pf-mb__btn {
+  box-sizing: border-box;
+  height: calc(44px * var(--u, 1));
+  min-width: calc(44px * var(--u, 1));
+  display: inline-flex;
   align-items: center;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-2);
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-pill);
-  box-shadow: var(--ui-shadowPop);
-  z-index: 5;
+  justify-content: center;
+  gap: calc(6px * var(--u, 1));
+  padding: calc(9px * var(--u, 1));
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  border: calc(2px * var(--u, 1)) solid var(--ui-ink);
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  cursor: pointer;
+  font: 600 calc(14px * var(--u, 1)) var(--ui-font);
+}
+.pf-mb__btn svg {
+  width: calc(24px * var(--u, 1));
+  height: calc(24px * var(--u, 1));
+  flex: none;
+}
+.pf-mb__btn--video {
+  padding-right: calc(14px * var(--u, 1));
+}
+.pf-mb[data-playing] .pf-mb__btn {
+  background: var(--ui-ink);
+  color: var(--ui-paper);
+}
+/* Thanh điều khiển (như thanh hover của nút Audio trong app): chỉ hiện khi đang phát và rê chuột / tiêu điểm. */
+.pf-mb__ctl {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  display: none;
+  align-items: center;
+  gap: calc(6px * var(--u, 1));
+  box-sizing: border-box;
+  height: calc(44px * var(--u, 1));
+  padding: 0 calc(10px * var(--u, 1));
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  border: calc(2px * var(--u, 1)) solid var(--ui-ink);
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+}
+.pf-mb--left .pf-mb__ctl {
+  left: auto;
+  right: 100%;
+}
+.pf-mb:hover .pf-mb__ctl,
+.pf-mb:has(:focus-visible) .pf-mb__ctl {
+  display: flex;
+}
+.pf-mb__range {
+  width: calc(160px * var(--u, 1));
+  margin: 0;
+  accent-color: var(--ui-ink);
+}
+.pf-mb__again {
+  flex: none;
+  width: calc(30px * var(--u, 1));
+  height: calc(30px * var(--u, 1));
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--ui-ink);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pf-mb__again:hover {
+  background: var(--ui-surfaceAlt);
 }
 .pf-hot {
   position: absolute;
+  box-sizing: border-box;
   background: transparent;
-  border: 0;
+  border: 1.5px dashed transparent;
+  border-radius: 6px;
   padding: 0;
   cursor: zoom-in;
 }
+.pf-hot__z {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  opacity: 0.85;
+}
+.pf-hot__z svg {
+  width: 13px;
+  height: 13px;
+}
 .pf-hot:hover {
+  border-color: var(--ui-accent);
   background: var(--ui-halo);
 }
 .pf-modal {
@@ -703,12 +785,71 @@
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  background: var(--ui-halo);
-  border: 1px dashed var(--ui-accent);
   border-radius: 6px;
-  font-size: var(--ui-size-xs);
-  color: var(--ui-text);
   pointer-events: none;
+}
+.pe-media--image {
+  border: 1.5px dashed var(--ui-warning);
+  background: var(--ui-warningSoft);
+}
+.pe-media--image .pe-media__tag {
+  position: absolute;
+  left: -1px;
+  top: -19px;
+  padding: 0 7px;
+  background: var(--ui-warning);
+  color: var(--ui-onAccent);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
+  border-radius: 999px 999px 999px 0;
+}
+.pe-media--image .pe-media__z {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+}
+.pe-media--image .pe-media__z svg {
+  width: 13px;
+  height: 13px;
+}
+.pe-media--audio,
+.pe-media--video {
+  outline: 1.5px dashed var(--ui-accent);
+  outline-offset: 3px;
+}
+/* Nút Audio / Video trên trang soạn (cỡ theo trang, như màn Dạy). */
+.pe-mb {
+  box-sizing: border-box;
+  height: calc(44px * var(--u, 1));
+  min-width: calc(44px * var(--u, 1));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6px * var(--u, 1));
+  padding: calc(9px * var(--u, 1));
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  border: calc(2px * var(--u, 1)) solid var(--ui-ink);
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  font: 600 calc(14px * var(--u, 1)) var(--ui-font);
+}
+.pe-mb svg {
+  width: calc(24px * var(--u, 1));
+  height: calc(24px * var(--u, 1));
+  flex: none;
+}
+.pe-mb--video {
+  padding-right: calc(14px * var(--u, 1));
 }
 .pe-sel {
   outline: 2px solid var(--ui-accent);
@@ -1083,4 +1224,15 @@
 .pe-try ol {
   margin: 4px 0 0;
   padding-left: 18px;
+}
+
+.pe-ticon--lt {
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+}
+.pe-ticon--lt svg {
+  width: 16px;
+  height: 16px;
 }

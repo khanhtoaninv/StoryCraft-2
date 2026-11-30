@@ -2,6 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.93: PDF tương tác, sửa 6 lỗi Dạy / Audio / Video (30/11/2026; người dùng "hãy tự kiểm" kèm 3 ảnh)
+(1) Màn Dạy: đáp án chưa hiện vẫn là vùng bấm trong suốt (bấm hiện, bấm lần nữa ẩn). (2) Ảnh phóng to, video, script vẽ vào gốc `.pf-play` qua portal (thế giới co giãn làm lệch khung). (3) Thanh công cụ có nút Audio, Video riêng. (4) Icon: Audio dùng `LectureIcon volume/stop`, Video dùng `Icon video` + chữ, khung ảnh có nhãn "Ảnh" và icon phóng to; nút tròn 44 như app, cỡ theo trang. (5) Mục "Script" ở tab Media (`PdfScriptEdit.tsx`): Tạo script (đăng nhập, `transcribe`), Nhập / dán, Xóa, sửa dòng, ngắt / gộp dòng. (6) Thanh hover Audio như `AudioBadge` của app: thanh trượt, tạm dừng, nghe lại, Script. e2e PDF 7/7 đạt; chụp màn sửa và màn Dạy khớp. Tự quyết: thanh hover chỉ hiện khi đang phát; ô Audio / Video mặc định 0,075 × 0,052 giữa trang; script lưu trong ô media của trang (không qua course); chưa xem chế độ tối.
+
 ## Đợt 0.12.92: màn sửa PDF theo bản phác (30/11/2026; người dùng "Sửa chỗ lệch")
 Icon cho nút công cụ, Tìm chỗ trống, Dán đáp án (lưới 20 như bản phác); hàng tab "Trang 1 / Trang 2" thay nút ‹ ›; dòng gợi ý xuống chân khối canvas; khối "Thử nhanh" ở tab Đáp án; thứ tự tab panel Vùng chọn, Đáp án, Media, Trang. e2e PDF 3/3 đạt; chụp 1440 sáng khớp. Tự quyết: khối "Thử nhanh" luôn hiện (bản phác không nói khi nào ẩn).
 

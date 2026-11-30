@@ -36,6 +36,7 @@ import {
   type TextBit,
 } from '../core/pdfKit';
 import type { LibApi } from '../core/serverLib';
+import { LectureIcon } from '../lecture/icons';
 import { Icon } from '../ui/Icon';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
@@ -68,7 +69,8 @@ const TOOL_ICON: Record<string, string> = {
   link: '<circle cx="4.5" cy="5" r="1.6"/><circle cx="15.5" cy="15" r="1.6"/><path d="M6 6l8 8"/>',
   paint: '<path d="M10 3c3 4 5 6 5 9a5 5 0 01-10 0c0-3 2-5 5-9z"/>',
   view: '<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>',
-  image: '<rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.3"/><path d="M4 15l4-4 3 3 2-2 3 3"/>',
+  image:
+    '<rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.3"/><path d="M4 15l4-4 3 3 2-2 3 3"/>',
   find: '<circle cx="9" cy="9" r="5"/><path d="M13 13l4 4"/>',
   paste: '<rect x="5" y="4" width="10" height="13" rx="2"/><path d="M8 4V3h4v1M8 9h4M8 12h4"/>',
 };
@@ -352,6 +354,15 @@ function Editor({
     upPage((p) => ({ ...p, media: [...p.media, m] }));
     setSel([m.id]);
     setTab('media');
+  };
+
+  /** Thêm nút Audio / Video giữa trang (kéo tới chỗ cần đặt; tải tệp ở tab Media). */
+  const addMark = (kind: 'audio' | 'video') => {
+    const m: PdfMedia = { id: newId('m'), kind, x: 0.43, y: 0.45, w: 0.075, h: 0.052 };
+    upPage((p) => ({ ...p, media: [...p.media, m] }));
+    setSel([m.id]);
+    setTab('media');
+    setTool('select');
   };
 
   /* ---- Tìm chỗ trống, Dán đáp án ---- */
@@ -863,6 +874,30 @@ function Editor({
                 </span>
               </button>
             ))}
+            <button
+              type="button"
+              className="ui-btn"
+              data-testid="tool-audio"
+              title="Thêm nút Audio"
+              onClick={() => addMark('audio')}
+            >
+              <span className="pe-ticon pe-ticon--lt" aria-hidden="true">
+                <LectureIcon name="volume" />
+              </span>
+              Audio
+            </button>
+            <button
+              type="button"
+              className="ui-btn"
+              data-testid="tool-video"
+              title="Thêm nút Video"
+              onClick={() => addMark('video')}
+            >
+              <span className="pe-ticon pe-ticon--lt" aria-hidden="true">
+                <Icon name="video" />
+              </span>
+              Video
+            </button>
             <span className="pe-sep" />
             <button
               type="button"
@@ -883,7 +918,12 @@ function Editor({
               Dán đáp án
             </button>
           </div>
-          <div className="pe-ptabs" role="tablist" aria-label="Trang của phiếu" data-testid="pdf-page-no">
+          <div
+            className="pe-ptabs"
+            role="tablist"
+            aria-label="Trang của phiếu"
+            data-testid="pdf-page-no"
+          >
             {data.pages.map((pgi, k) => (
               <button
                 key={pgi.n}
@@ -899,7 +939,11 @@ function Editor({
             ))}
           </div>
           <div ref={stage} className="pe-stage">
-            <div className="pe-page" style={{ width: pw, height: ph }} data-testid="pdf-page">
+            <div
+              className="pe-page"
+              style={{ width: pw, height: ph, ['--u' as string]: pw / 600 }}
+              data-testid="pdf-page"
+            >
               <PageCanvas file={file} n={page.n} width={pw} className="pe-page__canvas" />
               <div
                 ref={overlay}
@@ -984,9 +1028,23 @@ function Editor({
                       data-testid="pdf-media-mark"
                       data-id={m.id}
                     >
-                      <span>
-                        {m.kind === 'audio' ? 'Audio' : m.kind === 'video' ? 'Video' : 'Ảnh'}
-                      </span>
+                      {m.kind === 'image' ? (
+                        <>
+                          <span className="pe-media__tag">Ảnh</span>
+                          <span className="pe-media__z" aria-hidden="true">
+                            <Icon name="fullscreen" />
+                          </span>
+                        </>
+                      ) : (
+                        <span className={`pe-mb pe-mb--${m.kind}`}>
+                          {m.kind === 'audio' ? (
+                            <LectureIcon name="volume" />
+                          ) : (
+                            <Icon name="video" />
+                          )}
+                          {m.kind === 'video' && <span>Video</span>}
+                        </span>
+                      )}
                     </div>
                   ),
                 )}

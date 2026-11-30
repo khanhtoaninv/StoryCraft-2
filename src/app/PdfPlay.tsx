@@ -1,6 +1,15 @@
 // Màn Dạy PDF (SPEC §11.7 "PDF"; `#/pf/<mục>`): toàn màn hình, nền tối theo token app, trang đứng yên. Không dựng
 // course tạm (như HtmlPlay §16c). Bản phác chuẩn: docs/ban-phac/pdf-tuong-tac.html (màn Dạy).
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 import {
   activePages,
   emptyPdf,
@@ -16,6 +25,7 @@ import {
   type PdfRegion,
 } from '../core/pdfKit';
 import { readingFileUrl, type LibApi } from '../core/serverLib';
+import { LectureIcon } from '../lecture/icons';
 import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
 import { go } from './accountRoutes';
@@ -99,6 +109,7 @@ function Stage({
   embedded?: boolean;
   onExit?: () => void;
 }) {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
   const { file, error } = usePdf(got.url);
   const data = useMemo(
     () => (file ? ensurePages(got.data, file.count) : got.data),
@@ -384,7 +395,12 @@ function Stage({
   })();
 
   return (
-    <div className="pf-play" data-testid="pdf-play" data-embedded={embedded ? '1' : undefined}>
+    <div
+      ref={setHost}
+      className="pf-play"
+      data-testid="pdf-play"
+      data-embedded={embedded ? '1' : undefined}
+    >
       <div ref={stage} className="pf-play__stage" data-testid="pdf-stage">
         <div
           className="pf-world"
@@ -418,7 +434,15 @@ function Stage({
                   />
                 ))}
                 {pg.media.map((m) => (
-                  <MediaMark key={m.id} m={m} id={id} stop={stopMedia} reg={reg} />
+                  <MediaMark
+                    key={m.id}
+                    m={m}
+                    id={id}
+                    u={pw / 600}
+                    host={host}
+                    stop={stopMedia}
+                    reg={reg}
+                  />
                 ))}
                 {!zoom &&
                   pg.views.map((v, i) => (
@@ -696,21 +720,28 @@ function RegionView({
   );
 }
 
-/** Nút / khung Media của trang: Audio, Video (khung nổi 16:9), Ảnh (phóng to). */
+/** Ô media trên trang: Audio / Video là nút tròn như nút Audio của app; Ảnh là khung bấm để phóng to. */
 function MediaMark({
   m,
   id,
+  u,
+  host,
   stop,
   reg,
 }: {
   m: PdfMedia;
   id: string;
+  /** Tỉ lệ cỡ trang so với 600 px của bản phác (nút 44 px theo tỉ lệ này). */
+  u: number;
+  /** Nút gốc của màn Dạy: hộp nổi vẽ vào đây (không vẽ trong thế giới đang co giãn, nếu không lệch khung). */
+  host: HTMLElement | null;
   stop: () => void;
   reg: (f: () => void) => () => void;
 }) {
   const url = m.file ? readingFileUrl(id, m.file.hash) : null;
   const au = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [t, setT] = useState(0);
   const [dur, setDur] = useState(0);
   const [script, setScript] = useState(false);
@@ -718,6 +749,7 @@ function MediaMark({
   const closeAll = useCallback(() => {
     au.current?.pause();
     setPlaying(false);
+    setPaused(false);
     setOpen(false);
     setScript(false);
   }, []);
@@ -734,6 +766,7 @@ function MediaMark({
     height: `${m.h * 100}%`,
   };
   if (!url) return null;
+  const nest = (el: ReactNode) => (host ? createPortal(el, host) : el);
   if (m.kind === 'image')
     return (
       <>
@@ -744,149 +777,196 @@ function MediaMark({
           aria-label="Phóng to ảnh"
           data-testid="pdf-image"
           onClick={() => setOpen(true)}
-        />
-        {open && (
-          <div className="pf-modal" role="dialog" aria-label="Ảnh" onClick={() => setOpen(false)}>
-            <img src={url} alt="" />
-            <button
-              type="button"
-              className="pf-modal__x"
-              aria-label="Đóng"
+        >
+          <span className="pf-hot__z" aria-hidden="true">
+            <Icon name="fullscreen" />
+          </span>
+        </button>
+        {open &&
+          nest(
+            <div
+              className="pf-modal"
+              role="dialog"
+              aria-label="Ảnh"
+              data-testid="pdf-image-box"
               onClick={() => setOpen(false)}
             >
-              <Icon name="close" />
-            </button>
-          </div>
-        )}
+              <img src={url} alt="" />
+              <button
+                type="button"
+                className="pf-modal__x"
+                aria-label="Đóng"
+                onClick={() => setOpen(false)}
+              >
+                <Icon name="close" />
+              </button>
+            </div>,
+          )}
       </>
     );
-  const at: CSSProperties = { left: `${(m.x + m.w / 2) * 100}%`, top: `${(m.y + m.h / 2) * 100}%` };
-  if (m.kind === 'audio')
+  const at = {
+    left: `${(m.x + m.w / 2) * 100}%`,
+    top: `${(m.y + m.h / 2) * 100}%`,
+    '--u': u,
+  } as CSSProperties;
+  if (m.kind === 'audio') {
+    const frac = dur > 0 ? Math.min(1, t / dur) : 0;
+    const toggle = () => {
+      const a = au.current;
+      if (!a) return;
+      if (playing) {
+        a.pause();
+        a.currentTime = 0;
+        setPlaying(false);
+        setPaused(false);
+      } else {
+        stop();
+        void a.play().catch(() => toast('Không phát được audio.', 'error'));
+        setPlaying(true);
+        setPaused(false);
+      }
+    };
     return (
       <>
-        <button
-          type="button"
-          className={playing ? 'pf-mbtn pf-mbtn--on' : 'pf-mbtn'}
+        <span
+          className={`pf-mb pf-mb--audio${m.x > 0.55 ? ' pf-mb--left' : ''}`}
           style={at}
-          data-testid="pdf-audio"
-          aria-label={playing ? 'Dừng audio' : 'Phát audio'}
-          onClick={() => {
-            const a = au.current;
-            if (!a) return;
-            if (playing) {
-              a.pause();
-              setPlaying(false);
-            } else {
-              stop();
-              void a.play().catch(() => toast('Không phát được audio.', 'error'));
-              setPlaying(true);
-            }
-          }}
+          data-playing={playing ? '1' : undefined}
         >
-          <Icon name={playing ? 'close' : 'volume'} />
-        </button>
+          <button
+            type="button"
+            className="pf-mb__btn"
+            data-testid="pdf-audio"
+            aria-label={playing ? 'Dừng âm' : 'Nghe'}
+            aria-pressed={playing}
+            onClick={toggle}
+          >
+            <LectureIcon name={playing ? 'stop' : 'volume'} />
+          </button>
+          {playing && (
+            <span className="pf-mb__ctl" data-testid="pdf-audio-bar">
+              {dur > 0 && (
+                <input
+                  type="range"
+                  className="pf-mb__range"
+                  aria-label="Vị trí phát"
+                  min={0}
+                  max={1000}
+                  value={Math.round(frac * 1000)}
+                  onChange={(e) => {
+                    if (au.current) au.current.currentTime = (Number(e.target.value) / 1000) * dur;
+                  }}
+                />
+              )}
+              <button
+                type="button"
+                className="pf-mb__again"
+                data-testid="pdf-audio-pause"
+                aria-label={paused ? 'Phát tiếp' : 'Tạm dừng'}
+                title={paused ? 'Phát tiếp' : 'Tạm dừng'}
+                aria-pressed={paused}
+                onClick={() => {
+                  const a = au.current;
+                  if (!a) return;
+                  if (a.paused) void a.play();
+                  else a.pause();
+                  setPaused(a.paused);
+                }}
+              >
+                <LectureIcon name={paused ? 'play' : 'pause'} />
+              </button>
+              <button
+                type="button"
+                className="pf-mb__again"
+                aria-label="Nghe lại từ đầu"
+                title="Nghe lại từ đầu"
+                onClick={() => {
+                  const a = au.current;
+                  if (!a) return;
+                  a.currentTime = 0;
+                  void a.play();
+                  setPaused(false);
+                }}
+              >
+                <LectureIcon name="replay" />
+              </button>
+              {m.script && m.script.lines.length > 0 && (
+                <button
+                  type="button"
+                  className="pf-mb__again"
+                  data-testid="pdf-audio-script"
+                  aria-label="Script"
+                  title="Script"
+                  onClick={() => setScript((v) => !v)}
+                >
+                  <LectureIcon name="script" />
+                </button>
+              )}
+            </span>
+          )}
+        </span>
         <audio
           ref={au}
           src={url}
           preload="metadata"
           onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
           onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
-          onEnded={() => setPlaying(false)}
+          onEnded={() => {
+            setPlaying(false);
+            setPaused(false);
+          }}
         />
-        {(playing || script) && (
-          <div className="pf-abar" style={{ ...at, marginTop: 28 }} data-testid="pdf-audio-bar">
-            <input
-              type="range"
-              min={0}
-              max={dur || 1}
-              step={0.1}
-              value={t}
-              aria-label="Thời gian"
-              onChange={(e) => {
-                if (au.current) au.current.currentTime = Number(e.target.value);
+        {script &&
+          m.script &&
+          nest(
+            <PdfScript
+              script={m.script}
+              time={t}
+              onSeek={(sec) => {
+                if (au.current) {
+                  au.current.currentTime = sec;
+                  void au.current.play();
+                  setPlaying(true);
+                  setPaused(false);
+                }
               }}
-            />
-            <button
-              type="button"
-              className="ui-btn ui-btn--soft"
-              onClick={() => {
-                const a = au.current;
-                if (!a) return;
-                if (a.paused) void a.play();
-                else a.pause();
-                setPlaying(!a.paused);
-              }}
-            >
-              {playing ? 'Tạm dừng' : 'Phát'}
-            </button>
-            <button
-              type="button"
-              className="ui-btn ui-btn--soft"
-              onClick={() => {
-                const a = au.current;
-                if (!a) return;
-                a.currentTime = 0;
-                void a.play();
-                setPlaying(true);
-              }}
-            >
-              Nghe lại
-            </button>
-            {m.script && (
-              <button
-                type="button"
-                className="ui-btn ui-btn--soft"
-                onClick={() => setScript((v) => !v)}
-              >
-                Script
-              </button>
-            )}
-          </div>
-        )}
-        {script && m.script && (
-          <PdfScript
-            script={m.script}
-            time={t}
-            onSeek={(s) => {
-              if (au.current) {
-                au.current.currentTime = s;
-                void au.current.play();
-                setPlaying(true);
-              }
-            }}
-            onClose={() => setScript(false)}
-          />
-        )}
+              onClose={() => setScript(false)}
+            />,
+          )}
       </>
     );
+  }
   return (
     <>
-      <button
-        type="button"
-        className="pf-mbtn"
-        style={at}
-        data-testid="pdf-video"
-        aria-label="Phát video"
-        onClick={() => {
-          stop();
-          setOpen(true);
-        }}
-      >
-        <Icon name="video" />
-      </button>
-      {open && (
-        <div className="pf-float" role="dialog" aria-label="Video" data-testid="pdf-video-box">
-          <video src={url} autoPlay controls playsInline />
-          <button
-            type="button"
-            className="pf-modal__x"
-            aria-label="Đóng video"
-            onClick={() => setOpen(false)}
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-      )}
+      <span className="pf-mb pf-mb--video" style={at}>
+        <button
+          type="button"
+          className="pf-mb__btn pf-mb__btn--video"
+          data-testid="pdf-video"
+          aria-label="Xem video"
+          onClick={() => {
+            stop();
+            setOpen(true);
+          }}
+        >
+          <Icon name="video" />
+          <span>Video</span>
+        </button>
+      </span>
+      {open &&
+        nest(
+          <div className="pf-float" role="dialog" aria-label="Video" data-testid="pdf-video-box">
+            <video src={url} autoPlay controls playsInline />
+            <button
+              type="button"
+              className="pf-modal__x"
+              aria-label="Đóng video"
+              onClick={() => setOpen(false)}
+            >
+              <Icon name="close" />
+            </button>
+          </div>,
+        )}
     </>
   );
 }
