@@ -45,6 +45,11 @@ Hai tab ở góc phải: **Khi dạy**, **Tạo và sửa**. Đầu trang có li
 - **Map:** xem trước nhỏ (không thao tác), tọa độ ghim hoặc "Không có ghim"; "Chọn vị trí" / "Sửa vị trí, tầm nhìn". Thêm icon Map mới thì mở ngay màn chọn.
 - **Đổi ảnh:** chọn tệp PNG, JPG, WebP, GIF; hỏi "Hủy / Bỏ icon / Giữ icon".
 
+## Khung Map khi dạy (duyệt thêm 30/11/2026, app `0.12.113`; tệp bản phác HTML chưa vẽ)
+- Một hàng: **Map** · ô quốc gia (mặc định Việt Nam) · "Xem" · "Get Info" ······ "Khung ban đầu" · toàn màn hình · ✕.
+- "Get Info": bản đồ tới nước đã chọn, khung bên phải (toàn màn hình rộng hơn): tên nước, ✕, Diện tích, Dân số, GDP, Đặc điểm nổi bật, dòng nguồn và năm.
+- Chọn khi dạy không lưu; "Khung ban đầu" về bản đã soạn.
+
 ## Màn "Chọn vị trí và tầm nhìn"
 - Ô dán "tọa độ hoặc link Google Maps" + "Đi tới" (Enter) + "Thế giới"; đọc `!3d…!4d…`, `@lat,lng,…z`, hoặc `lat, lng`; link có mức phóng thì dùng mức đó trừ 1; không đọc được: "Không đọc được tọa độ.".
 - Dòng hướng dẫn: "Khung viền xanh là đúng những gì hiện khi dạy."

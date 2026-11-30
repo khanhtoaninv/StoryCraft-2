@@ -2,17 +2,22 @@
 // một cỡ cố định (rộng bằng một nửa của Chung màn); Thông tin xếp ảnh / video sát mép trên, rồi Title, Content;
 // chỉ có ảnh / video thì khung ôm theo tỉ lệ của nó. Đóng bằng ✕, Esc hoặc bấm vùng tối; đóng thì dừng âm và
 // video. Toàn màn hình thì khung lên lớp trên cùng (popover) để phủ cả cửa sổ mà không dựng lại video, bản đồ.
+// Khung Map có một hàng: tên, ô quốc gia, "Xem", "Get Info", "Khung ban đầu", toàn màn hình, ✕; nước chọn khi dạy
+// không lưu.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { countryBox, countryList, countryPolygons, HOME_COUNTRY } from '../../core/countries';
 import { PIN_NAME, youtubeOf } from '../../core/imageKit';
 import type { Course } from '../../core/types';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../../core/typeScale';
 import { LectureIcon } from '../icons';
+import { loadAtlas } from '../map/countryData';
 import { MapView, type MapHandle } from '../map/MapView';
 import { pinColors } from '../ImageStage';
 import { assetSrc } from '../ObjectView';
 import { RichText } from '../RichText';
 import { colorOf, fontFamily, unit } from '../theme';
 import { AUDIO_DENSITY } from './audioFrame';
+import { CountryPanel } from './CountryPanel';
 import { BOX } from './CuePopup';
 import type { FramePinPopup } from './types';
 
@@ -96,6 +101,44 @@ export function PinPopup({
     void el.play().catch(() => setPlaying(false));
   };
   const map = useRef<MapHandle>(null);
+  /** Nước ở ô chọn, nước đang tô trên bản đồ, nước đang mở khung "Get Info". */
+  const [choice, setChoice] = useState(c.country ?? HOME_COUNTRY);
+  const [shown, setShown] = useState(c.country ?? null);
+  const [facts, setFacts] = useState<string | null>(null);
+  const [lost, setLost] = useState(false);
+  /** Lượt bấm mới nhất: lượt cũ tải xong muộn thì bỏ. */
+  const asked = useRef(0);
+  const showCountry = async (code: string) => {
+    const turn = ++asked.current;
+    setLost(false);
+    try {
+      const area = countryBox(countryPolygons(await loadAtlas(), code), code);
+      if (!area) throw new Error(code);
+      if (turn !== asked.current) return;
+      setShown(code);
+      map.current?.show(area);
+    } catch {
+      if (turn === asked.current) setLost(true);
+    }
+  };
+  const view = () => {
+    if (facts) setFacts(choice);
+    void showCountry(choice);
+  };
+  const getInfo = () => {
+    if (facts === choice) return setFacts(null);
+    setFacts(choice);
+    void showCountry(choice);
+  };
+  const home = () => {
+    if (!c.view) return;
+    asked.current++;
+    setChoice(c.country ?? HOME_COUNTRY);
+    setShown(c.country ?? null);
+    setFacts(null);
+    setLost(false);
+    map.current?.show(c.view);
+  };
   /** Tỉ lệ rộng / cao đọc được từ ảnh, video. */
   const [natural, setNatural] = useState<{ src: string; ratio: number } | null>(null);
   const read = (src: string, w: number, h: number) => {
@@ -127,6 +170,13 @@ export function PinPopup({
     fontSize: size('label'),
     fontWeight: type.roles.label.w,
     gap: 10 * s,
+  };
+  /** Hàng đầu khung Map có nhiều điều khiển nên viên gọn hơn. */
+  const tight: CSSProperties = {
+    ...pill,
+    padding: `0 ${16 * s}px`,
+    fontSize: size('label') * 0.87,
+    opacity: c.view ? 1 : 0.45,
   };
   const round: CSSProperties = { ...pill, width: 56 * s, padding: 14 * s };
   const fullButton = (on: boolean, testId: string, command: string) => (
@@ -187,8 +237,72 @@ export function PinPopup({
   const headStyle: CSSProperties = {
     minHeight: HEAD * s,
     padding: `${16 * s}px ${PAD * s}px`,
-    gap: 14 * s,
+    gap: (popup.kind === 'map' ? 10 : 14) * s,
   };
+  const countryTools = popup.kind === 'map' && (
+    <>
+      <select
+        className="lt-pinpop__country"
+        aria-label="Quốc gia"
+        title="Quốc gia"
+        data-testid="pin-map-country"
+        disabled={!c.view}
+        value={choice}
+        onChange={(e) => setChoice(e.target.value)}
+        // Trình dạy bỏ qua phím gõ trong ô chọn: Esc ở đây vẫn lùi một tầng.
+        onKeyDown={(e) => e.key === 'Escape' && onRun(popup.mapFull ? 'mapFull' : 'close')}
+        style={{
+          ...tight,
+          width: (popup.mapFull ? 386 : 200) * s,
+          minWidth: 0,
+          padding: `0 ${10 * s}px`,
+          borderRadius: 14 * s,
+          fontWeight: type.roles.body.w,
+        }}
+      >
+        {countryList().map((x) => (
+          // Danh sách xổ ra do hệ điều hành vẽ cỡ thật: thu chữ theo tỉ lệ của khung.
+          <option
+            key={x.code}
+            value={x.code}
+            style={{ fontSize: size('label') * (full ? 1 : shrink) }}
+          >
+            {x.name}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        className="lt-btn"
+        data-testid="pin-map-show"
+        disabled={!c.view}
+        onClick={view}
+        style={tight}
+      >
+        Xem
+      </button>
+      <button
+        type="button"
+        className="lt-btn"
+        data-testid="pin-map-info"
+        aria-pressed={!!facts}
+        disabled={!c.view}
+        onClick={getInfo}
+        style={{
+          ...tight,
+          ...(facts
+            ? {
+                background: colorOf(theme, 'ink'),
+                borderColor: colorOf(theme, 'ink'),
+                color: colorOf(theme, 'paper'),
+              }
+            : null),
+        }}
+      >
+        Get Info
+      </button>
+    </>
+  );
   const empty = (words: string) => (
     <p
       className="lt-pinpop__empty"
@@ -215,15 +329,45 @@ export function PinPopup({
   if (popup.kind === 'quiz') body = empty('(Chưa có câu hỏi)');
   else if (popup.kind === 'map')
     body = c.view ? (
-      <div className="lt-pinpop__map" data-testid="pin-map" style={{ borderRadius: 18 * s }}>
-        <MapView
-          handle={map}
-          styleUrl={popup.mapUrl}
-          view={c.view}
-          marker={c.marker}
-          country={c.country}
-          markerColor={pinColors(theme).kinds.quiz.bg}
-        />
+      <div className="lt-pinpop__maprow" style={{ gap: 18 * s }}>
+        <div className="lt-pinpop__map" data-testid="pin-map" style={{ borderRadius: 18 * s }}>
+          <MapView
+            handle={map}
+            styleUrl={popup.mapUrl}
+            view={c.view}
+            marker={c.marker}
+            country={shown}
+            markerColor={pinColors(theme).kinds.quiz.bg}
+          />
+          {lost && (
+            <p
+              className="lt-pinpop__lost"
+              role="status"
+              data-testid="pin-map-lost"
+              style={{
+                left: 14 * s,
+                top: 14 * s,
+                padding: `${8 * s}px ${14 * s}px`,
+                borderRadius: 12 * s,
+                background: colorOf(theme, 'card'),
+                fontSize: size('label'),
+              }}
+            >
+              Không tải được đường biên. Kiểm tra mạng.
+            </p>
+          )}
+        </div>
+        {facts && (
+          <CountryPanel
+            theme={theme}
+            code={facts}
+            full={popup.mapFull}
+            label={size('label')}
+            unit={s}
+            zoom={zoom}
+            onClose={() => setFacts(null)}
+          />
+        )}
       </div>
     ) : (
       <div
@@ -336,18 +480,22 @@ export function PinPopup({
           }}
         >
           {!hasMedia && (
-            <div className="lt-pinpop__head" style={headStyle}>
+            <div
+              className={`lt-pinpop__head${popup.kind === 'map' ? ' is-tools' : ''}`}
+              style={headStyle}
+            >
               {heading(popup.kind === 'info' ? title || (empties ? popup.name : '') : head)}
               {listenButton}
+              {countryTools}
               {popup.kind === 'map' && (
                 <>
                   <button
                     type="button"
-                    className="lt-btn"
+                    className="lt-btn lt-pinpop__home"
                     data-testid="pin-map-home"
                     disabled={!c.view}
-                    onClick={() => c.view && map.current?.show(c.view)}
-                    style={{ ...pill, opacity: c.view ? 1 : 0.45 }}
+                    onClick={home}
+                    style={tight}
                   >
                     Khung ban đầu
                   </button>

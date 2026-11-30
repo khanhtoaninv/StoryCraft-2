@@ -2,6 +2,20 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.113: Ảnh tương tác: chọn quốc gia và "Get Info" trong khung Map khi dạy (30/11/2026; người dùng "duyệt bản phác thảo, code đi" sau bản phác một hàng menu)
+Đọc đặc tả: §11.7 "Ảnh: icon Map", "Ảnh: màn sửa"; bản phác `docs/ban-phac/anh-tuong-tac/README.md`.
+
+1. **Một hàng đầu khung Map:** tên icon, ô quốc gia, "Xem", "Get Info", rồi dồn phải "Khung ban đầu", toàn màn hình, ✕.
+2. **"Xem":** đưa bản đồ tới nước đang chọn, tô đậm đường biên. **"Get Info":** như "Xem" và mở khung bên phải bản đồ (tên nước, Diện tích, Dân số, GDP, Đặc điểm nổi bật, nguồn và năm); bấm lại cùng nước hoặc ✕ của khung thì đóng.
+3. **Mặc định ô:** nước đã lưu của icon, chưa có thì Việt Nam. Chọn khi dạy **không lưu**; "Khung ban đầu" về khung nhìn, đường biên, ô chọn đã soạn và đóng khung thông tin.
+4. **Dữ liệu đóng trong app,** chỉ tải khi bấm: số liệu Ngân hàng Thế giới (CC BY 4.0, tải 30/11/2026, người dùng cho tải; `src/core/countryStats.json`, cập nhật bằng `scripts/so-lieu-nuoc.mjs`); đặc điểm nổi bật do Claude soạn cho 238 nước, vùng (`src/core/countryNotes.txt`, mỗi nước một dòng, **chờ người dùng duyệt**).
+
+**Tự quyết:** icon chưa chọn vị trí thì ô và hai nút mờ. Đang mở khung thông tin mà bấm "Xem" nước khác thì khung đổi theo. Chỉ đổi ô chọn thì bản đồ, khung chưa đổi. Số làm tròn (diện tích 4 chữ số, dân số và GDP 3 chữ số), thiếu thì "Chưa có số liệu" (22 nơi không có số nào, ví dụ Đài Loan; vài nơi thiếu một phần). Tên icon dài bị cắt "…"; chữ ngắn như "Map" luôn đủ. A− / A+ đổi cỡ chữ khung thông tin. Esc khi đang ở ô chọn vẫn lùi một tầng; khung thông tin không phải một tầng Esc.
+
+**Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.7 "Ảnh: icon Map" thêm ô quốc gia, "Xem", "Get Info" khi dạy; nới câu "Chỉ để định vị" (nay có thông tin quốc gia); nêu nguồn số liệu.
+
+**Còn lưu ý:** số liệu không tự cập nhật; danh sách xổ ra của ô chọn do hệ điều hành vẽ, cần xem trên màn thật.
+
 ## Đợt 0.12.112: Ảnh tương tác: bỏ hàng chân, ba khung nổi mới, chọn quốc gia trên bản đồ (30/11/2026; người dùng "Duyệt, code cả 5 điểm" sau khi xem bản phác 5 điểm)
 Đọc đặc tả: §11.7 "Ảnh tương tác" (thu phóng và icon, khi dạy, icon Thông tin, Quiz, Map, màn sửa, để sau); bản phác `docs/ban-phac/anh-tuong-tac/README.md`.
 
@@ -52,6 +66,7 @@ Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Q
 - 30/11/2026 `0.12.111` · test mức 2: đơn vị 973/973, máy chủ 195/195, e2e 6/6 (`m12-anh`, `m12-video`, `m12-video-khung`). Không sửa mã.
 - 30/11/2026 `0.12.112` · Ảnh tương tác: bỏ hàng chân, khung nổi mới, chọn quốc gia tô đường biên; build, lint, chụp đối chiếu; chưa chạy test.
 - 30/11/2026 `0.12.112` · test mức 2: đơn vị 976/977 (đỏ: ca đo tốc độ `sync.test.ts` #4, quá giờ hoặc +25,6 % khi chạy cả bộ; chạy riêng đạt 12/12), máy chủ 195/195, e2e 6/6 (`m12-anh`, `m12-video`, `m12-video-khung`). Không sửa mã.
+- 30/11/2026 `0.12.113` · Khung Map khi dạy: chọn quốc gia, "Get Info"; build, lint, chụp đối chiếu; chưa chạy test.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.

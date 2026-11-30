@@ -1,0 +1,281 @@
+# "Đặc điểm nổi bật" của từng nước trong khung Get Info (icon Map).
+# Mỗi nước một dòng: MÃ | Tên (chỉ để dễ tra) | đặc điểm | đặc điểm | đặc điểm
+# Sửa thẳng trong tệp này. Dòng bắt đầu bằng # là ghi chú.
+
+# Việt Nam và Đông Nam Á
+VN | Việt Nam | Đất nước hình chữ S, bờ biển dài hơn 3.000 km | Hai đồng bằng lớn: sông Hồng và sông Cửu Long | Vịnh Hạ Long là di sản thiên nhiên thế giới | Thuộc nhóm xuất khẩu gạo và cà phê hàng đầu thế giới
+LA | Lào | Nước duy nhất ở Đông Nam Á không giáp biển | Sông Mê Công chảy dọc đất nước | Cố đô Luang Prabang nổi tiếng với chùa cổ
+KH | Campuchia | Quần thể đền Angkor Wat | Biển Hồ Tonlé Sap, hồ nước ngọt lớn nhất Đông Nam Á | Thủ đô Phnom Penh nằm bên sông Mê Công
+TH | Thái Lan | Được gọi là "đất nước Chùa Vàng" | Du lịch rất phát triển | Thuộc nhóm xuất khẩu gạo hàng đầu thế giới
+MM | Myanmar (Miến Điện) | Hàng nghìn đền tháp cổ ở Bagan | Sông Irrawaddy chảy dọc đất nước | Chùa vàng Shwedagon ở Yangon
+MY | Malaysia | Lãnh thổ gồm bán đảo Mã Lai và một phần đảo Borneo | Tháp đôi Petronas ở Kuala Lumpur | Xuất khẩu nhiều dầu cọ và linh kiện điện tử
+SG | Singapore | Quốc đảo, đồng thời là một thành phố | Một trong những cảng biển nhộn nhịp nhất thế giới | Trung tâm tài chính lớn của châu Á
+ID | Indonesia | Quốc gia quần đảo lớn nhất thế giới, hơn 17.000 đảo | Đông dân nhất Đông Nam Á | Có nhiều núi lửa đang hoạt động
+PH | Philippines | Quần đảo hơn 7.000 đảo | Ruộng bậc thang cổ ở Banaue | Hằng năm đón nhiều cơn bão
+BN | Brunei | Nước nhỏ nằm trên đảo Borneo | Giàu dầu mỏ và khí đốt | Rừng nhiệt đới còn được giữ khá nguyên vẹn
+TL | Timor-Leste | Nằm ở phía đông đảo Timor | Giành lại độc lập năm 2002 | Địa hình nhiều đồi núi, trồng nhiều cà phê
+
+# Đông Á
+CN | Trung Quốc | Một trong hai nước đông dân nhất thế giới | Vạn Lý Trường Thành | Sông Trường Giang dài nhất châu Á | Nền sản xuất công nghiệp lớn nhất thế giới
+JP | Nhật Bản | Quốc đảo có núi Phú Sĩ cao nhất nước | Thường có động đất và núi lửa | Mạnh về ô tô, điện tử và rô-bốt
+KR | Hàn Quốc | Mạnh về điện tử, ô tô và đóng tàu | Âm nhạc K-pop và phim truyền hình được yêu thích | Thủ đô Seoul nằm bên sông Hán
+KP | Triều Tiên | Chiếm nửa phía bắc bán đảo Triều Tiên | Phần lớn lãnh thổ là đồi núi | Núi Paektu cao nhất bán đảo
+MN | Mông Cổ | Thảo nguyên rộng lớn và sa mạc Gobi | Mật độ dân số rất thưa | Truyền thống du mục, cưỡi ngựa
+TW | Đài Loan | Hòn đảo nhiều núi cao ở Đông Á | Sản xuất chip bán dẫn hàng đầu thế giới | Tòa tháp Taipei 101
+HK | Hồng Kông | Đặc khu hành chính của Trung Quốc | Trung tâm tài chính lớn của châu Á | Cảng Victoria với nhiều nhà chọc trời
+MO | Ma Cao | Đặc khu hành chính của Trung Quốc | Kiến trúc pha trộn Trung Hoa và Bồ Đào Nha | Kinh tế dựa nhiều vào du lịch và giải trí
+
+# Nam Á
+IN | Ấn Độ | Một trong hai nước đông dân nhất thế giới | Đền Taj Mahal | Sông Hằng và dãy Himalaya | Mạnh về công nghệ thông tin
+PK | Pakistan | Sông Ấn chảy dọc đất nước | Đỉnh K2 cao thứ hai thế giới nằm ở biên giới phía bắc | Di tích nền văn minh sông Ấn cổ đại
+BD | Bangladesh | Đồng bằng sông Hằng và sông Brahmaputra, đất thấp | Mật độ dân số rất cao | Ngành may mặc xuất khẩu lớn
+NP | Nepal | Đỉnh Everest cao nhất thế giới ở biên giới Nepal và Trung Quốc | Nơi sinh của Đức Phật tại Lumbini | Quốc kỳ không có dạng hình chữ nhật
+BT | Bhutan | Vương quốc nhỏ trên dãy Himalaya | Coi trọng chỉ số "Tổng hạnh phúc quốc gia" | Rừng che phủ phần lớn lãnh thổ
+LK | Sri Lanka | Đảo quốc ở Ấn Độ Dương | Nổi tiếng với trà Ceylon | Pháo đài đá cổ Sigiriya
+MV | Maldives | Hàng nghìn đảo san hô nhỏ | Quốc gia có địa hình thấp nhất thế giới | Du lịch biển phát triển
+AF | Afghanistan | Nước không giáp biển, nhiều núi | Dãy Hindu Kush | Từng nằm trên Con đường Tơ lụa
+
+# Trung Á
+KZ | Kazakhstan | Nước không giáp biển lớn nhất thế giới | Sân bay vũ trụ Baikonur | Giàu dầu mỏ và khoáng sản
+UZ | Uzbekistan | Các thành cổ Samarkand và Bukhara trên Con đường Tơ lụa | Trồng nhiều bông | Không giáp biển
+TM | Turkmenistan | Phần lớn là sa mạc Karakum | Trữ lượng khí đốt rất lớn | Giáp biển Caspi
+KG | Kyrgyzstan | Đất nước núi non, dãy Thiên Sơn | Hồ Issyk-Kul rộng lớn | Truyền thống chăn nuôi du mục
+TJ | Tajikistan | Hơn 90 % lãnh thổ là núi | Cao nguyên Pamir | Nhiều sông băng và thủy điện
+
+# Tây Á
+TR | Thổ Nhĩ Kỳ | Nằm trên cả châu Á và châu Âu | Thành phố Istanbul bên eo biển Bosphorus | Thung lũng đá Cappadocia
+IR | Iran | Đất nước của nền văn minh Ba Tư cổ | Nhiều cao nguyên và sa mạc | Trữ lượng dầu mỏ, khí đốt lớn
+IQ | Iraq | Vùng Lưỡng Hà giữa sông Tigris và Euphrates | Cái nôi của nhiều nền văn minh cổ | Xuất khẩu nhiều dầu mỏ
+SY | Syria | Thủ đô Damascus là một trong những thành phố cổ nhất thế giới | Di tích thành cổ Palmyra | Sông Euphrates chảy qua
+LB | Li-băng | Nước nhỏ ven Địa Trung Hải | Cây tuyết tùng in trên quốc kỳ | Di tích La Mã ở Baalbek
+IL | Israel | Giáp Địa Trung Hải và Biển Chết | Thành phố cổ Jerusalem linh thiêng với ba tôn giáo | Công nghệ cao và tưới tiết kiệm nước phát triển
+PS | Lãnh thổ Palestine | Gồm Bờ Tây và Dải Gaza | Thành phố Bethlehem lịch sử | Trồng nhiều ô liu
+JO | Jordan | Thành cổ Petra tạc trong đá | Giáp Biển Chết | Sa mạc Wadi Rum
+SA | Ả Rập Xê-út | Chiếm phần lớn bán đảo Ả Rập, nhiều sa mạc | Thánh địa Mecca của đạo Hồi | Xuất khẩu dầu mỏ hàng đầu thế giới
+YE | Yemen | Nằm ở phía nam bán đảo Ả Rập | Thành cổ Sana'a với nhà tháp nhiều tầng | Đảo Socotra có nhiều loài cây độc đáo
+OM | Oman | Bờ biển dài bên Ấn Độ Dương | Nhiều pháo đài cổ | Kinh tế dựa nhiều vào dầu khí
+AE | Các Tiểu Vương quốc Ả Rập Thống nhất | Liên bang gồm bảy tiểu vương quốc | Tháp Burj Khalifa ở Dubai cao nhất thế giới | Giàu dầu mỏ, du lịch phát triển
+QA | Qatar | Bán đảo nhỏ vươn ra vịnh Ba Tư | Xuất khẩu khí đốt hóa lỏng hàng đầu | Đăng cai World Cup 2022
+BH | Bahrain | Quốc đảo trong vịnh Ba Tư | Nối với Ả Rập Xê-út bằng cầu đường dài | Trung tâm ngân hàng của khu vực
+KW | Kuwait | Nước nhỏ ở đầu vịnh Ba Tư | Trữ lượng dầu mỏ lớn | Khí hậu sa mạc rất nóng
+CY | Síp | Đảo lớn ở phía đông Địa Trung Hải | Gắn với truyền thuyết nữ thần Aphrodite | Du lịch biển phát triển
+GE | Georgia | Nằm giữa Biển Đen và dãy Kavkaz | Nghề làm vang lâu đời | Có chữ viết riêng
+AM | Armenia | Nước nhiều núi, không giáp biển | Một trong những nước đầu tiên theo Kitô giáo | Hồ Sevan trên núi cao
+AZ | Azerbaijan | Giáp biển Caspi | Giàu dầu mỏ và khí đốt | Được gọi là "xứ sở của lửa"
+
+# Bắc Âu
+IS | Iceland | Đảo quốc có nhiều núi lửa và sông băng | Dùng địa nhiệt để sưởi ấm | Ngắm được cực quang
+NO | Na Uy | Nổi tiếng với các vịnh hẹp (fjord) | Giàu dầu khí | Mùa hè phía bắc có mặt trời lúc nửa đêm
+SE | Thụy Điển | Nhiều rừng và hồ | Nơi trao phần lớn giải Nobel | Quê hương của IKEA
+FI | Phần Lan | Được gọi là "đất nước nghìn hồ" | Nổi tiếng với phòng tắm hơi sauna | Nền giáo dục được đánh giá cao
+DK | Đan Mạch | Quê hương nhà văn Andersen | Đồ chơi Lego ra đời tại đây | Mạnh về điện gió
+EE | Estonia | Nước ven biển Baltic | Phố cổ Tallinn thời Trung cổ | Chính phủ điện tử phát triển
+LV | Latvia | Nằm giữa ba nước vùng Baltic | Thủ đô Riga nhiều kiến trúc đẹp | Rừng che phủ khoảng một nửa lãnh thổ
+LT | Litva | Nước lớn nhất vùng Baltic | Phố cổ Vilnius | Môn bóng rổ rất được yêu thích
+FO | Quần đảo Faroe | Quần đảo ở Bắc Đại Tây Dương, tự trị thuộc Đan Mạch | Vách đá dựng đứng ven biển | Nghề cá là chính
+AX | Quần đảo Åland | Vùng tự trị của Phần Lan | Hàng nghìn đảo nhỏ trên biển Baltic | Người dân chủ yếu nói tiếng Thụy Điển
+
+# Tây Âu
+GB | Vương quốc Anh | Gồm Anh, Scotland, Wales và Bắc Ireland | Tháp đồng hồ Big Ben ở London | Quê hương của tiếng Anh và bóng đá hiện đại
+IE | Ireland | Được gọi là "đảo ngọc lục bảo" vì đồng cỏ xanh | Lễ hội Thánh Patrick | Nhiều công ty công nghệ đặt trụ sở
+FR | Pháp | Tháp Eiffel ở Paris | Một trong những nước đón nhiều khách du lịch nhất | Nổi tiếng về ẩm thực, rượu vang, thời trang
+BE | Bỉ | Thủ đô Brussels có nhiều cơ quan Liên minh châu Âu | Nổi tiếng với sô-cô-la và bánh quế | Dùng ba ngôn ngữ chính thức
+NL | Hà Lan | Nhiều vùng đất thấp hơn mực nước biển | Cối xay gió và hoa tulip | Người dân đi xe đạp rất nhiều
+LU | Luxembourg | Đại công quốc nhỏ | Trung tâm tài chính của châu Âu | Thu nhập bình quân rất cao
+DE | Đức | Nền kinh tế lớn nhất Liên minh châu Âu | Mạnh về ô tô và máy móc | Sông Rhine và nhiều lâu đài cổ
+CH | Thụy Sĩ | Dãy Alps chiếm phần lớn lãnh thổ | Nổi tiếng với đồng hồ, sô-cô-la, ngân hàng | Giữ chính sách trung lập
+AT | Áo | Đất nước núi non trên dãy Alps | Quê hương nhạc sĩ Mozart | Thủ đô Vienna bên sông Danube
+LI | Liechtenstein | Công quốc nhỏ giữa Thụy Sĩ và Áo | Nằm trên dãy Alps | Công nghiệp chính xác phát triển
+MC | Monaco | Một trong những nước nhỏ nhất thế giới | Mật độ dân số cao nhất thế giới | Đường đua Công thức 1 trong thành phố
+GG | Guernsey | Đảo thuộc Hoàng gia Anh trên eo biển Manche | Có chính quyền và luật riêng | Dịch vụ tài chính là chính
+JE | Jersey | Đảo lớn nhất ở quần đảo Eo Biển | Thuộc Hoàng gia Anh, tự quản | Giống bò sữa Jersey nổi tiếng
+IM | Đảo Man | Đảo nằm giữa Anh và Ireland | Giải đua mô tô TT lâu đời | Giống mèo Manx không đuôi
+
+# Nam Âu
+ES | Tây Ban Nha | Chiếm phần lớn bán đảo Iberia | Điệu múa Flamenco | Nhà thờ Sagrada Família ở Barcelona
+PT | Bồ Đào Nha | Nằm ở rìa tây nam châu Âu | Quê hương nhiều nhà hàng hải lớn | Sản xuất nhiều gỗ bần
+IT | Italy | Lãnh thổ hình chiếc ủng | Đấu trường La Mã Colosseum | Nổi tiếng với pizza, mì Ý và nghệ thuật Phục hưng
+VA | Thành Vatican | Nước nhỏ nhất thế giới, nằm trong thành Rome | Nơi ở của Giáo hoàng | Vương cung thánh đường Thánh Phêrô
+SM | San Marino | Nước nhỏ nằm trong lòng Italy | Một trong những nước cộng hòa lâu đời nhất | Lâu đài trên núi Titano
+MT | Malta | Quần đảo nhỏ giữa Địa Trung Hải | Đền đá cổ hàng nghìn năm | Thủ đô Valletta là di sản thế giới
+AD | Andorra | Nước nhỏ trên dãy Pyrénées | Nằm giữa Pháp và Tây Ban Nha | Trượt tuyết và mua sắm thu hút du khách
+GI | Gibraltar | Lãnh thổ của Anh ở mũi nam bán đảo Iberia | Khối đá Gibraltar cao lớn | Canh giữ cửa vào Địa Trung Hải
+GR | Hy Lạp | Cái nôi của nền văn minh phương Tây | Đền Parthenon ở Athens | Hàng nghìn đảo đẹp | Nơi khai sinh Thế vận hội
+SI | Slovenia | Nước nhỏ nhiều rừng | Hồ Bled thơ mộng | Hang động đá vôi Postojna
+HR | Croatia | Bờ biển Adriatic với nhiều đảo | Thành cổ Dubrovnik | Hồ và thác nước Plitvice
+BA | Bosnia và Herzegovina | Cây cầu cổ ở Mostar | Địa hình nhiều núi | Văn hóa pha trộn Đông và Tây
+RS | Serbia | Nằm giữa bán đảo Balkan | Thủ đô Belgrade nơi sông Sava gặp sông Danube | Trồng nhiều quả mâm xôi
+ME | Montenegro | Tên nước nghĩa là "Núi Đen" | Vịnh Kotor | Hẻm núi sông Tara rất sâu
+MK | Bắc Macedonia | Nước không giáp biển ở Balkan | Hồ Ohrid cổ và sâu | Nhiều tu viện lâu đời
+AL | Albania | Bờ biển trên Adriatic và Ionian | Nhiều núi | Thành cổ Berat, Gjirokastër
+XK | Kosovo | Vùng đất không giáp biển ở Balkan | Dân số trẻ | Nhiều tu viện thời Trung cổ
+
+# Trung và Đông Âu
+PL | Ba Lan | Quê hương nhạc sĩ Chopin và nhà khoa học Marie Curie | Mỏ muối cổ Wieliczka | Thủ đô Warsaw bên sông Vistula
+CZ | Séc | Thủ đô Praha với cầu Charles cổ kính | Nhiều lâu đài | Công nghiệp ô tô phát triển
+SK | Slovakia | Dãy núi Tatra | Nhiều lâu đài và hang động | Sản xuất nhiều ô tô tính theo đầu người
+HU | Hungary | Sông Danube chia đôi thủ đô Budapest | Nhiều suối nước nóng | Khối Rubik do người Hungary phát minh
+RO | Romania | Dãy núi Carpathia | Lâu đài Bran gắn với truyện Dracula | Đồng bằng cửa sông Danube
+BG | Bulgaria | Giáp Biển Đen | Nổi tiếng với hoa hồng làm tinh dầu | Dùng chữ Kirin
+MD | Moldova | Nước nhỏ không giáp biển | Nông nghiệp và vườn nho | Hầm rượu rất dài
+UA | Ukraina | Đồng bằng đất đen màu mỡ | Xuất khẩu nhiều lúa mì, dầu hướng dương | Sông Dnipro chảy qua
+BY | Belarus | Nước bằng phẳng, nhiều rừng và đầm lầy | Rừng cổ Belovezh | Không giáp biển
+RU | Nga | Nước rộng nhất thế giới, trải trên châu Âu và châu Á | Hồ Baikal sâu nhất thế giới | Đường sắt xuyên Siberia | Giàu dầu mỏ, khí đốt
+
+# Bắc Phi
+EG | Ai Cập | Sông Nin, nơi phần lớn dân cư sinh sống | Kim tự tháp Giza và tượng Nhân sư | Kênh đào Suez nối Địa Trung Hải với Biển Đỏ | Phần lớn lãnh thổ là sa mạc
+LY | Libya | Phần lớn là sa mạc Sahara | Giàu dầu mỏ | Di tích La Mã ở Leptis Magna
+TN | Tunisia | Di tích thành cổ Carthage | Trồng nhiều ô liu | Cực bắc của châu Phi nằm tại đây
+DZ | Algeria | Nước rộng nhất châu Phi | Phần lớn là sa mạc Sahara | Xuất khẩu dầu khí
+MA | Ma-rốc | Dãy núi Atlas | Khu phố cổ Fez và Marrakech | Cách Tây Ban Nha qua eo biển Gibraltar
+EH | Tây Sahara | Vùng sa mạc ven Đại Tây Dương | Quy chế lãnh thổ còn tranh chấp | Có mỏ phốt phát
+SD | Sudan | Sông Nin Xanh và Nin Trắng gặp nhau ở Khartoum | Nhiều kim tự tháp cổ | Giáp Biển Đỏ
+SS | Nam Sudan | Độc lập năm 2011 | Vùng đầm lầy Sudd rộng lớn | Giàu dầu mỏ
+
+# Tây Phi
+MR | Mauritania | Phần lớn là sa mạc | Cấu trúc đá tròn Richat nhìn rõ từ vũ trụ | Ngư trường giàu cá
+ML | Mali | Thành cổ Timbuktu | Sông Niger | Khai thác vàng
+NE | Niger | Phần lớn là sa mạc Sahara | Sông Niger chảy ở phía tây nam | Khai thác urani
+TD | Chad | Hồ Chad | Nước không giáp biển | Cao nguyên đá Ennedi
+SN | Senegal | Mũi cực tây của lục địa Phi | Thủ đô Dakar ven biển | Đảo lịch sử Gorée
+GM | Gambia | Nước nhỏ nhất trên lục địa Phi | Chạy dọc sông Gambia | Trồng nhiều lạc
+GW | Guinea-Bissau | Quần đảo Bijagós | Xuất khẩu hạt điều | Nhiều rừng ngập mặn
+GN | Guinea | Đầu nguồn sông Niger | Trữ lượng bauxite rất lớn | Giáp Đại Tây Dương
+SL | Sierra Leone | Bãi biển đẹp ven Đại Tây Dương | Khai thác kim cương | Thủ đô Freetown
+LR | Liberia | Do người Mỹ gốc Phi hồi hương lập nên | Nước cộng hòa lâu đời nhất châu Phi | Trồng cao su
+CI | Côte d’Ivoire | Sản xuất ca cao nhiều nhất thế giới | Tên nước nghĩa là "Bờ Biển Ngà" | Nhà thờ lớn ở Yamoussoukro
+GH | Ghana | Xuất khẩu vàng và ca cao | Hồ nhân tạo Volta rất rộng | Pháo đài ven biển lịch sử
+BF | Burkina Faso | Nước không giáp biển | Trồng bông | Liên hoan phim châu Phi FESPACO
+TG | Togo | Dải đất hẹp và dài | Khai thác phốt phát | Giáp vịnh Guinea
+BJ | Benin | Cung điện cổ ở Abomey | Làng nổi Ganvié | Giáp vịnh Guinea
+NG | Nigeria | Đông dân nhất châu Phi | Xuất khẩu dầu mỏ | Điện ảnh Nollywood sôi động
+CV | Cape Verde | Quần đảo núi lửa ở Đại Tây Dương | Dòng nhạc morna | Du lịch biển
+
+# Trung Phi
+CM | Cameroon | Núi lửa Cameroon cao nhất Tây Phi | Cảnh quan đa dạng từ rừng đến thảo nguyên | Bóng đá rất được yêu thích
+CF | Cộng hòa Trung Phi | Nằm giữa lục địa Phi | Nhiều rừng và thảo nguyên | Có kim cương
+GQ | Guinea Xích Đạo | Gồm phần đất liền và các đảo | Giàu dầu mỏ | Nói tiếng Tây Ban Nha
+GA | Gabon | Rừng mưa che phủ phần lớn lãnh thổ | Nhiều vườn quốc gia | Khai thác dầu mỏ và mangan
+CG | Congo - Brazzaville | Giáp sông Congo | Rừng mưa nhiệt đới rộng | Xuất khẩu dầu mỏ
+CD | Congo - Kinshasa | Sông Congo sâu nhất thế giới | Rừng mưa lớn thứ hai thế giới | Giàu coban và đồng
+ST | São Tomé và Príncipe | Đảo quốc nhỏ trên vịnh Guinea | Nằm sát Xích đạo | Trồng ca cao
+AO | Angola | Giàu dầu mỏ và kim cương | Thác Kalandula | Nói tiếng Bồ Đào Nha
+
+# Đông Phi
+ET | Ethiopia | Quê hương của cà phê | Nhà thờ tạc trong đá ở Lalibela | Có lịch riêng
+ER | Eritrea | Bờ biển dài trên Biển Đỏ | Thủ đô Asmara nhiều kiến trúc đầu thế kỷ 20 | Địa hình cao nguyên
+DJ | Djibouti | Nước nhỏ ở cửa vào Biển Đỏ | Cảng biển quan trọng | Hồ muối Assal rất thấp
+SO | Somalia | Nằm ở Sừng châu Phi | Bờ biển rất dài | Chăn nuôi lạc đà
+KE | Kenya | Cuộc di cư của động vật hoang dã ở Maasai Mara | Xích đạo đi qua | Nhiều vận động viên chạy đường dài giỏi
+UG | Uganda | Hồ Victoria, đầu nguồn sông Nin Trắng | Khỉ đột núi | Xích đạo đi qua
+RW | Rwanda | "Đất nước nghìn ngọn đồi" | Bảo tồn khỉ đột núi | Mật độ dân số cao
+BI | Burundi | Nước nhỏ không giáp biển | Giáp hồ Tanganyika | Trồng cà phê và trà
+TZ | Tanzania | Núi Kilimanjaro cao nhất châu Phi | Vườn quốc gia Serengeti | Đảo gia vị Zanzibar
+MW | Malawi | Hồ Malawi nhiều loài cá | Nước không giáp biển | Trồng thuốc lá và trà
+ZM | Zambia | Thác Victoria ở biên giới | Khai thác đồng | Sông Zambezi
+ZW | Zimbabwe | Thác Victoria | Di tích thành đá Đại Zimbabwe | Khai thác khoáng sản
+MZ | Mozambique | Bờ biển dài trên Ấn Độ Dương | Sông Zambezi đổ ra biển | Nói tiếng Bồ Đào Nha
+MG | Madagascar | Đảo lớn thứ tư thế giới | Vượn cáo chỉ sống tự nhiên ở đây | Xuất khẩu vani
+KM | Comoros | Quần đảo núi lửa ở Ấn Độ Dương | Trồng cây hương liệu ylang-ylang | Núi lửa Karthala
+SC | Seychelles | Hơn 100 đảo ở Ấn Độ Dương | Bãi biển và đá granit đẹp | Rùa khổng lồ
+MU | Mauritius | Đảo quốc có rạn san hô bao quanh | Quê hương loài chim dodo đã tuyệt chủng | Du lịch và mía đường
+IO | Lãnh thổ Ấn Độ Dương thuộc Anh | Gồm quần đảo Chagos | Nhiều rạn san hô | Đảo Diego Garcia có căn cứ quân sự
+
+# Nam Phi
+ZA | Nam Phi | Có ba thủ đô | Mũi Hảo Vọng | Giàu vàng, kim cương, bạch kim
+NA | Namibia | Sa mạc Namib với cồn cát đỏ | Mật độ dân số rất thưa | Giáp Đại Tây Dương
+BW | Botswana | Đồng bằng ngập nước Okavango | Sa mạc Kalahari | Khai thác kim cương
+LS | Lesotho | Nước nằm trọn trong lòng Nam Phi | Toàn bộ lãnh thổ cao trên 1.000 m | Được gọi là "vương quốc trên trời"
+SZ | Eswatini | Vương quốc nhỏ ở miền nam châu Phi | Lễ hội múa lau truyền thống | Không giáp biển
+SH | St. Helena | Đảo xa xôi ở Nam Đại Tây Dương | Nơi Napoléon bị đày | Lãnh thổ hải ngoại của Anh
+
+# Bắc Mỹ
+US | Hoa Kỳ | Nền kinh tế lớn nhất thế giới | Tượng Nữ thần Tự do | Hẻm núi Grand Canyon | Dẫn đầu về khoa học, công nghệ
+CA | Canada | Nước rộng thứ hai thế giới | Lá phong trên quốc kỳ | Rất nhiều hồ | Dùng tiếng Anh và tiếng Pháp
+MX | Mexico | Kim tự tháp của người Maya và Aztec | Quê hương của ngô và sô-cô-la | Lễ hội Ngày của người chết
+GL | Greenland | Đảo lớn nhất thế giới | Băng phủ phần lớn diện tích | Tự trị thuộc Vương quốc Đan Mạch
+BM | Bermuda | Quần đảo ở Bắc Đại Tây Dương | Bãi cát hồng | Trung tâm bảo hiểm quốc tế
+PM | Saint Pierre và Miquelon | Quần đảo nhỏ của Pháp gần Canada | Truyền thống đánh cá | Dùng đồng euro
+
+# Trung Mỹ
+GT | Guatemala | Thành cổ Maya Tikal | Nhiều núi lửa | Trồng cà phê
+BZ | Belize | Rạn san hô lớn ven biển | Hố xanh Great Blue Hole | Nói tiếng Anh
+HN | Honduras | Di tích Maya ở Copán | Xuất khẩu cà phê và chuối | Giáp cả biển Caribe và Thái Bình Dương
+SV | El Salvador | Nước nhỏ nhất Trung Mỹ trên đất liền | Nhiều núi lửa | Bờ biển Thái Bình Dương hợp lướt sóng
+NI | Nicaragua | Đất nước của hồ và núi lửa | Hồ Nicaragua rộng lớn | Trồng cà phê
+CR | Costa Rica | Đa dạng sinh học phong phú | Không duy trì quân đội | Dùng nhiều điện từ nguồn tái tạo
+PA | Panama | Kênh đào Panama nối hai đại dương | Cầu nối giữa Bắc Mỹ và Nam Mỹ | Trung tâm vận tải biển
+
+# Caribe
+CU | Cuba | Đảo lớn nhất vùng Caribe | Phố cổ La Habana | Nổi tiếng với mía đường và xì gà
+JM | Jamaica | Quê hương nhạc reggae | Nhiều vận động viên chạy nước rút giỏi | Cà phê Blue Mountain
+HT | Haiti | Chung đảo Hispaniola với Cộng hòa Dominica | Pháo đài Citadelle trên núi | Giành độc lập năm 1804
+DO | Cộng hòa Dominica | Điệu nhảy merengue | Thành phố cổ Santo Domingo | Du lịch biển phát triển
+PR | Puerto Rico | Lãnh thổ thuộc Hoa Kỳ | Rừng mưa El Yunque | Nói chủ yếu tiếng Tây Ban Nha
+BS | Bahamas | Hàng trăm đảo san hô | Nước biển trong xanh | Du lịch là ngành chính
+BB | Barbados | Đảo cực đông vùng Caribe | Nổi tiếng với rượu rum | Món cá chuồn truyền thống
+TT | Trinidad và Tobago | Lễ hội hóa trang lớn | Trống thép steelpan ra đời tại đây | Giàu dầu khí
+DM | Dominica | Được gọi là "đảo thiên nhiên" | Nhiều thác và suối nước nóng | Địa hình núi lửa
+GD | Grenada | Được gọi là "đảo gia vị" | Trồng nhục đậu khấu | Bãi biển đẹp
+LC | St. Lucia | Hai ngọn núi nhọn Pitons | Đảo núi lửa | Du lịch phát triển
+VC | St. Vincent và Grenadines | Chuỗi đảo ở Caribe | Núi lửa La Soufrière | Trồng chuối
+KN | St. Kitts và Nevis | Nước nhỏ nhất châu Mỹ | Gồm hai đảo | Pháo đài Brimstone Hill
+AG | Antigua và Barbuda | Nhiều bãi biển cát trắng | Bến cảng lịch sử English Harbour | Du lịch là ngành chính
+AI | Anguilla | Đảo san hô thấp | Bãi biển nổi tiếng | Lãnh thổ hải ngoại của Anh
+AW | Aruba | Đảo tự trị thuộc Vương quốc Hà Lan | Nằm gần Venezuela | Khí hậu khô, nắng quanh năm
+CW | Curaçao | Đảo tự trị thuộc Vương quốc Hà Lan | Phố nhiều màu ở Willemstad | Lặn ngắm san hô
+SX | Sint Maarten | Nửa phía nam đảo Saint Martin | Thuộc Vương quốc Hà Lan | Sân bay sát bãi biển
+MF | St. Martin | Nửa phía bắc đảo Saint Martin | Thuộc Pháp | Du lịch biển
+BL | St. Barthélemy | Đảo nhỏ thuộc Pháp | Du lịch cao cấp | Bến cảng Gustavia
+KY | Quần đảo Cayman | Lãnh thổ hải ngoại của Anh | Trung tâm tài chính quốc tế | Lặn biển nổi tiếng
+TC | Quần đảo Turks và Caicos | Lãnh thổ hải ngoại của Anh | Rạn san hô và bãi cát trắng | Du lịch là ngành chính
+VG | Quần đảo Virgin thuộc Anh | Nhiều đảo nhỏ | Điểm đến của thuyền buồm | Trung tâm dịch vụ tài chính
+VI | Quần đảo Virgin thuộc Hoa Kỳ | Lãnh thổ thuộc Hoa Kỳ | Ba đảo chính | Du lịch tàu biển
+MS | Montserrat | Đảo núi lửa nhỏ | Núi lửa Soufrière Hills hoạt động từ 1995 | Lãnh thổ hải ngoại của Anh
+
+# Nam Mỹ
+BR | Brazil | Nước rộng nhất Nam Mỹ | Rừng và sông Amazon | Lễ hội Carnival và bóng đá | Xuất khẩu cà phê hàng đầu
+AR | Argentina | Điệu nhảy tango | Thảo nguyên Pampas chăn nuôi bò | Đỉnh Aconcagua cao nhất châu Mỹ
+CL | Chile | Đất nước dài và hẹp ven Thái Bình Dương | Sa mạc Atacama rất khô | Xuất khẩu đồng hàng đầu
+PE | Peru | Thành cổ Machu Picchu của người Inca | Dãy Andes | Quê hương khoai tây
+BO | Bolivia | Cánh đồng muối Uyuni lớn nhất thế giới | Hồ Titicaca | Không giáp biển
+EC | Ecuador | Xích đạo đi qua | Quần đảo Galápagos | Xuất khẩu chuối hàng đầu
+CO | Colombia | Giáp cả Thái Bình Dương và biển Caribe | Nổi tiếng với cà phê | Xuất khẩu nhiều hoa tươi
+VE | Venezuela | Thác Angel cao nhất thế giới | Trữ lượng dầu mỏ rất lớn | Sông Orinoco
+GY | Guyana | Nước Nam Mỹ nói tiếng Anh | Thác Kaieteur | Rừng che phủ phần lớn lãnh thổ
+SR | Suriname | Nước nhỏ nhất Nam Mỹ | Nói tiếng Hà Lan | Rừng nhiệt đới rộng
+PY | Paraguay | Không giáp biển | Đập thủy điện Itaipu | Tiếng Guaraní được dùng rộng rãi
+UY | Uruguay | Đồng cỏ chăn nuôi | Đăng cai World Cup đầu tiên năm 1930 | Thủ đô Montevideo ven sông La Plata
+FK | Quần đảo Falkland | Quần đảo ở Nam Đại Tây Dương | Nhiều chim cánh cụt | Anh quản lý, Argentina cũng đòi chủ quyền
+GS | Nam Georgia & Quần đảo Nam Sandwich | Đảo lạnh giá gần châu Nam Cực | Nhiều chim cánh cụt và hải cẩu | Không có dân cư thường trú
+
+# Châu Đại Dương
+AU | Úc | Vừa là một nước vừa chiếm cả lục địa | Rạn san hô Great Barrier | Chuột túi và gấu túi | Nhà hát Opera Sydney
+NZ | New Zealand | Hai đảo chính | Văn hóa người Maori | Chim kiwi | Cảnh núi, vịnh hẹp tuyệt đẹp
+PG | Papua New Guinea | Chiếm nửa đông đảo New Guinea | Hàng trăm ngôn ngữ | Chim thiên đường
+FJ | Fiji | Hơn 300 đảo | Rạn san hô đẹp | Du lịch và mía đường
+SB | Quần đảo Solomon | Hàng trăm đảo ở Nam Thái Bình Dương | Nhiều di tích Thế chiến thứ hai | Rừng và biển phong phú
+VU | Vanuatu | Quần đảo núi lửa | Tục nhảy từ tháp gỗ trên đảo Pentecost | Rất nhiều ngôn ngữ
+NC | New Caledonia | Lãnh thổ thuộc Pháp | Đầm phá san hô rộng | Giàu niken
+WS | Samoa | Đảo núi lửa ở Nam Thái Bình Dương | Văn hóa Polynesia | Hố bơi tự nhiên To Sua
+AS | Samoa thuộc Mỹ | Lãnh thổ thuộc Hoa Kỳ | Cảng sâu Pago Pago | Nghề cá ngừ
+TO | Tonga | Vương quốc quần đảo | Nơi ngắm cá voi lưng gù | Văn hóa Polynesia
+KI | Kiribati | Đảo san hô trải rộng trên Thái Bình Dương | Nằm ở cả bốn bán cầu | Bị đe dọa bởi nước biển dâng
+TV | Tuvalu | Một trong những nước ít dân nhất | Đảo san hô rất thấp | Bị đe dọa bởi nước biển dâng
+NR | Nauru | Đảo quốc rất nhỏ | Từng khai thác nhiều phốt phát | Dân số ít
+FM | Micronesia | Liên bang gồm hàng trăm đảo | Di tích thành đá Nan Madol | Điểm lặn xác tàu ở Chuuk
+MH | Quần đảo Marshall | Đảo san hô vòng | Từng là nơi thử hạt nhân | Nghề cá
+PW | Palau | Đảo đá xanh trên biển | Hồ sứa nổi tiếng | Bảo vệ vùng biển rộng
+MP | Quần đảo Bắc Mariana | Lãnh thổ thuộc Hoa Kỳ | Gần rãnh Mariana sâu nhất đại dương | Du lịch biển
+GU | Guam | Đảo thuộc Hoa Kỳ ở Thái Bình Dương | Văn hóa người Chamorro | Có căn cứ quân sự lớn
+PF | Polynesia thuộc Pháp | Đảo Tahiti và Bora Bora | Nuôi ngọc trai đen | Đầm phá xanh biếc
+WF | Wallis và Futuna | Lãnh thổ thuộc Pháp | Đảo nhỏ ở Nam Thái Bình Dương | Giữ nhiều tập tục truyền thống
+CK | Quần đảo Cook | Tự quản, liên kết với New Zealand | Đầm phá đảo Aitutaki | Du lịch biển
+NU | Niue | Đảo san hô nâng cao | Tự quản, liên kết với New Zealand | Rất ít dân
+NF | Đảo Norfolk | Lãnh thổ thuộc Úc | Cây thông Norfolk đặc trưng | Từng là nơi đày tù nhân
+PN | Quần đảo Pitcairn | Lãnh thổ hải ngoại của Anh | Con cháu thủy thủ tàu Bounty sinh sống | Dân cư chỉ vài chục người
+
+# Vùng xa, không có dân thường trú
+TF | Lãnh thổ phía Nam Thuộc Pháp | Các đảo xa ở nam Ấn Độ Dương | Chỉ có nhà khoa học làm việc | Nhiều chim biển và hải cẩu
+HM | Quần đảo Heard và McDonald | Lãnh thổ thuộc Úc gần châu Nam Cực | Núi lửa và sông băng | Không có dân cư
+UM | Các tiểu đảo xa của Hoa Kỳ | Các đảo nhỏ rải rác ở Thái Bình Dương và Caribe | Nhiều nơi là khu bảo tồn | Không có dân thường trú
