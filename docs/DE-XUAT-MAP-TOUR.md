@@ -1,6 +1,6 @@
 # Đề xuất: Map tour
 
-Thảo luận 29–30/11/2026. **Đã chốt tách thành loại tài nguyên riêng; chi tiết còn thảo luận. Chưa code, chưa đưa vào `SPEC.md`.**
+Thảo luận 29–30/11/2026. **Đã chốt tách thành loại tài nguyên riêng; 7 điểm và bản phác đã duyệt 30/11/2026. Chưa code, chưa đưa vào `SPEC.md`.**
 Bản phác (cần mạng): [ban-phac/map-tour/](ban-phac/map-tour/README.md); chạy `ban-phac/mo-tuong-tac.cmd` rồi bấm "Thử bản đồ 3D" (`http://localhost:8899/map-tour/ban-do-3d.html`).
 
 ## 1. Ý tưởng
@@ -21,7 +21,7 @@ Tham quan một địa điểm trên **bản đồ 3D, tái hiện không gian**
 6. **Đợt đầu:** tự tham quan, quiz, ảnh / video thật; để sau ảnh 360°, mô hình 3D, địa hình nổi.
 7. **AI gợi ý câu hỏi** từ chữ của các điểm; câu gợi ý lưu rồi mới dùng khi dạy.
 
-## 3. Đã thử trong bản phác (phần ngoài mục 2.1 còn chờ duyệt)
+## 3. Đã thử trong bản thử cũ (ban-do-3d.html; bản đã duyệt xem mục 6)
 - Điểm đánh số trên bản đồ; điểm có quiz khác hình; đã xem / đã làm có ✓.
 - Mỗi điểm một góc nhìn (mức phóng, nghiêng, xoay) và một thẻ: ảnh / video, chữ, nút Nghe, quiz.
 - Tự tham quan: máy quay bay qua từng điểm; chuyển điểm bằng ◀ ▶, Page Up / Page Down; Toàn cảnh, Làm lại, 3D, Bay quanh, toàn màn hình.
@@ -40,9 +40,8 @@ Tham quan một địa điểm trên **bản đồ 3D, tái hiện không gian**
 | Mô hình 3D (glTF) đặt lên bản đồ | mô hình từng công trình | tốn công; mô hình cung An Định (CyArk) cấm dùng thương mại; chưa thấy mô hình Văn Miếu miễn phí |
 | Địa hình nổi | dữ liệu độ cao | hợp bài địa lý; kiểm giấy phép |
 
-## 6. Còn mở
-- Tự tham quan có dừng ở điểm có quiz chờ trả lời không (bản phác đang dừng).
-- **Bản phác mới** (30/11/2026, màn soạn và khung dạy): [map-tour.html](ban-phac/map-tour/map-tour.html), tự quyết ghi ở README cạnh nó; chờ duyệt, duyệt xong mới đưa vào `SPEC.md` và code.
+## 6. Bản phác và việc còn lại
+- **Bản phác mới** (30/11/2026, màn soạn và khung dạy): [map-tour.html](ban-phac/map-tour/map-tour.html), tự quyết ghi ở README cạnh nó; **đã duyệt 30/11/2026** (gồm 7 tự quyết). Còn: đưa vào `SPEC.md`, tiêu chí nghiệm thu, rồi code khi có lệnh.
 
 ## 7. Cấu trúc dữ liệu gợi ý
 ```text

@@ -1,4 +1,4 @@
-# Bản phác Map tour (chờ duyệt)
+# Bản phác Map tour (đã duyệt 30/11/2026)
 
 Tệp: [map-tour.html](map-tour.html), vẽ ngày 30/11/2026 theo 7 điểm đã duyệt ([đề xuất](../../DE-XUAT-MAP-TOUR.md) mục 2.1). Mở bằng `../mo-map-tour.cmd` (cần Python, mạng, máy có WebGL). Dữ liệu mẫu trong bộ nhớ. Là mã bản phác, không phải mã app, không chép mã màu.
 
@@ -7,7 +7,7 @@ Tệp: [map-tour.html](map-tour.html), vẽ ngày 30/11/2026 theo 7 điểm đã
 - **Tạo và sửa:** trái là công cụ, bản đồ khung 16:10, Hoàn tác / Làm lại / Xem khi dạy / Lưu; phải là tên bài, dạng câu, Toàn cảnh, danh sách điểm (kéo hoặc nút lên, xuống), nội dung và quiz của điểm.
 - "Thử bài trống": màn khi chưa có điểm.
 
-## Tự quyết trong bản phác (chờ duyệt)
+## Tự quyết trong bản phác (duyệt cùng bản phác)
 1. Ghim của điểm mới đặt ở giữa khung; "Dời ghim" rồi bấm lên bản đồ. "Cập nhật góc nhìn" không dời ghim.
 2. Màn soạn có ô "Dán tọa độ hoặc link Google Maps" + "Đi tới", nút xoay, nghiêng, 3D; "Đặt làm Toàn cảnh" (chưa đặt thì dùng góc điểm 1).
 3. Khung dạy gộp một hàng (tên, đã xem / quiz, tham quan, 3D, Bay quanh, Tên điểm, Hiện đáp án, Làm lại, cỡ chữ, toàn màn hình); không có hàng chân.

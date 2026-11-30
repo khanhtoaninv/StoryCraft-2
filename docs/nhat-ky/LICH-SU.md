@@ -5,7 +5,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 ## Thảo luận Map tour (30/11/2026, chỉ tài liệu)
 - Rà lại đề xuất, bản phác, bàn giao so với mã bản đồ hiện có: Map tour chưa có mã, đặc tả riêng, nghiệm thu, bản phác màn soạn.
 - Người dùng: Map tour là tài nguyên tương tác riêng, không thuộc phần Ảnh; đồng ý tách riêng màn hình, dữ liệu, đặc tả, chung phần nền. Ghi ở `docs/DE-XUAT-MAP-TOUR.md`; 7 đề xuất **đã duyệt** cùng ngày (đề xuất mục 2.1); kế tiếp: bản phác.
-- Đã vẽ `docs/ban-phac/map-tour/map-tour.html` (mở bằng `ban-phac/mo-map-tour.cmd`). **Tự quyết** (7, chờ duyệt): README cạnh tệp.
+- Đã vẽ `docs/ban-phac/map-tour/map-tour.html` (mở bằng `ban-phac/mo-map-tour.cmd`). **Tự quyết** (7): README cạnh tệp. Người dùng **duyệt bản phác** ("ok, duyệt phác thảo").
+- **Đề nghị sửa đặc tả:** thêm mục "Map tour" vào §11.7 theo `DE-XUAT-MAP-TOUR.md` và bản phác; chờ lệnh đưa vào.
 - Lỗi thấy trong bản phác (đọc mã, chưa chạy): "Tạm dừng" khi đang bay vẫn đọc; đóng thẻ rồi "Tự tham quan" quay về điểm 1.
 - Tài liệu lệch: `SPEC.md` §11.7 và `KE-HOACH-DUNG.md` còn ghi Ảnh tương tác "chưa code". **Đề nghị sửa đặc tả:** bỏ ghi chú đó.
 
@@ -93,6 +94,7 @@ Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Q
 - 30/11/2026 `0.12.115` · rà Map tour, ghi điều đã chốt (loại riêng, chung phần nền); chỉ tài liệu.
 - 30/11/2026 `0.12.115` · Map tour: duyệt 7 điểm; chỉ tài liệu.
 - 30/11/2026 `0.12.115` · Map tour: vẽ bản phác màn soạn và khung dạy; chạy thử, chờ duyệt; không sửa mã app.
+- 30/11/2026 `0.12.115` · Map tour: người dùng duyệt bản phác; chỉ tài liệu.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.
