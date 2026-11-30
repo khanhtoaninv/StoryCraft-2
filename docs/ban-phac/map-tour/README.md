@@ -2,7 +2,7 @@
 
 Tệp: [ban-do-3d.html](ban-do-3d.html). Chạy `../mo-tuong-tac.cmd`, bấm "Thử bản đồ 3D" (hoặc mở
 `http://localhost:8899/map-tour/ban-do-3d.html`). Cần mạng và máy có WebGL. Là mã bản phác, không phải mã app.
-Đề xuất: [DE-XUAT-MAP-TOUR.md](../../DE-XUAT-MAP-TOUR.md). **Làm sau Ảnh tương tác**; chưa đủ chốt để code.
+Đề xuất: [DE-XUAT-MAP-TOUR.md](../../DE-XUAT-MAP-TOUR.md). Đã duyệt 7 điểm (đề xuất mục 2.1); bản phác này chưa sửa theo, chưa có màn soạn; chưa đủ để code.
 
 ## Màn
 - Thanh trên: chọn địa điểm Văn Miếu, Đại Nội Huế, Big Ben, Biển Đông.
