@@ -5,6 +5,7 @@ import { api, type ApiResult } from './apiClient';
 import type { VideoInteractive } from './videoKit';
 import type { PdfData } from './pdfKit';
 import type { AudioInteractive, AudioQuestion, QuestionType, SuggestLevel } from './audioKit';
+import type { ImageInteractive } from './imageKit';
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
 import type { StorylineFile } from './storyline';
@@ -120,6 +121,12 @@ export type VideoView = Omit<AudioView, 'audio' | 'data'> & {
 export type PdfView = Omit<AudioView, 'audio' | 'data' | 'imageUrl'> & {
   pdf: AudioView['audio'];
   data: PdfData;
+};
+
+/** Phần tương tác của một mục Hình ảnh: tệp là ảnh, dữ liệu là các icon và quiz (SPEC §11.7). */
+export type ImageView = Omit<AudioView, 'audio' | 'data' | 'imageUrl'> & {
+  image: AudioView['audio'];
+  data: ImageInteractive;
 };
 
 /** Chế độ hiển thị (bản 3.2 D1). */
@@ -635,6 +642,35 @@ export class LibApi {
   async savePdf(id: string, data: PdfData) {
     must(await this.call('PUT', `/lib/items/${enc(id)}/interactive`, { data }));
   }
+  async image(id: string): Promise<ImageView> {
+    return must(await this.call<ImageView>('GET', `/lib/items/${enc(id)}/interactive`));
+  }
+  /** Tạo âm (mp3) từ chữ cho mục PDF, Hình ảnh; máy chủ không lưu. */
+  itemSpeech(id: string, text: string, voice: string, signal?: AbortSignal) {
+    return fileFrom(`/lib/items/${enc(id)}/speech`, { text, voice }, signal);
+  }
+  /** Gợi ý câu hỏi của icon Quiz từ chữ các icon Thông tin đang soạn. */
+  async imageSuggest(
+    id: string,
+    v: {
+      texts: string[];
+      count: number;
+      level: SuggestLevel;
+      type: QuestionType;
+      avoid: string[];
+    },
+    signal?: AbortSignal,
+  ): Promise<{ questions: AudioQuestion[] }> {
+    return must(
+      await this.call<{ questions: AudioQuestion[] }>(
+        'POST',
+        `/lib/items/${enc(id)}/image-quiz`,
+        v,
+        {},
+        signal,
+      ),
+    );
+  }
   async audio(id: string): Promise<AudioView> {
     return must(await this.call<AudioView>('GET', `/lib/items/${enc(id)}/interactive`));
   }
@@ -713,7 +749,7 @@ export class LibApi {
       url?: string;
       file?: { hash: string; size: number; name: string; mime: string };
       /** Mục Audio, Video, Reading: phần tương tác ghi cùng lần lưu. */
-      interactive?: AudioInteractive | VideoInteractive | ReadingData | PdfData;
+      interactive?: AudioInteractive | VideoInteractive | ReadingData | PdfData | ImageInteractive;
     },
   ) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));

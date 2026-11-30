@@ -352,11 +352,11 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     await notWaiting(c, row.origin_id);
     if (row.kind === 'course') throw fail(400, 'kind', 'Bài app sửa trong trình soạn.');
     const system = !!(await flagOf(c, row.origin_id))?.system;
-    // Màn sửa Audio, Video gửi tên, tệp và phần tương tác trong một lần lưu (SPEC §11.7).
+    // Màn sửa Audio, Video, Hình ảnh gửi tên, tệp và phần tương tác trong một lần lưu (SPEC §11.7).
     const parts = c.body.interactive !== undefined;
-    const media = row.kind === 'audio' || row.kind === 'video' || row.kind === 'pdf';
-    if (parts && !media && row.kind !== 'reading' && row.kind !== 'pdf')
-      throw fail(400, 'kind', 'Chỉ mục Audio, Video, Reading, PDF có phần tương tác.');
+    const media = ['audio', 'video', 'pdf', 'image'].includes(row.kind);
+    if (parts && !media && row.kind !== 'reading')
+      throw fail(400, 'kind', 'Chỉ mục Audio, Video, Reading, PDF, Hình ảnh có phần tương tác.');
     const changed =
       c.body.url !== undefined || c.body.file !== undefined || c.body.files !== undefined || parts;
     if (row.kind === 'storyline' && !row.url && changed && !system)

@@ -15,6 +15,7 @@ import { assetBytes } from '../../../src/core/assetHash';
 import { checkInteractive, readInteractive, type AudioImage } from '../../../src/core/audioKit';
 import { checkVideo, readVideo } from '../../../src/core/videoKit';
 import { checkPdf, pdfFiles } from '../../../src/core/pdfKit';
+import { checkImage, imageFiles, PIN_VIDEO_MAX } from '../../../src/core/imageKit';
 import { checkReading, readingFiles } from '../../../src/core/readingKit';
 import { allLessons, normalizeData } from '../../../src/core/curriculumData';
 import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
@@ -391,6 +392,24 @@ export async function checkedInteractive(c: Ctx, row: ItemRow, input: unknown) {
     for (const f of readingFiles(checked.value)) {
       const head = await c.env.R2.head(`assets/${f.hash}`);
       if (!head) throw fail(422, 'blob', 'Tệp chưa tải lên xong. Thử lại.');
+      await registerAsset(c, row.id, f.hash, {
+        name: f.name,
+        kind: f.kind,
+        size: head.size,
+        mime: f.mime,
+      });
+    }
+    return checked.value;
+  }
+  if (row.kind === 'image') {
+    const checked = checkImage(input);
+    if (!checked.ok) throw fail(422, 'invalid', checked.error);
+    for (const f of imageFiles(checked.value)) {
+      const head = await c.env.R2.head(`assets/${f.hash}`);
+      if (!head) throw fail(422, 'blob', 'Tệp chưa tải lên xong. Thử lại.');
+      // Cỡ lấy từ kho, không tin cỡ app gửi.
+      if (f.kind === 'video' && head.size > PIN_VIDEO_MAX)
+        throw fail(422, 'invalid', 'Video của icon tối đa 50 MB.');
       await registerAsset(c, row.id, f.hash, {
         name: f.name,
         kind: f.kind,

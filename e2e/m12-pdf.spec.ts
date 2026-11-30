@@ -326,7 +326,7 @@ test('Panel: tab không số; Media chia khối Ảnh, Video, Audio; Tải lên 
   await expect(blocks.nth(0).getByTestId('pdf-media-row')).toHaveCount(1);
   // Gen Audio (giả lập dịch vụ): nhập script, Gen → ô Audio có tệp và script 2 dòng.
   await page.evaluate(() => localStorage.setItem('sc.ai.consent', JSON.stringify({ tts: true })));
-  await page.route('**/api/v1/ai/speech', (route) =>
+  await page.route('**/api/v1/lib/items/*/speech', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'audio/wav',

@@ -102,6 +102,6 @@ describe('chia vùng Block (0.10.1)', () => {
   });
   it('bản 9 lên bản 10: chỉ đổi số bản, lưới cũ vẫn chia đều', () => {
     const v9 = { formatVersion: 9, id: 'x', scenes: [{ layout: { mode: 'grid', cols: 2 } }] };
-    expect(migrateCourse(v9)).toEqual({ ...v9, formatVersion: 12 });
+    expect(migrateCourse(v9)).toEqual({ ...v9, formatVersion: 13 });
   });
 });

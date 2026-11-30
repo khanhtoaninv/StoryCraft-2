@@ -1,0 +1,89 @@
+/* Ảnh thu phóng kèm icon (SPEC §11.7 "Ảnh tương tác"). Màu do chỗ gọi đặt theo token theme. */
+.pin-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.pin-stage:active {
+  cursor: grabbing;
+}
+.pin-stage.is-adding {
+  cursor: crosshair;
+}
+.pin-stage__img {
+  position: absolute;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-style: solid;
+  border-radius: 50%;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0.1em 0.5em rgb(0 0 0 / 40%);
+}
+.pin--quiz {
+  border-radius: 28%;
+}
+.pin--map {
+  border-radius: 50% 50% 50% 8%;
+}
+.pin:hover {
+  filter: brightness(1.1);
+}
+.pin:focus-visible,
+.pin.is-sel {
+  outline: 3px solid var(--pin-ink);
+  outline-offset: 3px;
+}
+.pin__no,
+.pin__done {
+  position: absolute;
+  right: -0.35em;
+  min-width: 1.5em;
+  height: 1.5em;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.55em;
+}
+.pin__no {
+  top: -0.6em;
+  background: var(--pin-edge);
+  color: var(--pin-ink);
+}
+.pin__done {
+  bottom: -0.6em;
+  border: 0.12em solid var(--pin-edge);
+}
+.pin__name {
+  position: absolute;
+  top: calc(100% + 0.2em);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.2em 0.5em;
+  border-radius: 0.4em;
+  background: var(--pin-edge);
+  color: var(--pin-ink);
+  font-size: 0.65em;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+}

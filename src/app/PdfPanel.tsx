@@ -29,7 +29,6 @@ import { uploadBlob } from './libUpload';
 import { PageCanvas } from './pdfView';
 import { PdfAudioScript, scriptFromText } from './PdfScriptEdit';
 import {
-  synthesize,
   speechFileName,
   TTS_DEFAULT_VOICE,
   TTS_MAX_CHARS,
@@ -641,7 +640,9 @@ function GenAudio({
     abort.current = ctrl;
     setBusy(true);
     try {
-      const blob = await synthesize(text, voice, ctrl.signal);
+      // Gọi theo mục (quyền sửa mục) để Vận hành cũng tạo được âm cho phiếu của mình.
+      const raw = await ctx.lib.itemSpeech(ctx.itemId, text.trim(), voice, ctrl.signal);
+      const blob = raw.type.startsWith('audio/') ? raw : new Blob([raw], { type: 'audio/mpeg' });
       const f = new File([blob], speechFileName(text), { type: 'audio/mpeg' });
       const file = await uploadBlob(ctx.lib, f);
       const url = URL.createObjectURL(blob);
@@ -650,10 +651,10 @@ function GenAudio({
       onDone('audio', file, script);
       setOpen(false);
       setText('');
-      toast('Đã tạo âm. Bấm Lưu để ghi vào phiếu.');
+      toast('Đã tạo âm và thêm vào phiếu.');
     } catch (e) {
-      const err = e as { code?: string; message?: string };
-      if (err.code === 'aborted') toast('Đã hủy tạo âm.');
+      const err = e as { message?: string };
+      if (ctrl.signal.aborted) toast('Đã hủy tạo âm.');
       else toast(`Không tạo được âm: ${err.message ?? String(e)}`, 'error');
     } finally {
       abort.current = null;

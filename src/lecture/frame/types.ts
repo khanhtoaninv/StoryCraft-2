@@ -1,7 +1,9 @@
 // Khung tương tác của tài nguyên (SPEC §11.7): mỗi loại tệp khai báo qua sổ đăng ký (thành phần, bố cục, lệnh
 // menu). Trình dạy chỉ biết giao diện này; thêm loại mới không sửa trình dạy.
+import type { PinKind } from '../../core/imageKit';
 import type { Course, Layer, Obj } from '../../core/types';
 import type { QuizRun } from '../card/quiz';
+import type { PinContent } from './imageFrame';
 
 /** Trạng thái làm bài của các quiz trên slide (id đối tượng → lượt làm). */
 export type QuizRuns = Record<string, QuizRun>;
@@ -30,6 +32,17 @@ export interface FramePopup {
   card: Obj;
   /** Câu mở trước. */
   at: number;
+}
+
+/** Khung nổi theo dữ liệu của một icon trên ảnh (khung Ảnh). */
+export interface FramePinPopup {
+  id: string;
+  kind: PinKind;
+  name: string;
+  content: PinContent;
+  mapUrl: string | null;
+  mediaFull: boolean;
+  mapFull: boolean;
 }
 
 /** Một lệnh ở menu khung (góc phải trên), dựng như Menu Task. */
@@ -97,6 +110,7 @@ export interface FrameKind<S> {
   /** Ở trạng thái này video phải tạm dừng (đang ở trang khác). */
   mustPause?: (layer: Layer, s: S, narrow: boolean) => boolean;
   popup?: (layer: Layer, s: S) => FramePopup | null;
+  pinPopup?: (layer: Layer, s: S) => FramePinPopup | null;
   /** Phím Esc: trạng thái sau khi lùi một tầng; null = khung không dùng phím này. */
   escape?: (s: S) => S | null;
   /** Đang phóng to: ẩn header và cụm chuyển trang. */

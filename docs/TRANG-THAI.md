@@ -4,12 +4,13 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.16**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.107`. Mức 3 (`0.12.102`): 954, 189, PDF 14 đạt; e2e toàn bộ ~40 ca UI/vận hành đỏ (hết giờ), chưa chạy lại riêng.
-- Course: `formatVersion` 12.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.107`; chờ test, kiểm tay, duyệt.
+- **Phiên bản app:** `0.12.108`. Mức 3 (`0.12.102`): đạt, trừ ~40 ca e2e hết giờ.
+- Course: `formatVersion` 13.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.108`; chờ test, kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **PDF `0.12.107`:** chưa chạy test (e2e `m12-pdf.spec.ts`, 19 ca); Gen Audio chỉ kiểm bằng giả lập (chưa gọi OpenAI thật). Chưa thử phiếu thật, chưa xem tối.
+- **Ảnh tương tác `0.12.108`** (đủ 3 loại icon; `LICH-SU.md` "Đợt 0.12.108"): chưa chạy test. Thử tay: bản đồ trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube, video. Sau khi gộp `main`: chạy `npm install` (thêm `maplibre-gl`).
+- **PDF `0.12.107`:** chưa chạy test (e2e `m12-pdf.spec.ts`, 19 ca); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
 - **`0.12.88`, HTML `0.12.86`:** chờ xem tay (`LICH-SU.md` "Đợt 0.12.88").
 - **Thư mục Thư viện `0.12.90`** (`KE-HOACH-THU-MUC-THU-VIEN.md`; `LICH-SU.md` "Đợt 0.12.90", "Đề nghị sửa đặc tả: Thư mục"): code đợt 0–5; đạt mức 3. Kế: xem tay màn thư mục (SPEC 3.15, tự quyết đã duyệt).
 - **PDF tương tác `0.12.89`** (SPEC 3.14; `LICH-SU.md` "Đợt 0.12.89"): đạt mức 2; chưa e2e riêng, chưa thử phiếu thật. Kế: e2e PDF, mức 3, xem tay, đối chiếu bản phác, duyệt tự quyết.
@@ -24,7 +25,7 @@
 2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.
 3. **Chụp, chấm lại 18 màn** (1280, 1440) theo `KE-HOACH-UI-MOC-12-DAT-8-5.md`; người dùng tự chấm màn 2, 5, 9. Chuẩn đã duyệt: TB ≥ 8,5, không màn < 8.
 4. **Kiểm tay** `KIEM-TAY-MOC-12.md` (viết cho `0.12.41`, **cần cập nhật theo SPEC 3.3** trước khi dùng; demo `DEMO.md`), diễn tập bước 6, chấm 4 vai (GV, VH ≥ 7.5; HV, Admin ≥ 7.0), duyệt mốc 12.
-- E2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`. 5173/8787 là của người dùng, không dùng / tắt. Không commit: `playwright.tam.config.ts`, `vite.tam.config.ts`.
+- E2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`; 5173/8787 của người dùng. Không commit `*.tam.config.ts`.
 
 ## Việc khác còn lại
 1. Chưa làm của 3.2: portfolio trong hồ sơ học sinh.
@@ -34,7 +35,7 @@
 5. Còn mở: mẫu báo cáo, bộ khởi đầu, dạy thử; nền mốc 10 (`DocBlock` K29, K32…).
 
 ## Chờ duyệt
-- **Ảnh tương tác** (SPEC 3.16): chờ duyệt `KE-HOACH-ANH-TUONG-TAC.md` (K1–K12), rồi "code đợt 1".
+- **Ảnh tương tác** `0.12.108`: xem tay, duyệt 11 tự quyết và chỗ khác bản phác.
 - Đề nghị, tự quyết Audio / Video đã vào SPEC 3.7 (`LICH-SU.md` "Sửa đặc tả bản 3.7"). Còn chờ: tự quyết `0.12.62`–`0.12.67`, `0.12.70`–`0.12.72` phần chưa vào SPEC.
 - Tự quyết `0.12.62` (8), `0.12.60`, `0.12.63`, `0.12.59` và đề nghị sửa đặc tả.
 - **7 điểm tự quyết đã ghi vào SPEC 3.3**, cần xác nhận (`LICH-SU.md` "Sửa đặc tả bản 3.3").
@@ -43,8 +44,7 @@
 
 ## Thảo luận chưa chốt
 - **Map tour**. Còn mở: Audio từ chữ.
-- Take note chèn ảnh; chế độ đọc. FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
-- Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
+- Take note chèn ảnh; chế độ đọc; FreeQuiz kéo từ, đảo câu; gợi ý từng câu Task chung; Game (mốc 17); Worksheet repo riêng; hạn sao lưu, khôi phục `sys`.
 
 ## Bản phác (`https://claude.ai/artifact/…`)
 - Riêng tư: hộp chọn `1XbSrMKKNogPx1Yq6EJrRr`, Giáo trình `HCJcRciPxk5WE7stXeSEDr`, Kiểm duyệt `9chZvT34UF6X8SDURA4YM8`.
@@ -54,7 +54,7 @@
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Phiên 36–54 chưa so.
+- Chưa so phiên 36–54.
 
 ## Git
 - Đã đẩy `main` tới `0.12.90`.

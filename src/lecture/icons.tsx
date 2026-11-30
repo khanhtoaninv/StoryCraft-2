@@ -100,6 +100,21 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
       <path d="M9.200 9.200a3 3 0 0 1 5.700 1c0 2-2.900 2.600-2.900 3.800M12 17.200h.01" />
     </>
   ),
+  // Menu của khung Ảnh: icon Thông tin, Map, Tên icon, Đặt lại thu phóng.
+  pininfo: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v6M12 7.500h.01" />
+    </>
+  ),
+  pinmap: (
+    <>
+      <path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z" />
+      <circle cx="12" cy="10" r="2.300" />
+    </>
+  ),
+  nametag: <path d="M3.500 6h10.500l6.500 6-6.500 6H3.500zM7.500 12h5" />,
+  fit: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9h6v6H9z" />,
   pages: <path d="M4 7.500h12v13H4zM8 3.500h12v13" />,
   split: <path d="M3.500 5h17v14h-17zM12 5v14" />,
   list: <path d="M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01" />,
@@ -159,6 +174,10 @@ const CONTROL_ICONS = new Set([
   'evidence',
   'marker',
   'quiz',
+  'pininfo',
+  'pinmap',
+  'nametag',
+  'fit',
   'pages',
   'split',
   'list',

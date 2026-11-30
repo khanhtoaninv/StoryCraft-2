@@ -75,8 +75,10 @@ export async function transcribeBytes(c: Ctx, bytes: ArrayBuffer, name: string, 
   return parseTranscription(await jsonOf(res));
 }
 
-export const askQuiz = (c: Ctx, p: ReturnType<typeof suggestPrompt>): Promise<unknown> =>
-  askJson(c, { name: 'quiz', ...p });
+export const askQuiz = (
+  c: Ctx,
+  p: Pick<ReturnType<typeof suggestPrompt>, 'system' | 'user' | 'schema'>,
+): Promise<unknown> => askJson(c, { name: 'quiz', ...p });
 
 /** Mô hình viết chữ theo cấu hình máy chủ. */
 export const textModel = (c: Ctx) => c.env.OPENAI_QUIZ_MODEL || OPENAI_QUIZ_MODEL;

@@ -9,7 +9,7 @@ import { HALF_W } from './audioFrame';
 import type { FramePopup } from './types';
 
 /** Khung của popup (đơn vị logic): rộng bằng một nửa Chung màn. */
-const BOX = { x: (1920 - HALF_W) / 2, y: 130, w: HALF_W, h: 820 };
+export const BOX = { x: (1920 - HALF_W) / 2, y: 130, w: HALF_W, h: 820 };
 const PAD = 24;
 
 export function CuePopup({

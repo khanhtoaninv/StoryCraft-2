@@ -11,6 +11,7 @@ import { themed } from './systemTheme';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { AudioPlay } from './AudioPlay';
+import { ImagePlay } from './ImagePlay';
 import { isFramed } from './KhoBai';
 import { ReadingPlay } from './ReadingPlay';
 import { VideoPlay } from './VideoPlay';
@@ -129,7 +130,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
         : item?.kind === 'link'
           ? item.ref
           : null;
-  // Mục Audio, Video mở ở khung tương tác (SPEC §11.7).
+  // Mục có khung tương tác mở ở khung của app (SPEC §11.7).
   const mine = item?.kind === 'item' && info?.id === item.ref ? info : null;
   const framed = mine && isFramed(mine.kind) ? mine : null;
   const Framed =
@@ -139,7 +140,9 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
         ? ReadingPlay
         : framed?.kind === 'pdf'
           ? PdfPlay
-          : AudioPlay;
+          : framed?.kind === 'image'
+            ? ImagePlay
+            : AudioPlay;
   return (
     <div className="teach-shell" data-testid="teach-shell">
       <div className="teach-shell__stage">

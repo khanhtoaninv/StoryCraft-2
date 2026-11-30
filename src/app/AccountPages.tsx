@@ -24,6 +24,7 @@ import { ReadingPrint } from './ReadingPrint';
 import { VideoPlay } from './VideoPlay';
 import { ResourceEdit } from './ResourceEdit';
 import { HtmlPlay } from './HtmlPlay';
+import { ImagePlay } from './ImagePlay';
 import { PdfEdit } from './PdfEdit';
 import { PdfPlay } from './PdfPlay';
 import { AccessLog } from './AccessLog';
@@ -87,6 +88,8 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       return <AudioPlay key={route.id} id={route.id} />;
     case 'video':
       return <VideoPlay key={route.id} id={route.id} />;
+    case 'image':
+      return <ImagePlay key={route.id} id={route.id} />;
     case 'pdf':
       return <PdfPlay key={route.id} id={route.id} />;
     case 'pdfEdit':

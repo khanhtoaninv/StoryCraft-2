@@ -60,6 +60,8 @@ export const ROUTES: RouteDef[] = [
   d('me', 'GET', '/me', 'user'),
   // Theme chung của hệ thống (SPEC §7.6): mọi tài khoản đăng nhập đọc, chỉ Admin ghi.
   d('themeGet', 'GET', '/theme', 'user'),
+  // Nguồn bản đồ của icon Map (SPEC §11.7): mọi tài khoản đăng nhập đọc, chỉ Admin ghi.
+  d('mapGet', 'GET', '/map', 'user'),
   d('password', 'POST', '/auth/password', 'user'),
   // Hôm nay, lịch tuần của giáo viên (mốc 12 đợt 7): buổi mọi trường, chỉ lớp chủ nhiệm và buổi dạy thay.
   d('meWeek', 'GET', '/me/week', 'user'),
@@ -83,6 +85,7 @@ export const ROUTES: RouteDef[] = [
   d('sysApiDelete', 'DELETE', '/sys/settings/api', 'sys', 'school.create'),
   d('sysApiTest', 'POST', '/sys/settings/api/test', 'sys', 'school.create'),
   d('sysThemePut', 'PUT', '/sys/settings/theme', 'sys', 'school.create'),
+  d('sysMapPut', 'PUT', '/sys/settings/map', 'sys', 'school.create'),
   // Tiêu chí soạn bài đọc (SPEC §11.7): chỉ Admin.
   d('sysReadingGet', 'GET', '/sys/settings/reading', 'sys', 'school.create'),
   d('sysReadingPut', 'PUT', '/sys/settings/reading', 'sys', 'school.create'),
@@ -396,6 +399,9 @@ export const ROUTES: RouteDef[] = [
   d('libAudioScript', 'POST', '/lib/items/:iid/script', 'lib', 'library.read'),
   d('libTranscribe', 'POST', '/lib/items/:iid/transcribe', 'lib', 'library.read', false, true),
   d('libAudioSuggest', 'POST', '/lib/items/:iid/quiz-suggest', 'lib', 'library.read'),
+  // Tạo âm cho mục PDF, Hình ảnh; gợi ý câu hỏi của icon Quiz.
+  d('libItemSpeech', 'POST', '/lib/items/:iid/speech', 'lib', 'library.read'),
+  d('libImageSuggest', 'POST', '/lib/items/:iid/image-quiz', 'lib', 'library.read'),
   // Reading tương tác (SPEC §11.7; `reading.ts`). Phần tương tác đọc, lưu ở `/interactive` như Audio.
   d('libReadingFile', 'GET', '/lib/items/:iid/part/:hash', 'lib', 'library.read'),
   d('libReadingSpeech', 'POST', '/lib/items/:iid/reading/speech', 'lib', 'library.read'),

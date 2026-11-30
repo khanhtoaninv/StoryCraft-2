@@ -16,6 +16,7 @@ import { RichText } from './RichText';
 import type { ScriptMask } from './ScriptLines';
 import { ReadingView } from './ReadingView';
 import { StageVideoView } from './StageVideo';
+import { ImageStageView } from './ImageStage';
 import type { TrackAudio } from './track';
 import { buttonSiblings, contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, speakerColors, unit } from './theme';
@@ -589,6 +590,7 @@ export function ObjectView({
     case 'audioBar':
     case 'script':
     case 'stageVideo':
+    case 'imageStage':
       style.background = undefined;
       style.border = undefined;
       style.boxShadow = undefined;
@@ -600,6 +602,8 @@ export function ObjectView({
           <ReadingView obj={obj} ctx={ctx} />
         ) : obj.type === 'stageVideo' ? (
           <StageVideoView obj={obj} ctx={ctx} />
+        ) : obj.type === 'imageStage' ? (
+          <ImageStageView obj={obj} ctx={ctx} />
         ) : (
           <ScriptObjView obj={obj} ctx={ctx} />
         );

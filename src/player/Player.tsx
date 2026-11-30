@@ -45,6 +45,7 @@ import {
 import { LevelProbe } from '../lecture/SlideView';
 import { CuePopup } from '../lecture/frame/CuePopup';
 import { FrameMenu } from '../lecture/frame/FrameMenu';
+import { PinPopup } from '../lecture/frame/PinPopup';
 import { FRAMES, type FrameType } from '../lecture/frame/registry';
 import type { FrameKind } from '../lecture/frame/types';
 import type { TrackAudio } from '../lecture/track';
@@ -717,6 +718,7 @@ export function Player({
     ? framed.layer(course, baseLayerNow!, frameState!, narrow, run.quiz)
     : null;
   const popup = framed ? (framed.popup?.(baseLayerNow!, frameState!) ?? null) : null;
+  const pinPopup = framed ? (framed.pinPopup?.(baseLayerNow!, frameState!) ?? null) : null;
   const mustPause = framed?.mustPause?.(baseLayerNow!, frameState!, narrow) ?? false;
   const frameBase = useRef(baseLayerNow);
   useEffect(() => {
@@ -1290,6 +1292,15 @@ export function Player({
                 layer={baseLayerNow!}
                 ctx={playCtx}
                 onClose={() => runFrame('close')}
+              />
+            )}
+            {pinPopup && (
+              <PinPopup
+                key={pinPopup.id}
+                course={course}
+                popup={pinPopup}
+                zoom={framed!.zoom(frameState!)}
+                onRun={runFrame}
               />
             )}
             <Confetti course={course} n={st.celebrate} />

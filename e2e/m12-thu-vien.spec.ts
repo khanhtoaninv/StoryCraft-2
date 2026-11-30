@@ -262,6 +262,9 @@ test('"+ Tạo mới": thêm link, thêm ảnh; mục mới đang khóa', async 
       'base64',
     ),
   });
+  // Ảnh tải lên mở thẳng màn sửa ảnh tương tác (SPEC §11.7).
+  await expect(page.getByTestId('image-editor')).toBeVisible();
+  await page.goto('/#/kho/cua-toi');
   await expect(item(page, 'the-con-vat')).toHaveAttribute('data-kind', 'image');
 });
 

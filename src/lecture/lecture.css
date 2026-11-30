@@ -2498,3 +2498,118 @@ div.lt-lesson__title {
 .lt-slide [data-oid='au_bar'] {
   z-index: 4;
 }
+
+/* Khung Ảnh (SPEC §11.7 "Ảnh tương tác"): ảnh thu phóng, hàng chân và khung nổi của icon. */
+.lt-imagestage {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+.lt-imagestage__foot {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.lt-imagestage__count {
+  margin-left: auto;
+}
+.lt-pinpop {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lt-pinpop__head {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.lt-pinpop__head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lt-pinpop__head .lt-btn,
+.lt-pinpop__full {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.lt-pinpop__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.lt-pinpop__empty {
+  margin: auto;
+}
+.lt-pinpop__text {
+  flex: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lt-pinpop__media {
+  position: relative;
+  display: flex;
+  flex: none;
+  height: 58%;
+}
+.lt-pinpop__media.is-alone {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+.lt-pinpop__media > img,
+.lt-pinpop__media > video,
+.lt-pinpop__media > iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+.lt-pinpop__full {
+  position: absolute;
+  right: 0.5em;
+  bottom: 0.5em;
+}
+/* Video tải lên có thanh điều khiển ở đáy. */
+.lt-pinpop__media > video ~ .lt-pinpop__full,
+.lt-pinpop__full.is-top {
+  top: 0.5em;
+  bottom: auto;
+}
+/* Toàn màn hình: cùng phần tử (video không phát lại từ đầu), chỉ đổi cách bày. */
+.lt-pinpop.is-media .lt-pinpop__head,
+.lt-pinpop.is-media .lt-pinpop__text {
+  display: none;
+}
+.lt-pinpop.is-media .lt-pinpop__body {
+  padding: 0 !important;
+}
+.lt-pinpop.is-media .lt-pinpop__media {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.lt-pinpop__map {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin: auto 0;
+}
+.lt-pinpop.is-map .lt-pinpop__map {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0;
+}
+/* Khung Ảnh: khung nổi hiện ngay (hiệu ứng sáng dần chỉ dành cho mốc của Video). */
+.lt-frame:has(.lt-imagestage) .lt-cuepop {
+  animation: none;
+}

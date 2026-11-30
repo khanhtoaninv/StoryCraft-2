@@ -9,6 +9,7 @@ import { sysLog } from './sysAdmin';
 
 const OPENAI = 'openai.key';
 const THEME = 'theme';
+const MAP = 'map.style';
 const THEME_MAX = 200_000;
 const SECRET_MIN = 16;
 
@@ -76,6 +77,22 @@ export const SETTINGS_H: Record<string, Handler> = {
     await writeSetting(c, THEME, theme);
     await sysLog(c, 'settings.theme.save', { kind: 'setting', id: theme.name });
     return { theme };
+  },
+
+  /** Địa chỉ kiểu bản đồ đang dùng; null = nguồn mặc định (OpenFreeMap). */
+  async mapGet(c) {
+    return { url: (await readSetting<string>(c.env, MAP))?.value ?? null };
+  },
+
+  /** Đổi nguồn bản đồ; để trống là về mặc định. Chỉ nhận `https`. */
+  async sysMapPut(c) {
+    const url = str(c.body.url, 600).trim();
+    if (url && (url.length > 500 || !/^https:\/\/[^\s"'<>]+$/.test(url)))
+      throw fail(400, 'url', 'Địa chỉ nguồn bản đồ phải bắt đầu bằng https://.');
+    if (url) await writeSetting(c, MAP, url);
+    else await c.env.SYS.prepare('DELETE FROM system_settings WHERE key = ?').bind(MAP).run();
+    await sysLog(c, 'settings.map.save', { kind: 'setting', id: 'map' });
+    return { url: url || null };
   },
 
   sysApiGet: (c) => status(c),

@@ -14,6 +14,7 @@ import { questionError } from '../core/audioKit';
 import {
   KIND_NAME,
   type AudioView,
+  type ImageView,
   type ItemInfo,
   type LibApi,
   type ReadingView,
@@ -28,6 +29,9 @@ import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go, printHash } from './accountRoutes';
 import { AudioEditor, audioDraft, draftData, type AudioDraft } from './AudioEditor';
+import { ImageEditor } from './ImageEditor';
+import { ImagePreview } from './ImagePreview';
+import { imageData, imageDraft, imageProblem, type ImageDraft } from './imageDraft';
 import { libApi } from './ctx';
 import { askReshare, editEntry, isDraft, markReshare } from './editEntry';
 import { rebase, record, redo, undo, type History } from './editHistory';
@@ -62,6 +66,7 @@ interface Snap {
   audio: AudioDraft | null;
   video: VideoDraft | null;
   reading: ReadingDraft | null;
+  image: ImageDraft | null;
 }
 
 interface Loaded {
@@ -72,6 +77,8 @@ interface Loaded {
   video: VideoView | null;
   /** Phần tương tác (mục Reading). */
   reading: ReadingView | null;
+  /** Phần tương tác (mục Hình ảnh). */
+  image: ImageView | null;
   /** Đổi sau mỗi lần đọc lại: màn dựng lại bản nháp. */
   seq: number;
 }
@@ -91,7 +98,8 @@ export function ResourceEdit({ id }: { id: string }) {
       const audio = item.kind === 'audio' ? await lib.audio(id) : null;
       const video = item.kind === 'video' ? await lib.video(id) : null;
       const reading = item.kind === 'reading' ? await lib.reading(id) : null;
-      const url = audio?.audio.url ?? video?.video.url ?? null;
+      const image = item.kind === 'image' ? await lib.image(id) : null;
+      const url = audio?.audio.url ?? video?.video.url ?? image?.image.url ?? null;
       // Đã lưu tệp khác thì bước cũ (đi theo tệp trước) không lấy lại được.
       const keep = url === media.current;
       media.current = url;
@@ -100,9 +108,10 @@ export function ResourceEdit({ id }: { id: string }) {
         audio: audio ? audioDraft(audio) : null,
         video: video ? videoDraft(video) : null,
         reading: reading ? readingDraft(reading) : null,
+        image: image ? imageDraft(image) : null,
       };
       setHistory((h) => rebase(h, saved, keep));
-      setData({ item, audio, video, reading, seq: ++seq.current });
+      setData({ item, audio, video, reading, image, seq: ++seq.current });
       setError(null);
       return item;
     } catch (e) {
@@ -153,12 +162,13 @@ function Form({
   history: History<Snap>;
   setHistory: (f: (h: History<Snap>) => History<Snap>) => void;
 }) {
-  const { item, audio, video, reading } = data;
-  /** Mục có phần tương tác (Audio, Video, Reading). */
-  const media = audio ?? video ?? reading;
+  const { item, audio, video, reading, image } = data;
+  /** Mục có phần tương tác (Audio, Video, Reading, Hình ảnh). */
+  const media = audio ?? video ?? reading ?? image;
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
-  const { form, audio: draft, video: vdraft, reading: rdraft } = history.present;
+  const { form, audio: draft, video: vdraft, reading: rdraft, image: idraft } = history.present;
+  const [preview, setPreview] = useState(false);
   /** Mọi thay đổi trên màn đi qua đây để Hoàn tác lấy lại được. */
   const change = (f: (s: Snap) => Snap) => {
     const at = stamp();
@@ -183,6 +193,12 @@ function Form({
       const next = typeof v === 'function' ? v(s.reading) : v;
       return next === s.reading ? s : { ...s, reading: next };
     });
+  const setIdraft = (f: (d: ImageDraft) => ImageDraft) =>
+    change((s) => {
+      if (!s.image) return s;
+      const next = f(s.image);
+      return next === s.image ? s : { ...s, image: next };
+    });
   /** Tệp mới của mục không phải Audio (đã tải lên, chưa gắn). */
   const [file, setFile] = useState<Awaited<ReturnType<typeof uploadBlob>> | null>(null);
   const [busy, setBusy] = useState<'file' | 'save' | null>(null);
@@ -201,6 +217,11 @@ function Form({
       (!!vdraft.file ||
         JSON.stringify(videoData(vdraft)) !== JSON.stringify(videoData(videoDraft(video))) ||
         vdraft.quiz.some((q) => q.draft))) ||
+    (!!image &&
+      !!idraft &&
+      (!!idraft.file ||
+        JSON.stringify(imageData(idraft)) !== JSON.stringify(imageData(imageDraft(image))) ||
+        idraft.quiz.some((q) => q.draft))) ||
     (!!reading &&
       !!rdraft &&
       (JSON.stringify(readingData(rdraft)) !== JSON.stringify(readingData(readingDraft(reading))) ||
@@ -292,8 +313,14 @@ function Form({
   const badQuiz = (draft ?? vdraft ?? rdraft)?.quiz.some((q) => questionError(q)) ?? false;
   // Tư liệu của Reading quá giới hạn thì chưa lưu được.
   const tooLong = !!rdraft && materialsLength(rdraft.materials) > MATERIAL_TOTAL;
+  /** Lý do ảnh tương tác chưa lưu được. */
+  const imageError = idraft ? imageProblem(idraft) : null;
   const valid =
-    !!form.title.trim() && (item.kind !== 'link' || !!form.url.trim()) && !badQuiz && !tooLong;
+    !!form.title.trim() &&
+    (item.kind !== 'link' || !!form.url.trim()) &&
+    !badQuiz &&
+    !tooLong &&
+    !imageError;
   const kind = item.kind;
 
   if (kind === 'course' || !keeper || waiting || !open)
@@ -354,6 +381,9 @@ function Form({
           // Một lần lưu: tên, tệp, ảnh, script, quiz.
           if (parts.file) patch.file = parts.file;
           if (partsChanged) patch.interactive = draft ? draftData(draft) : videoData(vdraft!);
+        } else if (idraft) {
+          if (idraft.file) patch.file = idraft.file;
+          if (partsChanged) patch.interactive = imageData(idraft);
         } else if (rdraft) {
           if (partsChanged) patch.interactive = readingData(rdraft);
         } else if (file) patch.file = file;
@@ -423,10 +453,11 @@ function Form({
     <button
       type="button"
       className="ui-btn ui-btn--line"
-      disabled={dirty}
-      title={dirty ? 'Lưu trước để xem' : undefined}
+      // Ảnh tương tác xem được ngay bản đang sửa; loại khác phải lưu trước.
+      disabled={!idraft && dirty}
+      title={!idraft && dirty ? 'Lưu trước để xem' : undefined}
       data-testid="edit-teach"
-      onClick={() => teach(item)}
+      onClick={() => (idraft ? setPreview(true) : teach(item))}
     >
       Xem khi dạy
     </button>
@@ -526,32 +557,44 @@ function Form({
         <span>Sửa</span>
       </p>
       <div
-        className={video ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
+        className={video || image ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
         data-testid="resource-edit"
       >
         <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
-          <Card title="Thông tin">
-            <div className="res-edit">
-              {field('title', 'Tên', 200)}
-              {kind === 'link' && field('url', 'Địa chỉ link')}
-              {!media && (
-                <>
-                  <label className="ops-field">
-                    <span className="ops-field__label">Mô tả ngắn</span>
-                    <textarea
-                      className="ui-input ops-note-input"
-                      maxLength={1000}
-                      value={form.description}
-                      data-testid="edit-description"
-                      onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    />
-                  </label>
-                  {field('tags', 'Tag (cách nhau bằng dấu phẩy)')}
-                </>
-              )}
-            </div>
-          </Card>
-          {draft && audio ? (
+          {!idraft && (
+            <Card title="Thông tin">
+              <div className="res-edit">
+                {field('title', 'Tên', 200)}
+                {kind === 'link' && field('url', 'Địa chỉ link')}
+                {!media && (
+                  <>
+                    <label className="ops-field">
+                      <span className="ops-field__label">Mô tả ngắn</span>
+                      <textarea
+                        className="ui-input ops-note-input"
+                        maxLength={1000}
+                        value={form.description}
+                        data-testid="edit-description"
+                        onChange={(e) => setForm({ ...form, description: e.target.value })}
+                      />
+                    </label>
+                    {field('tags', 'Tag (cách nhau bằng dấu phẩy)')}
+                  </>
+                )}
+              </div>
+            </Card>
+          )}
+          {idraft && image ? (
+            <ImageEditor
+              lib={lib}
+              id={item.id}
+              view={image}
+              draft={idraft}
+              setDraft={setIdraft}
+              locked={saving}
+              title={field('title', 'Tên bài', 200)}
+            />
+          ) : draft && audio ? (
             <AudioEditor lib={lib} id={item.id} view={audio} draft={draft} setDraft={setDraft} />
           ) : vdraft && video ? (
             <VideoEditor lib={lib} id={item.id} view={video} draft={vdraft} setDraft={setVdraft} />
@@ -655,7 +698,11 @@ function Form({
           </p>
         )}
         <div className="edit-foot">
-          {badQuiz && <p className="aud-error">Có câu hỏi chưa đủ nội dung.</p>}
+          {(imageError || badQuiz) && (
+            <p className="aud-error" data-testid="edit-problem">
+              {imageError ?? 'Có câu hỏi chưa đủ nội dung.'}
+            </p>
+          )}
           <button
             type="button"
             className="ui-btn ui-btn--line"
@@ -678,6 +725,14 @@ function Form({
           )}
         </div>
       </div>
+      {preview && idraft && (
+        <ImagePreview
+          id={item.id}
+          title={form.title}
+          draft={idraft}
+          onExit={() => setPreview(false)}
+        />
+      )}
     </Shell>
   );
 }

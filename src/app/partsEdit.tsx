@@ -426,6 +426,7 @@ export function QuestionFields({
   tid,
   q,
   no,
+  head,
   type,
   draft,
   lines,
@@ -439,6 +440,8 @@ export function QuestionFields({
   q: AudioQuestion;
   /** Số của câu (trong quiz, hoặc trong thẻ mốc). */
   no: number;
+  /** Nhãn đầu câu thay cho "Câu n" (ảnh tương tác: Q1, Q2…). */
+  head?: string;
   type: QuestionType;
   /** Câu AI gợi ý chưa lưu. */
   draft?: boolean;
@@ -456,7 +459,7 @@ export function QuestionFields({
   return (
     <>
       <p className="acc-row">
-        <b>Câu {no}</b>
+        <b>{head ?? `Câu ${no}`}</b>
         {draft && <Badge tone="info">Nháp</Badge>}
         <span className="aud-grow" />
         {extra}

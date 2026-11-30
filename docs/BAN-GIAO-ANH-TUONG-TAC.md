@@ -1,6 +1,6 @@
 # Bàn giao: Ảnh tương tác và Map tour (28–29/11/2026)
 
-Tài liệu cho phiên mới. **Chưa có dòng mã app nào.** Ảnh tương tác đã có ở `SPEC.md` 3.16 §11.7 (30/11/2026, thắng tài liệu này); Map tour chưa đặc tả.
+Tài liệu cho phiên mới. Ảnh tương tác đã code ở `0.12.108` (`LICH-SU.md`); Map tour chưa có mã. Ảnh tương tác đã có ở `SPEC.md` 3.16 §11.7 (30/11/2026, thắng tài liệu này); Map tour chưa đặc tả.
 
 ## 1. Đọc theo thứ tự
 1. Tệp này.
@@ -12,7 +12,7 @@ Tài liệu cho phiên mới. **Chưa có dòng mã app nào.** Ảnh tương t�
 ## 2. Trạng thái
 | Loại | Mức chốt | Việc kế |
 |---|---|---|
-| Ảnh tương tác | 19 điểm đã duyệt 30/11/2026; bản phác HTML đã sửa theo | đã vào SPEC 3.16; kế hoạch code: [KE-HOACH-ANH-TUONG-TAC.md](KE-HOACH-ANH-TUONG-TAC.md); chờ "code đợt 1" |
+| Ảnh tương tác | 19 điểm đã duyệt 30/11/2026; bản phác HTML đã sửa theo | đã vào SPEC 3.16; kế hoạch code: [KE-HOACH-ANH-TUONG-TAC.md](KE-HOACH-ANH-TUONG-TAC.md); đã code đủ ba đợt `0.12.108` |
 | Map tour | mới chốt là loại riêng, bản đồ 3D | còn bàn (câu hỏi mở trong đề xuất) |
 
 ## 3. Đề xuất gốc của người dùng (nguyên văn)

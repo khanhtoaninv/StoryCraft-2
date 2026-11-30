@@ -154,7 +154,7 @@ describe('FreeQuiz: soạn', () => {
   });
   it('dữ liệu bản 7 lên bản hiện tại không đổi gì ngoài số bản', () => {
     const v7 = { formatVersion: 7, id: 'x', scenes: [] };
-    expect(migrateCourse(v7)).toEqual({ formatVersion: 12, id: 'x', scenes: [] });
+    expect(migrateCourse(v7)).toEqual({ formatVersion: 13, id: 'x', scenes: [] });
   });
   it('bản 8 lên bản 9: type freedom thành freequiz ở mọi layer, kể cả Task và lồng nhau', () => {
     const v8 = {
@@ -184,7 +184,7 @@ describe('FreeQuiz: soạn', () => {
       ],
     };
     const out = migrateCourse(v8) as typeof v8;
-    expect(out.formatVersion).toBe(12);
+    expect(out.formatVersion).toBe(13);
     const objs = out.scenes[0].slides[0].layers.flatMap((l) => l.objects) as {
       id: string;
       type: string;

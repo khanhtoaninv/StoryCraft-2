@@ -58,6 +58,7 @@ const FRAME_PATH: Partial<Record<ItemKind, string>> = {
   audio: 'au',
   video: 'vd',
   pdf: 'pf',
+  image: 'im',
 };
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
@@ -78,8 +79,9 @@ export async function viewItem(id: string) {
     const it = await lib.item(id);
     // Audio, Video mở ở khung của app (SPEC §11.7), không mở thẻ mới.
     const at = FRAME_PATH[it.kind];
-    // PDF: "Xem" vẫn mở thẻ mới; "Dạy" mở màn Dạy PDF (SPEC §11.7 "PDF").
-    if (at && it.kind !== 'pdf') return go(`#/${at}/${encodeURIComponent(id)}`);
+    // PDF, Hình ảnh: "Xem" vẫn mở thẻ mới; "Dạy" mở màn dạy của app (SPEC §11.7).
+    if (at && it.kind !== 'pdf' && it.kind !== 'image')
+      return go(`#/${at}/${encodeURIComponent(id)}`);
     const href = it.url ?? it.fileUrl;
     if (href) window.open(href, '_blank', 'noopener');
   } catch (e) {
@@ -376,8 +378,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         setBusy(null);
       }
       added(f.name);
-      // Audio, Video: mở màn sửa, nơi thêm ảnh, script, quiz (chỉ khi người dùng bấm).
-      if (k === 'audio' || k === 'video') go(editHash(id));
+      // Audio, Video, Hình ảnh: mở màn sửa, nơi thêm ảnh, script, quiz, icon (chỉ khi người dùng bấm).
+      if (k === 'audio' || k === 'video' || k === 'image') go(editHash(id));
     });
   /** Reading bắt đầu từ chữ: tạo mục trống rồi mở màn sửa. */
   const addReading = () =>

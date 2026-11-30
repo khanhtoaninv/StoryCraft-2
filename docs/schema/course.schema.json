@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 12 },
+    "formatVersion": { "const": 13 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -198,7 +198,8 @@
         "type": { "enum": ["block", "text", "image", "line", "backdrop", "audio", "video", "icon", "button", "hotspot", "contentCard", "quizCard", "pickOne", "pickMany", "dragDrop", "textEntry", "hotspotQuiz", "freequiz",
             "audioBar",
             "script",
-            "stageVideo"] },
+            "stageVideo",
+            "imageStage"] },
         "name": { "type": "string" },
         "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "h": { "type": "number" },
         "rot": { "type": "number" },

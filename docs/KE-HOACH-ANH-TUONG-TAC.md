@@ -1,6 +1,6 @@
 # Kế hoạch code: Ảnh tương tác (lập 30/11/2026, app `0.12.107`)
 
-Chuẩn: `SPEC.md` 3.16 §11.7 "Ảnh tương tác" (thắng tài liệu này), nghiệm thu ở `KE-HOACH-DUNG.md` mốc 12, bản phác `ban-phac/anh-tuong-tac/`. **Chưa có dòng mã nào.**
+Chuẩn: `SPEC.md` 3.16 §11.7 "Ảnh tương tác" (thắng tài liệu này), nghiệm thu ở `KE-HOACH-DUNG.md` mốc 12, bản phác `ban-phac/anh-tuong-tac/`. **Đã code cả ba đợt ở `0.12.108`** (30/11/2026; chỗ làm khác kế hoạch: `LICH-SU.md` "Đợt 0.12.108"); chưa chạy test.
 
 ## 1. Đã chốt
 - 19 điểm: `DE-XUAT-ANH-TUONG-TAC.md` mục 6.

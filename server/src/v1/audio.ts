@@ -13,10 +13,17 @@ import {
 import { stripMarks } from '../../../src/core/scriptMask';
 import { STT_MAX_BYTES } from '../../../src/core/stt';
 import { readPdf } from '../../../src/core/pdfKit';
+import {
+  CONTENT_MAX,
+  imageQuizPrompt,
+  MAX_PINS,
+  readImage,
+  TITLE_MAX,
+} from '../../../src/core/imageKit';
 import { readVideo } from '../../../src/core/videoKit';
 import { readReading, type ReadingData } from '../../../src/core/readingKit';
 import { randomHex } from '../secret';
-import { askQuiz, transcribeBytes } from './aiService';
+import { askQuiz, speak, transcribeBytes } from './aiService';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { checkedInteractive, editable, itemOf, notWaiting, sys, type ItemRow } from './library';
@@ -36,8 +43,8 @@ interface FileInfo {
 async function mediaItem(c: Ctx): Promise<{ row: ItemRow; file: FileInfo | null }> {
   const row = await itemOf(c, c.params.iid);
   if (row.kind === 'reading') return { row, file: null };
-  if ((row.kind !== 'audio' && row.kind !== 'video' && row.kind !== 'pdf') || !row.file)
-    throw fail(400, 'kind', 'Mục này không phải Audio, Video hay PDF.');
+  if (!['audio', 'video', 'pdf', 'image'].includes(row.kind) || !row.file)
+    throw fail(400, 'kind', 'Mục này không có phần tương tác.');
   return { row, file: JSON.parse(row.file) as FileInfo };
 }
 
@@ -51,6 +58,8 @@ async function fileItem(c: Ctx): Promise<{ row: ItemRow; file: FileInfo }> {
 /** Phần tương tác đang lưu và ảnh đi kèm (ảnh của Audio, ảnh bìa tải lên của Video). */
 function partsOf(row: ItemRow) {
   if (row.kind === 'pdf') return { data: readPdf(row.interactive), image: null };
+  // Hình ảnh: ảnh chính là tệp của mục; tệp của icon đọc qua `/part/:hash`.
+  if (row.kind === 'image') return { data: readImage(row.interactive), image: null };
   if (row.kind === 'video') {
     const data = readVideo(row.interactive);
     return { data, image: data.cover ?? null };
@@ -91,6 +100,24 @@ async function transcribeFile(c: Ctx, file: FileInfo) {
   return transcribeBytes(c, await obj.arrayBuffer(), file.name, file.mime);
 }
 
+/** Số câu, độ khó, dạng câu và các câu cần tránh của một lần gợi ý. */
+function askOf(c: Ctx) {
+  const count = Number(c.body.count);
+  if (!Number.isInteger(count) || count < 1 || count > Math.max(...SUGGEST_COUNTS))
+    throw fail(400, 'count', 'Số câu không hợp lệ.');
+  const level = str(c.body.level, 10) as SuggestLevel;
+  if (!['easy', 'medium', 'hard'].includes(level)) throw fail(400, 'level', 'Độ khó không hợp lệ.');
+  const type = (str(c.body.type, 10) || 'one') as QuestionType;
+  if (!['one', 'many'].includes(type)) throw fail(400, 'type', 'Dạng câu không hợp lệ.');
+  const avoid = Array.isArray(c.body.avoid)
+    ? c.body.avoid
+        .slice(0, 60)
+        .map((x: unknown) => str(x, 300))
+        .filter(Boolean)
+    : [];
+  return { count, level, type, avoid };
+}
+
 export const AUDIO_H: Record<string, Handler> = {
   /** Phần tương tác của mục (theo quyền đọc mục), kèm đường tệp âm, ảnh. */
   async libAudioGet(c) {
@@ -109,7 +136,7 @@ export const AUDIO_H: Record<string, Handler> = {
     const { data, image } = partsOf(row);
     return {
       ...common,
-      // Khóa theo loại mục: `audio` hoặc `video`.
+      // Khóa theo loại mục: `audio`, `video`, `pdf` hoặc `image`.
       [row.kind]: {
         // `?v=` đổi khi đổi tệp: trình duyệt không dùng bản đệm của tệp cũ.
         url: `${base(c)}/file?v=${file.hash.slice(0, 12)}`,
@@ -182,6 +209,41 @@ export const AUDIO_H: Record<string, Handler> = {
   },
 
   /**
+   * Tạo âm từ chữ cho một mục PDF hoặc Hình ảnh: quyền như sửa mục (Vận hành dùng được với mục của mình); trả
+   * mp3, app tải lên kho rồi lưu cùng phần tương tác.
+   */
+  async libItemSpeech(c) {
+    const row = await editItem(c);
+    if (row.kind !== 'pdf' && row.kind !== 'image')
+      throw fail(400, 'kind', 'Mục này không phải PDF hay Hình ảnh.');
+    return speak(c, c.body.text, c.body.voice);
+  },
+
+  /** Gợi ý câu hỏi cho icon Quiz từ chữ của các icon Thông tin đang soạn (câu trả về là nháp, chưa lưu). */
+  async libImageSuggest(c) {
+    const row = await editItem(c);
+    if (row.kind !== 'image') throw fail(400, 'kind', 'Mục này không phải Hình ảnh.');
+    const texts = (Array.isArray(c.body.texts) ? c.body.texts : [])
+      .slice(0, MAX_PINS)
+      .map((x: unknown) => str(x, TITLE_MAX + CONTENT_MAX + 10).trim())
+      .filter(Boolean);
+    if (!texts.length) throw fail(400, 'text', 'Chưa có chữ ở icon Thông tin để gợi ý câu hỏi.');
+    if (texts.join(' ').length > 60_000)
+      throw fail(413, 'size', 'Chữ của các icon quá dài để gợi ý câu hỏi.');
+    const { count, level, type, avoid } = askOf(c);
+    const raw = await askQuiz(c, imageQuizPrompt(texts, count, level, avoid, type));
+    const questions = filterSuggestions(raw, {
+      lines: 0,
+      count,
+      type,
+      newId: () => `q_${randomHex(6)}`,
+    });
+    if (!questions.length)
+      throw fail(502, 'service', 'Dịch vụ không trả về câu nào dùng được. Thử lại.');
+    return { questions };
+  },
+
+  /**
    * Chép lời một đoạn tiếng của mục (thân là dữ liệu tệp, trình duyệt tách từ video); trả script của đoạn,
    * không lưu tệp, không lưu script. Quyền như sửa mục.
    */
@@ -202,20 +264,7 @@ export const AUDIO_H: Record<string, Handler> = {
     const script = checkScript(c.body.script);
     if (!script.ok) throw fail(422, 'invalid', script.error);
     if (!script.value) throw fail(400, 'script', 'Chưa có script để gợi ý câu hỏi.');
-    const count = Number(c.body.count);
-    if (!Number.isInteger(count) || count < 1 || count > Math.max(...SUGGEST_COUNTS))
-      throw fail(400, 'count', 'Số câu không hợp lệ.');
-    const level = str(c.body.level, 10) as SuggestLevel;
-    if (!['easy', 'medium', 'hard'].includes(level))
-      throw fail(400, 'level', 'Độ khó không hợp lệ.');
-    const type = (str(c.body.type, 10) || 'one') as QuestionType;
-    if (!['one', 'many'].includes(type)) throw fail(400, 'type', 'Dạng câu không hợp lệ.');
-    const avoid = Array.isArray(c.body.avoid)
-      ? c.body.avoid
-          .slice(0, 60)
-          .map((x: unknown) => str(x, 300))
-          .filter(Boolean)
-      : [];
+    const { count, level, type, avoid } = askOf(c);
     // Dấu ngoặc của chữ che không gửi sang dịch vụ.
     const lines = script.value.lines.map((l) => stripMarks(l.html.replace(/<[^>]*>/g, '')));
     if (lines.join(' ').length > 60_000)

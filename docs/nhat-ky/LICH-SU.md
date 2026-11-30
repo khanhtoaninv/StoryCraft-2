@@ -2,6 +2,21 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
+- **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.
+- **Dữ liệu:** `library_items.interactive` `v:1` (`core/imageKit.ts`), không di chuyển D1. Course: `formatVersion` 13 (thêm đối tượng `imageStage`, hàm chuyển chỉ đổi số).
+- **Máy chủ:** mục Hình ảnh lưu / đọc phần tương tác, tệp icon đọc qua `/part/:hash`; `POST /lib/items/:iid/speech` (PDF, Hình ảnh, quyền sửa mục), `/image-quiz`; `GET /map`, `PUT /sys/settings/map`.
+- **App:** khung dạy `#/im/<mục>` (`imageFrame.ts`, `PinStage.tsx`, `PinPopup.tsx`), màn sửa (`ImageEditor.tsx`, `ImagePinForm.tsx`, `ImageMapPicker.tsx`), Cài đặt › Bản đồ; tải ảnh mở thẳng màn sửa. Bản đồ: `maplibre-gl` 5.24.1 (phụ thuộc mới, nạp khi cần), `core/mapKit.ts`.
+- **PDF:** "Gen Audio" gọi theo mục; thông báo không còn nhắc nút Lưu.
+- **Đã soát:** build, typecheck, lint (0 lỗi); chạy app cổng 5273 / 8987, chụp khung dạy, ba khung nổi, màn sửa, màn chọn vị trí (bản đồ thật), Cài đặt ở 1280 sáng và 1440 tối; thử tay bằng script (quiz, Esc, thu phóng, đặt / kéo / xóa icon, hoàn tác, lưu, đổi ảnh), không lỗi script. Sửa sau khi chụp: khung nổi hiện ngay, màu dấu ✓, chấm màu trên nền tối, dòng nguồn ở ô xem trước.
+- **Kiểm viết sẵn, chưa chạy:** `imageKit.test.ts`, `imageFrame.test.ts` (gồm thu phóng), `server/test/m12-anh.test.ts`, `e2e/m12-anh.spec.ts`; sửa ca cũ (`formatVersion` 13, `m12-pdf`, `m12-thu-vien`).
+- **Chưa kiểm:** gọi OpenAI thật (tạo âm, AI Gen), chụm hai ngón / cảm ứng, YouTube, video tải lên, mạng lớp và máy chiếu với bản đồ (kế hoạch định thử **trước** khi code đợt 3; làm sau).
+- **Đặc tả đã đọc:** §11.7 (Cơ chế chung, Audio, Video khi dạy, PDF, Ảnh), kế hoạch mục 7.
+- **Khác bản phác:** màu icon theo token theme (Soft Mono: Thông tin đen, Quiz xanh, Map xám); nút menu dùng bộ icon app; thẻ câu hỏi theo kiểu app (Q1, nút thùng rác); màn sửa nằm trong khung trang tài khoản, có "Đóng".
+- **Tự quyết:** (1) một lệnh nên một số phiên bản cho cả ba đợt; (2) một đường `/speech` chung PDF và ảnh (kế hoạch ghi `image-speech`); (3) mức phóng giữ trong thành phần ảnh, menu "Đặt lại thu phóng" báo qua số lần; (4) kéo ảnh luôn còn thấy ít nhất 80 px; (5) "Đổi ảnh" chỉ hỏi khi đã có icon; (6) thêm nút "Xóa âm…"; (7) chọn "Ảnh" / "Video" mở luôn hộp tệp, tệp mới về rồi mới hỏi bỏ media cũ; (8) "Tạo lại" có ở mọi câu; (9) "Xem khi dạy" bỏ câu Nháp, câu dở; (10) khung nổi của Ảnh không sáng dần; (11) Cài đặt › Bản đồ có "Thử nguồn", chỉ nhận `https`.
+- **Đề nghị sửa đặc tả:** không có mới.
+- 30/11/2026 `0.12.108` · Ảnh tương tác (Thông tin, Quiz, Map), tạo âm PDF cho Vận hành; chưa chạy test.
+
 ## Ảnh tương tác: chốt 10 tự quyết, lập kế hoạch code (30/11/2026; chỉ tài liệu; người dùng "Tự quyết đi, rồi đưa tôi kế hoạch code")
 - 10 điểm tự quyết ở mục "Sửa đặc tả bản 3.16": **giữ nguyên cả 10**, không đổi `SPEC.md`.
 - Kế hoạch: `docs/KE-HOACH-ANH-TUONG-TAC.md` (quyết định kỹ thuật K1–K12 chờ duyệt cùng kế hoạch; đợt 1 gồm 8 bước).
