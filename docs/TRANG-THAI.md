@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.110`; chờ mức 3, kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Ảnh tương tác `0.12.108`** (`LICH-SU.md` "Đợt 0.12.108"): mức 2: 968/971, 195/195, e2e 90/90; `0.12.109` mức 1 đạt. `0.12.110` (sửa UI theo bản phác): chưa test. Thử tay: bản đồ trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube, video. Ở `main` cần `npm install`.
+- **Ảnh tương tác `0.12.108`** (`LICH-SU.md` "Đợt 0.12.108"): `0.12.110` (sửa UI theo bản phác) mức 2 đạt: 973, 195, e2e 60. Thử tay: bản đồ trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube, video. Ở `main` cần `npm install`.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
 - **`0.12.88`, HTML `0.12.86`:** chờ xem tay (`LICH-SU.md` "Đợt 0.12.88").
 - **Thư mục Thư viện `0.12.90`** (`KE-HOACH-THU-MUC-THU-VIEN.md`; `LICH-SU.md` "Đợt 0.12.90", "Đề nghị sửa đặc tả: Thư mục"): code đợt 0–5; đạt mức 3. Kế: xem tay màn thư mục (SPEC 3.15, tự quyết đã duyệt).
