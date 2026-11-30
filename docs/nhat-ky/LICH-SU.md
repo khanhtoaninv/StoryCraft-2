@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận Map tour (30/11/2026, chỉ tài liệu)
+- Rà lại đề xuất, bản phác, bàn giao so với mã bản đồ hiện có: Map tour chưa có mã, đặc tả riêng, nghiệm thu, bản phác màn soạn.
+- Người dùng: Map tour là tài nguyên tương tác riêng, không thuộc phần Ảnh; đồng ý tách riêng màn hình, dữ liệu, đặc tả, chung phần nền. Ghi ở `docs/DE-XUAT-MAP-TOUR.md`; 7 đề xuất ở mục 6.1 chờ duyệt.
+- Lỗi thấy trong bản phác (đọc mã, chưa chạy): "Tạm dừng" khi đang bay vẫn đọc; đóng thẻ rồi "Tự tham quan" quay về điểm 1.
+- Tài liệu lệch: `SPEC.md` §11.7 và `KE-HOACH-DUNG.md` còn ghi Ảnh tương tác "chưa code". **Đề nghị sửa đặc tả:** bỏ ghi chú đó.
+
 ## Đợt 0.12.115: máy chủ dev mở app nhanh trở lại (30/11/2026; người dùng báo "app load rất chậm", chọn "cả 2")
 1. **Nguyên nhân:** máy chủ dev ở thư mục chính theo dõi cả `.claude/worktrees` (8 phiên cũ và phiên này, khoảng 65.000 tệp ngoài `node_modules`, chủ yếu dữ liệu test).
 2. **Sửa** (`vite.config.ts`): không theo dõi `.claude`, `.wrangler`, `server/.wrangler`; so theo đường dẫn tính từ gốc dự án nên phiên làm việc vẫn theo dõi mã của nó.
@@ -83,6 +89,7 @@ Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Q
 - 30/11/2026 `0.12.114` · test mức 2 (gồm cả `.113`): đơn vị 980/980, máy chủ 195/195, e2e 6/6 (`m12-anh`, `m12-video`, `m12-video-khung`). Không sửa mã. Chưa có ca e2e bấm "Xem", "Get Info".
 - 30/11/2026 `0.12.115` · máy chủ dev không theo dõi thư mục phiên cũ và dữ liệu wrangler; build, lint, đo tốc độ; chưa chạy test.
 - 30/11/2026 `0.12.115` · dọn 7 thư mục phiên cũ trong `.claude/worktrees` theo duyệt của người dùng (giữ nhánh), lấy lại khoảng 8 GB; còn thư mục rỗng `mo-phien-23d173` đang bị chương trình khác giữ. Không sửa mã.
+- 30/11/2026 `0.12.115` · rà Map tour, ghi điều đã chốt (loại riêng, chung phần nền); chỉ tài liệu.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.

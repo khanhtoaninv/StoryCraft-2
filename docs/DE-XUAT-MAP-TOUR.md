@@ -1,14 +1,15 @@
 # Đề xuất: Map tour
 
-Thảo luận 29/11/2026. **Đã chốt tách thành loại tài nguyên riêng; chi tiết còn thảo luận. Chưa code, chưa đưa vào `SPEC.md`.**
+Thảo luận 29–30/11/2026. **Đã chốt tách thành loại tài nguyên riêng; chi tiết còn thảo luận. Chưa code, chưa đưa vào `SPEC.md`.**
 Bản phác (cần mạng): [ban-phac/map-tour/](ban-phac/map-tour/README.md); chạy `ban-phac/mo-tuong-tac.cmd` rồi bấm "Thử bản đồ 3D" (`http://localhost:8899/map-tour/ban-do-3d.html`).
 
 ## 1. Ý tưởng
 Tham quan một địa điểm trên **bản đồ 3D, tái hiện không gian**. Là một loại tài nguyên tương tác trong Thư viện (`SPEC.md` §11.7), tách khỏi [Ảnh tương tác](DE-XUAT-ANH-TUONG-TAC.md) (ở đó bản đồ chỉ để định vị).
 
 ## 2. Đã chốt
-- Loại tài nguyên riêng, bản đồ 3D.
-- Dùng chung với Ảnh tương tác: bản đồ vector (MapLibre GL JS, OpenFreeMap, OpenStreetMap, ghi nguồn), tên "Quần đảo Hoàng Sa / Trường Sa (Việt Nam)" do app ghi; thẻ nội dung, quiz.
+- **Một loại tài nguyên tương tác riêng**, ngang hàng Audio, Video, Reading, PDF, Ảnh tương tác; không thuộc Ảnh (30/11/2026). Bản đồ 3D.
+- **Riêng:** loại trong Thư viện (tạo mới chọn "Map tour", không cần tải ảnh), dữ liệu, màn soạn, khung dạy, mục đặc tả, bản phác, nghiệm thu.
+- **Chung phần nền** (30/11/2026): thư viện bản đồ vector (MapLibre GL JS, OpenFreeMap, OpenStreetMap, ghi nguồn), tên "Quần đảo Hoàng Sa / Trường Sa (Việt Nam)" do app ghi; chấm quiz; trình soạn chữ, tải ảnh / video, tạo giọng đọc, AI gợi ý câu hỏi. Nền thiếu gì (ví dụ chế độ 3D) thì bổ sung, không đổi cách Ảnh tương tác đang chạy.
 - Làm sau Ảnh tương tác.
 
 ## 3. Đã thử trong bản phác (chờ duyệt)
@@ -35,6 +36,16 @@ Tham quan một địa điểm trên **bản đồ 3D, tái hiện không gian**
 - Số điểm tối đa; một hay nhiều câu quiz mỗi điểm.
 - Có làm bản đồ phẳng dự phòng cho máy yếu không.
 - Cách giữ khung nhìn giống nhau trên màn to, nhỏ.
+- Vị trí thẻ nội dung; phạm vi đợt đầu; AI gợi ý câu hỏi.
+
+### 6.1 Đề xuất đang chờ duyệt (30/11/2026)
+1. Soạn: xoay bản đồ tới góc ưng ý, bấm "Thêm điểm"; danh sách bên phải kéo đổi thứ tự; nút "Cập nhật góc nhìn".
+2. Tối đa 30 điểm; mỗi điểm một hoặc nhiều câu quiz.
+3. Máy yếu: không làm bản đồ riêng, có nút tắt 3D; máy không chạy được bản đồ thì báo.
+4. Lưu tâm, hướng, độ nghiêng, mức phóng theo khung chuẩn 16:10, tự bù theo cỡ màn.
+5. Thẻ nội dung bên trái, địa điểm vẫn thấy.
+6. Đợt đầu: tự tham quan, quiz, ảnh / video thật; để sau ảnh 360°, mô hình 3D, địa hình nổi.
+7. AI gợi ý câu hỏi từ chữ của các điểm.
 
 ## 7. Cấu trúc dữ liệu gợi ý
 ```text
