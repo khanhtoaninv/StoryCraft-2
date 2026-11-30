@@ -111,6 +111,8 @@ export function ImageEditor({
       service.setBusy('file');
       try {
         const file = await uploadBlob(lib, f);
+        // Tải xong: nút thôi báo "Đang tải…" trong lúc hộp hỏi còn mở.
+        service.setBusy(null);
         let keep = true;
         if (draft.pins.length) {
           const r = await confirmDialog({

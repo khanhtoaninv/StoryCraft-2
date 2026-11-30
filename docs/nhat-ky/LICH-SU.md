@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.111: sửa 3 lỗi UI sau lần đánh giá lại (30/11/2026; "code 3 lỗi đi")
+Đọc đặc tả: không đọc thêm (sửa lỗi hình thức, không đổi hành vi).
+
+- Chữ trong ô chọn không còn xám như bị khóa (mọi ô chọn của app): `ui.css` loại `select` khỏi `:read-only`; ô chọn bị khóa thật vẫn xám.
+- "Đổi ảnh": nút thôi hiện "Đang tải…" khi tệp đã tải xong và hộp hỏi giữ icon đang mở.
+- Khung nổi Quiz của ảnh: nút ✕ cùng cỡ khung Thông tin, Map (37 px ở 1280×800). Popup Video không đổi.
+
 ## Đợt 0.12.110: sửa UI Ảnh tương tác theo bản phác (30/11/2026; "code sửa hết các vấn đề đi")
 Nguồn: rà soát đối chiếu bản phác trên `0.12.109` (1280×800, sáng). Lỗi nặng: chữ báo trống không đọc được (điểm lệch 8/10), khung nổi Quiz (7), màu icon, bản đồ thu nhỏ, màu chữ Content (6).
 Đọc đặc tả: §11.7 "Cơ chế chung", "Audio", "Video", "Ảnh tương tác"; bản phác `docs/ban-phac/anh-tuong-tac/`.
@@ -26,6 +33,7 @@ Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Q
 - 30/11/2026 `0.12.109` · test mức 1: đơn vị 971/971, máy chủ 195/195.
 - 30/11/2026 `0.12.110` · sửa UI Ảnh tương tác theo bản phác; build, lint, chụp đối chiếu; chưa chạy test.
 - 30/11/2026 `0.12.110` · test mức 2: đơn vị 973/973 (lượt đầu 972/973: `sync.test.ts` #4 đo tốc độ chập chờn, chạy lại đạt), máy chủ 195/195, e2e 60/60 (`m12-anh`, `m12-video`, `m12-video-khung`, `m12-audio`, `m12-thu-vien`, `m6-quiz`). Không sửa mã.
+- 30/11/2026 `0.12.111` · sửa 3 lỗi UI (ô chọn xám, "Đang tải…" khi hỏi đổi ảnh, ✕ khung Quiz); build, lint, chụp đối chiếu; chưa chạy test.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.

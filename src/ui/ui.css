@@ -109,7 +109,9 @@
 textarea.ui-input {
   padding-block: 6px;
 }
-.ui-input:read-only {
+/* Trình duyệt coi mọi <select> là :read-only: loại ra để chữ ô chọn không xám như bị khóa. */
+.ui-input:read-only:not(select),
+select.ui-input:disabled {
   color: var(--ui-textMuted);
 }
 .ui-backdrop {

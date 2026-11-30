@@ -54,7 +54,8 @@ export function CuePopup({
       onClick={onClose}
       style={
         popup.titled
-          ? { ...closeStyle, flex: 'none' }
+          ? // Khung có tên (icon Quiz trên ảnh): ✕ cùng cỡ với khung Thông tin, Map.
+            { ...closeStyle, width: 56 * u, height: 56 * u, padding: 14 * u, flex: 'none' }
           : { ...closeStyle, left: (BOX.x + BOX.w - 28) * u, top: (BOX.y - 28) * u }
       }
     >
