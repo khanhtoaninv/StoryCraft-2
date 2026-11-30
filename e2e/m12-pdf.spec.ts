@@ -99,7 +99,6 @@ test('soạn: vẽ ô Điền, gõ đáp án, hoàn tác / làm lại, lưu', as
   await input.fill('has lived');
   await input.press('Enter');
   await expect(page.getByTestId('pdf-rg-fill')).toHaveCount(1);
-  await expect(page.getByTestId('pdf-dirty')).toHaveText('Chưa lưu');
   await page.keyboard.press('Escape');
   // Hoàn tác từng bước (vẽ ô, rồi gõ chữ) đến khi hết ô; làm lại cùng số lần thì ô và chữ trở về.
   let n = 0;
@@ -111,11 +110,16 @@ test('soạn: vẽ ô Điền, gõ đáp án, hoàn tác / làm lại, lưu', as
   for (let i = 0; i < n; i++) await page.getByTestId('pdf-redo').click();
   await expect(page.getByTestId('pdf-rg-fill')).toHaveCount(1);
   await expect(page.getByTestId('pdf-rg-fill')).toContainText('has lived');
-  await page.getByTestId('pdf-save').click();
-  await expect(page.getByTestId('pdf-dirty')).toHaveText('');
+  // Tự lưu: không cần bấm; máy chủ nhận đủ sau chừng 1 giây.
+  await expect(page.getByTestId('pdf-save')).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const saved = (await gv.get(`/lib/items/${id}/interactive`)) as any;
+      return (saved.data ?? saved).pages[0]?.regions?.length;
+    })
+    .toBe(1);
   const saved = (await gv.get(`/lib/items/${id}/interactive`)) as any;
   const regs = (saved.data ?? saved).pages[0].regions;
-  expect(regs.length).toBe(1);
   expect(regs[0].kind).toBe('fill');
   expect(regs[0].text).toBe('has lived');
   await gv.dispose();
@@ -272,8 +276,13 @@ test('Audio: nhập script ở panel; lúc dạy bấm nghe, rê chuột hiện 
   await page.getByRole('alertdialog').getByRole('textbox').fill('Hello there.\nHow are you?');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Lưu script' }).click();
   await expect(page.getByTestId('script-lines').locator('li')).toHaveCount(2);
-  await page.getByTestId('pdf-save').click();
   await expect(page.getByTestId('pdf-dirty')).toHaveText('');
+  await expect
+    .poll(async () => {
+      const saved = (await gv.get(`/lib/items/${id}/interactive`)) as any;
+      return !!(saved.data ?? saved).pages[0]?.media?.[0]?.script;
+    })
+    .toBe(true);
   await page.goto(`/#/pf/${id}`);
   const btn = page.getByTestId('pdf-audio');
   await expect(btn).toBeVisible();
@@ -576,5 +585,90 @@ test('soạn: Tô màu chọn Hình khối / tròn / tự do và màu tự do; m
   await page.waitForTimeout(300);
   const s2 = (await page.getByTestId('pdf-page').boundingBox())!;
   expect(s2.width).toBeCloseTo(s1.width, 0);
+  await gv.dispose();
+});
+
+test('Sửa PDF: xem trước thao tác, 3 nút, tự lưu (không nút Lưu), Sửa file vào thẳng Soạn trên trang', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/thu-vien/${id}/sua`);
+  const card = page.getByTestId('edit-pdf-card');
+  await expect(card).toBeVisible();
+  await expect(card.locator('iframe')).toHaveCount(1);
+  await expect(card.getByRole('button')).toHaveText([
+    'Xem trước toàn màn hình',
+    'Sửa file',
+    'Đổi tệp…',
+  ]);
+  await expect(page.getByTestId('edit-save')).toHaveCount(0);
+  await expect(page.getByTestId('edit-file-card')).toHaveCount(0);
+  await page.getByTestId('edit-title').fill('Tên tự lưu');
+  await expect
+    .poll(async () => ((await gv.get(`/lib/items/${id}`)) as any).title)
+    .toBe('Tên tự lưu');
+  await page.getByTestId('edit-pdf-open').click();
+  await expect(page).toHaveURL(new RegExp(`#/thu-vien/${id}/phieu$`));
+  await gv.dispose();
+});
+
+test('soạn 2 trang: kéo ô đáp án từ trang này sang trang kia; trang đang thao tác có viền', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  await expect(page.getByTestId('pdf-page')).not.toHaveClass(/is-act/);
+  await page.getByTestId('pdf-view-2').click();
+  await expect(page.getByTestId('pdf-page')).toHaveClass(/is-act/);
+  const fill = page.getByTestId('pdf-page').getByTestId('pdf-rg-fill');
+  const f = (await fill.boundingBox())!;
+  const alt = (await page.getByTestId('pdf-page-alt').boundingBox())!;
+  await page.mouse.move(f.x + f.width / 2, f.y + f.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(alt.x + alt.width / 2, alt.y + alt.height / 2, { steps: 8 });
+  await expect(page.getByTestId('pdf-page-alt')).toHaveClass(/is-drop/);
+  await page.mouse.up();
+  // Ô sang trang 2 (nay là trang thao tác): trang 2 có 2 ô Điền, trang 1 còn 0.
+  await expect(page.getByTestId('pdf-ptab-2')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('pdf-page').getByTestId('pdf-rg-fill')).toHaveCount(2);
+  await expect(page.getByTestId('pdf-page-alt').getByTestId('pdf-rg-fill')).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const s = (await gv.get(`/lib/items/${id}/interactive`)) as any;
+      const p = (s.data ?? s).pages;
+      return [p[0].regions.length, p[1].regions.length];
+    })
+    .toEqual([1, 3]);
+  await gv.dispose();
+});
+
+test('soạn: Xóa ô trống chỉ trong trang đang thao tác (Điền chưa đáp án, Đánh dấu chưa nhãn)', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  const pg = (n: number) => ({
+    n,
+    views: [],
+    media: [],
+    regions: [
+      { id: `a${n}`, kind: 'fill', x: 0.1, y: 0.1, w: 0.2, h: 0.03, step: 1, text: 'has lived' },
+      { id: `b${n}`, kind: 'fill', x: 0.1, y: 0.2, w: 0.2, h: 0.03, step: 2, text: '' },
+      { id: `c${n}`, kind: 'ring', x: 0.1, y: 0.3, w: 0.1, h: 0.03, step: 3 },
+      { id: `d${n}`, kind: 'ring', x: 0.1, y: 0.4, w: 0.1, h: 0.03, step: 4, label: 'Đúng' },
+    ],
+  });
+  await gv.put(`/lib/items/${id}/interactive`, { data: { v: 1, pages: [pg(1), pg(2)] } });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await page.getByTestId('pdf-view-2').click();
+  await expect(page.getByTestId('pdf-page-alt')).toBeVisible();
+  await page.getByTestId('pdf-clear-empty').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa', exact: true }).click();
+  const act = page.getByTestId('pdf-page');
+  await expect(act.locator('[data-testid^="pdf-rg-"]')).toHaveCount(2);
+  await expect(act.getByTestId('pdf-rg-fill')).toContainText('has lived');
+  await expect(page.getByTestId('pdf-page-alt').locator('[data-testid^="pdf-rg-"]')).toHaveCount(4);
   await gv.dispose();
 });

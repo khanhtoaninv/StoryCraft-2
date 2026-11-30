@@ -47,7 +47,6 @@ import { go } from './accountRoutes';
 import { libApi } from './ctx';
 import { record, redo, startHistory, undo, type History } from './editHistory';
 import { NeedSchool } from './KhoBai';
-import { useLeaveGuard } from './leaveGuard';
 import {
   findItem,
   itemsOf,
@@ -218,7 +217,8 @@ function Editor({
   const [savedStr, setSavedStr] = useState(() => save$(initial));
   const data = hist.present;
   const dirty = save$(data) !== savedStr;
-  useLeaveGuard(dirty);
+  /** Bản đã thử lưu mà lỗi: không tự thử lại cho tới khi dữ liệu đổi. */
+  const [failedStr, setFailedStr] = useState('');
   const [pi, setPiRaw] = useState(0);
   const [twin, setTwin] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
@@ -230,6 +230,8 @@ function Editor({
   const [shape, setShapeState] = useState<'' | 'tick' | 'under'>(loadShape);
   const [color, setColor] = useState<string>(PAINT_COLORS[0]);
   const [form, setForm] = useState<'rect' | 'ellipse' | 'free'>('rect');
+  /** Đang kéo mục tới trang còn lại (chế độ hai trang): trang đó sáng viền báo sẽ thả vào. */
+  const [dropAlt, setDropAlt] = useState(false);
   const free = useRef<{ x: number; y: number }[]>([]);
   const [freeLine, setFreeLine] = useState<{ x: number; y: number }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -448,6 +450,25 @@ function Editor({
   };
 
   /* ---- Tìm chỗ trống, Dán đáp án ---- */
+  /** Ô trống của trang đang thao tác: ô Điền chưa có đáp án, ô Đánh dấu chưa có nhãn (không đụng ô khóa). */
+  const clearEmpty = async () => {
+    const ids = page.regions
+      .filter(
+        (r) =>
+          !r.lock &&
+          ((r.kind === 'fill' && !(r.text ?? '').trim()) ||
+            (r.kind === 'ring' && !(r.label ?? '').trim())),
+      )
+      .map((r) => r.id);
+    if (!ids.length) return toast('Trang này không có ô trống.', 'warn');
+    const ok = await confirmDialog({
+      title: `Xóa ${ids.length} ô trống ở trang ${safePi + 1}?`,
+      body: 'Xóa ô Điền chưa có đáp án và ô Đánh dấu chưa có nhãn trong trang này. Có thể hoàn tác.',
+      confirmLabel: 'Xóa',
+      danger: true,
+    });
+    if (ok.ok) remove(ids);
+  };
   const findBlank = () => {
     if (!bits.length || !info) return toast('Trang này không có chữ để tìm.', 'warn');
     const blanks = findBlanks(bits, info.w, info.h).filter(
@@ -492,18 +513,39 @@ function Editor({
   const doSave = async () => {
     if (busy) return false;
     setBusy(true);
+    const str = save$(data);
     try {
       await lib.savePdf(id, data);
-      setSavedStr(save$(data));
-      toast('Đã lưu.');
+      setSavedStr(str);
+      setFailedStr('');
       return true;
     } catch (e) {
+      setFailedStr(str);
       toast((e as Error).message, 'error');
       return false;
     } finally {
       setBusy(false);
     }
   };
+  /* Tự lưu: sau khi ngừng sửa khoảng 0,8 s; rời màn thì lưu nốt phần còn lại. */
+  const saveRef = useRef(doSave);
+  const live = useRef({ str: '', saved: '', data });
+  useEffect(() => {
+    saveRef.current = doSave;
+    live.current = { str: save$(data), saved: savedStr, data };
+  });
+  useEffect(() => {
+    if (!dirty || busy || save$(data) === failedStr) return;
+    const t = setTimeout(() => void saveRef.current(), 800);
+    return () => clearTimeout(t);
+  }, [dirty, busy, data, failedStr]);
+  useEffect(
+    () => () => {
+      const l = live.current;
+      if (l.str !== l.saved) void lib.savePdf(id, l.data).catch(() => undefined);
+    },
+    [lib, id],
+  );
   const teachHere = async () => {
     if (dirty && !(await doSave())) return;
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
@@ -551,6 +593,69 @@ function Editor({
   const axis = (dx: number, dy: number, lock: boolean): [number, number] => {
     if (!lock) return [dx, dy];
     return Math.abs(dx * pw) >= Math.abs(dy * ph) ? [dx, 0] : [0, dy];
+  };
+
+  /** Trang còn lại của chế độ hai trang (nếu có) và vùng của nó trên màn. */
+  const altOverlay = () =>
+    twin
+      ? (stage.current?.querySelector<HTMLElement>('[data-testid="pdf-overlay-alt"]') ?? null)
+      : null;
+  const overAlt = (e: { clientX: number; clientY: number }) => {
+    const a = altOverlay()?.getBoundingClientRect();
+    return (
+      !!a &&
+      e.clientX >= a.left &&
+      e.clientX <= a.right &&
+      e.clientY >= a.top &&
+      e.clientY <= a.bottom
+    );
+  };
+  /** Thả các mục đang kéo lên trang còn lại: chuyển hẳn sang trang đó, giữ điểm cầm so với con trỏ. */
+  const dropToAlt = (d: Extract<Drag, { t: 'move' }>, e: { clientX: number; clientY: number }) => {
+    const to = shown.find((k) => k !== safePi);
+    const a = altOverlay()?.getBoundingClientRect();
+    if (to === undefined || !a) return;
+    const gb = boundsOf([...d.orig.values()])!;
+    const tx = (e.clientX - a.left) / a.width - (d.start.x - gb.x);
+    const ty = (e.clientY - a.top) / a.height - (d.start.y - gb.y);
+    const from = safePi;
+    change((pd) => {
+      const src = pd.pages[from]!;
+      const dst = pd.pages[to]!;
+      const at = (x: Rect & { id: string }) => {
+        const o = d.orig.get(x.id)!;
+        return clampRect({ x: tx + (o.x - gb.x), y: ty + (o.y - gb.y), w: x.w, h: x.h });
+      };
+      const mv = <T extends Rect & { id: string }>(xs: T[]) =>
+        xs.filter((x) => d.ids.includes(x.id)).map((x) => ({ ...x, ...at(x) }));
+      const regions = mv(src.regions);
+      const steps = [...new Set(regions.map((r) => r.step))].sort((p, q) => p - q);
+      const base = dst.regions.reduce((m, r) => Math.max(m, r.step), 0) + 1;
+      const moved = regions.map((r) => ({ ...r, step: base + steps.indexOf(r.step) }));
+      const keep = <T extends { id: string }>(xs: T[]) => xs.filter((x) => !d.ids.includes(x.id));
+      return {
+        ...pd,
+        pages: pd.pages.map((p, i) =>
+          i === from
+            ? {
+                ...p,
+                views: keep(p.views),
+                regions: normSteps(keep(p.regions)),
+                media: keep(p.media),
+              }
+            : i === to
+              ? {
+                  ...p,
+                  views: [...p.views, ...mv(src.views)],
+                  regions: normSteps([...p.regions, ...moved]),
+                  media: [...p.media, ...mv(src.media)],
+                }
+              : p,
+        ),
+      };
+    });
+    setPiRaw(to);
+    setSel(d.ids);
   };
 
   /* ---- con trỏ ---- */
@@ -641,6 +746,7 @@ function Editor({
         setGuides({ x: s.gx, y: s.gy });
       }
       moveRects(rects);
+      setDropAlt(overAlt(e));
     } else if (d.t === 'resize') {
       /* Một tay nắm ở góc phải dưới: co giãn cả nhóm theo khung bao. */
       /* Góc trái trên đứng yên; góc phải dưới đi theo độ dời của con trỏ (mọi hướng). */
@@ -682,7 +788,12 @@ function Editor({
     drag.current = null;
     setSizing(false);
     setGuides({ x: [], y: [] });
+    setDropAlt(false);
     if (!d) return;
+    if (d.t === 'move' && d.moved && d.ids.length && overAlt(e)) {
+      dropToAlt(d, e);
+      return;
+    }
     const pt = point(e);
     if (d.t === 'move' && d.tog && !d.moved) setSel(sel.filter((x) => x !== d.tog));
     if (d.t === 'marq') {
@@ -1071,7 +1182,7 @@ function Editor({
     return (
       <div
         key={pg.n}
-        className="pe-page"
+        className={`pe-page${twin && act ? ' is-act' : ''}${twin && !act && dropAlt ? ' is-drop' : ''}`}
         style={{ width: pw, height: ph, ['--u' as string]: pw / 600 }}
         data-testid={act ? 'pdf-page' : 'pdf-page-alt'}
       >
@@ -1283,7 +1394,7 @@ function Editor({
           {got.title}
         </h1>
         <span className="pe-dirty acc-muted" data-testid="pdf-dirty">
-          {dirty ? 'Chưa lưu' : ''}
+          {dirty || busy ? 'Đang lưu…' : ''}
         </span>
         <button
           type="button"
@@ -1312,15 +1423,6 @@ function Editor({
           onClick={() => void teachHere()}
         >
           <Icon name="play" /> Dạy
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--primary"
-          data-testid="pdf-save"
-          disabled={busy || !dirty}
-          onClick={() => void doSave()}
-        >
-          {busy ? 'Đang lưu…' : 'Lưu'}
         </button>
       </header>
       <div className="pe-body">
@@ -1474,6 +1576,15 @@ function Editor({
               onClick={() => void pasteAns()}
             >
               <ToolIcon id="paste" />
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--danger-line pe-tools__end"
+              data-testid="pdf-clear-empty"
+              title="Xóa ô Điền chưa có đáp án và ô Đánh dấu chưa có nhãn trong trang đang thao tác"
+              onClick={() => void clearEmpty()}
+            >
+              <Icon name="trash" /> Xóa ô trống
             </button>
           </div>
           <div ref={stage} className="pe-stage" data-zoom={zoom.toFixed(2)} data-testid="pdf-stage">

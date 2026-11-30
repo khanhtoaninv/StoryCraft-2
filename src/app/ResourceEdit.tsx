@@ -36,7 +36,7 @@ import { useLeaveGuard } from './leaveGuard';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
 import { Card } from './OpsKit';
 import { editCourse, guard, resourceHash } from './resourceActions';
-import { ReviewPreview } from './ReviewPreview';
+import { MediaFrame, ReviewPreview } from './ReviewPreview';
 import { VideoEditor, videoData, videoDraft, type VideoDraft } from './VideoEditor';
 import './ops.css';
 
@@ -205,9 +205,54 @@ function Form({
       !!rdraft &&
       (JSON.stringify(readingData(rdraft)) !== JSON.stringify(readingData(readingDraft(reading))) ||
         rdraft.quiz.some((q) => q.draft)));
+  /** PDF tự lưu: không có nút Lưu, không có trạng thái "chưa lưu". */
+  const auto = item.kind === 'pdf';
   const dirty =
-    (Object.keys(start) as (keyof typeof start)[]).some(changed) || !!file || partsChanged;
+    !auto &&
+    ((Object.keys(start) as (keyof typeof start)[]).some(changed) || !!file || partsChanged);
   useLeaveGuard(dirty);
+  const lastSaved = useRef(formOf(item));
+  const liveForm = useRef(form);
+  const [autoState, setAutoState] = useState<'' | 'saving' | 'saved'>('');
+  const flush = useRef<() => Promise<void>>(async () => undefined);
+  useEffect(() => {
+    liveForm.current = form;
+    flush.current = async () => {
+      const f = liveForm.current;
+      const s = lastSaved.current;
+      const diff = (k: keyof typeof s) => f[k].trim() !== s[k].trim();
+      if (!f.title.trim() || !(diff('title') || diff('description') || diff('tags'))) return;
+      lastSaved.current = f;
+      setAutoState('saving');
+      try {
+        if (diff('title')) await lib.patchItem(item.id, { title: f.title.trim() });
+        if (diff('description'))
+          await lib.setInfo(item.id, {
+            grade: item.grade ?? '',
+            topic: item.topic ?? '',
+            minutes: item.minutes ?? null,
+            description: f.description,
+          });
+        if (diff('tags')) await lib.setTags(item.id, tagList(f.tags));
+        setAutoState('saved');
+      } catch (e) {
+        lastSaved.current = s;
+        setAutoState('');
+        toast((e as Error).message, 'error');
+      }
+    };
+  });
+  useEffect(() => {
+    if (!auto) return;
+    const t = setTimeout(() => void flush.current(), 800);
+    return () => clearTimeout(t);
+  }, [auto, form]);
+  useEffect(
+    () => () => {
+      if (auto) void flush.current();
+    },
+    [auto],
+  );
   const saving = busy === 'save';
   /** Màn sửa Audio, Video, Reading có Hoàn tác. */
   const undoable = !!media;
@@ -349,7 +394,13 @@ function Form({
       }
       setBusy('file');
       try {
-        setFile(await uploadBlob(lib, f));
+        const up = await uploadBlob(lib, f);
+        if (kind === 'pdf') {
+          // Tự lưu: đổi tệp có hiệu lực ngay, màn dựng lại theo tệp mới.
+          await lib.patchItem(item.id, { file: up });
+          toast('Đã đổi tệp.');
+          await reload();
+        } else setFile(up);
       } finally {
         setBusy(null);
       }
@@ -511,54 +562,88 @@ function Form({
                 {kind === 'pdf' && (
                   <Card title="Phiếu tương tác" testId="edit-pdf-card">
                     <p className="acc-muted">
-                      Đặt ô đáp án, vùng nhìn, audio, video trên từng trang để chiếu lớp và hiện đáp
-                      án từng bước.
+                      Xem phiếu đúng như khi dạy. Sửa file để đặt ô đáp án, vùng nhìn, audio, video
+                      trên từng trang.
                     </p>
+                    <MediaFrame
+                      kind="pdf"
+                      title={item.title}
+                      frame={`${location.pathname}#/pf/${encodeURIComponent(item.id)}`}
+                    />
                     <p className="acc-row">
                       <button
                         type="button"
+                        className="ui-btn ui-btn--line"
+                        data-testid="edit-pdf-preview"
+                        onClick={() => teach(item)}
+                      >
+                        Xem trước toàn màn hình
+                      </button>
+                      <button
+                        type="button"
                         className="ui-btn ui-btn--primary"
-                        disabled={dirty}
-                        title={dirty ? 'Lưu trước khi soạn phiếu' : undefined}
                         data-testid="edit-pdf-open"
                         onClick={() => go(`#/thu-vien/${encodeURIComponent(item.id)}/phieu`)}
                       >
-                        Soạn trên trang
+                        Sửa file
                       </button>
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--line"
+                        disabled={busy !== null}
+                        data-testid="edit-replace"
+                        onClick={() => picker.current?.click()}
+                      >
+                        {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
+                      </button>
+                      <input
+                        ref={picker}
+                        type="file"
+                        hidden
+                        accept={ACCEPT[kind]}
+                        data-testid="edit-replace-file"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = '';
+                          if (f) replace(f);
+                        }}
+                      />
                     </p>
                   </Card>
                 )}
-                <Card title="Tệp" testId="edit-file-card">
-                  <ReviewPreview item={item} bare />
-                  <p className="acc-row">
-                    {file && (
-                      <span>
-                        Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      disabled={busy !== null}
-                      data-testid="edit-replace"
-                      onClick={() => picker.current?.click()}
-                    >
-                      {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
-                    </button>
-                    <input
-                      ref={picker}
-                      type="file"
-                      hidden
-                      accept={ACCEPT[kind]}
-                      data-testid="edit-replace-file"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        e.target.value = '';
-                        if (f) replace(f);
-                      }}
-                    />
-                  </p>
-                </Card>
+                {kind !== 'pdf' && (
+                  <Card title="Tệp" testId="edit-file-card">
+                    <ReviewPreview item={item} bare />
+                    <p className="acc-row">
+                      {file && (
+                        <span>
+                          Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--line"
+                        disabled={busy !== null}
+                        data-testid="edit-replace"
+                        onClick={() => picker.current?.click()}
+                      >
+                        {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
+                      </button>
+                      <input
+                        ref={picker}
+                        type="file"
+                        hidden
+                        accept={ACCEPT[kind]}
+                        data-testid="edit-replace-file"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = '';
+                          if (f) replace(f);
+                        }}
+                      />
+                    </p>
+                  </Card>
+                )}
               </>
             )
           )}
@@ -580,7 +665,17 @@ function Form({
           </button>
           {media && teachButton}
           {undoable && historyButtons(true)}
-          {saveButton('ui-btn ui-btn--primary')}
+          {auto ? (
+            <span className="acc-muted" data-testid="edit-auto">
+              {autoState === 'saving'
+                ? 'Đang lưu…'
+                : autoState === 'saved'
+                  ? 'Đã tự lưu'
+                  : 'Tự lưu'}
+            </span>
+          ) : (
+            saveButton('ui-btn ui-btn--primary')
+          )}
         </div>
       </div>
     </Shell>

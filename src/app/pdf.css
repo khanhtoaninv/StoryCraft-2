@@ -1372,3 +1372,22 @@
   color: var(--ui-textMuted);
   font-variant-numeric: tabular-nums;
 }
+
+/* Hai trang: trang đang thao tác có viền; trang nhận khi kéo mục sang sáng viền */
+.pe-spread .pe-page.is-act {
+  outline: 2px solid var(--ui-borderStrong);
+  outline-offset: 3px;
+}
+.pe-spread .pe-page.is-drop {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+.pe-tools {
+  position: relative;
+}
+.pe-tools__end {
+  position: absolute;
+  right: var(--ui-space-3);
+  top: 50%;
+  transform: translateY(-50%);
+}

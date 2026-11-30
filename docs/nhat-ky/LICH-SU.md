@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.103: PDF: tự lưu, màn Sửa có xem trước thao tác, kéo ô qua trang kia, Xóa ô trống (30/11/2026; người dùng "code đi")
+- **Tự lưu (PDF):** màn Soạn trên trang lưu sau ~0,8 s ngừng sửa và lưu nốt khi rời màn; bỏ nút "Lưu" và hộp hỏi khi rời. Màn Sửa PDF tự lưu Tên, Mô tả, Tag; "Đổi tệp" có hiệu lực ngay (sau hộp xác nhận). Hoàn tác / Làm lại chỉ trong phiên đang mở (vào lại thì lịch sử mới).
+- **Màn Sửa PDF:** khối "Phiếu tương tác" là khung xem trước màn Dạy (iframe `#/pf/<id>`) kèm 3 nút: Xem trước toàn màn hình, Sửa file (vào thẳng Soạn trên trang), Đổi tệp…; bỏ khối "Tệp" (trùng nội dung).
+- **Hai trang:** kéo ô (Điền, Đánh dấu, Che, Nối, Tô màu, media, vùng nhìn) sang trang kia và thả; trang nhận sáng viền khi kéo, ô chuyển trang, giữ điểm cầm, bước xếp cuối trang đích. Trang đang thao tác có viền nhẹ ở chế độ hai trang.
+- **Xóa ô trống:** nút ở lề phải thanh công cụ; xóa trong trang đang thao tác các ô Điền chưa đáp án và ô Đánh dấu chưa nhãn (bỏ qua ô khóa), có hộp xác nhận và "Hoàn tác".
+- **Tự quyết:** chỉ áp tự lưu cho PDF (Audio, Video, Reading, link… vẫn có nút Lưu như cũ); "ô Đánh dấu trống" = chưa có nhãn; lỗi lưu thì không tự thử lại tới khi dữ liệu đổi. Chưa có luồng "chia sẻ lại" sau khi sửa mục PDF đã bị từ chối (trước đây hỏi khi bấm Lưu).
+- Test: chưa chạy khi commit (e2e PDF 17 ca đã chạy riêng: đạt).
+
 ## Đợt 0.12.102: PDF: Tô màu hình khối / tròn / tự do, màu tự do, thu phóng, phím mũi tên, trang < >, hết rung (30/11/2026; người dùng "ok các đề xuất, code đi")
 - Menu công cụ ở giữa khung; màn Dạy: hotspot ảnh hover không còn nền trắng (trong suốt).
 - Tô màu: chọn Hình khối / Hình tròn / Hình tự do (vẽ chuột, app khép kín thành đa giác); ô màu tự do ở thanh công cụ và Quick menu.
