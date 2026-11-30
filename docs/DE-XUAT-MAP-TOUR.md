@@ -1,6 +1,6 @@
 # Đề xuất: Map tour
 
-Thảo luận 29–30/11/2026. **Đã chốt tách thành loại tài nguyên riêng; 7 điểm và bản phác đã duyệt 30/11/2026. Chưa code, chưa đưa vào `SPEC.md`.**
+Thảo luận 29–30/11/2026. **Đã chốt tách thành loại tài nguyên riêng; 7 điểm và bản phác đã duyệt 30/11/2026. Đã vào `SPEC.md` 3.17 §11.7 "Map tour" (thắng tài liệu này); kế hoạch: [KE-HOACH-MAP-TOUR.md](KE-HOACH-MAP-TOUR.md). Chưa code.**
 Bản phác (cần mạng): [ban-phac/map-tour/](ban-phac/map-tour/README.md); chạy `ban-phac/mo-tuong-tac.cmd` rồi bấm "Thử bản đồ 3D" (`http://localhost:8899/map-tour/ban-do-3d.html`).
 
 ## 1. Ý tưởng
@@ -41,7 +41,7 @@ Tham quan một địa điểm trên **bản đồ 3D, tái hiện không gian**
 | Địa hình nổi | dữ liệu độ cao | hợp bài địa lý; kiểm giấy phép |
 
 ## 6. Bản phác và việc còn lại
-- **Bản phác mới** (30/11/2026, màn soạn và khung dạy): [map-tour.html](ban-phac/map-tour/map-tour.html), tự quyết ghi ở README cạnh nó; **đã duyệt 30/11/2026** (gồm 7 tự quyết). Còn: đưa vào `SPEC.md`, tiêu chí nghiệm thu, rồi code khi có lệnh.
+- **Bản phác mới** (30/11/2026, màn soạn và khung dạy): [map-tour.html](ban-phac/map-tour/map-tour.html), tự quyết ghi ở README cạnh nó; **đã duyệt 30/11/2026** (gồm 7 tự quyết). Đã đưa vào đặc tả, ghi nghiệm thu, lập kế hoạch; code khi có lệnh.
 
 ## 7. Cấu trúc dữ liệu gợi ý
 ```text

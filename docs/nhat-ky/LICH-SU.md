@@ -2,11 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả bản 3.17: Map tour (30/11/2026; người dùng "ok" cho việc đưa vào đặc tả; chỉ tài liệu, chưa code)
+- `SPEC.md`: mục §11.7 "Map tour"; dòng "Cơ chế chung"; §11.6 (chip loại, "+ Tạo mới", Vận hành, bảng "Sửa"); thẻ Cài đặt › Bản đồ; dòng "Ảnh: để sau". `KE-HOACH-DUNG.md`: nghiệm thu ba đợt. Mới `KE-HOACH-MAP-TOUR.md` (M1–M10 chờ duyệt).
+- **Tự quyết khi viết (ngoài phần đã duyệt, chờ duyệt):** (1) Loại "Map tour" tạo bằng "+ Tạo mới" (tên tạm "Map tour mới"), Vận hành tạo được; "Xem" mở ngăn xem thử, không mở thẻ mới. (2) Tối đa 50 câu cả bài (bản phác ghi chưa đặt trần). (3) AI Gen: điểm đã có câu thì hỏi rồi thay (như Audio, Ảnh); bản phác chỉ thêm câu mẫu. (4) Tự tham quan: phát âm của điểm rồi đi tiếp; không có âm thì dừng theo độ dài chữ, tối thiểu 5 giây; video không tự phát; hết điểm cuối thì dừng. (5) "Toàn cảnh" giữ ✓, tính chuyến lại từ đầu; thao tác tay thì tự tham quan dừng. (6) Nguồn bản đồ không có dữ liệu nhà: chỉ nghiêng, báo khi thử nguồn ở Cài đặt. (7) "Xem khi dạy" không hiện câu Nháp. (8) Thuộc mốc 12; code ba đợt.
+- 30/11/2026 `0.12.115` (không đổi) · chỉ tài liệu.
+
 ## Thảo luận Map tour (30/11/2026, chỉ tài liệu)
 - Rà lại đề xuất, bản phác, bàn giao so với mã bản đồ hiện có: Map tour chưa có mã, đặc tả riêng, nghiệm thu, bản phác màn soạn.
 - Người dùng: Map tour là tài nguyên tương tác riêng, không thuộc phần Ảnh; đồng ý tách riêng màn hình, dữ liệu, đặc tả, chung phần nền. Ghi ở `docs/DE-XUAT-MAP-TOUR.md`; 7 đề xuất **đã duyệt** cùng ngày (đề xuất mục 2.1); kế tiếp: bản phác.
 - Đã vẽ `docs/ban-phac/map-tour/map-tour.html` (mở bằng `ban-phac/mo-map-tour.cmd`). **Tự quyết** (7): README cạnh tệp. Người dùng **duyệt bản phác** ("ok, duyệt phác thảo").
-- **Đề nghị sửa đặc tả:** thêm mục "Map tour" vào §11.7 theo `DE-XUAT-MAP-TOUR.md` và bản phác; chờ lệnh đưa vào.
+- **Đề nghị sửa đặc tả:** thêm mục "Map tour" vào §11.7 theo `DE-XUAT-MAP-TOUR.md` và bản phác; đã đưa vào bản 3.17.
 - Lỗi thấy trong bản phác (đọc mã, chưa chạy): "Tạm dừng" khi đang bay vẫn đọc; đóng thẻ rồi "Tự tham quan" quay về điểm 1.
 - Tài liệu lệch: `SPEC.md` §11.7 và `KE-HOACH-DUNG.md` còn ghi Ảnh tương tác "chưa code". **Đề nghị sửa đặc tả:** bỏ ghi chú đó.
 

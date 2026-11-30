@@ -1,6 +1,6 @@
 # Bàn giao: Ảnh tương tác và Map tour (28–29/11/2026)
 
-Tài liệu cho phiên mới. Ảnh tương tác đã code ở `0.12.108` (`LICH-SU.md`); Map tour chưa có mã. Ảnh tương tác đã có ở `SPEC.md` 3.16 §11.7 (30/11/2026, thắng tài liệu này); Map tour chưa đặc tả.
+Tài liệu cho phiên mới. Ảnh tương tác đã code ở `0.12.108` (`LICH-SU.md`); Map tour chưa có mã. Ảnh tương tác đã có ở `SPEC.md` 3.16 §11.7 (30/11/2026, thắng tài liệu này); Map tour: `SPEC.md` 3.17, `KE-HOACH-MAP-TOUR.md`.
 
 ## 1. Đọc theo thứ tự
 1. Tệp này.

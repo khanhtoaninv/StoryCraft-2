@@ -2,6 +2,8 @@
 
 Tệp: [map-tour.html](map-tour.html), vẽ ngày 30/11/2026 theo 7 điểm đã duyệt ([đề xuất](../../DE-XUAT-MAP-TOUR.md) mục 2.1). Mở bằng `../mo-map-tour.cmd` (cần Python, mạng, máy có WebGL). Dữ liệu mẫu trong bộ nhớ. Là mã bản phác, không phải mã app, không chép mã màu.
 
+Đặc tả: `SPEC.md` 3.17 §11.7 "Map tour" (**thắng khi lệch**; khác: AI Gen thay câu của điểm sau khi hỏi, bản phác chỉ thêm câu mẫu).
+
 ## Màn
 - **Khi dạy:** một hàng điều khiển; bản đồ 3D phủ khung; thẻ nội dung bên trái (ảnh / video, chữ, Nghe, quiz từng câu); điểm đánh số, có quiz thì vuông đỏ, ✓ khi xong.
 - **Tạo và sửa:** trái là công cụ, bản đồ khung 16:10, Hoàn tác / Làm lại / Xem khi dạy / Lưu; phải là tên bài, dạng câu, Toàn cảnh, danh sách điểm (kéo hoặc nút lên, xuống), nội dung và quiz của điểm.
