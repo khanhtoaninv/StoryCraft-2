@@ -162,7 +162,7 @@ test('course bản 9: tài nguyên trùng tự gộp khi mở (báo số đã g�
   await page.getByTestId('course-item').first().getByRole('button').first().click();
   await expect(page.getByTestId('canvas')).toBeVisible();
   const c = await course(page);
-  expect(c.formatVersion).toBe(13);
+  expect(c.formatVersion).toBe(14);
   expect(Object.keys(c.library).sort()).toEqual(['a_cat', 'a_dog', 'a_say']);
   const all = c.scenes.flatMap((sc: any) =>
     sc.slides.flatMap((sl: any) => sl.layers.flatMap((l: any) => l.objects)),

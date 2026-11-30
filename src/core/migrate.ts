@@ -750,6 +750,11 @@ function v12to13(data: Raw): Raw {
   return { ...data, formatVersion: 13 };
 }
 
+/** Bản 13 → 14 (SPEC §11.7 "Map tour"): thêm loại đối tượng `mapTour`; bản 13 không có nên chỉ đổi số. */
+function v13to14(data: Raw): Raw {
+  return { ...data, formatVersion: 14 };
+}
+
 /** Điều hàm chuyển làm được, để báo người dùng lúc mở bài (Q4: số tài nguyên trùng đã gộp). */
 export interface MigrateReport {
   mergedAssets: number;
@@ -768,6 +773,7 @@ const STEPS: Record<number, (d: Raw, report?: MigrateReport) => Raw> = {
   10: v10to11,
   11: v11to12,
   12: v12to13,
+  13: v13to14,
 };
 
 /** Trả về dữ liệu đã nâng lên bản hiện tại; bản lạ (mới hơn hoặc không phải số) thì trả nguyên để bước kiểm báo lỗi. */

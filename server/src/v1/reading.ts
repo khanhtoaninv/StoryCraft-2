@@ -43,6 +43,7 @@ import {
   type GradeAsk,
 } from '../../../src/core/readingGrade';
 import { imageFiles, readImage } from '../../../src/core/imageKit';
+import { readTour, tourFiles } from '../../../src/core/mapTourKit';
 import { pdfFiles, readPdf } from '../../../src/core/pdfKit';
 import {
   blockText,
@@ -223,17 +224,19 @@ export const READING_H: Record<string, Handler> = {
     return out;
   },
 
-  /** Một tệp của bài Reading, PDF hoặc icon của Hình ảnh (âm, ảnh, video), theo quyền đọc mục. */
+  /** Một tệp của bài Reading, PDF, điểm của Map tour hoặc icon của Hình ảnh (âm, ảnh, video), theo quyền đọc mục. */
   async libReadingFile(c) {
     const row = await itemOf(c, c.params.iid);
-    if (!['reading', 'pdf', 'image'].includes(row.kind))
+    if (!['reading', 'pdf', 'image', 'maptour'].includes(row.kind))
       throw fail(404, 'file', 'Không có tệp này.');
     const files =
       row.kind === 'pdf'
         ? pdfFiles(readPdf(row.interactive))
         : row.kind === 'image'
           ? imageFiles(readImage(row.interactive))
-          : readingFiles(readReading(row.interactive));
+          : row.kind === 'maptour'
+            ? tourFiles(readTour(row.interactive))
+            : readingFiles(readReading(row.interactive));
     const file = files.find((f) => f.hash === c.params.hash);
     if (!file) throw fail(404, 'file', 'Không có tệp này.');
     return serveBlob(c, file.hash, file.mime);

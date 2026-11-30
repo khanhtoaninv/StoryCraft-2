@@ -95,7 +95,7 @@ describe('xuất / nhập Task (.task.json)', () => {
     const s = sample();
     const f = exportTaskFile(s.course, s.slide, s.task.id)!;
     expect(f.storycraft).toBe('task');
-    expect(f.formatVersion).toBe(13);
+    expect(f.formatVersion).toBe(14);
     expect(f.layers.map((l) => l.name)).toEqual(['Bài đọc', 'Câu hỏi', 'Gợi ý']);
     // Trigger trỏ ra ngoài gói (slide khác) bị bỏ, tránh trigger treo.
     expect(f.triggers.map((t) => t.id)).toEqual(['t_mo']);

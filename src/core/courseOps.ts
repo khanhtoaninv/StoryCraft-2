@@ -231,6 +231,7 @@ const TYPE_NAMES: Record<ObjType, string> = {
   audioBar: 'Thanh phát',
   stageVideo: 'Video trong khung',
   imageStage: 'Ảnh có icon trong khung',
+  mapTour: 'Bản đồ tham quan',
   script: 'Script',
 };
 export const typeName = (t: ObjType) => TYPE_NAMES[t];

@@ -6,6 +6,7 @@ import type { VideoInteractive } from './videoKit';
 import type { PdfData } from './pdfKit';
 import type { AudioInteractive, AudioQuestion, QuestionType, SuggestLevel } from './audioKit';
 import type { ImageInteractive } from './imageKit';
+import type { MapTour } from './mapTourKit';
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
 import type { StorylineFile } from './storyline';
@@ -77,7 +78,7 @@ export const readingFileUrl = (id: string, hash: string) =>
 
 export type LibStatus = 'my' | 'pending' | 'needs_fix' | 'approved';
 export type ItemKind =
-  'course' | 'storyline' | 'reading' | 'audio' | 'image' | 'video' | 'pdf' | 'link';
+  'course' | 'storyline' | 'reading' | 'audio' | 'image' | 'maptour' | 'video' | 'pdf' | 'link';
 /** Theo thứ tự chip lọc và menu "Tạo mới". */
 export const KIND_NAME: Record<ItemKind, string> = {
   course: 'Bài app',
@@ -85,6 +86,7 @@ export const KIND_NAME: Record<ItemKind, string> = {
   reading: 'Reading',
   audio: 'Audio',
   image: 'Hình ảnh',
+  maptour: 'Map tour',
   video: 'Video',
   pdf: 'PDF',
   link: 'Link',
@@ -128,6 +130,9 @@ export type ImageView = Omit<AudioView, 'audio' | 'data' | 'imageUrl'> & {
   image: AudioView['audio'];
   data: ImageInteractive;
 };
+
+/** Phần tương tác của một mục Map tour: không có tệp chính (SPEC §11.7 "Map tour"). */
+export type MapTourView = Omit<ReadingView, 'data'> & { data: MapTour };
 
 /** Chế độ hiển thị (bản 3.2 D1). */
 export type Visibility = 'private' | 'curriculum' | 'public';
@@ -645,7 +650,32 @@ export class LibApi {
   async image(id: string): Promise<ImageView> {
     return must(await this.call<ImageView>('GET', `/lib/items/${enc(id)}/interactive`));
   }
-  /** Tạo âm (mp3) từ chữ cho mục PDF, Hình ảnh; máy chủ không lưu. */
+  async mapTour(id: string): Promise<MapTourView> {
+    return must(await this.call<MapTourView>('GET', `/lib/items/${enc(id)}/interactive`));
+  }
+  /** Gợi ý câu hỏi của một điểm từ chữ của điểm đó. */
+  async mapSuggest(
+    id: string,
+    v: {
+      text: string;
+      count: number;
+      level: SuggestLevel;
+      type: QuestionType;
+      avoid: string[];
+    },
+    signal?: AbortSignal,
+  ): Promise<{ questions: AudioQuestion[] }> {
+    return must(
+      await this.call<{ questions: AudioQuestion[] }>(
+        'POST',
+        `/lib/items/${enc(id)}/map-quiz`,
+        v,
+        {},
+        signal,
+      ),
+    );
+  }
+  /** Tạo âm (mp3) từ chữ cho mục PDF, Hình ảnh, Map tour; máy chủ không lưu. */
   itemSpeech(id: string, text: string, voice: string, signal?: AbortSignal) {
     return fileFrom(`/lib/items/${enc(id)}/speech`, { text, voice }, signal);
   }
@@ -749,7 +779,8 @@ export class LibApi {
       url?: string;
       file?: { hash: string; size: number; name: string; mime: string };
       /** Mục Audio, Video, Reading: phần tương tác ghi cùng lần lưu. */
-      interactive?: AudioInteractive | VideoInteractive | ReadingData | PdfData | ImageInteractive;
+      interactive?:
+        AudioInteractive | VideoInteractive | ReadingData | PdfData | ImageInteractive | MapTour;
     },
   ) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));

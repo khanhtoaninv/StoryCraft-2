@@ -25,6 +25,7 @@ import { VideoPlay } from './VideoPlay';
 import { ResourceEdit } from './ResourceEdit';
 import { HtmlPlay } from './HtmlPlay';
 import { ImagePlay } from './ImagePlay';
+import { MapTourPlay } from './MapTourPlay';
 import { PdfEdit } from './PdfEdit';
 import { PdfPlay } from './PdfPlay';
 import { AccessLog } from './AccessLog';
@@ -90,6 +91,8 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       return <VideoPlay key={route.id} id={route.id} />;
     case 'image':
       return <ImagePlay key={route.id} id={route.id} />;
+    case 'maptour':
+      return <MapTourPlay key={route.id} id={route.id} />;
     case 'pdf':
       return <PdfPlay key={route.id} id={route.id} />;
     case 'pdfEdit':

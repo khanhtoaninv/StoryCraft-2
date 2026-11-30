@@ -1,0 +1,151 @@
+/* Màn sửa Map tour (SPEC §11.7 "Map tour: màn sửa"). Chỉ dùng token UI; màu điểm theo theme bài giảng. */
+.mte-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--ui-gap);
+}
+.mte-screen > .edit-lock {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.mte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--ui-gap);
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.mte__tools {
+  border-bottom: 1px solid var(--ui-border);
+}
+.mte__place {
+  width: 250px;
+}
+.mte__stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  margin: var(--ui-space-3);
+  container-type: size;
+}
+/* Khung 16:10 lớn nhất nằm vừa vùng giữa: thấy gì thì khi dạy hiện đủ vùng đó. */
+.mte__canvas {
+  position: relative;
+  width: min(100cqw - 8px, (100cqh - 8px) * 1.6);
+  aspect-ratio: 16 / 10;
+  border-radius: var(--ui-radius-md);
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+  overflow: hidden;
+}
+/* Dấu giữa khung: chỗ ghim của điểm mới. */
+.mte__centre {
+  position: absolute;
+  /* Nằm trên lớp vẽ, dưới các điểm. */
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: 2px solid var(--ui-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ui-surface);
+  pointer-events: none;
+}
+.mte__hint {
+  margin: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-top: 1px solid var(--ui-border);
+}
+.mte__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2);
+  border-top: 1px solid var(--ui-border);
+}
+.mte__sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding-top: var(--ui-space-3);
+  border-top: 1px solid var(--ui-border);
+}
+.mte__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+.mte__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  border-radius: var(--ui-radius-md);
+}
+.mte__item:hover {
+  background: var(--ui-surfaceAlt);
+}
+.mte__item[data-on] {
+  background: var(--ui-selection);
+  font-weight: 600;
+}
+.mte__item[data-over] {
+  box-shadow: inset 0 2px 0 var(--ui-accent);
+}
+.mte__grip {
+  display: inline-flex;
+  padding-left: var(--ui-space-1);
+  color: var(--ui-textMuted);
+  cursor: grab;
+}
+.mte__pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mte__no {
+  min-width: 20px;
+  color: var(--ui-textMuted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.mte__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mte__moves {
+  display: flex;
+  visibility: hidden;
+}
+.mte__item:hover .mte__moves,
+.mte__item[data-on] .mte__moves,
+.mte__item:focus-within .mte__moves {
+  visibility: visible;
+}
+.mte__empty {
+  margin: 0;
+  padding: var(--ui-space-3);
+  border: 1px dashed var(--ui-borderStrong);
+  border-radius: var(--ui-radius-lg);
+  text-align: center;
+}

@@ -1,5 +1,5 @@
 // Màn sửa một tài nguyên (SPEC §11.6, §11.7). Audio: tên, tệp âm, ảnh, script, quiz; Video: tên, tệp, ảnh bìa,
-// script, quiz; Reading: tên và bốn bước soạn. PDF, ảnh, HTML, link:
+// script, quiz; Reading: tên và bốn bước soạn; Map tour: điểm tham quan trên bản đồ. PDF, ảnh, HTML, link:
 // tên, mô tả, tag, địa chỉ link, "Đổi tệp". Storyline: tên, mô tả, tag. Một nút "Lưu"; chưa bấm thì chưa đổi gì;
 // rời màn khi còn thay đổi thì hỏi. Bài app sửa trong trình soạn.
 import {
@@ -17,6 +17,7 @@ import {
   type ImageView,
   type ItemInfo,
   type LibApi,
+  type MapTourView,
   type ReadingView,
   type VideoView,
 } from '../core/serverLib';
@@ -33,6 +34,9 @@ import { ImageEditor } from './ImageEditor';
 import { ImagePreview } from './ImagePreview';
 import { imageData, imageDraft, imageProblem, type ImageDraft } from './imageDraft';
 import { libApi } from './ctx';
+import { MapTourEditor } from './MapTourEditor';
+import { MapTourPreview } from './MapTourPreview';
+import { tourData, tourDraft, tourProblem, type TourDraft } from './tourDraft';
 import { askReshare, editEntry, isDraft, markReshare } from './editEntry';
 import { rebase, record, redo, undo, type History } from './editHistory';
 import { NeedSchool, teach } from './KhoBai';
@@ -67,6 +71,7 @@ interface Snap {
   video: VideoDraft | null;
   reading: ReadingDraft | null;
   image: ImageDraft | null;
+  tour: TourDraft | null;
 }
 
 interface Loaded {
@@ -79,6 +84,8 @@ interface Loaded {
   reading: ReadingView | null;
   /** Phần tương tác (mục Hình ảnh). */
   image: ImageView | null;
+  /** Phần tương tác (mục Map tour). */
+  tour: MapTourView | null;
   /** Đổi sau mỗi lần đọc lại: màn dựng lại bản nháp. */
   seq: number;
 }
@@ -99,6 +106,7 @@ export function ResourceEdit({ id }: { id: string }) {
       const video = item.kind === 'video' ? await lib.video(id) : null;
       const reading = item.kind === 'reading' ? await lib.reading(id) : null;
       const image = item.kind === 'image' ? await lib.image(id) : null;
+      const tour = item.kind === 'maptour' ? await lib.mapTour(id) : null;
       const url = audio?.audio.url ?? video?.video.url ?? image?.image.url ?? null;
       // Đã lưu tệp khác thì bước cũ (đi theo tệp trước) không lấy lại được.
       const keep = url === media.current;
@@ -109,9 +117,10 @@ export function ResourceEdit({ id }: { id: string }) {
         video: video ? videoDraft(video) : null,
         reading: reading ? readingDraft(reading) : null,
         image: image ? imageDraft(image) : null,
+        tour: tour ? tourDraft(tour.data) : null,
       };
       setHistory((h) => rebase(h, saved, keep));
-      setData({ item, audio, video, reading, image, seq: ++seq.current });
+      setData({ item, audio, video, reading, image, tour, seq: ++seq.current });
       setError(null);
       return item;
     } catch (e) {
@@ -162,12 +171,19 @@ function Form({
   history: History<Snap>;
   setHistory: (f: (h: History<Snap>) => History<Snap>) => void;
 }) {
-  const { item, audio, video, reading, image } = data;
-  /** Mục có phần tương tác (Audio, Video, Reading, Hình ảnh). */
-  const media = audio ?? video ?? reading ?? image;
+  const { item, audio, video, reading, image, tour } = data;
+  /** Mục có phần tương tác (Audio, Video, Reading, Hình ảnh, Map tour). */
+  const media = audio ?? video ?? reading ?? image ?? tour;
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
-  const { form, audio: draft, video: vdraft, reading: rdraft, image: idraft } = history.present;
+  const {
+    form,
+    audio: draft,
+    video: vdraft,
+    reading: rdraft,
+    image: idraft,
+    tour: tdraft,
+  } = history.present;
   const [preview, setPreview] = useState(false);
   /** Mọi thay đổi trên màn đi qua đây để Hoàn tác lấy lại được. */
   const change = (f: (s: Snap) => Snap) => {
@@ -199,6 +215,12 @@ function Form({
       const next = f(s.image);
       return next === s.image ? s : { ...s, image: next };
     });
+  const setTdraft = (f: (d: TourDraft) => TourDraft) =>
+    change((s) => {
+      if (!s.tour) return s;
+      const next = f(s.tour);
+      return next === s.tour ? s : { ...s, tour: next };
+    });
   /** Tệp mới của mục không phải Audio (đã tải lên, chưa gắn). */
   const [file, setFile] = useState<Awaited<ReturnType<typeof uploadBlob>> | null>(null);
   const [busy, setBusy] = useState<'file' | 'save' | null>(null);
@@ -222,6 +244,10 @@ function Form({
       (!!idraft.file ||
         JSON.stringify(imageData(idraft)) !== JSON.stringify(imageData(imageDraft(image))) ||
         idraft.quiz.some((q) => q.draft))) ||
+    (!!tour &&
+      !!tdraft &&
+      (JSON.stringify(tourData(tdraft)) !== JSON.stringify(tourData(tourDraft(tour.data))) ||
+        tdraft.quiz.some((q) => q.draft))) ||
     (!!reading &&
       !!rdraft &&
       (JSON.stringify(readingData(rdraft)) !== JSON.stringify(readingData(readingDraft(reading))) ||
@@ -315,8 +341,11 @@ function Form({
   const tooLong = !!rdraft && materialsLength(rdraft.materials) > MATERIAL_TOTAL;
   /** Lý do ảnh tương tác chưa lưu được. */
   const imageError = idraft ? imageProblem(idraft) : null;
+  /** Lý do Map tour chưa lưu được. */
+  const tourError = tdraft ? tourProblem(tdraft) : null;
   const valid =
     !!form.title.trim() &&
+    !tourError &&
     (item.kind !== 'link' || !!form.url.trim()) &&
     !badQuiz &&
     !tooLong &&
@@ -384,6 +413,8 @@ function Form({
         } else if (idraft) {
           if (idraft.file) patch.file = idraft.file;
           if (partsChanged) patch.interactive = imageData(idraft);
+        } else if (tdraft) {
+          if (partsChanged) patch.interactive = tourData(tdraft);
         } else if (rdraft) {
           if (partsChanged) patch.interactive = readingData(rdraft);
         } else if (file) patch.file = file;
@@ -453,11 +484,11 @@ function Form({
     <button
       type="button"
       className="ui-btn ui-btn--line"
-      // Ảnh tương tác xem được ngay bản đang sửa; loại khác phải lưu trước.
-      disabled={!idraft && dirty}
-      title={!idraft && dirty ? 'Lưu trước để xem' : undefined}
+      // Ảnh tương tác, Map tour xem được ngay bản đang sửa; loại khác phải lưu trước.
+      disabled={tdraft ? !tdraft.stops.length : !idraft && dirty}
+      title={!idraft && !tdraft && dirty ? 'Lưu trước để xem' : undefined}
       data-testid="edit-teach"
-      onClick={() => (idraft ? setPreview(true) : teach(item))}
+      onClick={() => (idraft || tdraft ? setPreview(true) : teach(item))}
     >
       Xem khi dạy
     </button>
@@ -544,6 +575,56 @@ function Form({
             </>
           }
         />
+      </div>
+    );
+
+  // Map tour soạn toàn màn hình theo bản phác: hàng nút nằm ở chân khối bản đồ.
+  if (tdraft && tour)
+    return (
+      <div className="mte-screen" data-testid="resource-edit">
+        <fieldset className="edit-lock" disabled={saving} data-testid="edit-fields">
+          <MapTourEditor
+            lib={lib}
+            id={item.id}
+            view={tour}
+            draft={tdraft}
+            setDraft={setTdraft}
+            locked={saving}
+            title={field('title', 'Tên bài', 200)}
+            foot={
+              <>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => go(resourceHash(item.id))}
+                >
+                  Đóng
+                </button>
+                {historyButtons(true)}
+                <span className="aud-grow" />
+                {tourError ? (
+                  <span className="aud-error" data-testid="edit-problem">
+                    {tourError}
+                  </span>
+                ) : (
+                  <span className="acc-muted" data-testid="edit-state">
+                    {dirty ? 'Có thay đổi chưa lưu' : 'Đã lưu'}
+                  </span>
+                )}
+                {teachButton}
+                {saveButton('ui-btn ui-btn--primary')}
+              </>
+            }
+          />
+        </fieldset>
+        {preview && (
+          <MapTourPreview
+            id={item.id}
+            title={form.title}
+            draft={tdraft}
+            onExit={() => setPreview(false)}
+          />
+        )}
       </div>
     );
 

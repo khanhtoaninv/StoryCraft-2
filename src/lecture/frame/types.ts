@@ -60,6 +60,10 @@ export interface FrameCommand {
   disabled?: boolean;
   /** Tên hình trong bộ icon của bài giảng; nút cỡ chữ chỉ có chữ. */
   icon?: string;
+  /** Nút có hình kèm chữ (Map tour: "Tự tham quan"). */
+  text?: boolean;
+  /** Chữ đếm đứng giữa các nút, không bấm được (Map tour: "2 / 5"). */
+  counter?: boolean;
 }
 
 /** Ảnh đang thấy trong khung, bấm để phóng to; vị trí theo đơn vị logic của khung. */
@@ -117,4 +121,8 @@ export interface FrameKind<S> {
   escape?: (s: S) => S | null;
   /** Đang phóng to: ẩn header và cụm chuyển trang. */
   bare?: (s: S) => boolean;
+  /** Dòng phụ dưới tên bài ở header. */
+  subtitle?: (layer: Layer, s: S, runs: QuizRuns) => string;
+  /** Không vẽ cụm chuyển trang ở hàng chân (khung chuyển trang bằng lệnh ở header). */
+  noPager?: boolean;
 }

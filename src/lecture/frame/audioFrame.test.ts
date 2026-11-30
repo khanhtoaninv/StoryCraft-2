@@ -44,7 +44,7 @@ describe('course tạm của Audio', () => {
     expect(full().id).toBe('it_abc');
     expect(ids(base(bare()))).toEqual([AUDIO_IDS.bar]);
     expect(AUDIO_FRAME.empty(base(bare()), INITIAL, false)).toBe(true);
-    expect(migrateCourse({ formatVersion: 10 })).toEqual({ formatVersion: 13 });
+    expect(migrateCourse({ formatVersion: 10 })).toEqual({ formatVersion: 14 });
   });
   it('mặc định: chỉ thanh phát và ảnh, một trang; ảnh giữ tỉ lệ', () => {
     const l = view(base(full()), INITIAL);

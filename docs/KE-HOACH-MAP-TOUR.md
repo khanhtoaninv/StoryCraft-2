@@ -1,6 +1,6 @@
 # Kế hoạch code: Map tour (lập 30/11/2026, app `0.12.115`)
 
-Chuẩn: `SPEC.md` 3.17 §11.7 "Map tour" (thắng tài liệu này), nghiệm thu ở `KE-HOACH-DUNG.md` mốc 12, bản phác `ban-phac/map-tour/map-tour.html`. **Đã duyệt 30/11/2026** (kế hoạch, M1–M10 và 8 tự quyết của SPEC 3.17). **Chưa code.**
+Chuẩn: `SPEC.md` 3.17 §11.7 "Map tour" (thắng tài liệu này), nghiệm thu ở `KE-HOACH-DUNG.md` mốc 12, bản phác `ban-phac/map-tour/map-tour.html`. **Đã duyệt 30/11/2026** (kế hoạch, M1–M10 và 8 tự quyết của SPEC 3.17). **Đã code cả ba đợt ở `0.12.116`** (`LICH-SU.md` "Đợt 0.12.116").
 
 ## 1. Đã chốt
 Tách thành loại riêng, chung phần nền; 7 điểm và bản phác (gồm 7 tự quyết): `DE-XUAT-MAP-TOUR.md`.

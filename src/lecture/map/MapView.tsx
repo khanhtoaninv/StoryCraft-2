@@ -13,10 +13,10 @@ import {
 } from '../../core/mapKit';
 import { countryPolygons, outlineOf } from '../../core/countries';
 import { loadAtlas } from './countryData';
+import { MAP_NO_GL, MAP_NO_NET } from './mapText';
+import { hasWebGl, unshrink, useShrink } from './shrink';
 import './mapView.css';
 
-export const MAP_NO_NET = 'Không tải được bản đồ. Kiểm tra mạng.';
-export const MAP_NO_GL = 'Máy này không chạy được bản đồ (cần WebGL).';
 const LOAD_MS = 25_000;
 /** Lớp đường biên của nước được chọn. */
 const BORDER = 'sc-country';
@@ -29,11 +29,6 @@ export interface MapHandle {
   /** Tới một điểm; không nêu mức phóng thì tự chọn đủ gần. */
   go: (at: MapPoint, zoom?: number) => void;
 }
-
-const hasWebGl = () => {
-  const c = document.createElement('canvas');
-  return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
-};
 
 export function MapView({
   styleUrl,
@@ -65,25 +60,7 @@ export function MapView({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
-  /** Khung đang bị thu bằng `transform`: phóng ngược để chữ, nút, ghim của bản đồ giữ cỡ thật trên màn. */
-  const [shrink, setShrink] = useState(1);
-  useEffect(() => {
-    if (!frame) return;
-    const measure = () => {
-      const w = frame.offsetWidth;
-      const k = w ? frame.getBoundingClientRect().width / w : 1;
-      // Lệch ít (hộp thoại đang mở có hiệu ứng) thì coi như không thu.
-      setShrink(k > 0 && Math.abs(k - 1) > 0.06 ? k : 1);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(frame);
-    addEventListener('resize', measure);
-    return () => {
-      ro.disconnect();
-      removeEventListener('resize', measure);
-    };
-  }, [frame]);
+  const shrink = useShrink(frame);
   const map = useRef<LibreMap | null>(null);
   const pin = useRef<Marker | null>(null);
   const lib = useRef<typeof import('maplibre-gl') | null>(null);
@@ -279,22 +256,7 @@ export function MapView({
       data-ready={ready && !note ? '1' : undefined}
       data-country={drawn ?? undefined}
     >
-      <div
-        className="map-view__host"
-        ref={host}
-        style={
-          shrink === 1
-            ? undefined
-            : {
-                width: `${shrink * 100}%`,
-                height: `${shrink * 100}%`,
-                right: 'auto',
-                bottom: 'auto',
-                transform: `scale(${1 / shrink})`,
-                transformOrigin: '0 0',
-              }
-        }
-      />
+      <div className="map-view__host" ref={host} style={unshrink(shrink)} />
       {note && (
         <div className="map-view__note" role="status" data-testid="map-note">
           {note}

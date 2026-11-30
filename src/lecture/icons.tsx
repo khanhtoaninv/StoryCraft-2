@@ -113,6 +113,12 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
       <circle cx="12" cy="10" r="2.300" />
     </>
   ),
+  orbit: (
+    <>
+      <ellipse cx="12" cy="13" rx="9" ry="4.5" />
+      <path d="M12 3.5v9.5M9.5 6 12 3.5 14.5 6" />
+    </>
+  ),
   nametag: <path d="M3.500 6h10.500l6.500 6-6.500 6H3.500zM7.500 12h5" />,
   fit: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9h6v6H9z" />,
   pages: <path d="M4 7.500h12v13H4zM8 3.500h12v13" />,
@@ -177,6 +183,7 @@ const CONTROL_ICONS = new Set([
   'pininfo',
   'pinmap',
   'nametag',
+  'orbit',
   'fit',
   'pages',
   'split',

@@ -1,0 +1,123 @@
+/* Khung dạy Map tour (SPEC §11.7). Màu, cỡ do thành phần đặt từ token theme. */
+.lt-maptour {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.lt-maptour__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.lt-maptour__card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lt-maptour__card header {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.lt-maptour__card h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lt-maptour__card .lt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lt-maptour__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.lt-maptour__body > * {
+  flex: none;
+}
+.lt-maptour__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.lt-maptour__media > img,
+.lt-maptour__media > video,
+.lt-maptour__media > iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+.lt-maptour__media.is-full {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  aspect-ratio: auto;
+}
+.lt-maptour__media .lt-maptour__full {
+  position: absolute;
+}
+.lt-maptour__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lt-maptour__card .lt-maptour__listen {
+  align-self: flex-start;
+}
+.lt-maptour__quiz,
+.lt-maptour__answers {
+  display: flex;
+  flex-direction: column;
+}
+.lt-maptour__quiz p {
+  margin: 0;
+}
+.lt-maptour__card .lt-maptour__opt {
+  justify-content: flex-start;
+  text-align: left;
+  line-height: 1.35;
+}
+.lt-maptour__card .lt-maptour__opt:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.lt-maptour__key {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 2px solid;
+  font-weight: 700;
+}
+.lt-maptour__row {
+  display: flex;
+  align-items: center;
+}
+.lt-maptour__grow {
+  flex: 1;
+}
+.lt-maptour__notice {
+  position: absolute;
+  z-index: 4;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  margin: 0;
+  padding: 0.5em 1.2em;
+  border-radius: 999px;
+}

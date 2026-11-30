@@ -8,7 +8,7 @@ describe('course thử nghiệm đi kèm app', () => {
     const first = await addDemo(storage);
     expect(first).toBe(DEMO_ID);
     const c = await storage.load(DEMO_ID);
-    expect(c?.formatVersion).toBe(13);
+    expect(c?.formatVersion).toBe(14);
     // Đủ minh họa: nhiều scene (nền tảng, tương tác, 5 dạng Content Card, 5 dạng Quiz Card).
     expect(c!.scenes.length).toBeGreaterThanOrEqual(12);
     const slides = c!.scenes.flatMap((s) => s.slides);

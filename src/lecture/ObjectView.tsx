@@ -17,6 +17,7 @@ import type { ScriptMask } from './ScriptLines';
 import { ReadingView } from './ReadingView';
 import { StageVideoView } from './StageVideo';
 import { ImageStageView } from './ImageStage';
+import { MapTourStageView } from './MapTourStage';
 import type { TrackAudio } from './track';
 import { buttonSiblings, contentAt, resolveStyle, type Resolved } from './style';
 import { colorOf, spaceOf, speakerColors, unit } from './theme';
@@ -591,6 +592,7 @@ export function ObjectView({
     case 'script':
     case 'stageVideo':
     case 'imageStage':
+    case 'mapTour':
       style.background = undefined;
       style.border = undefined;
       style.boxShadow = undefined;
@@ -604,6 +606,8 @@ export function ObjectView({
           <StageVideoView obj={obj} ctx={ctx} />
         ) : obj.type === 'imageStage' ? (
           <ImageStageView obj={obj} ctx={ctx} />
+        ) : obj.type === 'mapTour' ? (
+          <MapTourStageView obj={obj} ctx={ctx} />
         ) : (
           <ScriptObjView obj={obj} ctx={ctx} />
         );

@@ -12,6 +12,7 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { AudioPlay } from './AudioPlay';
 import { ImagePlay } from './ImagePlay';
+import { MapTourPlay } from './MapTourPlay';
 import { isFramed } from './KhoBai';
 import { ReadingPlay } from './ReadingPlay';
 import { VideoPlay } from './VideoPlay';
@@ -142,7 +143,9 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
           ? PdfPlay
           : framed?.kind === 'image'
             ? ImagePlay
-            : AudioPlay;
+            : framed?.kind === 'maptour'
+              ? MapTourPlay
+              : AudioPlay;
   return (
     <div className="teach-shell" data-testid="teach-shell">
       <div className="teach-shell__stage">

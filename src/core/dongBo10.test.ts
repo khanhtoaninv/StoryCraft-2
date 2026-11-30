@@ -66,7 +66,7 @@ describe('Hình bản 6 → 7', () => {
       ],
     };
     const out = migrateCourse(data) as typeof data;
-    expect(out.formatVersion).toBe(13);
+    expect(out.formatVersion).toBe(14);
     const root = out.scenes[0].slides[0].layers[1].objects[0];
     expect(root).toMatchObject(taskRootBox(lessonBox, FRAME));
     expect(root).toMatchObject({ x: 160, y: 50, w: 1600, h: 980 });

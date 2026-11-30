@@ -2,7 +2,7 @@
 // nguồn mặc định (OpenFreeMap). Đổi nguồn không sửa icon nào đã lưu.
 import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../core/apiClient';
-import { MAP_STYLE_URL, restyle } from '../core/mapKit';
+import { hasBuildings, MAP_STYLE_URL, restyle } from '../core/mapKit';
 import { toast } from '../ui/overlay';
 import { Card } from './OpsKit';
 
@@ -36,8 +36,14 @@ export function MapSettings() {
     try {
       const r = await fetch(url.trim() || MAP_STYLE_URL);
       if (!r.ok) throw new Error(`Nguồn báo lỗi ${r.status}.`);
-      restyle(await r.json());
-      toast('Đọc được nguồn bản đồ.');
+      const style: unknown = await r.json();
+      restyle(style);
+      if (hasBuildings(style)) toast('Đọc được nguồn bản đồ.');
+      else
+        toast(
+          'Đọc được nguồn bản đồ, nhưng nguồn không có dữ liệu nhà: Map tour chỉ nghiêng bản đồ.',
+          'warn',
+        );
     } catch (e) {
       toast(`Không đọc được nguồn bản đồ: ${(e as Error).message}`, 'error');
     } finally {
@@ -48,9 +54,9 @@ export function MapSettings() {
   return (
     <Card title="Bản đồ" testId="map-settings">
       <p className="acc-muted">
-        Icon Map của ảnh tương tác dùng bản đồ vector từ dữ liệu OpenStreetMap. Để trống ô dưới là
-        dùng nguồn mặc định OpenFreeMap. App luôn ghi nguồn, đặt chữ tiếng Việt và tên hai quần đảo
-        Hoàng Sa, Trường Sa.
+        Icon Map của ảnh tương tác và Map tour dùng bản đồ vector từ dữ liệu OpenStreetMap. Để trống
+        ô dưới là dùng nguồn mặc định OpenFreeMap. App luôn ghi nguồn, đặt chữ tiếng Việt và tên hai
+        quần đảo Hoàng Sa, Trường Sa.
       </p>
       {error && (
         <p className="acc-warn" role="alert">

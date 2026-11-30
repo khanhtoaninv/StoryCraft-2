@@ -130,14 +130,15 @@ export interface MapStyle {
 }
 
 /**
- * Sửa kiểu bản đồ TRƯỚC khi vẽ để chữ gốc không kịp hiện: bỏ nhà 3D, mọi chữ lấy tên ưu tiên tiếng Việt và ẩn
- * trong vùng hai quần đảo, thêm lớp chữ của app. Kiểu không đúng dạng thì ném lỗi (không vẽ bản đồ chưa sửa).
+ * Sửa kiểu bản đồ TRƯỚC khi vẽ để chữ gốc không kịp hiện: bỏ nhà 3D (trừ khi `buildings`, bản đồ 3D của Map
+ * tour), mọi chữ lấy tên ưu tiên tiếng Việt và ẩn trong vùng hai quần đảo, thêm lớp chữ của app. Kiểu không đúng
+ * dạng thì ném lỗi (không vẽ bản đồ chưa sửa).
  */
-export function restyle(input: unknown): MapStyle {
+export function restyle(input: unknown, { buildings = false } = {}): MapStyle {
   const st = structuredClone(input) as MapStyle;
   if (!st || !Array.isArray(st.layers) || !st.sources || typeof st.sources !== 'object')
     throw new Error('Kiểu bản đồ không đúng dạng.');
-  st.layers = st.layers.filter((l) => l.type !== 'fill-extrusion');
+  if (!buildings) st.layers = st.layers.filter((l) => l.type !== 'fill-extrusion');
   for (const l of st.layers) {
     if (l.id === 'building') delete l.maxzoom;
     // Mọi lớp có chữ (tên đường, số hiệu, tên nơi) đều ẩn chữ trong hai vùng quần đảo.
@@ -180,6 +181,10 @@ export function restyle(input: unknown): MapStyle {
   });
   return st;
 }
+
+/** Kiểu bản đồ có lớp dựng khối nhà không (không có thì bản đồ 3D chỉ nghiêng được). */
+export const hasBuildings = (input: unknown): boolean =>
+  !!(input as Partial<MapStyle> | null)?.layers?.some?.((l) => l.type === 'fill-extrusion');
 
 /** Chữ không theo tên: dạng cũ `{ref}` đổi thành biểu thức để lồng được vào `case`. */
 function plainField(field: unknown): unknown {

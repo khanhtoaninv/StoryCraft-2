@@ -15,7 +15,13 @@ import { assetBytes } from '../../../src/core/assetHash';
 import { checkInteractive, readInteractive, type AudioImage } from '../../../src/core/audioKit';
 import { checkVideo, readVideo } from '../../../src/core/videoKit';
 import { checkPdf, pdfFiles } from '../../../src/core/pdfKit';
-import { checkImage, imageFiles, PIN_VIDEO_MAX } from '../../../src/core/imageKit';
+import {
+  checkImage,
+  imageFiles,
+  PIN_VIDEO_MAX,
+  type ImageInteractive,
+} from '../../../src/core/imageKit';
+import { checkTour, tourFiles, type MapTour } from '../../../src/core/mapTourKit';
 import { checkReading, readingFiles } from '../../../src/core/readingKit';
 import { allLessons, normalizeData } from '../../../src/core/curriculumData';
 import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
@@ -52,6 +58,7 @@ export const ITEM_KINDS = [
   'pdf',
   'link',
   'reading',
+  'maptour',
 ] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
@@ -401,15 +408,20 @@ export async function checkedInteractive(c: Ctx, row: ItemRow, input: unknown) {
     }
     return checked.value;
   }
-  if (row.kind === 'image') {
-    const checked = checkImage(input);
+  if (row.kind === 'image' || row.kind === 'maptour') {
+    // Ảnh tương tác và Map tour giữ tệp của icon / điểm theo cùng dạng.
+    const checked = row.kind === 'image' ? checkImage(input) : checkTour(input);
     if (!checked.ok) throw fail(422, 'invalid', checked.error);
-    for (const f of imageFiles(checked.value)) {
+    const files =
+      row.kind === 'image'
+        ? imageFiles(checked.value as ImageInteractive)
+        : tourFiles(checked.value as MapTour);
+    for (const f of files) {
       const head = await c.env.R2.head(`assets/${f.hash}`);
       if (!head) throw fail(422, 'blob', 'Tệp chưa tải lên xong. Thử lại.');
       // Cỡ lấy từ kho, không tin cỡ app gửi.
       if (f.kind === 'video' && head.size > PIN_VIDEO_MAX)
-        throw fail(422, 'invalid', 'Video của icon tối đa 50 MB.');
+        throw fail(422, 'invalid', 'Video tải lên tối đa 50 MB.');
       await registerAsset(c, row.id, f.hash, {
         name: f.name,
         kind: f.kind,

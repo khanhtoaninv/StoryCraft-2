@@ -310,7 +310,8 @@ export const LIB_ITEM_H: Record<string, Handler> = {
         Object.assign(base, await readPack(c, c.body.files, c.body.entry), {
           token: randomHex(16),
         });
-    } else if (kind !== 'reading') throw fail(400, 'kind', 'Loại mục không có.');
+    } else if (kind !== 'reading' && kind !== 'maptour')
+      throw fail(400, 'kind', 'Loại mục không có.');
     // Mục mới của mọi vai đều khóa (C7, C8); Học vụ / Admin đánh dấu đưa vào Hệ thống ngay khi tạo (KD-7).
     await sys(c).run(
       `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url, file,
@@ -355,8 +356,13 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     // Màn sửa Audio, Video, Hình ảnh gửi tên, tệp và phần tương tác trong một lần lưu (SPEC §11.7).
     const parts = c.body.interactive !== undefined;
     const media = ['audio', 'video', 'pdf', 'image'].includes(row.kind);
-    if (parts && !media && row.kind !== 'reading')
-      throw fail(400, 'kind', 'Chỉ mục Audio, Video, Reading, PDF, Hình ảnh có phần tương tác.');
+    // Reading, Map tour không có tệp chính.
+    if (parts && !media && row.kind !== 'reading' && row.kind !== 'maptour')
+      throw fail(
+        400,
+        'kind',
+        'Chỉ mục Audio, Video, Reading, PDF, Hình ảnh, Map tour có phần tương tác.',
+      );
     const changed =
       c.body.url !== undefined || c.body.file !== undefined || c.body.files !== undefined || parts;
     if (row.kind === 'storyline' && !row.url && changed && !system)

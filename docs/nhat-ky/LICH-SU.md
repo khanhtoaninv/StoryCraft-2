@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.116: Map tour, cả ba đợt (01/12/2026; người dùng "Code tất cả các đợt")
+- Loại mục `maptour` (không tệp): dữ liệu `core/mapTourKit.ts`, máy chủ (tạo, lưu, đọc tệp điểm, âm, `/map-quiz`), khung dạy (`mapTourFrame.ts`, `MapTourStage.tsx`, `map/TourMap.tsx`), màn sửa (`MapTourEditor.tsx`), các đường mở trong Thư viện, buổi, Kiểm duyệt, hộp chọn; Cài đặt › Bản đồ báo nguồn không có dữ liệu nhà.
+- Dữ liệu course: `formatVersion` 14 (thêm loại đối tượng `mapTour`), hàm chuyển 13 → 14, schema, khóa schema, bài mẫu. Không cần di chuyển D1.
+- Phần chung tách từ Ảnh tương tác: `CardFields.tsx`, `OwnerQuiz.tsx` (Ảnh giữ nguyên hành vi; vài lời nhắc đổi chữ, ví dụ "Video tải lên tối đa 50 MB").
+- Chụp ở cổng 5273 / 8987, đối chiếu bản phác: khung dạy (Toàn cảnh, thẻ quiz, đã chấm, tắt 3D, ảnh, toàn màn hình ảnh, chữ to, bài trống, 1024) và màn sửa (đủ trạng thái, 1024). Sửa: dấu giữa khung đè lên điểm.
+- **Tự quyết khi code:** (1) một lệnh cho ba đợt nên một số phiên bản. (2) Thanh "Thoát" của trình dạy giữ như khung khác ("không có hàng chân" hiểu là hàng chân của khung). (3) Màn sửa có nút "Đóng" ở hàng chân (bản phác không vẽ). (4) Quiz trong thẻ dùng luật Quiz Card sẵn có như Audio, Ảnh: sai lần đầu được thử lại, xong khi đúng hoặc hết 2 lượt (bản phác chấm một lượt); ✓ và "Quiz c/d" tính theo đó. (5) Bấm "Nghe" hoặc phát video thì tự tham quan dừng. (6) Bật / tắt 3D lúc đang bay thì bay lại tới điểm. (7) Tệp `.task.json` đọc được từ bản 10 tới bản hiện tại (trước chỉ 10 và bản hiện tại). (8) Điểm mới tên "Điểm n".
+- **Đề nghị sửa đặc tả:** bỏ chữ "chưa code" ở tiêu đề "Map tour"; ghi luật hai lượt của quiz (4) và thanh "Thoát" (2).
+- **Chưa kiểm tay:** mạng lớp, máy chiếu, bay 3D trên máy yếu (người dùng bỏ qua bước thử bản phác trước đợt 1), kéo đổi thứ tự, kéo xoay bản đồ, Gen âm và AI Gen bằng khóa thật, video, YouTube, cảm ứng.
+- 01/12/2026 `0.12.116` · Map tour ba đợt; build, lint đạt.
+
 ## Duyệt đặc tả và kế hoạch Map tour (30/11/2026)
 - Người dùng: "Duyệt các điểm và kế hoạch": **đã duyệt** 8 tự quyết của SPEC 3.17 (mục ngay dưới) và `KE-HOACH-MAP-TOUR.md` gồm M1–M10. Chưa có lệnh code.
 - Còn trước đợt 1: thử bản phác trên mạng lớp và máy chiếu.

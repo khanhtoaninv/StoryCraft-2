@@ -399,9 +399,10 @@ export const ROUTES: RouteDef[] = [
   d('libAudioScript', 'POST', '/lib/items/:iid/script', 'lib', 'library.read'),
   d('libTranscribe', 'POST', '/lib/items/:iid/transcribe', 'lib', 'library.read', false, true),
   d('libAudioSuggest', 'POST', '/lib/items/:iid/quiz-suggest', 'lib', 'library.read'),
-  // Tạo âm cho mục PDF, Hình ảnh; gợi ý câu hỏi của icon Quiz.
+  // Tạo âm cho mục PDF, Hình ảnh, Map tour; gợi ý câu hỏi của icon Quiz, của điểm tham quan.
   d('libItemSpeech', 'POST', '/lib/items/:iid/speech', 'lib', 'library.read'),
   d('libImageSuggest', 'POST', '/lib/items/:iid/image-quiz', 'lib', 'library.read'),
+  d('libMapSuggest', 'POST', '/lib/items/:iid/map-quiz', 'lib', 'library.read'),
   // Reading tương tác (SPEC §11.7; `reading.ts`). Phần tương tác đọc, lưu ở `/interactive` như Audio.
   d('libReadingFile', 'GET', '/lib/items/:iid/part/:hash', 'lib', 'library.read'),
   d('libReadingSpeech', 'POST', '/lib/items/:iid/reading/speech', 'lib', 'library.read'),

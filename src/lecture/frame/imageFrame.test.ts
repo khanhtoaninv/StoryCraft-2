@@ -55,7 +55,7 @@ describe('course tạm của Ảnh', () => {
     }
     expect(layer().objects.map((o) => o.id)).toEqual([IMAGE_IDS.stage, pinCardId('q')]);
     expect(IMAGE_FRAME.layer(course(), layer(), IMAGE_INITIAL, false).objects).toHaveLength(1);
-    expect(migrateCourse({ formatVersion: 12 })).toEqual({ formatVersion: 13 });
+    expect(migrateCourse({ formatVersion: 12 })).toEqual({ formatVersion: 14 });
   });
   it('mặc định: hiện ba loại, ẩn tên; menu lọc icon; đếm đã xem và quiz', () => {
     const s = IMAGE_INITIAL;

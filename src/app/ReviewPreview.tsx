@@ -51,7 +51,8 @@ export function MediaFrame({
             <p className="res-url">{url}</p>
           ) : (
             !(kind === 'audio' && fileUrl) &&
-            kind !== 'reading' && <p className="acc-muted">Mục này mở ở thẻ mới.</p>
+            kind !== 'reading' &&
+            kind !== 'maptour' && <p className="acc-muted">Mục này mở ở thẻ mới.</p>
           )}
         </div>
       )}

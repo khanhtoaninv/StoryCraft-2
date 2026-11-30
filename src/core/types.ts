@@ -1,5 +1,5 @@
 import type { TextRoleKey } from './typeScale';
-// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 13).
+// Kiểu dữ liệu course theo docs/schema/course.schema.json (formatVersion 14).
 export type Ratio = '16:9' | '9:16' | '4:3' | '3:4';
 export type ColorRef = string; // "#RRGGBB" hoặc "token:color.primary"
 
@@ -88,6 +88,7 @@ export type ObjType =
   | 'audioBar'
   | 'stageVideo'
   | 'imageStage'
+  | 'mapTour'
   /** Bản 11: khối script đặt cố định trên slide, tô theo tệp âm `config.src`. */
   | 'script';
 
@@ -382,7 +383,7 @@ export interface Scene {
 }
 
 export interface Course {
-  formatVersion: 13;
+  formatVersion: 14;
   id: string;
   title: string;
   frame: { ratio: Ratio; w: number; h: number };
@@ -396,4 +397,4 @@ export interface Course {
   from?: string | null;
 }
 
-export const FORMAT_VERSION = 13;
+export const FORMAT_VERSION = 14;

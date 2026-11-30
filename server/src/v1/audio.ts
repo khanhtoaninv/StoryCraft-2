@@ -20,6 +20,7 @@ import {
   readImage,
   TITLE_MAX,
 } from '../../../src/core/imageKit';
+import { readTour, tourQuizPrompt } from '../../../src/core/mapTourKit';
 import { readVideo } from '../../../src/core/videoKit';
 import { readReading, type ReadingData } from '../../../src/core/readingKit';
 import { randomHex } from '../secret';
@@ -39,10 +40,10 @@ interface FileInfo {
   size: number;
 }
 
-/** Mục có phần tương tác: Audio, Video có tệp, hoặc Reading (không có tệp chính). */
+/** Mục có phần tương tác: Audio, Video… có tệp, hoặc Reading, Map tour (không có tệp chính). */
 async function mediaItem(c: Ctx): Promise<{ row: ItemRow; file: FileInfo | null }> {
   const row = await itemOf(c, c.params.iid);
-  if (row.kind === 'reading') return { row, file: null };
+  if (row.kind === 'reading' || row.kind === 'maptour') return { row, file: null };
   if (!['audio', 'video', 'pdf', 'image'].includes(row.kind) || !row.file)
     throw fail(400, 'kind', 'Mục này không có phần tương tác.');
   return { row, file: JSON.parse(row.file) as FileInfo };
@@ -132,7 +133,11 @@ export const AUDIO_H: Record<string, Handler> = {
       services: editReason ? null : await services(c),
       updatedAt: row.updated_at,
     };
-    if (!file) return { ...common, data: readReading(row.interactive) };
+    if (!file)
+      return {
+        ...common,
+        data: row.kind === 'maptour' ? readTour(row.interactive) : readReading(row.interactive),
+      };
     const { data, image } = partsOf(row);
     return {
       ...common,
@@ -209,13 +214,13 @@ export const AUDIO_H: Record<string, Handler> = {
   },
 
   /**
-   * Tạo âm từ chữ cho một mục PDF hoặc Hình ảnh: quyền như sửa mục (Vận hành dùng được với mục của mình); trả
+   * Tạo âm từ chữ cho một mục PDF, Hình ảnh hoặc Map tour: quyền như sửa mục (Vận hành dùng được với mục của mình); trả
    * mp3, app tải lên kho rồi lưu cùng phần tương tác.
    */
   async libItemSpeech(c) {
     const row = await editItem(c);
-    if (row.kind !== 'pdf' && row.kind !== 'image')
-      throw fail(400, 'kind', 'Mục này không phải PDF hay Hình ảnh.');
+    if (!['pdf', 'image', 'maptour'].includes(row.kind))
+      throw fail(400, 'kind', 'Mục này không phải PDF, Hình ảnh hay Map tour.');
     return speak(c, c.body.text, c.body.voice);
   },
 
@@ -232,6 +237,25 @@ export const AUDIO_H: Record<string, Handler> = {
       throw fail(413, 'size', 'Chữ của các icon quá dài để gợi ý câu hỏi.');
     const { count, level, type, avoid } = askOf(c);
     const raw = await askQuiz(c, imageQuizPrompt(texts, count, level, avoid, type));
+    const questions = filterSuggestions(raw, {
+      lines: 0,
+      count,
+      type,
+      newId: () => `q_${randomHex(6)}`,
+    });
+    if (!questions.length)
+      throw fail(502, 'service', 'Dịch vụ không trả về câu nào dùng được. Thử lại.');
+    return { questions };
+  },
+
+  /** Gợi ý câu hỏi cho một điểm của Map tour từ chữ của điểm đó (câu trả về là nháp, chưa lưu). */
+  async libMapSuggest(c) {
+    const row = await editItem(c);
+    if (row.kind !== 'maptour') throw fail(400, 'kind', 'Mục này không phải Map tour.');
+    const text = str(c.body.text, TITLE_MAX + CONTENT_MAX + 10).trim();
+    if (!text) throw fail(400, 'text', 'Điểm chưa có chữ để gợi ý câu hỏi.');
+    const { count, level, type, avoid } = askOf(c);
+    const raw = await askQuiz(c, tourQuizPrompt(text, count, level, avoid, type));
     const questions = filterSuggestions(raw, {
       lines: 0,
       count,

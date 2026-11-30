@@ -166,7 +166,7 @@ function readFile(v: unknown, mime: (m: string) => boolean): PinFile | null {
   return { hash: v.hash, name: text(v.name, 200) || 'tep', mime: v.mime.slice(0, 100), size };
 }
 
-function checkInfo(v: unknown, at: string): Checked<PinInfo> {
+export function checkInfo(v: unknown, at: string): Checked<PinInfo> {
   const x = isObj(v) ? v : {};
   const raw = typeof x.content === 'string' ? x.content : '';
   if (raw.length > CONTENT_MAX * 6) return bad(`${at}: Content quá dài.`);

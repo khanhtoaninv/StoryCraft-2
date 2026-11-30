@@ -6,7 +6,7 @@
   "required": ["formatVersion", "id", "title", "frame", "theme", "library", "scenes"],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 13 },
+    "formatVersion": { "const": 14 },
     "id": { "type": "string", "minLength": 1 },
     "title": { "type": "string" },
     "frame": {
@@ -199,7 +199,8 @@
             "audioBar",
             "script",
             "stageVideo",
-            "imageStage"] },
+            "imageStage",
+            "mapTour"] },
         "name": { "type": "string" },
         "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "h": { "type": "number" },
         "rot": { "type": "number" },

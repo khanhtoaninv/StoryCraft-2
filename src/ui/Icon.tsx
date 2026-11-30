@@ -38,6 +38,9 @@ const PATHS = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  grip: <path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01" strokeWidth="3" />,
+  turnLeft: <path d="M4 8v5h5M5 13a7 7 0 1 0 3-7" />,
+  turnRight: <path d="M20 8v5h-5M19 13a7 7 0 1 1-3-7" />,
   minus: <path d="M5 12h14" />,
   eye: (
     <>

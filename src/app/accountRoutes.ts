@@ -26,6 +26,7 @@ export type AccountRoute =
   | { k: 'pdf'; id: string }
   | { k: 'pdfEdit'; id: string }
   | { k: 'image'; id: string }
+  | { k: 'maptour'; id: string }
   | { k: 'accessLog'; sid: string }
   | { k: 'teacher'; sid: string; uid: string }
   | { k: 'sysTab'; tab: SysTab }
@@ -82,6 +83,8 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (m) return { k: 'video', id: m[1] };
   m = /^\/im\/([\w-]+)$/.exec(h);
   if (m) return { k: 'image', id: m[1] };
+  m = /^\/mt\/([\w-]+)$/.exec(h);
+  if (m) return { k: 'maptour', id: m[1] };
   m = /^\/pf\/([\w-]+)(?:\?p=\d+)?$/.exec(h);
   if (m) return { k: 'pdf', id: m[1] };
   m = /^\/thu-vien\/([\w-]+)\/phieu$/.exec(h);

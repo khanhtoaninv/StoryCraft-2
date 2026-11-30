@@ -333,8 +333,8 @@ function stubCourse(
 const versionError = (v: unknown) =>
   `formatVersion = ${JSON.stringify(v)} không được hỗ trợ (cần ${FORMAT_VERSION}).`;
 
-/** Bản 11 chỉ thêm loại đối tượng: tệp xuất ở bản 10 đọc được nguyên. */
-const readable = (v: unknown) => v === 10 || v === FORMAT_VERSION;
+/** Từ bản 11 chỉ thêm loại đối tượng: tệp xuất từ bản 10 trở đi đọc được nguyên. */
+const readable = (v: unknown) => typeof v === 'number' && v >= 10 && v <= FORMAT_VERSION;
 
 /** Đọc tệp `.task.json`: kiểm loại tệp, `formatVersion`, cấu trúc; lỗi thì không ghi gì. */
 export function readTaskFile(text: string, host: Course): ReadResult<TaskFile> {

@@ -1,0 +1,65 @@
+/* Điểm trên bản đồ 3D của Map tour. Màu, cỡ do nơi dùng đặt bằng biến (lấy từ token). */
+.mt-map {
+  --mt-size: 38px;
+}
+.mt-map[data-placing] .maplibregl-canvas {
+  cursor: crosshair;
+}
+/* Thư viện tự đặt khung chứa điểm; điểm phải nằm trên lớp vẽ. */
+.mt-map .maplibregl-marker {
+  z-index: 1;
+}
+.mt-map .maplibregl-marker[style*='z-index: 1'] {
+  z-index: 2;
+}
+.mt-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--mt-size);
+  height: var(--mt-size);
+  padding: 0;
+  border: calc(var(--mt-size) / 12) solid var(--mt-edge);
+  border-radius: 50%;
+  background: var(--mt-plain);
+  color: var(--mt-onPlain);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--mt-shade) 45%, transparent);
+  font: 700 calc(var(--mt-size) * 0.42) / 1 var(--mt-font, inherit);
+  cursor: pointer;
+}
+.mt-pin[data-quiz] {
+  border-radius: calc(var(--mt-size) / 3.2);
+  background: var(--mt-quiz);
+  color: var(--mt-onQuiz);
+}
+.mt-pin[data-now] {
+  outline: calc(var(--mt-size) / 9) solid var(--mt-now);
+  outline-offset: calc(var(--mt-size) / 12);
+}
+.mt-pin[data-done]::after {
+  content: '✓';
+  position: absolute;
+  right: calc(var(--mt-size) / -4);
+  bottom: calc(var(--mt-size) / -4);
+  width: calc(var(--mt-size) / 2);
+  height: calc(var(--mt-size) / 2);
+  border: 2px solid var(--mt-edge);
+  border-radius: 50%;
+  background: var(--mt-done);
+  color: var(--mt-onDone);
+  font-size: calc(var(--mt-size) * 0.28);
+  line-height: calc(var(--mt-size) / 2 - 4px);
+  text-align: center;
+}
+.mt-pin__name {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--mt-edge);
+  color: var(--mt-ink);
+  font-size: calc(var(--mt-size) * 0.34);
+  white-space: nowrap;
+}

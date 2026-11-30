@@ -19,9 +19,14 @@ export function FrameMenu({
   picture,
   onPicture,
   bare,
+  subtitle,
+  noPager,
 }: {
   /** Video đang phóng to: ẩn header và cụm chuyển trang. */
   bare?: boolean;
+  /** Dòng phụ dưới tên bài. */
+  subtitle?: string;
+  noPager?: boolean;
   course: Course;
   commands: FrameCommand[];
   onRun: (id: string) => void;
@@ -74,18 +79,25 @@ export function FrameMenu({
           fontFamily: fontFamily(theme.tokens.font.body),
         }}
       >
-        <h1
-          className="lt-framehead__title"
-          data-testid="frame-title"
-          title={course.title}
-          style={{
-            fontSize: size('h3'),
-            fontWeight: type.roles.h3.w,
-            lineHeight: type.roles.h3.line,
-          }}
-        >
-          {course.title}
-        </h1>
+        <div className="lt-framehead__name">
+          <h1
+            className="lt-framehead__title"
+            data-testid="frame-title"
+            title={course.title}
+            style={{
+              fontSize: size('h3'),
+              fontWeight: type.roles.h3.w,
+              lineHeight: subtitle ? 1.2 : type.roles.h3.line,
+            }}
+          >
+            {course.title}
+          </h1>
+          {subtitle && (
+            <p data-testid="frame-subtitle" style={{ fontSize: size('label') * 0.85 }}>
+              {subtitle}
+            </p>
+          )}
+        </div>
         <div
           className="lt-framemenu"
           role="toolbar"
@@ -97,42 +109,62 @@ export function FrameMenu({
             <div key={g} className="lt-framemenu__group" style={pill}>
               {commands
                 .filter((c) => c.group === g)
-                .map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className="lt-btn lt-framemenu__btn lt-tipped"
-                    {...longPress}
-                    data-testid={`frame-${c.id}`}
-                    aria-pressed={c.active === undefined ? undefined : c.active}
-                    aria-label={c.title ?? c.label}
-                    disabled={c.disabled}
-                    onClick={() => onRun(c.id)}
-                    style={{
-                      height: 56 * u,
-                      minWidth: 56 * u,
-                      padding: `0 ${13 * u}px`,
-                      borderColor: line,
-                      fontSize: size('label'),
-                      fontWeight: type.roles.label.w,
-                      background: c.active ? colorOf(theme, 'primary') : 'transparent',
-                      color: colorOf(theme, c.active ? 'onPrimary' : 'ink'),
-                    }}
-                  >
-                    {/* Nút chỉ có icon (A− A A+ là ký hiệu chữ); tên hiện khi rê chuột / nhấn giữ. */}
-                    {c.icon ? (
-                      <span
-                        className="lt-framemenu__face"
-                        style={{ width: 28 * u, height: 28 * u }}
-                      >
-                        <LectureIcon name={c.icon} />
-                      </span>
-                    ) : (
-                      <span className="lt-framemenu__face">{c.label}</span>
-                    )}
-                    <Tip theme={theme} u={u} text={c.title ?? c.label} />
-                  </button>
-                ))}
+                .map((c) =>
+                  c.counter ? (
+                    <span
+                      key={c.id}
+                      className="lt-framemenu__count"
+                      data-testid={`frame-${c.id}`}
+                      style={{
+                        minWidth: 110 * u,
+                        fontSize: size('label'),
+                        fontWeight: type.roles.h3.w,
+                      }}
+                    >
+                      {c.label}
+                    </span>
+                  ) : (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="lt-btn lt-framemenu__btn lt-tipped"
+                      {...longPress}
+                      data-testid={`frame-${c.id}`}
+                      aria-pressed={c.active === undefined ? undefined : c.active}
+                      aria-label={c.title ?? c.label}
+                      disabled={c.disabled}
+                      onClick={() => onRun(c.id)}
+                      style={{
+                        height: 56 * u,
+                        minWidth: 56 * u,
+                        padding: `0 ${13 * u}px`,
+                        borderColor: line,
+                        fontSize: size('label'),
+                        fontWeight: type.roles.label.w,
+                        background: c.active ? colorOf(theme, 'primary') : 'transparent',
+                        color: colorOf(theme, c.active ? 'onPrimary' : 'ink'),
+                      }}
+                    >
+                      {/* Nút chỉ có icon (A− A A+ là ký hiệu chữ); tên hiện khi rê chuột / nhấn giữ. */}
+                      {c.icon ? (
+                        <span
+                          className="lt-framemenu__face"
+                          style={{ width: 28 * u, height: 28 * u }}
+                        >
+                          <LectureIcon name={c.icon} />
+                        </span>
+                      ) : (
+                        <span className="lt-framemenu__face">{c.label}</span>
+                      )}
+                      {c.text && (
+                        <span className="lt-framemenu__text" style={{ marginLeft: 8 * u }}>
+                          {c.label}
+                        </span>
+                      )}
+                      {!c.text && <Tip theme={theme} u={u} text={c.title ?? c.label} />}
+                    </button>
+                  ),
+                )}
             </div>
           ))}
         </div>
@@ -172,7 +204,7 @@ export function FrameMenu({
           </span>
         </div>
       )}
-      {pages.count > 1 && (
+      {!noPager && pages.count > 1 && (
         <div
           className="lt-framepager"
           role="group"

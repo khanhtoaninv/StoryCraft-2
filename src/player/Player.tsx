@@ -789,6 +789,12 @@ export function Player({
   };
   const runFrame = (id: string) => {
     if (!framed) return;
+    // Toàn màn hình là việc của trình duyệt, khung không giữ trạng thái.
+    if (id === 'fullscreen') {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void rootRef.current?.requestFullscreen?.();
+      return;
+    }
     const out = framed.run(baseLayerNow!, frameState!, id, narrow, run.quiz);
     for (const q of [out.resetQuiz ?? []].flat()) rt.quizAct(q, { t: 'reset' });
     frameNow.current = out.state;
@@ -1284,6 +1290,8 @@ export function Player({
                 picture={framed.picture(framedLayer!)}
                 onPicture={(p) => ctx.onZoomImage(p.src, p.id)}
                 bare={framed.bare?.(frameState!)}
+                subtitle={framed.subtitle?.(baseLayerNow!, frameState!, run.quiz)}
+                noPager={framed.noPager}
               />
             )}
             {popup && (

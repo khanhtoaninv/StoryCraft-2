@@ -44,6 +44,7 @@ import { LibTabs, type LibTab } from './libTabs';
 import { DRAG_ITEMS, FolderStrip, MoveDialog } from './LibFolders';
 import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './LibParts';
 import { ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
+import { TOUR_TEMP_NAME } from '../core/mapTourKit';
 import { MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
 import { editEntry, editHash } from './editEntry';
@@ -59,6 +60,7 @@ const FRAME_PATH: Partial<Record<ItemKind, string>> = {
   video: 'vd',
   pdf: 'pf',
   image: 'im',
+  maptour: 'mt',
 };
 
 /** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
@@ -381,10 +383,10 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       // Audio, Video, Hình ảnh: mở màn sửa, nơi thêm ảnh, script, quiz, icon (chỉ khi người dùng bấm).
       if (k === 'audio' || k === 'video' || k === 'image') go(editHash(id));
     });
-  /** Reading bắt đầu từ chữ: tạo mục trống rồi mở màn sửa. */
-  const addReading = () =>
+  /** Reading bắt đầu từ chữ, Map tour từ bản đồ: không cần tệp, tạo mục trống rồi mở màn sửa. */
+  const addBlank = (kind: 'reading' | 'maptour', title: string) =>
     void guard(async () => {
-      const made = await lib.createItem({ kind: 'reading', title: 'Reading mới' });
+      const made = await lib.createItem({ kind, title });
       await shelve(made.id);
       added(made.title);
       go(editHash(made.id));
@@ -697,7 +699,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
                 onClick={() => {
                   if (k === 'course') setCreating(true);
                   else if (k === 'link') addLink();
-                  else if (k === 'reading') addReading();
+                  else if (k === 'reading') addBlank('reading', 'Reading mới');
+                  else if (k === 'maptour') addBlank('maptour', TOUR_TEMP_NAME);
                   else if (k === 'storyline') setAddingHtml(true);
                   else if (file.current) {
                     file.current.accept = ACCEPT[k] ?? '';

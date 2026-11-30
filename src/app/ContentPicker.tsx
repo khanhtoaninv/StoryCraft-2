@@ -56,8 +56,8 @@ function openFull(e: PickEntry) {
     if (href) window.open(href, '_blank', 'noopener');
     return;
   }
-  // Reading không có tệp để mở ở thẻ mới: mở thẳng khung dạy.
-  if (e.kind === 'course' || e.kind === 'storyline' || e.kind === 'reading')
+  // Reading, Map tour không có tệp để mở ở thẻ mới: mở thẳng khung dạy.
+  if (['course', 'storyline', 'reading', 'maptour'].includes(e.kind))
     teach({ kind: e.kind, id: e.ref });
   else void viewItem(e.ref);
 }
