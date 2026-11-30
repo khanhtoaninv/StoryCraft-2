@@ -42,7 +42,7 @@ Tham quan một địa điểm trên **bản đồ 3D, tái hiện không gian**
 
 ## 6. Còn mở
 - Tự tham quan có dừng ở điểm có quiz chờ trả lời không (bản phác đang dừng).
-- Bản phác màn soạn (chưa có) và khung dạy vẽ lại theo mục 2.1; duyệt xong mới đưa vào `SPEC.md` và code.
+- **Bản phác mới** (30/11/2026, màn soạn và khung dạy): [map-tour.html](ban-phac/map-tour/map-tour.html), tự quyết ghi ở README cạnh nó; chờ duyệt, duyệt xong mới đưa vào `SPEC.md` và code.
 
 ## 7. Cấu trúc dữ liệu gợi ý
 ```text

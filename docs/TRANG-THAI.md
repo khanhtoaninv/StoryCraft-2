@@ -43,7 +43,7 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`, `0.12.35`–`0.12.39`, `0.12.42`.
 
 ## Thảo luận chưa chốt
-- **Map tour** (duyệt 7 điểm; chờ phác). Audio từ chữ.
+- **Map tour** (chờ duyệt phác). Audio từ chữ.
 - Take note chèn ảnh; chế độ đọc; FreeQuiz kéo từ, đảo câu; gợi ý từng câu Task chung; Game (mốc 17); Worksheet repo riêng; hạn sao lưu, khôi phục `sys`.
 
 ## Bản phác (`https://claude.ai/artifact/…`)

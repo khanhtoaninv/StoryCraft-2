@@ -1,21 +1,25 @@
-# Bản phác Map tour (bản đồ 3D; thử, chờ duyệt)
+# Bản phác Map tour (chờ duyệt)
 
-Tệp: [ban-do-3d.html](ban-do-3d.html). Chạy `../mo-tuong-tac.cmd`, bấm "Thử bản đồ 3D" (hoặc mở
-`http://localhost:8899/map-tour/ban-do-3d.html`). Cần mạng và máy có WebGL. Là mã bản phác, không phải mã app.
-Đề xuất: [DE-XUAT-MAP-TOUR.md](../../DE-XUAT-MAP-TOUR.md). Đã duyệt 7 điểm (đề xuất mục 2.1); bản phác này chưa sửa theo, chưa có màn soạn; chưa đủ để code.
+Tệp: [map-tour.html](map-tour.html), vẽ ngày 30/11/2026 theo 7 điểm đã duyệt ([đề xuất](../../DE-XUAT-MAP-TOUR.md) mục 2.1). Mở bằng `../mo-map-tour.cmd` (cần Python, mạng, máy có WebGL). Dữ liệu mẫu trong bộ nhớ. Là mã bản phác, không phải mã app, không chép mã màu.
 
 ## Màn
-- Thanh trên: chọn địa điểm Văn Miếu, Đại Nội Huế, Big Ben, Biển Đông.
-- Thanh dưới: 3D, Bay quanh, Xoay trái / phải, ô "Tên tiếng Việt, tên quần đảo do app ghi" (chỉ để so sánh ở bản phác).
-- Góc phải bản đồ: phóng, la bàn, toàn màn hình.
+- **Khi dạy:** một hàng điều khiển; bản đồ 3D phủ khung; thẻ nội dung bên trái (ảnh / video, chữ, Nghe, quiz từng câu); điểm đánh số, có quiz thì vuông đỏ, ✓ khi xong.
+- **Tạo và sửa:** trái là công cụ, bản đồ khung 16:10, Hoàn tác / Làm lại / Xem khi dạy / Lưu; phải là tên bài, dạng câu, Toàn cảnh, danh sách điểm (kéo hoặc nút lên, xuống), nội dung và quiz của điểm.
+- "Thử bài trống": màn khi chưa có điểm.
 
-## Chuyến tham quan (chỉ ở Văn Miếu)
-- 8 điểm (`STOPS`, tọa độ OpenStreetMap): Hồ Văn, Văn Miếu Môn, Đại Trung Môn, Khuê Văn Các (quiz), Giếng Thiên Quang và bia Tiến sĩ (quiz), Đại Thành Môn, Đại Bái Đường, Khu Thái Học.
-- Icon đánh số: tròn xanh; có quiz thì vuông đỏ; viền vàng = đang đứng; ✓ = đã xem (điểm quiz: đã Submit).
-- Thẻ bên trái (màn hẹp: nửa dưới): tên, ô chờ ảnh / video, chữ, "▶ Nghe", quiz 4 đáp án + Submit.
-- Thanh điều khiển: ▶ Tự tham quan / ❚❚ Tạm dừng / ▶ Đi tiếp, ◀ ▶, số điểm, Đọc to, Toàn cảnh, Làm lại. Phím Page Up / Page Down, Esc.
-- Tự tham quan: bay 2,6 giây (nghiêng 62°, hướng 22°), đọc xong mới đi; **dừng ở điểm quiz chưa trả lời**.
+## Tự quyết trong bản phác (chờ duyệt)
+1. Ghim của điểm mới đặt ở giữa khung; "Dời ghim" rồi bấm lên bản đồ. "Cập nhật góc nhìn" không dời ghim.
+2. Màn soạn có ô "Dán tọa độ hoặc link Google Maps" + "Đi tới", nút xoay, nghiêng, 3D; "Đặt làm Toàn cảnh" (chưa đặt thì dùng góc điểm 1).
+3. Khung dạy gộp một hàng (tên, đã xem / quiz, tham quan, 3D, Bay quanh, Tên điểm, Hiện đáp án, Làm lại, cỡ chữ, toàn màn hình); không có hàng chân.
+4. Tự tham quan dừng ở điểm có quiz chưa làm hết. "Đi tiếp": điểm đang đứng chưa đọc xong hoặc chưa làm quiz thì ở lại điểm đó. Tạm dừng khi đang bay thì tới nơi không đọc. Đóng thẻ không mất vị trí.
+5. "Đã xem" tính khi máy quay tới điểm.
+6. AI Gen đặt ở từng điểm, lấy chữ của **điểm đó** (câu ra Nháp, Lưu thì dùng).
+7. Dạng câu (Chọn một / Chọn nhiều) đặt một lần cho cả bài. Chưa đặt trần tổng số câu.
 
 ## Giả lập, chưa kiểm
-- Chữ và quiz là mẫu, **chưa được kiểm nội dung**; chưa có ảnh, video; đọc bằng giọng của máy (máy thử không có giọng Việt).
-- Chưa thử toàn màn hình, điện thoại, cảm ứng. Đã nhìn lại sau khi chuyển thư mục: khung Biển Đông hiện đúng tên hai quần đảo.
+- Chữ, câu hỏi là mẫu **chưa kiểm nội dung**; ảnh, video, âm, AI, Lưu đều giả lập. Màu viết cứng thay token.
+- Đã chạy bằng Chrome không giao diện (1366×800 và 1024×700), không lỗi script. Chưa thử: kéo, xoay bản đồ bằng chuột, kéo đổi thứ tự, Dời ghim, Đi tới, Bay quanh, toàn màn hình, mất mạng, máy không có WebGL, máy chiếu của lớp.
+- Ở góc toàn cảnh, các điểm gần nhau đè lên nhau.
+
+## Bản thử cũ (29/11/2026)
+[ban-do-3d.html](ban-do-3d.html): thử dựng 3D ở Văn Miếu, Huế, Big Ben, Biển Đông. Bản mới thay bản này về bố cục và hành vi.
