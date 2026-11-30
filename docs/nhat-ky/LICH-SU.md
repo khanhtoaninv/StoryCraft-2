@@ -51,6 +51,7 @@ Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Q
 - 30/11/2026 `0.12.111` · sửa 3 lỗi UI (ô chọn xám, "Đang tải…" khi hỏi đổi ảnh, ✕ khung Quiz); build, lint, chụp đối chiếu; chưa chạy test.
 - 30/11/2026 `0.12.111` · test mức 2: đơn vị 973/973, máy chủ 195/195, e2e 6/6 (`m12-anh`, `m12-video`, `m12-video-khung`). Không sửa mã.
 - 30/11/2026 `0.12.112` · Ảnh tương tác: bỏ hàng chân, khung nổi mới, chọn quốc gia tô đường biên; build, lint, chụp đối chiếu; chưa chạy test.
+- 30/11/2026 `0.12.112` · test mức 2: đơn vị 976/977 (đỏ: ca đo tốc độ `sync.test.ts` #4, quá giờ hoặc +25,6 % khi chạy cả bộ; chạy riêng đạt 12/12), máy chủ 195/195, e2e 6/6 (`m12-anh`, `m12-video`, `m12-video-khung`). Không sửa mã.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.
