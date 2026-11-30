@@ -466,6 +466,20 @@ function MediaTab({ ctx }: { ctx: EditCtx }) {
     ctx.upPage((p) => ({ ...p, media: [...p.media, m] }));
     ctx.setSel([m.id]);
   };
+  /** Ô đang chọn cùng loại thì gán vào đó, không thì tạo ô mới. */
+  const target = (kind: PdfMedia['kind']) => (cur?.kind === kind ? cur.id : undefined);
+  const apply = (kind: PdfMedia['kind'], file: PdfMedia['file'], script?: PdfMedia['script']) => {
+    const id = target(kind);
+    if (!id) return addWith(kind, file, script);
+    ctx.upPage((p) =>
+      mapItem(p, id, (x) => ({ ...x, file, ...(script ? { script } : {}) }) as typeof x),
+    );
+  };
+  const addEmpty = (kind: PdfMedia['kind']) => {
+    const m: PdfMedia = { id: newId('m'), kind, ...MEDIA_BOX[kind] };
+    ctx.upPage((p) => ({ ...p, media: [...p.media, m] }));
+    ctx.setSel([m.id]);
+  };
   const upload = async (f: File) => {
     const w = want.current;
     if (!w) return;
@@ -509,12 +523,20 @@ function MediaTab({ ctx }: { ctx: EditCtx }) {
                 className="ui-btn ui-btn--line"
                 disabled={busy}
                 data-testid={`media-upload-${kind}`}
-                onClick={() => choose(kind)}
+                onClick={() => choose(kind, target(kind))}
               >
                 <Icon name="upload" /> Tải lên
               </button>
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid={`media-add-${kind}`}
+                onClick={() => addEmpty(kind)}
+              >
+                <Icon name="plus" /> Thêm ô
+              </button>
               {kind === 'audio' && (
-                <GenAudio ctx={ctx} busy={busy} setBusy={setBusy} onDone={addWith} />
+                <GenAudio ctx={ctx} busy={busy} setBusy={setBusy} onDone={apply} />
               )}
             </div>
             <ol className="pe-list">

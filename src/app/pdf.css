@@ -356,7 +356,6 @@
   color: var(--ui-ink);
   border: 1px solid var(--ui-border);
   border-radius: 6px;
-  
 }
 .pf-hot__z svg {
   width: 13px;
@@ -493,14 +492,14 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  display: grid;
-  place-items: center;
+  display: flex;
   background: var(--ui-surfaceAlt);
   padding: var(--ui-space-3);
 }
 .pe-page {
   position: relative;
   flex: none;
+  margin: auto;
   background: var(--ui-paper);
   box-shadow: var(--ui-shadow);
 }
@@ -733,7 +732,7 @@
 }
 .pe-media--image {
   border: 1.5px dashed var(--ui-warning);
-  background: var(--ui-warningSoft);
+  background: color-mix(in srgb, var(--ui-warning) 10%, transparent);
 }
 .pe-media--image .pe-media__tag {
   position: absolute;
@@ -1205,4 +1204,11 @@
   flex-basis: 100%;
   display: grid;
   gap: var(--ui-space-2);
+}
+
+.pe-ov--pan {
+  cursor: grab;
+}
+.pe-quick--shut {
+  padding: 2px;
 }

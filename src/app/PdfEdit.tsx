@@ -1,7 +1,7 @@
 // Màn sửa phần tương tác của PDF (SPEC §11.7 "PDF"; `#/thu-vien/<mục>/phieu`). Bố cục theo bản phác
 // docs/ban-phac/pdf-tuong-tac.html: đầu màn (Hoàn tác, Làm lại, Dạy ▶, Lưu), khối canvas trang với 8 công cụ,
 // panel bốn nhóm. Mọi thay đổi đi qua `change` để Hoàn tác / Làm lại lấy lại được.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   boundsOf,
   clampRect,
@@ -116,7 +116,10 @@ const loadShape = (): '' | 'tick' | 'under' => {
 };
 
 /** Bộ nhớ chép của Ctrl+C / V (giữ khi đổi trang). */
-let clip: PdfRegion[] = [];
+let clip: { regions: PdfRegion[]; media: PdfMedia[] } = { regions: [], media: [] };
+
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 3;
 
 interface Loaded {
   title: string;
@@ -241,8 +244,47 @@ function Editor({
   const safePi = Math.min(pi, Math.max(0, data.pages.length - 1));
   const info = usePageInfo(file, page.n);
   const ar = info ? info.w / info.h : 600 / 848;
-  const pw = Math.max(200, Math.min(box.W * 0.94, box.H * 0.94 * ar, 980));
+  const [zoom, setZoom] = useState(1);
+  const [space, setSpace] = useState(false);
+  const spaceOn = useRef(false);
+  const pan = useRef<{ x: number; y: number; l: number; t: number } | null>(null);
+  /** Điểm dưới con trỏ cần giữ yên khi zoom (tỉ lệ trong trang + vị trí con trỏ). */
+  const anchor = useRef<{ fx: number; fy: number; cx: number; cy: number } | null>(null);
+  const pw = Math.max(200, Math.min(box.W * 0.94, box.H * 0.94 * ar, 980)) * zoom;
   const ph = pw / ar;
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    const el = stage.current;
+    anchor.current = null;
+    if (!a || !el) return;
+    const pg = el.querySelector<HTMLElement>('[data-testid="pdf-page"]');
+    if (!pg) return;
+    const r = pg.getBoundingClientRect();
+    el.scrollLeft += r.left + a.fx * r.width - a.cx;
+    el.scrollTop += r.top + a.fy * r.height - a.cy;
+  }, [zoom]);
+  /** Ctrl + lăn chuột: phóng / thu trang quanh con trỏ. */
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const on = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const pg = el.querySelector<HTMLElement>('[data-testid="pdf-page"]');
+      if (pg) {
+        const r = pg.getBoundingClientRect();
+        anchor.current = {
+          fx: (e.clientX - r.left) / r.width,
+          fy: (e.clientY - r.top) / r.height,
+          cx: e.clientX,
+          cy: e.clientY,
+        };
+      }
+      setZoom((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z * Math.exp(-e.deltaY / 400))));
+    };
+    el.addEventListener('wheel', on, { passive: false });
+    return () => el.removeEventListener('wheel', on);
+  }, []);
 
   useEffect(() => {
     const el = stage.current;
@@ -470,6 +512,16 @@ function Editor({
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('.pe-ui')) return;
     if (editing) setEditing(null);
+    if (spaceOn.current && stage.current) {
+      overlay.current!.setPointerCapture(e.pointerId);
+      pan.current = {
+        x: e.clientX,
+        y: e.clientY,
+        l: stage.current.scrollLeft,
+        t: stage.current.scrollTop,
+      };
+      return;
+    }
     const pt = point(e);
     overlay.current!.setPointerCapture(e.pointerId);
     if (tool === 'select') {
@@ -485,6 +537,19 @@ function Editor({
         const movable = ids
           .map((i) => findItem(page, i))
           .filter((x): x is Item => !!x && !x.v.lock);
+        /* Alt + kéo: để nguyên bản gốc, kéo các bản sao. */
+        if (e.altKey) {
+          const rs = movable.filter((x) => x.kind === 'region').map((x) => x.v as PdfRegion);
+          const ms = movable.filter((x) => x.kind === 'media').map((x) => x.v as PdfMedia);
+          const made = addCopies(rs, ms, 0);
+          if (made.length) {
+            const o = new Map<string, Rect>();
+            let k = 0;
+            for (const v of [...rs, ...ms]) o.set(made[k++]!, { x: v.x, y: v.y, w: v.w, h: v.h });
+            drag.current = { t: 'move', ids: made, start: pt, orig: o };
+            return;
+          }
+        }
         drag.current = {
           t: 'move',
           ids: movable.map((m) => m.v.id),
@@ -500,6 +565,12 @@ function Editor({
     drag.current = { t: 'draw', start: pt };
   };
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const pn = pan.current;
+    if (pn && stage.current) {
+      stage.current.scrollLeft = pn.l - (e.clientX - pn.x);
+      stage.current.scrollTop = pn.t - (e.clientY - pn.y);
+      return;
+    }
     const d = drag.current;
     if (!d) return;
     const pt = point(e);
@@ -544,6 +615,10 @@ function Editor({
     }
   };
   const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pan.current) {
+      pan.current = null;
+      return;
+    }
     const d = drag.current;
     drag.current = null;
     setGuides({ x: [], y: [] });
@@ -658,21 +733,36 @@ function Editor({
       ...p,
       regions: normSteps(p.regions.map((r) => (ids.includes(r.id) && !r.lock ? f(r) : r))),
     }));
-  const dup = (ids: string[]) => {
-    const src = page.regions.filter((r) => ids.includes(r.id));
-    if (!src.length) return;
+  /** Thêm bản sao của ô vùng / media (lệch `off`), chọn các bản sao; trả về id mới. */
+  const addCopies = (regions: PdfRegion[], media: PdfMedia[], off: number): string[] => {
     let step = nextStep();
-    const made = src.map((r) => ({
+    const rs = regions.map((r) => ({
       ...r,
       id: newId('r'),
-      x: Math.min(1 - r.w, r.x + 0.012),
-      y: Math.min(1 - r.h, r.y + 0.012),
+      x: Math.min(1 - r.w, r.x + off),
+      y: Math.min(1 - r.h, r.y + off),
       step: step++,
       lock: undefined,
     }));
-    upPage((p) => ({ ...p, regions: [...p.regions, ...made] }));
-    setSel(made.map((m) => m.id));
+    const ms = media.map((m) => ({
+      ...m,
+      id: newId('m'),
+      x: Math.min(1 - m.w, m.x + off),
+      y: Math.min(1 - m.h, m.y + off),
+      lock: undefined,
+    }));
+    if (!rs.length && !ms.length) return [];
+    upPage((p) => ({ ...p, regions: [...p.regions, ...rs], media: [...p.media, ...ms] }));
+    const ids = [...rs, ...ms].map((m) => m.id);
+    setSel(ids);
+    return ids;
   };
+  const dup = (ids: string[]) =>
+    addCopies(
+      page.regions.filter((r) => ids.includes(r.id)),
+      page.media.filter((m) => ids.includes(m.id)),
+      0.012,
+    );
   const joinPrev = (ids: string[]) =>
     upPage((p) => ({
       ...p,
@@ -718,23 +808,38 @@ function Editor({
         return;
       }
       if (typing) return;
+      if (e.code === 'Space' && !mod) {
+        e.preventDefault();
+        spaceOn.current = true;
+        setSpace(true);
+        return;
+      }
       if (mod && kc === 'a') {
         e.preventDefault();
         setSel([...page.regions, ...page.media].filter((x) => !x.lock && !x.hide).map((x) => x.id));
         return;
       }
-      if (mod && kc === 'c') {
-        clip = page.regions.filter((r) => sel.includes(r.id));
-        if (clip.length) toast(`Đã chép ${clip.length} ô.`);
+      if (mod && (kc === 'c' || kc === 'x')) {
+        const c = {
+          regions: page.regions.filter((r) => sel.includes(r.id)),
+          media: page.media.filter((m) => sel.includes(m.id)),
+        };
+        const n = c.regions.length + c.media.length;
+        if (!n) return;
+        e.preventDefault();
+        clip = c;
+        if (kc === 'x') remove(sel);
+        else toast(`Đã chép ${n} ô.`);
         return;
       }
       if (mod && kc === 'v') {
         e.preventDefault();
-        if (!clip.length) return;
-        let step = nextStep();
-        const made = clip.map((r) => ({ ...r, id: newId('r'), step: step++, lock: undefined }));
-        upPage((p) => ({ ...p, regions: [...p.regions, ...made] }));
-        setSel(made.map((m) => m.id));
+        addCopies(clip.regions, clip.media, 0.012);
+        return;
+      }
+      if (mod && kc === '0') {
+        e.preventDefault();
+        setZoom(1);
         return;
       }
       if (mod && kc === 'd') {
@@ -761,8 +866,17 @@ function Editor({
         e.preventDefault();
       }
     };
+    const onUp = (e: KeyboardEvent) => {
+      if (e.code !== 'Space') return;
+      spaceOn.current = false;
+      setSpace(false);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keyup', onUp);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onUp);
+    };
   });
   useEffect(() => {
     const on = (e: FocusEvent) => {
@@ -939,7 +1053,7 @@ function Editor({
               </button>
             ))}
           </div>
-          <div ref={stage} className="pe-stage">
+          <div ref={stage} className="pe-stage" data-zoom={zoom.toFixed(2)} data-testid="pdf-stage">
             <div
               className="pe-page"
               style={{ width: pw, height: ph, ['--u' as string]: pw / 600 }}
@@ -948,7 +1062,7 @@ function Editor({
               <PageCanvas file={file} n={page.n} width={pw} className="pe-page__canvas" />
               <div
                 ref={overlay}
-                className={`pe-ov pe-ov--${tool}`}
+                className={`pe-ov pe-ov--${tool}${space ? ' pe-ov--pan' : ''}`}
                 onPointerDown={onDown}
                 onPointerMove={onMove}
                 onPointerUp={onUp}
@@ -1089,6 +1203,7 @@ function Editor({
                 )}
                 {selBox && selItems.length > 0 && !editing && (
                   <QuickBar
+                    key={sel.join(',')}
                     box={selBox}
                     items={selItems}
                     regions={regionSel}
@@ -1383,101 +1498,114 @@ function QuickBar(props: {
       ))}
     </span>
   );
+  const [open, setOpen] = useState(false);
   return (
     <div
-      className="pe-quick pe-ui"
+      className={`pe-quick pe-ui${open ? '' : ' pe-quick--shut'}`}
       style={style}
       role="toolbar"
       aria-label="Chỉnh nhanh"
       data-testid="pdf-quick"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      {group && regions.length > 1 && (
-        <>
-          {sizes}
-          {okBtns}
-          <button type="button" className="ui-btn" data-testid="q-merge" onClick={props.merge}>
-            Gộp một bước
-          </button>
-          <button type="button" className="ui-btn" data-testid="q-split" onClick={props.split}>
-            Tách từng bước
-          </button>
-        </>
-      )}
-      {one && k === 'fill' && sizes}
-      {one && k === 'ring' && (
-        <>
-          {shapes}
-          {okBtns}
-          {sizes}
-        </>
-      )}
-      {one && k === 'link' && (
-        <>
-          {okBtns}
-          <button
-            type="button"
-            className="ui-btn"
-            data-testid="q-flip"
-            onClick={() => props.patch((r) => ({ ...r, d: r.d === 'up' ? 'dn' : 'up' }))}
-          >
-            Lật
-          </button>
-        </>
-      )}
-      {one && k === 'cover' && (
-        <input
-          className="pe-qinput"
-          placeholder="Tên vùng"
-          aria-label="Tên vùng"
-          defaultValue={one.kind === 'region' ? (one.v.label ?? '') : ''}
-          key={one.v.id}
-          onChange={(e) => props.patch((r) => ({ ...r, label: e.target.value }))}
-          onKeyDown={(e) => e.stopPropagation()}
-        />
-      )}
-      {one && k === 'paint' && (
-        <span className="pe-qgrp">
-          {PAINT_COLORS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className="pe-swatch"
-              style={{ background: c }}
-              aria-label={`Màu ${c}`}
-              aria-pressed={one.kind === 'region' && one.v.color === c}
-              onClick={() => {
-                props.setColor(c);
-                props.patch((r) => ({ ...r, color: c }));
-              }}
-            />
-          ))}
-        </span>
-      )}
-      {regions.length > 0 && (
-        <button type="button" className="ui-btn" data-testid="q-prev" onClick={props.joinPrev}>
-          Cùng bước trước
-        </button>
-      )}
-      <button type="button" className="ui-btn" data-testid="q-lock" onClick={props.lock}>
-        {items.every((i) => i.v.lock) ? 'Mở khóa' : 'Khóa'}
-      </button>
-      <button type="button" className="ui-btn" data-testid="q-hide" onClick={props.hide}>
-        Ẩn
-      </button>
-      {regions.length > 0 && (
-        <button type="button" className="ui-btn" data-testid="q-dup" onClick={props.dup}>
-          Nhân đôi
-        </button>
-      )}
       <button
         type="button"
-        className="ui-btn ui-btn--danger-line"
-        data-testid="q-del"
-        onClick={props.del}
+        className="ui-iconbtn"
+        aria-label={open ? 'Thu gọn menu nhanh' : 'Mở menu nhanh'}
+        aria-expanded={open}
+        data-testid="q-more"
+        onClick={() => setOpen((v) => !v)}
       >
-        Xóa
+        <Icon name="more" />
       </button>
+      {open && (
+        <>
+          {group && regions.length > 1 && (
+            <>
+              {sizes}
+              {okBtns}
+              <button type="button" className="ui-btn" data-testid="q-merge" onClick={props.merge}>
+                Gộp một bước
+              </button>
+              <button type="button" className="ui-btn" data-testid="q-split" onClick={props.split}>
+                Tách từng bước
+              </button>
+            </>
+          )}
+          {one && k === 'fill' && sizes}
+          {one && k === 'ring' && (
+            <>
+              {shapes}
+              {okBtns}
+              {sizes}
+            </>
+          )}
+          {one && k === 'link' && (
+            <>
+              {okBtns}
+              <button
+                type="button"
+                className="ui-btn"
+                data-testid="q-flip"
+                onClick={() => props.patch((r) => ({ ...r, d: r.d === 'up' ? 'dn' : 'up' }))}
+              >
+                Lật
+              </button>
+            </>
+          )}
+          {one && k === 'cover' && (
+            <input
+              className="pe-qinput"
+              placeholder="Tên vùng"
+              aria-label="Tên vùng"
+              defaultValue={one.kind === 'region' ? (one.v.label ?? '') : ''}
+              key={one.v.id}
+              onChange={(e) => props.patch((r) => ({ ...r, label: e.target.value }))}
+              onKeyDown={(e) => e.stopPropagation()}
+            />
+          )}
+          {one && k === 'paint' && (
+            <span className="pe-qgrp">
+              {PAINT_COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className="pe-swatch"
+                  style={{ background: c }}
+                  aria-label={`Màu ${c}`}
+                  aria-pressed={one.kind === 'region' && one.v.color === c}
+                  onClick={() => {
+                    props.setColor(c);
+                    props.patch((r) => ({ ...r, color: c }));
+                  }}
+                />
+              ))}
+            </span>
+          )}
+          {regions.length > 0 && (
+            <button type="button" className="ui-btn" data-testid="q-prev" onClick={props.joinPrev}>
+              Cùng bước trước
+            </button>
+          )}
+          <button type="button" className="ui-btn" data-testid="q-lock" onClick={props.lock}>
+            {items.every((i) => i.v.lock) ? 'Mở khóa' : 'Khóa'}
+          </button>
+          <button type="button" className="ui-btn" data-testid="q-hide" onClick={props.hide}>
+            Ẩn
+          </button>
+          <button type="button" className="ui-btn" data-testid="q-dup" onClick={props.dup}>
+            Nhân đôi
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--danger-line"
+            data-testid="q-del"
+            onClick={props.del}
+          >
+            Xóa
+          </button>
+        </>
+      )}
     </div>
   );
 }

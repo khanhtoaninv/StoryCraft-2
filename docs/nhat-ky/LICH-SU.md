@@ -2,6 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.96: PDF: zoom, Tải lên gán ô, nền ảnh mờ, menu nhanh (…), Alt+kéo (30/11/2026; người dùng "code đi")
+(1) Ctrl+lăn chuột zoom trang 50–300% quanh con trỏ, Ctrl+0 về 100%, giữ Space kéo để di chuyển. (2) Tab Media: Tải lên / Gen Audio gán vào ô đang chọn cùng loại (không có thì tạo mới); thêm nút "Thêm ô" mỗi khối. (3) Khung Ảnh nền mờ (trước là màu đặc `warningSoft`). (4) Quick Menu của ô đáp án chỉ còn nút (…), bấm mới mở. (5) Alt+kéo nhân đôi (cả ô vùng và media); Ctrl+C / X / V, Ctrl+D gồm cả media. Chưa chạy test.
+
 ## Đợt 0.12.95: sửa 2 ca token CSS của PDF (30/11/2026; người dùng "Test mức 2")
 Mức 2 trên `0.12.94`: đơn vị 950/952 (2 đỏ `tokens.test.ts`: `pdf.css` có `rgb()` ở bóng nút Audio / Video và chữ 10,5 px ở nhãn "Ảnh"), máy chủ 189/189, e2e 24/24 (`m12-pdf`, `gen-am`, `m12-thu-vien`, `m12-hop-chon`). Sửa: bóng dùng `--ui-shadowPop`, nhãn 12 px. Chạy lại đơn vị: 952/952.
 
