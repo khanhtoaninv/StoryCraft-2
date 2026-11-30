@@ -7,6 +7,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - `rich.ts` chuyển sang `core/` (core không import lớp bài giảng); `lecture/rich.ts` chỉ xuất lại.
 - Đã soát: build, lint. Chưa chạy lại test.
 - 30/11/2026 `0.12.109` · sửa 3 ca đơn vị đỏ; chưa chạy test.
+- 30/11/2026 `0.12.109` · test mức 1: đơn vị 971/971, máy chủ 195/195.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.
