@@ -2,6 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.97: PDF: bỏ viền xanh biển, một tay nắm (30/11/2026; người dùng "code đi")
+Ô đang chọn không còn viền xanh ngoài, khung bao và 8 tay nắm: ô Điền / Khoanh đổi viền cùng tông, đậm hơn; mục khác viền trung tính mảnh. Chỉ một tay nắm ở góc phải, ngay dưới nhóm; kéo co giãn cả nhóm theo khung bao (bỏ ô khóa, đường nối, nút Audio / Video); nhãn kích thước chỉ hiện khi kéo. Chưa chạy test.
+
 ## Đợt 0.12.96: PDF: zoom, Tải lên gán ô, nền ảnh mờ, menu nhanh (…), Alt+kéo (30/11/2026; người dùng "code đi")
 (1) Ctrl+lăn chuột zoom trang 50–300% quanh con trỏ, Ctrl+0 về 100%, giữ Space kéo để di chuyển. (2) Tab Media: Tải lên / Gen Audio gán vào ô đang chọn cùng loại (không có thì tạo mới); thêm nút "Thêm ô" mỗi khối. (3) Khung Ảnh nền mờ (trước là màu đặc `warningSoft`). (4) Quick Menu của ô đáp án chỉ còn nút (…), bấm mới mở. (5) Alt+kéo nhân đôi (cả ô vùng và media); Ctrl+C / X / V, Ctrl+D gồm cả media. Chưa chạy test.
 

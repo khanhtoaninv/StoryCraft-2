@@ -393,3 +393,30 @@ test('soạn: Ctrl+lăn zoom; Alt+kéo nhân đôi; Ctrl+C / V cả ô media; T�
   await expect(page.getByTestId('mblock-image').getByTestId('pdf-media-row')).toHaveCount(1);
   await gv.dispose();
 });
+
+test('soạn: chỉ một tay nắm ở góc phải dưới; kéo co giãn cả nhóm; không khung xanh', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  await page.getByRole('listitem').filter({ hasText: 'Đánh dấu' }).click();
+  await expect(page.getByTestId('pdf-handle')).toHaveCount(1);
+  await expect(page.locator('.pe-handle')).toHaveCount(1);
+  const ring = page.getByTestId('pdf-rg-ring');
+  const w0 = (await ring.boundingBox())!.width;
+  const h = (await page.getByTestId('pdf-handle').boundingBox())!;
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(h.x + h.width / 2 + 60, h.y + h.height / 2 + 10, { steps: 5 });
+  await expect(page.locator('.pe-sizetag')).toBeVisible();
+  await page.mouse.up();
+  await expect(page.locator('.pe-sizetag')).toHaveCount(0);
+  expect((await ring.boundingBox())!.width).toBeGreaterThan(w0 + 30);
+  // Chọn cả nhóm (Ctrl+A): vẫn một tay nắm.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+a');
+  await expect(page.locator('.pe-handle')).toHaveCount(1);
+  await gv.dispose();
+});

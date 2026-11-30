@@ -186,7 +186,7 @@ export function PdfEdit({ id }: { id: string }) {
 
 type Drag =
   | { t: 'move'; ids: string[]; start: { x: number; y: number }; orig: Map<string, Rect> }
-  | { t: 'resize'; id: string; h: string; orig: Rect }
+  | { t: 'resize'; orig: Map<string, Rect>; box: Rect }
   | { t: 'marq'; start: { x: number; y: number } }
   | { t: 'draw'; start: { x: number; y: number } };
 
@@ -246,6 +246,8 @@ function Editor({
   const ar = info ? info.w / info.h : 600 / 848;
   const [zoom, setZoom] = useState(1);
   const [space, setSpace] = useState(false);
+  const [sizing, setSizing] = useState(false);
+  const [sizeTag, setSizeTag] = useState({ w: 0, h: 0 });
   const spaceOn = useRef(false);
   const pan = useRef<{ x: number; y: number; l: number; t: number } | null>(null);
   /** Điểm dưới con trỏ cần giữ yên khi zoom (tỉ lệ trong trang + vị trí con trỏ). */
@@ -591,21 +593,24 @@ function Editor({
       }
       moveRects(rects);
     } else if (d.t === 'resize') {
-      const o = d.orig;
-      let { x, y, w, h } = o;
-      const x1 = o.x + o.w;
-      const y1 = o.y + o.h;
-      if (d.h.includes('w')) {
-        x = Math.min(pt.x, x1 - 0.01);
-        w = x1 - x;
-      }
-      if (d.h.includes('e')) w = Math.max(0.01, pt.x - o.x);
-      if (d.h.includes('n')) {
-        y = Math.min(pt.y, y1 - 0.006);
-        h = y1 - y;
-      }
-      if (d.h.includes('s')) h = Math.max(0.006, pt.y - o.y);
-      moveRects(new Map([[d.id, clampRect({ x, y, w, h })]]));
+      /* Một tay nắm ở góc phải dưới: co giãn cả nhóm theo khung bao. */
+      const bw = Math.max(0.01, pt.x - d.box.x);
+      const bh = Math.max(0.006, pt.y - d.box.y);
+      const sx = bw / d.box.w;
+      const sy = bh / d.box.h;
+      const rects = new Map<string, Rect>();
+      for (const [rid, o] of d.orig)
+        rects.set(
+          rid,
+          clampRect({
+            x: d.box.x + (o.x - d.box.x) * sx,
+            y: d.box.y + (o.y - d.box.y) * sy,
+            w: Math.max(0.01, o.w * sx),
+            h: Math.max(0.006, o.h * sy),
+          }),
+        );
+      moveRects(rects);
+      setSizeTag({ w: bw, h: bh });
     } else if (d.t === 'marq') {
       setMarq(rectOf(d.start, pt));
     } else if (tool === 'link') {
@@ -621,6 +626,7 @@ function Editor({
     }
     const d = drag.current;
     drag.current = null;
+    setSizing(false);
     setGuides({ x: [], y: [] });
     if (!d) return;
     const pt = point(e);
@@ -714,16 +720,23 @@ function Editor({
       setEditing(hit.v.id);
     }
   };
-  const startResize = (h: string) => (e: React.PointerEvent) => {
+  /** Mục co giãn được (không khóa; không phải đường nối, nút Audio / Video). */
+  const sizable = selItems.filter(
+    (i) =>
+      !i.v.lock &&
+      !(i.kind === 'region' && i.v.kind === 'link') &&
+      !(i.kind === 'media' && i.v.kind !== 'image'),
+  );
+  const sizeBox = boundsOf(sizable.map((i) => i.v));
+  const startResize = (e: React.PointerEvent) => {
     e.stopPropagation();
-    const it = selItems[0];
-    if (!it || it.v.lock) return;
+    if (!sizeBox) return;
     overlay.current!.setPointerCapture(e.pointerId);
+    setSizing(true);
     drag.current = {
       t: 'resize',
-      id: it.v.id,
-      h,
-      orig: { x: it.v.x, y: it.v.y, w: it.v.w, h: it.v.h },
+      box: sizeBox,
+      orig: new Map(sizable.map((i) => [i.v.id, { x: i.v.x, y: i.v.y, w: i.v.w, h: i.v.h }])),
     };
   };
 
@@ -909,16 +922,9 @@ function Editor({
     blocks,
   };
   const hint = TOOLS.find((t) => t.id === tool)!.hint;
-  const single = selItems.length === 1 ? selItems[0]! : null;
   const regionSel = selItems
     .filter((i): i is Extract<Item, { kind: 'region' }> => i.kind === 'region')
     .map((i) => i.v);
-  const handles =
-    single &&
-    !single.v.lock &&
-    !(single.kind === 'region' && single.v.kind === 'link') &&
-    !(single.kind === 'media' && single.v.kind !== 'image');
-
   return (
     <div className="pe" data-testid="pdf-edit">
       <header className="pe-head">
@@ -1159,19 +1165,19 @@ function Editor({
                     </div>
                   ),
                 )}
-                {selBox && (
-                  <div className="pe-selbox" style={pct(selBox)} data-testid="pdf-selbox">
-                    <span className="pe-sizetag">
-                      {Math.round(selBox.w * 600)} × {Math.round(selBox.h * 848)}
-                    </span>
-                    {handles &&
-                      ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((h) => (
-                        <span
-                          key={h}
-                          className={`pe-handle pe-handle--${h} pe-ui`}
-                          onPointerDown={startResize(h)}
-                        />
-                      ))}
+                {sizeBox && !editing && (
+                  <div className="pe-selbox" style={pct(sizeBox)} data-testid="pdf-selbox">
+                    {sizing && (
+                      <span className="pe-sizetag">
+                        {Math.round(sizeTag.w * 600)} × {Math.round(sizeTag.h * 848)}
+                      </span>
+                    )}
+                    <span
+                      className="pe-handle pe-ui"
+                      data-testid="pdf-handle"
+                      aria-label="Kéo để đổi cỡ"
+                      onPointerDown={startResize}
+                    />
                   </div>
                 )}
                 {guides.x.map((g) => (

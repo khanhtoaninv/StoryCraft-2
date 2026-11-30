@@ -794,8 +794,23 @@
   padding-right: calc(14px * var(--u, 1));
 }
 .pe-sel {
-  outline: 2px solid var(--ui-accent);
-  outline-offset: 3px;
+  outline: 2px solid color-mix(in srgb, var(--ui-ink) 60%, transparent);
+  outline-offset: 2px;
+}
+/* Ô Điền, Khoanh đang chọn: viền cùng tông, đậm hơn (không thêm khung ngoài). */
+.pe-rg--fill.pe-sel,
+.pe-rg--ring.pe-sel:not(.sh-tick):not(.sh-under) {
+  outline: none;
+}
+.pe-rg--fill.pe-sel {
+  border: 2px solid color-mix(in srgb, var(--ui-accent) 55%, var(--ui-ink));
+}
+.pe-rg--ring.pe-sel:not(.sh-tick):not(.sh-under) {
+  border-width: 3px;
+  border-color: color-mix(in srgb, var(--ui-ok) 60%, var(--ui-ink));
+}
+.pe-rg--ring.bad.pe-sel:not(.sh-tick):not(.sh-under) {
+  border-color: color-mix(in srgb, var(--ui-danger) 60%, var(--ui-ink));
 }
 .pe-selbox {
   position: absolute;
@@ -803,67 +818,32 @@
 }
 .pe-sizetag {
   position: absolute;
-  left: 0;
-  top: -26px;
+  left: 100%;
+  top: 100%;
+  margin: 18px 0 0 -8px;
   padding: 1px 8px;
-  background: var(--ui-accent);
-  color: var(--ui-onAccent);
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
   border-radius: var(--ui-radius-pill);
   font-size: var(--ui-size-xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* Tay nắm duy nhất: góc phải, ngay dưới nhóm đang chọn. */
 .pe-handle {
   position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -5px;
+  left: 100%;
+  top: 100%;
+  width: 12px;
+  height: 12px;
+  margin: 3px 0 0 -6px;
   background: var(--ui-surface);
-  border: 2px solid var(--ui-accent);
+  border: 2px solid var(--ui-ink);
   border-radius: 3px;
   box-sizing: border-box;
   pointer-events: auto;
-}
-.pe-handle--nw {
-  left: 0;
-  top: 0;
   cursor: nwse-resize;
-}
-.pe-handle--n {
-  left: 50%;
-  top: 0;
-  cursor: ns-resize;
-}
-.pe-handle--ne {
-  left: 100%;
-  top: 0;
-  cursor: nesw-resize;
-}
-.pe-handle--e {
-  left: 100%;
-  top: 50%;
-  cursor: ew-resize;
-}
-.pe-handle--se {
-  left: 100%;
-  top: 100%;
-  cursor: nwse-resize;
-}
-.pe-handle--s {
-  left: 50%;
-  top: 100%;
-  cursor: ns-resize;
-}
-.pe-handle--sw {
-  left: 0;
-  top: 100%;
-  cursor: nesw-resize;
-}
-.pe-handle--w {
-  left: 0;
-  top: 50%;
-  cursor: ew-resize;
 }
 .pe-guide {
   position: absolute;
