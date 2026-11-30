@@ -973,7 +973,6 @@ function Editor({
     size,
     blocks,
   };
-  const hint = TOOLS.find((t) => t.id === tool)!.hint;
   const regionSel = selItems
     .filter((i): i is Extract<Item, { kind: 'region' }> => i.kind === 'region')
     .map((i) => i.v);
@@ -1238,7 +1237,7 @@ function Editor({
                 className={tool === t.id ? 'ui-btn ui-btn--primary' : 'ui-btn'}
                 aria-pressed={tool === t.id}
                 data-testid={`tool-${t.id}`}
-                title={`${t.name} (${t.key})`}
+                title={`${t.name} (${t.key}): ${t.hint}`}
                 onClick={() => setTool(t.id)}
               >
                 <ToolIcon id={t.id} />
@@ -1268,7 +1267,7 @@ function Editor({
                     role="menuitem"
                     className="pe-menu__it"
                     data-testid="tool-image"
-                    title="Ảnh (H)"
+                    title={`Ảnh (H): ${TOOLS.find((t) => t.id === 'image')!.hint}`}
                     onClick={() => {
                       setTool('image');
                       setMediaOpen(false);
@@ -1390,9 +1389,6 @@ function Editor({
               </button>
             </div>
           </div>
-          <p className="pe-hint acc-muted" data-testid="pdf-hint">
-            {hint}
-          </p>
         </section>
         <PdfPanel ctx={ctx} empties={empties} />
       </div>

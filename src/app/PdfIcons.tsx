@@ -18,12 +18,17 @@ export function VideoMark() {
   );
 }
 
-/** Nút Play đỏ (hình chữ nhật bo góc, tam giác trắng) dùng làm dấu Video trên trang phiếu. */
+/** Tam giác Play đỏ dùng làm dấu Video trên trang phiếu. */
 export function PlayMark() {
   return (
     <svg viewBox="0 0 24 18" aria-hidden="true">
-      <rect x="0" y="0" width="24" height="18" rx="4" fill="var(--ui-danger)" />
-      <path d="M9.500 4.500v9l7.500-4.500z" fill="var(--ui-onDanger)" />
+      <path
+        d="M6 1.500v15l13-7.500z"
+        fill="var(--ui-danger)"
+        stroke="var(--ui-danger)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

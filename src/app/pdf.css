@@ -291,6 +291,13 @@
   width: 100%;
   height: 100%;
 }
+.pf-mb__btn[data-testid='pdf-audio'] {
+  width: calc(36px * var(--u, 1));
+  min-width: 0;
+  height: calc(36px * var(--u, 1));
+  padding: 0;
+  border-radius: 50%;
+}
 .pf-mb__btn[data-testid='pdf-audio'] svg {
   width: calc(28px * var(--u, 1));
   height: calc(28px * var(--u, 1));
@@ -806,6 +813,13 @@
   width: 100%;
   height: 100%;
 }
+.pe-mb--audio {
+  width: calc(36px * var(--u, 1));
+  min-width: 0;
+  height: calc(36px * var(--u, 1));
+  padding: 0;
+  border-radius: 50%;
+}
 .pe-mb--audio svg {
   width: calc(28px * var(--u, 1));
   height: calc(28px * var(--u, 1));
@@ -1110,8 +1124,8 @@
 .pe-pbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-3);
+  justify-content: center;
+  gap: var(--ui-space-4);
   padding: var(--ui-space-2) var(--ui-space-3);
   border-top: 1px solid var(--ui-border);
 }

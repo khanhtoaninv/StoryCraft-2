@@ -442,7 +442,7 @@ test('soạn: thanh công cụ một hàng, phím tắt nằm ở tooltip; Shift
     .locator(':scope > button, :scope > div > button')
     .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(ys).size).toBe(1);
-  await expect(page.getByTestId('tool-fill')).toHaveAttribute('title', 'Điền (F)');
+  await expect(page.getByTestId('tool-fill')).toHaveAttribute('title', /^Điền (F)/);
   await expect(page.getByTestId('tool-fill')).toHaveText('Điền');
   await expect(page.getByTestId('pdf-find')).toHaveText('');
   await expect(page.getByTestId('pdf-paste')).toHaveText('');
