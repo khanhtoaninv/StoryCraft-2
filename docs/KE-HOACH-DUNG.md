@@ -176,6 +176,13 @@ Test tự động dùng dịch vụ giả, không đo độ đúng của điểm
 
 **Thêm vào mốc 12 (27/11/2026, sau kiểm tay Audio; SPEC 3.4; code ở `0.12.62`, chưa test):** hộp giữa màn thay ngăn trượt phải; "Sửa" tài nguyên; khung Audio mới; khóa OpenAI và theme chung do Admin cài đặt. Bốn đợt, tiêu chí từng đợt: `docs/KE-HOACH-SAU-KIEM-TAY-AUDIO.md`.
 
+**Thêm vào mốc 12 (30/11/2026, người dùng duyệt; SPEC 3.16; chưa code): Ảnh tương tác** (SPEC §11.7 "Ảnh tương tác"; cần máy chủ; bản phác `ban-phac/anh-tuong-tac/`, đặc tả thắng khi lệch). Ba đợt, mỗi đợt một lệnh "code", mỗi đợt chụp màn đối chiếu bản phác, xong khi:
+1. **Ảnh thu phóng, icon Thông tin:** tải ảnh là mở màn sửa; ảnh chưa có icon vẫn dạy được; thêm, kéo, xóa icon, Hoàn tác, Lưu mở lại giữ nguyên; ở mọi mức 100–600 % icon đứng đúng chỗ trên ảnh và không đổi cỡ (kiểm tự động); khung nổi đúng ba cách bố trí media, chữ; Gen âm hỏi lần đầu, sửa chữ thì báo không khớp, không có lời gọi dịch vụ nào trước khi bấm; đổi ảnh giữ / bỏ icon đúng; mở lại khung thì về mặc định; course tạm hợp lệ với schema; khóa không xuất hiện ở trình duyệt; xem trước cho học sinh không lộ đáp án.
+2. **Icon Quiz:** nhập tay và AI Gen theo icon; thay câu thì hỏi, hủy hoặc lỗi giữ nguyên; giới hạn 50 câu; Submit từng câu chấm đúng ở cả hai dạng; ✓ và "Quiz c/d" đúng; câu mới dùng được sau khi Lưu; Audio, Video không đổi.
+3. **Icon Map:** màn chọn vị trí đọc được tọa độ và link Google Maps; khung đã lưu thấy đủ vùng ở 1280 và 1920; hai tên quần đảo đúng, không còn chữ gốc trong hai vùng; Admin đổi nguồn được, người khác không; mất mạng, không có WebGL thì báo; test giả lập nguồn bản đồ, không phụ thuộc mạng.
+
+Trước đợt 3, người dùng thử trên mạng lớp và máy chiếu: tải được nguồn bản đồ, chạy được WebGL.
+
 ## Mốc 13 · Khung trình chiếu và công cụ dạy (trước bản 3.0 là 12a)
 > **Bản 3.0:** mốc này là nền của mọi bài (làm bằng app hay đưa từ ngoài vào) và chạy được cục bộ, chưa cần máy chủ. **Không có tải trước buổi, không dạy khi mất mạng** (có mạng thì dạy, không có mạng thì thôi). Chi tiết: `SPEC.md` §10.3.
 **Mục tiêu:** một **khung trình chiếu chung** có thanh công cụ giảng bài nằm ngoài bài giảng, nối dữ liệu với bài và với lớp; mọi loại bài chạy qua cùng khung. **Bản 3.2:** khung trở thành **màn đang dạy** gồm hai bộ công cụ (Trình chiếu và Quản lớp 4 tab), cây nội dung buổi (mốc 12) tích hợp ngay trong màn, giáo viên không đóng mở cửa sổ khác. Danh sách công cụ Trình chiếu hiện là tạm (bút, highlight, đèn soi, tẩy, chữ, phóng to, che / hiện, hẹn giờ, màn đen / trắng, bảng trắng); **chốt kỹ ở mốc này** cùng chủ sản phẩm.

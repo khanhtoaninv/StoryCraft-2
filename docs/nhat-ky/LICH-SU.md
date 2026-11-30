@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả bản 3.16: Ảnh tương tác (30/11/2026; người dùng "Đưa vào đặc tả"; chỉ tài liệu, chưa code)
+- `SPEC.md`: mục §11.7 "Ảnh tương tác"; dòng "Cơ chế chung"; §11.6 bảng "Sửa" (Hình ảnh); §15 thẻ Cài đặt › Bản đồ. `KE-HOACH-DUNG.md`: nghiệm thu ba đợt. Bản phác HTML sửa theo; kiểm bằng trình duyệt không giao diện 20 ý đạt, không lỗi script (không phải bộ kiểm app).
+- **Tự quyết khi viết (ngoài 19 điểm, chờ duyệt):** (1) "Quiz c/d" chỉ đếm icon có câu; (2) icon Quiz trống hiện "(Chưa có câu hỏi)"; (3) ✓ Quiz khi đã Submit hết câu; đóng mở lại giữ câu đã làm; (4) "Làm lại" xóa cả ✓ của Thông tin, Map; (5) A− A+ chỉ áp chữ trong khung nổi; (6) AI Gen mờ khi chưa có chữ, có "tạo lại từng câu", vượt 50 câu thì báo và không thêm; (7) Gen khi đã có âm, gỡ media thì hỏi; (8) "Xem khi dạy" theo nội dung đang sửa; câu Nháp chưa Lưu thì không hiện; (9) đã Lưu ảnh khác thì Hoàn tác không lùi qua; (10) đóng khung thì dừng âm, video.
+- 30/11/2026 `0.12.107` (không đổi) · chỉ tài liệu.
+
 ## Ảnh tương tác: duyệt 19 điểm (30/11/2026; chỉ tài liệu; người dùng "Duyệt cả 19 điểm")
 - Quyết định: `docs/DE-XUAT-ANH-TUONG-TAC.md` mục 6. Cập nhật bàn giao, README bản phác. Bản phác HTML chưa sửa; đã chạy thử, chụp 6 màn (không lỗi script).
 - Phát hiện khi rà: khung Quiz bản phác có nút "Làm lại" riêng; Lưu, "Xem khi dạy" ở đầu cột phải (điểm 18, 19).

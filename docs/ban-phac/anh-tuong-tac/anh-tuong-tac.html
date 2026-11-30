@@ -26,10 +26,13 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 .frame{background:var(--t-bg);color:var(--t-text);border-radius:14px;border:1px solid var(--border);display:flex;flex-direction:column;height:calc(100vh - 96px);min-height:460px;position:relative;overflow:hidden}
 .fhead{display:flex;align-items:center;gap:12px;padding:10px 16px;position:relative}
 .fhead h1{margin:0;font-size:22px;flex:1}
-.menu{position:absolute;right:12px;top:52px;background:var(--surface);color:var(--text);border-radius:12px;box-shadow:0 8px 30px #0003;padding:6px;z-index:30;width:250px}
-.menu label,.menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;border-radius:8px;min-height:32px;padding:0 10px;background:none;font-size:13px;cursor:pointer}
-.menu label:hover,.menu button:hover{background:var(--alt)}
-.menu hr{border:0;border-top:1px solid var(--border);margin:4px}
+.fmenu{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.grp{display:flex}
+.grp button{border-radius:0;min-width:36px;padding:0 10px;margin-left:-1px}
+.grp button:first-child{border-radius:999px 0 0 999px;margin-left:0}
+.grp button:last-child{border-radius:0 999px 999px 0}
+.grp button:only-child{border-radius:999px}
+.fhead{border-bottom:1px solid #d6cfc0}
 .stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#e9e2d3;min-height:200px}
 .stage.drag{cursor:grabbing}.stage.adding{cursor:crosshair}
 .world{position:absolute;left:0;top:0;transform-origin:0 0;width:1200px;height:750px}
@@ -46,7 +49,7 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 
 /* Khung nổi */
 .overlay{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:50;padding:16px}
-.pop{background:var(--t-bg);color:var(--t-text);border-radius:18px;width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;font-size:calc(17px * var(--fs))}
+.pop{background:var(--t-bg);color:var(--t-text);border-radius:18px;width:min(100%,max(360px,50vw));max-height:88vh;display:flex;flex-direction:column;overflow:hidden;font-size:calc(17px * var(--fs))}
 .pop.full{position:fixed;inset:0;width:100%;max-height:none;border-radius:0}
 .phead{display:flex;gap:8px;align-items:center;padding:10px 14px}
 .phead h2{margin:0;font-size:1.25em;flex:1}
@@ -58,9 +61,13 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 .media.full>*:first-child{height:100%;aspect-ratio:auto}
 .fake{display:grid!important;place-items:center;color:#fff;font-size:20px;aspect-ratio:16/10}
 .q{margin:0 0 18px}.q p{margin:0 0 8px;font-weight:700}
+.qno{display:inline-block;background:var(--t-text);color:var(--t-bg);border-radius:4px;padding:0 8px;margin-right:8px;font-size:.8em}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.opts button{border-radius:12px;min-height:48px;font-size:1em;text-align:left;border:2px solid #d6cfc0}
+.opts button{display:flex;gap:10px;align-items:center;border-radius:12px;min-height:48px;font-size:1em;text-align:left;border:2px solid #d6cfc0}
+.key{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border:2px solid currentColor;border-radius:50%;font-size:.8em;font-weight:700}
+.opts.many .key{border-radius:5px}
 .opts button.pick{border-color:var(--info);background:#e3edff}
+.opts button.pick .key{background:var(--t-text);color:var(--t-bg);border-color:var(--t-text)}
 .opts button.right{border-color:var(--ok);background:#dcfce7}
 .opts button.wrong{border-color:var(--quiz);background:#ffe4e6}
 .mapbox{position:relative;width:min(100%,calc(58vh * 1.6));aspect-ratio:16/10;margin:0 auto;overflow:hidden;border-radius:12px;touch-action:none;cursor:grab;background:#dfe6e8;user-select:none;flex:none}
@@ -75,7 +82,9 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 .mapbox.mini{width:100%;margin:6px 0;cursor:default}
 
 /* Màn sửa */
-.edit{display:grid;grid-template-columns:1fr 360px;gap:8px;height:calc(100vh - 96px);min-height:520px}
+.edit{display:grid;grid-template-columns:1fr 360px;grid-template-rows:minmax(0,1fr) auto;gap:8px;height:calc(100vh - 96px);min-height:520px}
+.efoot{grid-column:1/-1;display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px}
+select.auto{width:auto}
 .box{background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .tools{display:flex;gap:6px;padding:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border)}
 .panel{overflow:auto;padding:12px;flex:1}
@@ -93,7 +102,7 @@ input[type=text],select,textarea,.rich{width:100%;background:var(--alt);border:1
 .dialog{background:var(--surface);border-radius:16px;padding:20px;width:min(400px,100%)}
 .dialog h2{margin:0 0 8px;font-size:16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--primary);color:var(--on);border-radius:999px;padding:8px 18px;z-index:90}
-@media(max-width:860px){.edit{grid-template-columns:1fr;height:auto}.edit .stage{height:50vh}.opts{grid-template-columns:1fr}}
+@media(max-width:860px){.pop{width:100%}.edit{grid-template-columns:1fr;grid-template-rows:none;height:auto}.edit .stage{height:50vh}.opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -105,8 +114,7 @@ input[type=text],select,textarea,.rich{width:100%;background:var(--alt);border:1
 </div>
 
 <section id="teach" class="frame">
-  <div class="fhead"><h1 id="ttl"></h1><button id="menuBtn" aria-label="Menu" title="Menu">☰</button>
-    <div class="menu" id="menu" hidden></div></div>
+  <div class="fhead"><h1 id="ttl"></h1><div class="fmenu" id="menu" role="toolbar" aria-label="Menu khung"></div></div>
   <div class="stage" id="tStage"></div>
   <div class="ffoot">
     <button data-z="out" aria-label="Thu nhỏ">−</button><span id="tPct"></span><button data-z="in" aria-label="Phóng to">+</button><button data-z="reset">Đặt lại</button>
@@ -126,9 +134,9 @@ input[type=text],select,textarea,.rich{width:100%;background:var(--alt);border:1
     <div class="tools"><button data-z="out" aria-label="Thu nhỏ">−</button><span id="ePct"></span><button data-z="in" aria-label="Phóng to">+</button><button data-z="reset">Đặt lại</button><span class="muted" id="hint"></span></div>
   </div>
   <div class="box">
-    <div class="tools"><button id="undo">Hoàn tác</button><button id="redo">Làm lại</button><span class="grow"></span><button id="preview">Xem khi dạy</button><button id="save" class="primary">Lưu</button></div>
     <div class="panel" id="panel"></div>
   </div>
+  <div class="efoot"><span class="grow"></span><button id="undo" title="Ctrl+Z">Hoàn tác</button><button id="redo" title="Ctrl+Y">Làm lại</button><button id="preview">Xem khi dạy</button><button id="save" class="primary">Lưu</button></div>
 </section>
 
 <div id="layer"></div>
@@ -170,8 +178,10 @@ let data = {
 };
 let seen = {}, picks = {}, graded = {}, show = {info:true, quiz:true, map:true, label:false}, reveal = false, fs = 1;
 let sel = null, adding = null, undoS = [], redoS = [];
+let gen = {n:5, level:'Vừa'};
 
-const done = p => p.type === 'quiz' ? !!graded[p.id] : !!seen[p.id];
+const ready = p => data.quiz.filter(q => q.pin === p.id && !q.draft);
+const done = p => p.type === 'quiz' ? ready(p).length > 0 && ready(p).every(q => graded[q.id]) : !!seen[p.id];
 
 /* Thu phóng chung: ảnh biến đổi, icon đặt theo toạ độ màn hình nên giữ nguyên cỡ */
 function Stage(el, editing) {
@@ -240,31 +250,38 @@ const T = Stage($('#tStage'), false), E = Stage($('#eStage'), true);
 function renderTeach() {
   $('#ttl').textContent = data.title;
   T.render();
-  const info = data.pins.filter(p => p.type !== 'quiz'), qz = data.pins.filter(p => p.type === 'quiz');
+  const info = data.pins.filter(p => p.type !== 'quiz'), qz = data.pins.filter(p => p.type === 'quiz' && ready(p).length);
   $('#progress').textContent = `Đã xem ${info.filter(done).length}/${info.length} · Quiz ${qz.filter(done).length}/${qz.length}`;
   document.documentElement.style.setProperty('--fs', fs);
+  renderMenu();
 }
 function renderMenu() {
-  $('#menu').innerHTML = Object.entries({info:'Icon Thông tin', quiz:'Icon Quiz', map:'Icon Map', label:'Tên icon'}).map(([k,v]) => `<label><input type="checkbox" data-show="${k}" ${show[k]?'checked':''}>${v}</label>`).join('') +
-    `<hr><button data-m="reveal">${reveal ? '✓ ' : ''}Hiện đáp án</button><button data-m="redo">Làm lại</button><button data-m="reset">Đặt lại thu phóng</button><hr><div class="inline" style="padding:0 10px"><span class="grow">Cỡ chữ</span><button data-m="smaller">A−</button><button data-m="bigger">A+</button></div>`;
+  const b = (m, icon, name, on, off) => `<button data-m="${m}" title="${name}" aria-label="${name}" ${on === undefined ? '' : `aria-pressed="${on}"`} class="${on ? 'on' : ''}" ${off ? 'disabled' : ''}>${icon}</button>`;
+  const has = t => data.pins.some(p => p.type === t);
+  const grp = h => `<div class="grp">${h}</div>`;
+  $('#menu').innerHTML =
+    grp(b('info', 'i', 'Icon Thông tin', show.info, !has('info')) + b('quiz', '?', 'Icon Quiz', show.quiz, !has('quiz')) + b('map', '⌖', 'Icon Map', show.map, !has('map')) + b('label', 'Aa', 'Tên icon', show.label, !data.pins.length)) +
+    grp(b('reveal', '✔', 'Hiện đáp án', reveal, !data.quiz.some(q => !q.draft))) + grp(b('redo', '↺', 'Làm lại')) + grp(b('reset', '⤢', 'Đặt lại thu phóng')) +
+    grp(b('smaller', 'A−', 'Chữ nhỏ hơn', undefined, fs <= .7) + b('normal', 'A', 'Cỡ chữ 100 %') + b('bigger', 'A+', 'Chữ to hơn', undefined, fs >= 2));
 }
-$('#menuBtn').onclick = () => { renderMenu(); $('#menu').hidden = !$('#menu').hidden; };
 $('#menu').onclick = e => {
-  const m = e.target.dataset.m, k = e.target.dataset.show;
-  if (k) show[k] = e.target.checked;
+  const m = e.target.closest('button')?.dataset.m; if (!m) return;
+  if (m in show) show[m] = !show[m];
   if (m === 'reveal') reveal = !reveal;
   if (m === 'redo') { seen = {}; picks = {}; graded = {}; reveal = false; }
   if (m === 'reset') T.fit();
-  if (m === 'smaller') fs = Math.max(.85, fs - .15);
-  if (m === 'bigger') fs = Math.min(1.6, fs + .15);
-  if (m || k) { renderTeach(); if (m) renderMenu(); }
+  const step = d => Math.min(2, Math.max(.7, Math.round((fs + d) * 10) / 10));
+  if (m === 'smaller') fs = step(-.1);
+  if (m === 'normal') fs = 1;
+  if (m === 'bigger') fs = step(.1);
+  renderTeach();
+  $(`#menu [data-m="${m}"]`)?.focus();
 };
-document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu,#menuBtn')) $('#menu').hidden = true; });
 
 /* Khung nổi khi dạy */
 let open = null, lastFocus = null;
 function openPin(id) {
-  const p = data.pins.find(p => p.id === id); lastFocus = id; open = {p, full:false};
+  const p = data.pins.find(p => p.id === id); lastFocus = id; open = {p, full:false, i:0};
   if (p.type !== 'quiz') seen[id] = true;
   renderTeach(); renderPop();
 }
@@ -279,15 +296,17 @@ function renderPop() {
     if (i.audio !== 'none') extra = '<button data-p="play">▶ Nghe</button>';
   }
   if (p.type === 'quiz') {
-    const qs = data.quiz.filter(q => q.pin === p.id && !q.draft), g = graded[p.id];
-    body = qs.map((q,n) => `<div class="q"><p>${n+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,j) => {
-      const mine = (picks[q.id]||[]).includes(j); let c = mine ? 'pick' : '';
-      if (reveal && q.a.includes(j)) c = 'right'; else if (g && mine) c = q.a.includes(j) ? 'right' : 'wrong';
-      return `<button class="${c}" data-q="${q.id}" data-o="${j}" aria-pressed="${mine}">${'ABCD'[j]}. ${esc(o)}</button>`; }).join('')}</div></div>`).join('');
+    const qs = ready(p);
     if (qs.length) {
-      const score = qs.filter(q => String([...(picks[q.id]||[])].sort()) === String([...q.a].sort())).length;
-      body += `<div class="inline">${g ? `<strong>Đúng ${score}/${qs.length}</strong><button data-p="again">Làm lại</button>` : `<button class="primary" data-p="submit" ${qs.every(q => picks[q.id]?.length) ? '' : 'disabled'}>Submit</button>`}</div>`;
-    } else body = '<p>(Chưa có câu hỏi đã duyệt)</p>';
+      const q = qs[open.i = Math.min(open.i, qs.length - 1)], g = graded[q.id], cur = picks[q.id] || [];
+      const right = String([...cur].sort()) === String([...q.a].sort());
+      body = `<div class="q"><p><span class="qno">Q${open.i + 1}</span>${esc(q.q)}</p><div class="opts ${data.qtype === 'many' ? 'many' : ''}">${q.o.map((o,j) => {
+        const mine = cur.includes(j); let c = mine ? 'pick' : '';
+        if (reveal && q.a.includes(j)) c = 'right'; else if (g && mine) c = q.a.includes(j) ? 'right' : 'wrong';
+        return `<button class="${c}" data-q="${q.id}" data-o="${j}" aria-pressed="${mine}"><span class="key">${'ABCD'[j]}</span>${esc(o)}</button>`; }).join('')}</div></div>
+        <div class="inline">${g ? `<strong>${right ? 'Đúng' : 'Chưa đúng'}</strong>` : `<button class="primary" data-p="submit" ${cur.length ? '' : 'disabled'}>Submit</button>`}<span class="grow"></span>
+        ${qs.length > 1 ? `<button data-p="prev" aria-label="Câu trước" ${open.i ? '' : 'disabled'}>‹</button><button data-p="next" aria-label="Câu sau" ${open.i < qs.length - 1 ? '' : 'disabled'}>›</button>` : ''}</div>`;
+    } else body = '<p>(Chưa có câu hỏi)</p>';
   }
   if (p.type === 'map') {
     body = '<div class="mapbox" id="mapbox"></div>';
@@ -372,13 +391,11 @@ function MapView(view, opts = {}) {
 /* ===== Màn chọn vị trí: khung xem trước cùng tỉ lệ 16:10 với khung khi dạy ===== */
 let pick = null;
 const WORLD = {n:72, s:-55, w:-170, e:170};
-const SAMPLES = {'Việt Nam trong khu vực':{n:24.5, s:7.5, w:93, e:123}, 'Hà Nội':{n:21.09, s:20.98, w:105.74, e:105.96}, 'Hyde Park':{n:51.5164, s:51.4982, w:-0.1892, e:-0.1422}};
 function openPicker(p) {
   pick = {p, marker: p.map.pin ? {...p.map.pin} : null};
   $('#layer').innerHTML = `<div class="overlay"><div class="picker" role="dialog" aria-modal="true" aria-label="Chọn vị trí và tầm nhìn">
     <div class="inline"><h2>Chọn vị trí và tầm nhìn</h2><button data-k="close" aria-label="Đóng">✕</button></div>
-    <div class="inline"><input type="text" id="paste" placeholder="Dán tọa độ hoặc link Google Maps, ví dụ 21.0285, 105.8542" aria-label="Tọa độ hoặc link"><button data-k="go">Đi tới</button></div>
-    <div class="inline"><span class="muted">Thử nhanh (chỉ có ở bản phác):</span>${Object.keys(SAMPLES).map(k => `<button data-s="${k}">${k}</button>`).join('')}<button data-k="world">Thế giới</button></div>
+    <div class="inline"><input type="text" id="paste" placeholder="Dán tọa độ hoặc link Google Maps, ví dụ 21.0285, 105.8542" aria-label="Tọa độ hoặc link"><button data-k="go">Đi tới</button><button data-k="world">Thế giới</button></div>
     <div class="muted"><strong>Khung viền xanh là đúng những gì hiện khi dạy.</strong> Kéo để dời, cuộn hoặc + / − để chỉnh tầm nhìn, bấm lên bản đồ để đặt ghim.</div>
     <div class="mapbox" id="pmap"></div>
     <div class="inline"><span class="muted grow" id="pinfo"></span><button data-k="nopin">Bỏ ghim</button><button data-k="close">Hủy</button><button data-k="ok" class="primary" disabled>Dùng khung nhìn này</button></div></div></div>`;
@@ -402,7 +419,6 @@ function readPlace(s) {
 function pickerClick(b) {
   const k = b.dataset.k, m = pick.map;
   if (k === 'close') return closeLayer();
-  if (b.dataset.s) { m.set(SAMPLES[b.dataset.s]); return m.draw(); }
   if (k === 'world') { m.set(WORLD); return m.draw(); }
   if (k === 'nopin') { pick.marker = m.marker = null; return m.draw(); }
   if (k === 'go') {
@@ -425,9 +441,9 @@ $('#layer').addEventListener('click', e => {
   if (a === 'play') { b.textContent = b.textContent.includes('Nghe') ? '❚❚ Đang đọc (minh họa)' : '▶ Nghe'; return; }
   if (a === 'mhome') return open.map.set(p.map.view);
   if (a === 'pfull') { open.map?.keep(); open.full = !open.full; return renderPop(); }
-  if (a === 'submit') { graded[p.id] = true; renderTeach(); return renderPop(); }
-  if (a === 'again') { delete graded[p.id]; data.quiz.filter(q => q.pin === p.id).forEach(q => delete picks[q.id]); reveal = false; renderTeach(); return renderPop(); }
-  if (b.dataset.q && !graded[p.id]) {
+  if (a === 'submit') { graded[ready(p)[open.i].id] = true; renderTeach(); return renderPop(); }
+  if (a === 'prev' || a === 'next') { open.i += a === 'next' ? 1 : -1; return renderPop(); }
+  if (b.dataset.q && !graded[b.dataset.q]) {
     const id = b.dataset.q, j = +b.dataset.o, cur = picks[id] || [];
     picks[id] = data.qtype === 'one' ? [j] : cur.includes(j) ? cur.filter(x => x !== j) : [...cur, j];
     renderPop();
@@ -446,6 +462,9 @@ document.addEventListener('keydown', e => {
 });
 
 /* Màn sửa */
+const hasText = () => data.pins.some(p => p.type === 'info' && (p.info.title + p.info.body).replace(/<[^>]*>/g, '').trim());
+const SAMPLE_Q = [['Where can the duck swim?', ['In the pond','On the swing','In the tree','On the bench']], ['What is the girl doing?', ['Walking','Swimming','Sleeping','Reading']], ['Who is with the girl?', ['A dog','A duck','A cat','A bird']]];
+const aiQuestion = (pin, i) => { const [q, o] = SAMPLE_Q[i % SAMPLE_Q.length]; return {id:uid(), pin, q, o:[...o], a:[0], draft:true}; };
 const change = fn => { undoS.push(JSON.stringify(data)); redoS = []; fn(); renderEdit(); };
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200); }
 function ask(title, text, buttons) {
@@ -479,13 +498,17 @@ function renderEdit() {
       ${i.media === 'youtube' ? '<label class="field"><span>Link YouTube</span><input type="text" placeholder="https://youtu.be/…"></label>' : ''}
       <label class="field"><span>Title</span><input type="text" data-f="ititle" value="${esc(i.title)}"></label>
       <div class="field"><span>Content</span><div class="inline" style="margin-bottom:6px"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="foreColor" data-v="#2563eb" style="color:#2563eb">A</button><button data-cmd="foreColor" data-v="#e11d48" style="color:#e11d48">A</button></div><div class="rich" contenteditable="true" id="rich">${i.body}</div></div>
-      <div class="field"><span>Âm đọc tiêu đề và nội dung</span><div class="inline"><button data-a="gen">Gen</button><span class="badge" id="astate">${{none:'Chưa có âm', ok:'Đã có âm', stale:'Âm không còn khớp'}[i.audio]}</span></div></div>`;
+      <div class="field"><span>Âm đọc tiêu đề và nội dung</span><div class="inline"><select class="auto" aria-label="Giọng đọc"><option>Giọng 1</option><option>Giọng 2</option></select><button data-a="gen">Gen</button><span class="badge" id="astate">${{none:'Chưa có âm', ok:'Đã có âm', stale:'Âm không còn khớp'}[i.audio]}</span></div></div>`;
     }
     if (p.type === 'quiz') {
-      h += data.quiz.filter(q => q.pin === p.id).map((q,n) => `<div class="card"><div class="inline"><strong class="grow">Câu ${n+1}</strong>${q.draft ? '<span class="badge">Nháp</span><button data-ok="'+q.id+'">Duyệt</button>' : ''}<button class="danger" data-delq="${q.id}">Xóa…</button></div>
+      h += data.quiz.filter(q => q.pin === p.id).map((q,n) => `<div class="card"><div class="inline"><strong class="grow">Q${n+1}</strong>${q.draft ? '<span class="badge">Nháp</span>' : ''}<button data-regen="${q.id}" ${hasText() ? '' : 'disabled'}>Tạo lại</button><button class="danger" data-delq="${q.id}">Xóa…</button></div>
       <input type="text" data-qq="${q.id}" value="${esc(q.q)}" placeholder="Câu hỏi" aria-label="Câu hỏi" style="margin-top:6px">
       ${q.o.map((o,j) => `<div class="inline"><input type="${data.qtype==='one'?'radio':'checkbox'}" name="r${q.id}" data-ans="${q.id}" data-j="${j}" ${q.a.includes(j)?'checked':''} aria-label="Đáp án đúng ${'ABCD'[j]}"><input type="text" data-opt="${q.id}" data-j="${j}" value="${esc(o)}" placeholder="Đáp án ${'ABCD'[j]}"></div>`).join('')}</div>`).join('') +
-      '<div class="inline"><button data-a="addq">+ Câu hỏi</button><button data-a="aiq">AI Gen</button><span class="muted">Từ chữ của icon Thông tin</span></div>';
+      `<div class="inline"><button data-a="addq">+ Câu hỏi</button></div>
+      <div class="inline" style="margin-top:8px"><select class="auto" data-g="n" aria-label="Số câu">${[3,5,8].map(n => `<option value="${n}" ${gen.n === n ? 'selected' : ''}>${n} câu</option>`).join('')}</select>
+      <select class="auto" data-g="level" aria-label="Độ khó">${['Dễ','Vừa','Khó'].map(l => `<option ${gen.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <button data-a="aiq" ${hasText() ? '' : 'disabled'}>AI Gen</button></div>
+      <div class="muted" style="margin-top:6px">${hasText() ? 'Từ chữ của mọi icon Thông tin. Câu mới là Nháp, bấm Lưu là dùng khi dạy.' : 'Chưa có chữ ở icon Thông tin.'}</div>`;
     }
     if (p.type === 'map') {
       h += `<div class="field"><span>Xem trước (đúng như khi dạy)</span>${p.map.view ? '<div class="mapbox mini" id="mini"></div>' : '<div>Chưa chọn vị trí.</div>'}
@@ -502,6 +525,12 @@ const stale = i => { if (i.audio === 'ok') i.audio = 'stale'; };
 $('#panel').addEventListener('change', e => {
   const d = e.target.dataset, v = e.target.value, p = pin();
   if (e.target.id === 'rich') return;
+  if (d.g) { gen[d.g] = d.g === 'n' ? +v : v; return; }
+  if (d.f === 'qtype' && v === 'one' && data.quiz.some(q => q.a.length > 1)) {
+    e.target.value = 'many';
+    return ask('Đổi về "Chọn một"?', 'Câu có nhiều đáp án đúng chỉ giữ đáp án đúng đầu tiên.', [{t:'Hủy'}, {t:'Đổi', c:'primary', f:() => change(() => { data.qtype = 'one'; data.quiz.forEach(q => q.a = [...q.a].sort().slice(0,1)); })}]);
+  }
+  if (!p && d.f !== 'title' && d.f !== 'qtype') return;
   /* ô chữ: không dựng lại bảng, để cú bấm ngay sau khi gõ không bị mất */
   const typed = e.target.type === 'text';
   const apply = fn => { if (!typed) return change(fn); undoS.push(JSON.stringify(data)); redoS = []; fn(); E.render(); $('#undo').disabled = false; $('#redo').disabled = true;
@@ -509,7 +538,7 @@ $('#panel').addEventListener('change', e => {
     if (d.f === 'ititle') $('#astate').textContent = {none:'Chưa có âm', stale:'Âm không còn khớp'}[p.info.audio]; };
   apply(() => {
     if (d.f === 'title') data.title = v;
-    if (d.f === 'qtype') { data.qtype = v; if (v === 'one') data.quiz.forEach(q => q.a = q.a.slice(0,1)); }
+    if (d.f === 'qtype') data.qtype = v;
     if (d.f === 'label') p.label = v;
     if (d.f === 'ititle') { p.info.title = v; stale(p.info); }
     const q = data.quiz.find(q => q.id === (d.qq || d.opt || d.ans));
@@ -528,14 +557,25 @@ $('#panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset, p = pin();
   if (d.sel) { sel = d.sel; renderEdit(); }
-  if (d.media) change(() => p.info.media = d.media);
-  if (d.ok) change(() => data.quiz.find(q => q.id === d.ok).draft = false);
+  if (d.media && d.media !== p.info.media) {
+    const set = () => change(() => p.info.media = d.media);
+    if (p.info.media === 'none') set(); else ask('Bỏ media đang có?', 'Ảnh hoặc video của icon sẽ được gỡ.', [{t:'Hủy'}, {t:'Bỏ', c:'danger', f:set}]);
+  }
+  if (d.regen) change(() => { const i = data.quiz.findIndex(q => q.id === d.regen); data.quiz[i] = aiQuestion(p.id, i + 1); });
   if (d.delq) ask('Xóa câu hỏi này?', 'Câu hỏi và 4 đáp án sẽ bị xóa.', [{t:'Hủy'}, {t:'Xóa', c:'danger', f:() => change(() => data.quiz = data.quiz.filter(q => q.id !== d.delq))}]);
-  if (d.a === 'gen') change(() => p.info.audio = 'ok');
-  if (d.a === 'addq' || d.a === 'aiq') {
+  if (d.a === 'gen') {
+    const run = () => change(() => p.info.audio = 'ok');
+    if (p.info.audio === 'none') run(); else ask('Thay âm đang có?', 'Âm cũ được thay bằng âm mới.', [{t:'Hủy'}, {t:'Thay', c:'primary', f:run}]);
+  }
+  if (d.a === 'addq') {
     if (data.quiz.length >= 50) return toast('Tối đa 50 câu mỗi ảnh.');
-    const ai = d.a === 'aiq';
-    change(() => data.quiz.push({id:uid(), pin:p.id, q: ai ? 'Where can the duck swim?' : '', o: ai ? ['In the pond','On the swing','In the tree','On the bench'] : ['','','',''], a:[0], draft:ai}));
+    change(() => data.quiz.push({id:uid(), pin:p.id, q:'', o:['','','',''], a:[0], draft:false}));
+  }
+  if (d.a === 'aiq') {
+    const mine = data.quiz.filter(q => q.pin === p.id).length;
+    if (data.quiz.length - mine + gen.n > 50) return toast('Tối đa 50 câu mỗi ảnh.');
+    const run = () => change(() => data.quiz = [...data.quiz.filter(q => q.pin !== p.id), ...Array.from({length:gen.n}, (_, i) => aiQuestion(p.id, i))]);
+    if (!mine) run(); else ask(`Thay ${mine} câu của icon này?`, `Tạo ${gen.n} câu mới, mức ${gen.level}.`, [{t:'Hủy'}, {t:'Thay', c:'primary', f:run}]);
   }
   if (d.a === 'loc') openPicker(p);
   if (d.a === 'delpin') ask(`Xóa icon "${p.label || NAMES[p.type]}"?`, p.type === 'quiz' ? 'Các câu hỏi của icon cũng bị xóa.' : 'Nội dung của icon cũng bị xóa.', [{t:'Hủy'}, {t:'Xóa', c:'danger', f:() => change(() => { data.pins = data.pins.filter(q => q.id !== p.id); data.quiz = data.quiz.filter(q => q.pin !== p.id); sel = null; })}]);
@@ -543,7 +583,13 @@ $('#panel').addEventListener('click', e => {
 document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { adding = adding === b.dataset.add ? null : b.dataset.add; renderEdit(); });
 $('#undo').onclick = () => { redoS.push(JSON.stringify(data)); data = JSON.parse(undoS.pop()); renderEdit(); E.fit(); };
 $('#redo').onclick = () => { undoS.push(JSON.stringify(data)); data = JSON.parse(redoS.pop()); renderEdit(); E.fit(); };
-$('#save').onclick = () => toast('Bản phác: không lưu thật.');
+$('#save').onclick = () => { data.quiz.forEach(q => q.draft = false); renderEdit(); toast('Bản phác: không lưu thật.'); };
+document.addEventListener('keydown', e => {
+  if ($('#edit').hidden || $('#layer').firstChild || !(e.ctrlKey || e.metaKey)) return;
+  const k = e.key.toLowerCase(), redo = k === 'y' || (k === 'z' && e.shiftKey);
+  if (k !== 'z' && !redo) return;
+  e.preventDefault(); document.activeElement?.blur(); $(redo ? '#redo' : '#undo').click();
+});
 $('#changeImg').onclick = () => $('#file').click();
 $('#file').onchange = e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -558,7 +604,7 @@ $('#file').onchange = e => {
 document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const S = b.closest('#edit') ? E : T; if (b.dataset.z === 'reset') S.fit(); else S.zoom(b.dataset.z === 'in' ? 1.3 : 1/1.3); });
 function tab(edit) {
   $('#teach').hidden = edit; $('#edit').hidden = !edit; $('#tabEdit').classList.toggle('on', edit); $('#tabTeach').classList.toggle('on', !edit);
-  adding = null; if (edit) { renderEdit(); E.fit(); } else { seen = {}; picks = {}; graded = {}; reveal = false; renderTeach(); T.fit(); }
+  adding = null; if (edit) { renderEdit(); E.fit(); } else { seen = {}; picks = {}; graded = {}; reveal = false; fs = 1; show = {info:true, quiz:true, map:true, label:false}; renderTeach(); T.fit(); }
 }
 $('#tabTeach').onclick = $('#preview').onclick = () => tab(false);
 $('#tabEdit').onclick = () => tab(true);

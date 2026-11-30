@@ -1,6 +1,6 @@
 # Đề xuất: Ảnh tương tác
 
-Thảo luận 28–29/11/2026. **Đã chốt ý tưởng; 30/11/2026 người dùng duyệt 19 điểm ở mục 6. Chưa code, chưa đưa vào `SPEC.md`.**
+Thảo luận 28–29/11/2026. **Đã chốt ý tưởng; 30/11/2026 người dùng duyệt 19 điểm ở mục 6. Đã đưa vào `SPEC.md` 3.16 §11.7 "Ảnh tương tác" (đặc tả thắng khi lệch). Chưa code.**
 Mục 6 thắng khi lệch với các mục trên hoặc với bản phác.
 Tham quan 3D là loại tài nguyên riêng: [DE-XUAT-MAP-TOUR.md](DE-XUAT-MAP-TOUR.md).
 Bản phác: [ban-phac/anh-tuong-tac/](ban-phac/anh-tuong-tac/README.md); chạy `ban-phac/mo-tuong-tac.cmd` để mở (cần Python, cần mạng cho bản đồ).

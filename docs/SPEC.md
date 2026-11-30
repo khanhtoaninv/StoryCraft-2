@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 3.15 (29/11/2026: thư mục Thư viện, §11.6 "Thư mục"; bản 3.14 29/11/2026: PDF tương tác, mục §11.7 "PDF"; bản 3.13 28/11/2026: giao diện Reading bám sát bản phác, chưa code; bản 3.12 cùng ngày: chấm điểm bài đọc, viết lại, Cài đặt › Dạng bài, cách viết câu hỏi của Reading, chưa code; bản 3.11 cùng ngày: ảnh trong bài đọc thao tác trực tiếp, in / PDF bài đọc, chưa code; bản 3.10 cùng ngày: Reading từ tư liệu, soạn bài đọc, tiêu chí do Admin đặt, ảnh minh họa, code ở `0.12.80`; bản 3.9 cùng ngày: tài nguyên tương tác Reading; bản 3.8 cùng ngày: Hoàn tác ở màn sửa Audio và Video, xóa mốc ba nơi, Gen Quiz thay cả quiz, bỏ xóa dòng và xóa script ở hai màn đó; bản 3.7 cùng ngày: màn sửa Video hai khối, mốc ở cuối câu, script theo câu trọn, khung ảnh Audio; bản 3.6 ngày 27/11/2026: Video tương tác, một dạng câu cho cả quiz của Audio và Video; bản 3.5 cùng ngày: khung Audio sau kiểm tay: cỡ chữ Gọn, bố cục hai nửa, menu chỉ icon, số câu Q; bản 3.4 cùng ngày: sửa tài nguyên, hộp giữa màn, khung Audio, khóa dịch vụ và theme chung do Admin cài đặt; bản 3.3 cùng ngày: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, Audio tương tác; bản 3.2 duyệt 25/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 3.16 (30/11/2026: Ảnh tương tác, mục §11.7 "Ảnh tương tác", chưa code; bản 3.15 29/11/2026: thư mục Thư viện, §11.6 "Thư mục"; bản 3.14 29/11/2026: PDF tương tác, mục §11.7 "PDF"; bản 3.13 28/11/2026: giao diện Reading bám sát bản phác, chưa code; bản 3.12 cùng ngày: chấm điểm bài đọc, viết lại, Cài đặt › Dạng bài, cách viết câu hỏi của Reading, chưa code; bản 3.11 cùng ngày: ảnh trong bài đọc thao tác trực tiếp, in / PDF bài đọc, chưa code; bản 3.10 cùng ngày: Reading từ tư liệu, soạn bài đọc, tiêu chí do Admin đặt, ảnh minh họa, code ở `0.12.80`; bản 3.9 cùng ngày: tài nguyên tương tác Reading; bản 3.8 cùng ngày: Hoàn tác ở màn sửa Audio và Video, xóa mốc ba nơi, Gen Quiz thay cả quiz, bỏ xóa dòng và xóa script ở hai màn đó; bản 3.7 cùng ngày: màn sửa Video hai khối, mốc ở cuối câu, script theo câu trọn, khung ảnh Audio; bản 3.6 ngày 27/11/2026: Video tương tác, một dạng câu cho cả quiz của Audio và Video; bản 3.5 cùng ngày: khung Audio sau kiểm tay: cỡ chữ Gọn, bố cục hai nửa, menu chỉ icon, số câu Q; bản 3.4 cùng ngày: sửa tài nguyên, hộp giữa màn, khung Audio, khóa dịch vụ và theme chung do Admin cài đặt; bản 3.3 cùng ngày: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, Audio tương tác; bản 3.2 duyệt 25/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -1004,7 +1004,8 @@ Người dùng lưu Content Card, Quiz Card, Task đã chỉnh làm mẫu (trong
 | Bài app | Trình soạn |
 | Audio | **Một màn sửa**: tên, tệp âm, ảnh, script, quiz; **một nút "Lưu"** (§11.7) |
 | Video (bản 3.6) | **Một màn sửa**: tên, tệp video, ảnh bìa, script, quiz; **một nút "Lưu"** (§11.7) |
-| PDF, Hình ảnh, HTML, Link | Màn sửa: tên, mô tả, tag, địa chỉ link (mục Link), **"Đổi tệp"** (mục có tệp); một nút "Lưu" |
+| Hình ảnh (bản 3.16) | **Một màn sửa** ảnh tương tác: tên, ảnh (**"Đổi ảnh"**), icon, quiz; **một nút "Lưu"**; mô tả, tag ở trang Chi tiết (§11.7) |
+| PDF, HTML, Link | Màn sửa: tên, mô tả, tag, địa chỉ link (mục Link), **"Đổi tệp"** (mục có tệp); một nút "Lưu" |
 | Storyline | Màn sửa: tên, mô tả, tag; đổi gói theo §11.3 (chỉ mục Hệ thống tải lại thay thế) |
 
   - **Mục đang chia sẻ:** bấm "Sửa" thì hỏi **"Khóa lại để sửa?"** (kèm số lớp đang dùng, §11.3); đồng ý thì khóa và mở thẳng màn sửa. Lưu xong (bài app: rời trình soạn) thì hỏi **"Chia sẻ lại?"**.
@@ -1034,7 +1035,7 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - **Header của khung (bản 3.4):** mọi khung tương tác có **header** gồm **tên tài nguyên** (trái) và **các nút menu của khung** (phải), ngăn với nội dung bên dưới bằng **một đường kẻ ngang**. Không có dòng phụ dưới tên (không ghi loại, thời lượng).
 - **Loại không đổi:** mục tạo từ Audio vẫn là Audio trong Thư viện. Phần tương tác lưu kèm mục thư viện; quyền sửa, chia sẻ, kiểm duyệt, Vô hiệu theo mục đó (§11.3, §11.6).
 - **Dựng bằng nền bài giảng:** từ dữ liệu của mục, app dựng một **course tạm trong bộ nhớ** (không lưu, không mở trình soạn) rồi chạy bằng trình phát bài giảng. Course tạm PHẢI hợp lệ với schema. Theme (§7.6), tô script, chấm Quiz Card, công cụ trình chiếu (§10.3), lớp trực tiếp và sự kiện học tập dùng chung. Nền thiếu gì thì thêm vào nền để bài app cũng dùng được, không vá riêng trong khung.
-- Các khung khai báo qua **sổ đăng ký theo loại** (thành phần được thêm, bố cục, lệnh menu). Audio làm đầu tiên, tiếp theo là Video (bản 3.6), Reading (bản 3.9); Ảnh, PDF làm sau theo cùng cơ chế.
+- Các khung khai báo qua **sổ đăng ký theo loại** (thành phần được thêm, bố cục, lệnh menu). Audio làm đầu tiên, tiếp theo là Video (bản 3.6), Reading (bản 3.9); PDF (bản 3.14) và Ảnh (bản 3.16) có mục riêng bên dưới.
 
 #### Audio: tạo và sửa
 - **Màn sửa (bản 3.4):** một màn theo bản phác: Tên, tệp âm (kèm "Đổi tệp"), Ảnh, Script, Quiz; chân màn có "Xem khi dạy" và **một nút "Lưu"** cho mọi thay đổi (thay các nút lưu riêng; chưa bấm Lưu thì chưa đổi gì; rời màn khi còn thay đổi thì hỏi). Mở từ "Sửa" ở Thư viện (§11.6) và ngay sau khi tải tệp âm mới.
@@ -1123,6 +1124,59 @@ Bản phác chuẩn: `docs/ban-phac/pdf-tuong-tac.html`; kế hoạch và danh m
 - **Màn Dạy** là thành phần riêng `#/pf/<mục>` (như HtmlPlay §16c), **lệch "course tạm" của "Cơ chế chung"**; nền theo token app ở chế độ tối, dùng lại khung nổi, script, thanh phát (§10.4). Trang đứng yên (không kéo, không cuộn phóng). Luôn mở bằng toàn trang; chỉ nút Phóng phóng vùng nhìn (cố định; ✕ hoặc Esc về toàn trang, Esc lần hai thoát). Trang đơn / Trang đôi (D). Space / → / PageDown hiện bước, Backspace / ← / PageUp lùi; bấm đáp án hiện / ẩn; A hiện hết, Shift+A ẩn hết, Shift+Home về đầu; trang bỏ qua không đếm. Bút tạm (P, X). Audio, Video, Ảnh trên phiếu; đổi trang dừng audio; mở video dừng audio. Thứ tự lớp (dưới lên): trang, vùng nhìn, đáp án, ảnh, nút audio / video, khung nổi.
 - **PDF chưa có phần tương tác:** "Dạy" mở màn Dạy (chỉ trang), "Xem" vẫn mở thẻ mới.
 - **Để sau:** OCR cho PDF ảnh (miễn phí, trong trình duyệt, chỉ là gợi ý "chưa kiểm"); học sinh làm và nộp; xuất PDF có / không đáp án; sự kiện lớp và công cụ §10.3 trong màn Dạy PDF.
+
+#### Ảnh tương tác (bản 3.16; mốc 12, chưa code)
+Bản phác: `docs/ban-phac/anh-tuong-tac/anh-tuong-tac.html` (chạy bằng `ban-phac/mo-tuong-tac.cmd`; đặc tả thắng khi lệch). Làm ba đợt: icon Thông tin, icon Quiz, icon Map.
+
+#### Ảnh: chung
+- Một ảnh đóng vai một bài học, trên ảnh gắn các **icon** ba loại **Thông tin, Quiz, Map**. Ảnh và vị trí icon thu phóng cùng nhau. Loại vẫn là **Hình ảnh**; quyền, chia sẻ, kiểm duyệt, Vô hiệu theo "Cơ chế chung". Khung khai báo qua sổ đăng ký theo loại.
+- **Dựng bằng course tạm** theo "Cơ chế chung". Ảnh thu phóng, icon, khung nổi chứa media và bản đồ là phần **thêm vào nền**; đổi cấu trúc dữ liệu course thì cập nhật schema, tăng `formatVersion`, viết hàm chuyển.
+- Tải tệp lên (PNG, JPG, GIF, WebP) là có ngay Hình ảnh và **mở thẳng màn sửa**. Ảnh chưa gắn icon vẫn **"Dạy"** được (chỉ ảnh, thu phóng được); **"Xem"** vẫn mở thẻ mới. App không tự gọi dịch vụ nào.
+- Đường này tách khỏi "ảnh, PDF chuyển thành trang slide" (§10.3, mức A; mốc 13).
+- **Dữ liệu** lưu ở `interactive` của mục (JSON `v:1`, trần `MAX_INTERACTIVE_BYTES`): tối đa **30 icon** (loại, vị trí `x`, `y` theo % của ảnh, tên icon, nội dung theo loại); **dạng câu** chung cả ảnh; tối đa **50 câu** mỗi ảnh, mỗi câu thuộc một icon Quiz. Tệp media và âm của icon thuộc mục đó.
+- Xem trước dành cho học sinh không lộ đáp án.
+
+#### Ảnh: thu phóng và icon
+- 100 % là ảnh vừa khung; tối đa **600 %**. Cuộn chuột phóng quanh con trỏ, nút **+ / −**, chụm hai ngón, kéo để dời, **"Đặt lại"**; hiện số %. Áp cho cả khung dạy và màn sửa. Dời dưới 6 px tính là bấm.
+- Phóng ảnh thì icon đi theo vị trí trên ảnh và **giữ nguyên cỡ** (theo bản phác, không nhỏ hơn 44 px).
+- Ba loại khác hình và màu: Thông tin tròn, chữ `i`; Quiz vuông bo góc, `?`; Map giọt nước, `⌖`. Số thứ tự ở góc trên phải; **✓** ở góc dưới phải khi đã xem (Thông tin, Map: ngay khi mở) hoặc đã làm hết câu (Quiz). Tên icon nằm dưới icon (khi dạy bật / tắt ở menu, khi sửa luôn hiện).
+- Bàn phím: Tab tới icon, Enter / Space để mở; đóng khung thì tiêu điểm về icon.
+
+#### Ảnh: khi dạy
+- Khung theo "Cơ chế chung": header (tên, menu), thân là ảnh, hàng chân. Menu, cỡ chữ, thang chữ như Audio: nút viên chỉ icon, tên hiện khi rê.
+- **Menu:** hiện / ẩn **Icon Thông tin, Icon Quiz, Icon Map, Tên icon**; **Hiện đáp án**; **Làm lại** (xóa dấu ✓, câu đã chọn và đã chấm); **Đặt lại thu phóng**; **A− A A+** (chữ trong khung nổi, 70–200 %, bước 10 %, A về 100 %). Lệnh chưa dùng được thì mờ.
+- **Mặc định lúc mở:** hiện ba loại icon, ẩn tên, ảnh 100 %, cỡ chữ 100 %, chưa có dấu ✓. Mở lại, kể cả từ "Xem khi dạy", thì làm từ đầu.
+- **Hàng chân:** trái − % + "Đặt lại"; phải **"Đã xem a/b · Quiz c/d"** (a/b đếm icon Thông tin và Map; c/d đếm icon Quiz có câu).
+- **Khung nổi:** nền tối **60 %** phủ khung, rộng bằng một nửa của "Chung màn"; nội dung dài cuộn trong khung. Đóng bằng ✕, Esc hoặc bấm vùng tối; đóng thì dừng âm và video. Esc lùi từng lớp: media toàn màn hình, bản đồ toàn màn hình, đóng khung.
+- Màu, hình lấy từ token theme (§7.6); không viết cứng.
+
+#### Ảnh: icon Thông tin
+- Gồm **một ảnh hoặc video** (ảnh tải lên, video tải lên tối đa **50 MB**, hoặc link YouTube), **Title**, **Content** có định dạng (đậm, nghiêng, màu), và một âm.
+- Chỉ có media thì media phủ khung; chỉ có chữ thì toàn chữ; có cả hai thì media trên, chữ dưới. Ảnh, video có nút **"Toàn màn hình"**. Chưa có gì: "(Icon chưa có nội dung)".
+- **Âm:** mỗi icon một âm đọc Title và Content, chỉ tạo khi bấm **"Gen"** (chọn giọng; theo §12.4, lần đầu gửi nội dung ra dịch vụ ngoài thì hỏi xác nhận). Trạng thái "Chưa có âm" / "Đã có âm" / "Âm không còn khớp" (sau khi sửa Title, Content). Gen khi đã có âm thì hỏi rồi thay. Khi dạy có nút **"Nghe"**.
+
+#### Ảnh: icon Quiz
+- Như Quiz trên video, thay mốc thời gian bằng vị trí trên ảnh. Mỗi icon một hay nhiều câu 4 đáp án theo dạng dữ liệu Quiz Card (§5). **Chọn một / Chọn nhiều** đặt một lần cho cả ảnh; đổi về "Chọn một" khi có câu nhiều đáp án đúng thì hỏi, giữ đáp án đúng đầu tiên.
+- **Khi dạy:** khung nổi hiện **từng câu**; icon từ 2 câu có nút câu trước / sau; chọn rồi bấm **Submit** từng câu, chấm bằng Quiz Card. Số câu **Q1, Q2…** (đánh trong mỗi icon), ô tròn / vuông quanh A–D như Audio. Khung **không có nút làm lại riêng** (dùng "Làm lại" ở menu); đóng rồi mở lại vẫn giữ câu đã làm. Chưa có câu: "(Chưa có câu hỏi)".
+- **Soạn:** "+ Câu hỏi" nhập tay, hoặc **"AI Gen"** ở từng icon Quiz, lấy **chữ (Title, Content) của mọi icon Thông tin** trong ảnh; chưa có chữ thì nút mờ. Chọn số câu (3 / 5 / 8, mặc định 5) và độ khó (Dễ / Vừa / Khó); hủy được; câu về sai dạng bị loại; tạo lại từng câu. Câu mới là **Nháp**, **bấm Lưu là dùng khi dạy** (không có nút "Duyệt"). Icon đã có câu thì hỏi (ghi số câu) rồi **thay các câu của icon đó**, chỉ thay khi câu mới đã về. Quá 50 câu cả ảnh thì báo, không thêm. Gọi từ máy chủ bằng khóa chung (§12.4).
+
+#### Ảnh: icon Map
+- Chỉ để **định vị**: bản đồ **phẳng**, không xoay, không nghiêng, không 3D, không điểm tham quan, không giọng đọc.
+- Dữ liệu OpenStreetMap, bản đồ vector: thư viện MapLibre GL JS **đóng gói trong app**, nạp khi cần; nguồn mặc định OpenFreeMap, Admin đổi được địa chỉ nguồn ở **Cài đặt › Bản đồ** (§15). Luôn ghi nguồn.
+- Chữ trên bản đồ ưu tiên tiếng Việt. Trong vùng hai quần đảo **ẩn chữ lấy từ dữ liệu**; app tự ghi **"Quần đảo Hoàng Sa (Việt Nam)"** và **"Quần đảo Trường Sa (Việt Nam)"**. Bản đồ chỉ hiện sau khi đã sửa chữ như trên.
+- Mỗi icon lưu **khung nhìn** (bắc, nam, tây, đông), không lưu mức phóng: màn to hay nhỏ vẫn thấy đủ vùng đã chọn. **Ghim** tách khỏi khung nhìn, không bắt buộc.
+- **Khi dạy:** khung bản đồ **16:10** trong khung nổi; kéo, thu phóng, **"Về khung đã lưu"**, **"Toàn màn hình" / "Thu nhỏ"** (toàn màn hình giữ chỗ đang xem, hai bên rộng thêm); mở lại thì về khung đã lưu. Chưa chọn vị trí: "Icon chưa chọn vị trí.". Mất mạng hoặc máy không chạy được bản đồ (cần WebGL) thì báo rõ.
+- **Màn "Chọn vị trí và tầm nhìn"** (bắt buộc khi khai báo; thêm icon Map mới thì mở ngay): bản đồ xem trước cùng tỉ lệ 16:10, thấy gì thì khi dạy hiện đúng vùng đó; kéo, thu phóng nấc nhỏ, bấm để đặt ghim. Ô dán tọa độ hoặc link Google Maps có tọa độ, nút **"Đi tới"** (không đọc được: "Không đọc được tọa độ."); nút **"Thế giới"**; hiện bề ngang tầm nhìn (km) và tọa độ ghim; **"Bỏ ghim"**, **"Hủy"**, **"Dùng khung nhìn này"** (mờ tới khi bản đồ tải xong).
+
+#### Ảnh: màn sửa
+- Trái: hàng **"+ Thông tin"**, **"+ Quiz"**, **"+ Map"**, **"Đổi ảnh"**; ảnh; thanh thu phóng và dòng gợi ý. Chọn loại rồi bấm lên ảnh để đặt icon; kéo để dời. Phải: **Tên bài**, **Dạng câu quiz (cả ảnh)**, danh sách **"Icon (n/30)"**, ô sửa icon đang chọn (**Tên icon** và nội dung theo loại), **"Xóa icon…"**. Icon Map có ô xem trước (không thao tác) và nút "Chọn vị trí" / "Sửa vị trí, tầm nhìn". Màn hẹp xếp dọc.
+- **Chân màn:** **"Hoàn tác" / "Làm lại"** (Ctrl+Z, Ctrl+Y, như Audio), **"Xem khi dạy"** (theo nội dung đang sửa) và **một nút "Lưu"** cho mọi thay đổi; rời màn khi còn thay đổi thì hỏi; đang lưu thì khóa phần nhập. Mô tả, tag sửa ở trang Chi tiết.
+- Xóa icon, câu hỏi, media, âm đều hỏi (§8.8); xóa icon Quiz nêu số câu mất theo.
+- **Đổi ảnh:** hỏi **"Hủy / Bỏ icon / Giữ icon"**. Giữ thì icon đứng theo cùng tỉ lệ trên ảnh mới; bỏ thì mất mọi icon và câu hỏi. Chưa bấm Lưu thì chưa đổi gì; đã Lưu ảnh khác thì Hoàn tác không lùi qua lần đổi đó.
+- Giao diện màn sửa theo Soft Mono (§9).
+
+#### Ảnh: để sau
+Câu "bấm đúng chỗ trên ảnh", kéo nhãn; AI đọc ảnh; Google Maps; tìm địa điểm theo tên; nhiều ảnh một mục. Tham quan 3D (Map tour) là loại tài nguyên riêng, chưa đặc tả.
 
 #### Reading (bản 3.9, thêm ở bản 3.10, 3.11; mốc 12; phần của bản 3.11 chưa code; chấm bài của bản 3.12, giao diện của bản 3.13 chưa code)
 
@@ -1519,7 +1573,7 @@ Dev PHẢI có bộ kiểm tự động (trình duyệt thật) cho các tiêu c
 - **Hồ sơ học sinh** thuộc trường, do Vận hành lập, sửa (không xóa, kể cả đã nghỉ học; chỉ chuyển sang Đã ngừng học): thông tin cơ bản, liên hệ phụ huynh, các lớp đã và đang học, ghi chú (§18). Học sinh học ở hai trường có hai hồ sơ riêng. **Bản 3.2:** một học sinh học được nhiều lớp; gán lớp, chuyển lớp, bảo lưu, ngừng học chỉ làm ở mục Học sinh (§16.0). Hồ sơ và ghi chú đi theo học sinh, dữ liệu buổi ở lớp cũ giữ nguyên. Portfolio (sản phẩm theo buổi, nhận xét, điểm, sao) nằm trong hồ sơ. Phụ huynh không có tài khoản.
 - **Vận hành** nhập danh sách giáo viên, học sinh, lịch lớp từ Excel. Không có thẻ đăng nhập học sinh (bản 3.2: học sinh không đăng nhập, chỉ vào buổi Live bằng mã + chọn tên).
 - **Dữ liệu trên máy chủ:** thư viện chung, giáo trình (dùng cho mọi trường); tài nguyên "Của tôi", "Của lớp"; Take note theo tài khoản; lớp, buổi, sự kiện, bản ghi theo trường. Mô hình dữ liệu chi tiết ở `KIEN-TRUC.md`.
-- **Admin chi tiết (bản 3.1, thêm Cài đặt ở bản 3.4):** Admin có năm màn: **Hệ thống** (người quản: Học vụ, Vận hành); **Trường** (bảng số lớp, giáo viên, học sinh, buổi tuần này, người Vận hành; đổi tên, khóa, lưu trữ, mở lại, đều có hỏi; tạo trường kèm mời Vận hành trong một bước); **Tài khoản người dùng** (tìm theo email hoặc tên mọi tài khoản kể cả giáo viên; thấy trường, vai, lần đăng nhập cuối; tạo liên kết đặt lại mật khẩu dùng một lần, hết hạn sau 3 ngày; khóa / mở khóa); **Nhật ký hệ thống** (cấp / gỡ vai, tạo / đổi tên / khóa / lưu trữ trường, đặt lại mật khẩu, khóa tài khoản; bản 3.4: lưu / gỡ khóa dịch vụ, đổi theme chung; bản 3.10: lưu tiêu chí soạn bài; bản 3.12: lưu từng mục của Dạng bài); **Cài đặt** (chưa làm) gồm ba thẻ **Dịch vụ AI** (khóa OpenAI, §12.4; tên thẻ theo bản phác từ bản 3.13), **Theme** (§7.6) và **Dạng bài** (bản 3.12, thay "Soạn bài đọc" của bản 3.10; §11.7), chỉ Admin vào được. Admin chỉ thấy số đếm của trường, không mở dữ liệu học sinh (K4). Trường bị khóa hoặc lưu trữ: không thành viên nào vào được tới khi mở lại (duyệt 25/11/2026).
+- **Admin chi tiết (bản 3.1, thêm Cài đặt ở bản 3.4):** Admin có năm màn: **Hệ thống** (người quản: Học vụ, Vận hành); **Trường** (bảng số lớp, giáo viên, học sinh, buổi tuần này, người Vận hành; đổi tên, khóa, lưu trữ, mở lại, đều có hỏi; tạo trường kèm mời Vận hành trong một bước); **Tài khoản người dùng** (tìm theo email hoặc tên mọi tài khoản kể cả giáo viên; thấy trường, vai, lần đăng nhập cuối; tạo liên kết đặt lại mật khẩu dùng một lần, hết hạn sau 3 ngày; khóa / mở khóa); **Nhật ký hệ thống** (cấp / gỡ vai, tạo / đổi tên / khóa / lưu trữ trường, đặt lại mật khẩu, khóa tài khoản; bản 3.4: lưu / gỡ khóa dịch vụ, đổi theme chung; bản 3.10: lưu tiêu chí soạn bài; bản 3.12: lưu từng mục của Dạng bài); **Cài đặt** (chưa làm) gồm ba thẻ **Dịch vụ AI** (khóa OpenAI, §12.4; tên thẻ theo bản phác từ bản 3.13), **Theme** (§7.6) và **Dạng bài** (bản 3.12, thay "Soạn bài đọc" của bản 3.10; §11.7), chỉ Admin vào được; bản 3.16 thêm thẻ **Bản đồ** (địa chỉ nguồn bản đồ của Ảnh tương tác, §11.7). Admin chỉ thấy số đếm của trường, không mở dữ liệu học sinh (K4). Trường bị khóa hoặc lưu trữ: không thành viên nào vào được tới khi mở lại (duyệt 25/11/2026).
 - **Giáo viên (bản 3.2):** Vận hành tạo, sửa, ngừng; xóa luôn hỏi xác nhận; giáo viên đã có buổi dạy thì chỉ ngừng, không xóa hẳn. Gán vai với lớp: chủ nhiệm, hoặc dạy thay theo buổi hay khoảng ngày.
 - **Bài Storyline:** loại bài riêng, xem §16c.
 - Trước khi mốc 11 xong, app vẫn chạy cục bộ, không đăng nhập. Sau mốc 11 vẫn giữ lối "Dùng trên máy" (không đăng nhập, IndexedDB) để mở tệp cũ; dữ liệu không tự lên máy chủ.

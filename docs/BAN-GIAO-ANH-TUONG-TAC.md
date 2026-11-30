@@ -1,6 +1,6 @@
 # Bàn giao: Ảnh tương tác và Map tour (28–29/11/2026)
 
-Tài liệu cho phiên mới. **Chưa có dòng mã app nào; `SPEC.md` chưa nói về hai loại này** (§11.7 mới ghi "Ảnh, PDF làm sau theo cùng cơ chế").
+Tài liệu cho phiên mới. **Chưa có dòng mã app nào.** Ảnh tương tác đã có ở `SPEC.md` 3.16 §11.7 (30/11/2026, thắng tài liệu này); Map tour chưa đặc tả.
 
 ## 1. Đọc theo thứ tự
 1. Tệp này.
@@ -12,7 +12,7 @@ Tài liệu cho phiên mới. **Chưa có dòng mã app nào; `SPEC.md` chưa n�
 ## 2. Trạng thái
 | Loại | Mức chốt | Việc kế |
 |---|---|---|
-| Ảnh tương tác | 19 điểm đã duyệt 30/11/2026; bản phác HTML chưa sửa theo | đưa vào SPEC, rồi "code" |
+| Ảnh tương tác | 19 điểm đã duyệt 30/11/2026; bản phác HTML đã sửa theo | đã vào SPEC 3.16; chờ "code đợt 1" |
 | Map tour | mới chốt là loại riêng, bản đồ 3D | còn bàn (câu hỏi mở trong đề xuất) |
 
 ## 3. Đề xuất gốc của người dùng (nguyên văn)
@@ -116,6 +116,6 @@ Map: lấy `ISLANDS`, `OWN`, `mapStyle`, `readPlace` trong bản phác làm đi�
 
 ## 9. Việc cần làm trước lệnh "code"
 1. ~~Người dùng xem bản phác, trả lời mục 5.~~ Xong 30/11/2026.
-2. Người dùng yêu cầu đưa vào `SPEC.md` §11.7 (không tự sửa), kèm đường dẫn bản phác để áp quy tắc "Bám bản phác".
-3. Cập nhật đề xuất, bản phác theo quyết định; ghi nghiệm thu vào `KE-HOACH-DUNG.md`.
+2. ~~Đưa vào `SPEC.md` §11.7, kèm đường dẫn bản phác.~~ Xong 30/11/2026 (bản 3.16).
+3. ~~Cập nhật đề xuất, bản phác theo quyết định; ghi nghiệm thu vào `KE-HOACH-DUNG.md`.~~ Xong 30/11/2026.
 4. Nhận lệnh "code" kèm đợt cần làm.
