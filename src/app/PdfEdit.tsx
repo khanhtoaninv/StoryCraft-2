@@ -185,7 +185,15 @@ export function PdfEdit({ id }: { id: string }) {
 }
 
 type Drag =
-  | { t: 'move'; ids: string[]; start: { x: number; y: number }; orig: Map<string, Rect> }
+  | {
+      t: 'move';
+      ids: string[];
+      start: { x: number; y: number };
+      orig: Map<string, Rect>;
+      /** Shift + bấm ô đã chọn: bỏ chọn khi thả nếu chưa kéo. */
+      tog?: string;
+      moved?: boolean;
+    }
   | { t: 'resize'; orig: Map<string, Rect>; box: Rect; start: { x: number; y: number } }
   | { t: 'marq'; start: { x: number; y: number } }
   | { t: 'draw'; start: { x: number; y: number } };
@@ -547,7 +555,8 @@ function Editor({
       if (hit) {
         const id = hit.v.id;
         let ids = sel;
-        if (e.shiftKey) ids = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
+        const tog = e.shiftKey && sel.includes(id) ? id : undefined;
+        if (e.shiftKey) ids = sel.includes(id) ? sel : [...sel, id];
         else if (!sel.includes(id)) ids = [id];
         setSel(ids);
         if (hit.kind === 'region') setTab('ans');
@@ -570,6 +579,7 @@ function Editor({
         }
         drag.current = {
           t: 'move',
+          tog,
           ids: movable.map((m) => m.v.id),
           start: pt,
           orig: new Map(movable.map((m) => [m.v.id, { x: m.v.x, y: m.v.y, w: m.v.w, h: m.v.h }])),
@@ -595,6 +605,7 @@ function Editor({
     if (d.t === 'move') {
       const [dx, dy] = axis(pt.x - d.start.x, pt.y - d.start.y, e.shiftKey);
       if (Math.abs(dx) + Math.abs(dy) < 0.002) return;
+      d.moved = true;
       const rects = new Map<string, Rect>();
       for (const [rid, o] of d.orig) rects.set(rid, clampRect({ ...o, x: o.x + dx, y: o.y + dy }));
       const first = [...rects.values()][0];
@@ -647,6 +658,7 @@ function Editor({
     setGuides({ x: [], y: [] });
     if (!d) return;
     const pt = point(e);
+    if (d.t === 'move' && d.tog && !d.moved) setSel(sel.filter((x) => x !== d.tog));
     if (d.t === 'marq') {
       const m = rectOf(d.start, pt);
       setMarq(null);
