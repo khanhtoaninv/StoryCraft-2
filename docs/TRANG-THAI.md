@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.16**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.113`. Mức 3 (`0.12.102`): đạt, trừ ~40 ca e2e hết giờ.
+- **Phiên bản app:** `0.12.114`. Mức 3 (`0.12.102`): đạt, trừ ~40 ca e2e hết giờ.
 - Course: `formatVersion` 13.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.113`; chờ mức 3, kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.114`; chờ mức 3, kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md` "Đợt 0.12.113"): **chưa test**; `.112` mức 2 đạt. Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube. Ở `main` cần `npm install`.

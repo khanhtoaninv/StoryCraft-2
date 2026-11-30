@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.114: nâng công cụ kiểm mã theo cảnh báo bảo mật npm (30/11/2026; người dùng "Cho tải, nâng đi")
+1. `eslint` 10.14.0 → 10.16.0, `typescript-eslint` 8.72.2 → 8.74.0, kéo theo `minimatch` 11.0.9 (thêm gói phụ `@isaacs/nonrecursive-glob-match`, cùng tác giả). Chỉ `package-lock.json`; công cụ phát triển, không vào app. Hết 9 cảnh báo trung bình (GHSA-g3hv-75wg-m249).
+2. **Còn 1 cảnh báo "nghiêm trọng" `maplibre-gl` (GHSA-jrc7-96c5-q579): đánh giá là báo nhầm, không nâng.** Bản đang dùng 5.24.1 (11/11/2026) có bản vá #8189 theo ghi chú phát hành; thử chuỗi tấn công trong dòng ghi nguồn thì mã không chạy. Cảnh báo ghi phạm vi "<= 6.4.0" không tách nhánh 5.x. Không chạy `npm audit fix --force` (lên 6.x, đổi số chính).
+
 ## Đợt 0.12.113: Ảnh tương tác: chọn quốc gia và "Get Info" trong khung Map khi dạy (30/11/2026; người dùng "duyệt bản phác thảo, code đi" sau bản phác một hàng menu)
 Đọc đặc tả: §11.7 "Ảnh: icon Map", "Ảnh: màn sửa"; bản phác `docs/ban-phac/anh-tuong-tac/README.md`.
 
@@ -67,6 +71,7 @@ Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Q
 - 30/11/2026 `0.12.112` · Ảnh tương tác: bỏ hàng chân, khung nổi mới, chọn quốc gia tô đường biên; build, lint, chụp đối chiếu; chưa chạy test.
 - 30/11/2026 `0.12.112` · test mức 2: đơn vị 976/977 (đỏ: ca đo tốc độ `sync.test.ts` #4, quá giờ hoặc +25,6 % khi chạy cả bộ; chạy riêng đạt 12/12), máy chủ 195/195, e2e 6/6 (`m12-anh`, `m12-video`, `m12-video-khung`). Không sửa mã.
 - 30/11/2026 `0.12.113` · Khung Map khi dạy: chọn quốc gia, "Get Info"; build, lint, chụp đối chiếu; chưa chạy test.
+- 30/11/2026 `0.12.114` · nâng eslint, typescript-eslint (cảnh báo npm); build, lint đạt; chưa chạy test.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.
