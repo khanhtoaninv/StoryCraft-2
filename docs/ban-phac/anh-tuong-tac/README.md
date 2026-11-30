@@ -1,4 +1,7 @@
-# Bản phác Ảnh tương tác (chờ duyệt, chưa chốt)
+# Bản phác Ảnh tương tác (duyệt có điều chỉnh, 30/11/2026)
+
+**Tệp HTML chưa sửa theo quyết định.** Khi lệch, theo [DE-XUAT-ANH-TUONG-TAC.md](../../DE-XUAT-ANH-TUONG-TAC.md) mục 6
+(menu, cỡ chữ, khung nổi, làm bài, nút Duyệt, AI Gen, số câu, ô đáp án, vị trí Lưu, "Thử nhanh", nút "Làm lại" trong khung Quiz).
 
 Tệp: [anh-tuong-tac.html](anh-tuong-tac.html), chạy được, dữ liệu mẫu trong bộ nhớ, tải lại trang là mất. Mở bằng `../mo-tuong-tac.cmd`
 (cần Python; bản đồ cần mạng). Là mã bản phác: đọc để lấy bố cục, nhãn, hành vi; **không phải mã app, không chép mã màu**.

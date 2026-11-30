@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Ảnh tương tác: duyệt 19 điểm (30/11/2026; chỉ tài liệu; người dùng "Duyệt cả 19 điểm")
+- Quyết định: `docs/DE-XUAT-ANH-TUONG-TAC.md` mục 6. Cập nhật bàn giao, README bản phác. Bản phác HTML chưa sửa; đã chạy thử, chụp 6 màn (không lỗi script).
+- Phát hiện khi rà: khung Quiz bản phác có nút "Làm lại" riêng; Lưu, "Xem khi dạy" ở đầu cột phải (điểm 18, 19).
+- **Đề nghị sửa đặc tả:** thêm mục Ảnh tương tác vào §11.7 theo 19 điểm và đề xuất, kèm đường dẫn bản phác (chờ người dùng yêu cầu).
+- 30/11/2026 `0.12.107` (không đổi) · chỉ tài liệu.
+
 ## Đợt 0.12.107: PDF: vị trí nút x của media, nút Video nhỏ lại, nút S ở menu nhanh (30/11/2026; người dùng "Code cả 4 điểm")
 - **Yêu cầu:** (1) ✕ của Audio, Video, Ảnh không đè lên nút; (2) nút Video cao bằng 3/4 đường kính nút Audio; (3) thu nhỏ tam giác trong nút Video; (4) menu nhanh của ô Điền, Đánh dấu có nút S bên trái (…).
 - **Mã:** `pdf.css`: ✕ Audio / Video bám góc trên phải của nút (theo `--u`), tâm ngoài nút; ✕ Ảnh như ô đáp án; nút Video 36 × 27 (soạn và dạy), bo 6, đệm 4,5 (tam giác cao khoảng 13 px trên trang rộng 600). `PdfEdit.tsx`: nút `q-quick-s` khi menu thu gọn. Thêm 1 ca ở `e2e/m12-pdf.spec.ts`.

@@ -17,7 +17,7 @@
 - **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.81").
 - **Reading** (SPEC 3.9, 3.10; `0.12.79`, `0.12.80`): đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.79", "Đợt 0.12.80").
 - **`0.12.77`–`0.12.78`** (Hoàn tác, mốc, Gen Quiz, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng), duyệt (`LICH-SU.md` "Đợt 0.12.77", "Đợt 0.12.78").
-- **Video:** đã code tới `0.12.75`, SPEC 3.7 đã ghi → xem màn thật. Chưa chốt giới hạn tải 50 MB.
+- **Video** `0.12.75` (SPEC 3.7): xem màn thật. Chưa chốt giới hạn tải 50 MB.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật).
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
@@ -34,6 +34,7 @@
 5. Còn mở: mẫu báo cáo, bộ khởi đầu, dạy thử; nền mốc 10 (`DocBlock` K29, K32…).
 
 ## Chờ duyệt
+- **Ảnh tương tác:** duyệt 19 điểm 30/11 (`DE-XUAT-ANH-TUONG-TAC.md` mục 6). Kế: đưa vào SPEC §11.7, rồi "code".
 - Đề nghị, tự quyết Audio / Video đã vào SPEC 3.7 (`LICH-SU.md` "Sửa đặc tả bản 3.7"). Còn chờ: tự quyết `0.12.62`–`0.12.67`, `0.12.70`–`0.12.72` phần chưa vào SPEC.
 - Tự quyết `0.12.62` (8), `0.12.60`, `0.12.63`, `0.12.59` và đề nghị sửa đặc tả.
 - **7 điểm tự quyết đã ghi vào SPEC 3.3**, cần xác nhận (`LICH-SU.md` "Sửa đặc tả bản 3.3").
@@ -41,7 +42,7 @@
 - Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`, `0.12.35`–`0.12.39`, `0.12.42`.
 
 ## Thảo luận chưa chốt
-- **Ảnh tương tác** (đọc `BAN-GIAO-ANH-TUONG-TAC.md`), **Map tour**. Còn mở: Audio từ chữ.
+- **Map tour**. Còn mở: Audio từ chữ.
 - Take note chèn ảnh; chế độ đọc. FreeQuiz: kéo từ vào ô trống, đảo vị trí giữa câu.
 - Gợi ý từng câu Task chung; Game (mốc 17); Worksheet là repo riêng. Hạn giữ bản sao lưu; khôi phục cả `sys`.
 
@@ -53,7 +54,7 @@
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Phiên 36–54 chưa so; phiên 54 đọc được doc, không có số rev.
+- Phiên 36–54 chưa so.
 
 ## Git
 - Đã đẩy `main` tới `0.12.90`.

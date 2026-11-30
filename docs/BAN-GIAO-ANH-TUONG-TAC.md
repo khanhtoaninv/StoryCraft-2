@@ -12,7 +12,7 @@ Tài liệu cho phiên mới. **Chưa có dòng mã app nào; `SPEC.md` chưa n�
 ## 2. Trạng thái
 | Loại | Mức chốt | Việc kế |
 |---|---|---|
-| Ảnh tương tác | ý tưởng và quy tắc chính đã chốt; bản phác chưa duyệt | duyệt mục 5, đưa vào SPEC, rồi "code" |
+| Ảnh tương tác | 19 điểm đã duyệt 30/11/2026; bản phác HTML chưa sửa theo | đưa vào SPEC, rồi "code" |
 | Map tour | mới chốt là loại riêng, bản đồ 3D | còn bàn (câu hỏi mở trong đề xuất) |
 
 ## 3. Đề xuất gốc của người dùng (nguyên văn)
@@ -45,7 +45,9 @@ Tài liệu cho phiên mới. **Chưa có dòng mã app nào; `SPEC.md` chưa n�
 | 7 | "tách thành 2 đối tượng tài nguyên… Ảnh tương tác… chỉ cần thấy định vị là được; Map tour: map 3d, có tái hiện không gian" → "Đúng, tách ra" | Map của Ảnh tương tác phẳng; Map tour là loại riêng |
 | 8 | "Có, cập nhật" | Bản phác Ảnh tương tác dùng bản đồ vector phẳng |
 
-## 5. Cần người dùng quyết trước khi code
+## 5. Các điểm đã nêu để duyệt
+**Đã duyệt cả 19 điểm ngày 30/11/2026:** quyết định ở [DE-XUAT-ANH-TUONG-TAC.md](DE-XUAT-ANH-TUONG-TAC.md) mục 6 (thắng khi lệch mục này). Bảng dưới giữ để biết bối cảnh.
+
 ### 5.1 Tự quyết trong bản phác (chờ duyệt)
 1. Phóng ảnh tối đa 600 %.
 2. Submit bật khi trả lời hết các câu của icon.
@@ -99,6 +101,8 @@ Tài liệu cho phiên mới. **Chưa có dòng mã app nào; `SPEC.md` chưa n�
 | YouTube | `src/lecture/FloatView.tsx`, `youtubeId` ở `ObjectView` |
 | Kiểm thử tham khảo | `server/test/m12-audio.test.ts`, `e2e/m12-video*.spec.ts`; ca bản đồ phải giả lập nguồn, không phụ thuộc mạng |
 
+**Rà lại ngày 30/11/2026 (app `0.12.107`):** PDF đã thêm đường riêng ở các chỗ trên. `FRAMES` có Audio, Video, Reading; `FRAME_PATH` chưa có ảnh; `TeachShell` vẫn đưa loại lạ vào `AudioPlay`; `formatVersion` 12; di chuyển mới nhất `sys/0019`. Số dòng, chi tiết khác phải kiểm lại khi lập kế hoạch.
+
 **Chốt thiết kế trước tiên:** khung dạy dựng course tạm hợp lệ schema. Nếu cần loại đối tượng mới (ảnh phóng được, icon, bản đồ) thì đổi `docs/schema/course.schema.json`, tăng `formatVersion` (đang 12) và viết hàm chuyển. §11.7: nền thiếu gì thì thêm vào nền, không vá riêng trong khung. Phóng bằng hai ngón chưa thấy có trong `src/lecture` (rà lúc đầu phiên, trên bản `0.12.81`).
 
 ## 8. Kế hoạch gợi ý (chưa duyệt)
@@ -111,7 +115,7 @@ Tài liệu cho phiên mới. **Chưa có dòng mã app nào; `SPEC.md` chưa n�
 Map: lấy `ISLANDS`, `OWN`, `mapStyle`, `readPlace` trong bản phác làm điểm xuất phát; đóng gói thư viện trong app (không tải từ CDN như bản phác); rà vùng ẩn chữ ở nhiều mức phóng; thử mạng và máy chiếu của lớp.
 
 ## 9. Việc cần làm trước lệnh "code"
-1. Người dùng xem bản phác, trả lời mục 5.
+1. ~~Người dùng xem bản phác, trả lời mục 5.~~ Xong 30/11/2026.
 2. Người dùng yêu cầu đưa vào `SPEC.md` §11.7 (không tự sửa), kèm đường dẫn bản phác để áp quy tắc "Bám bản phác".
 3. Cập nhật đề xuất, bản phác theo quyết định; ghi nghiệm thu vào `KE-HOACH-DUNG.md`.
 4. Nhận lệnh "code" kèm đợt cần làm.
