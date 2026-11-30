@@ -33,7 +33,7 @@
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 0.1em 0.5em rgb(0 0 0 / 40%);
+  box-shadow: 0 0.1em 0.5em color-mix(in srgb, var(--pin-ink) 40%, transparent);
 }
 .pin--quiz {
   border-radius: 28%;

@@ -1,6 +1,6 @@
 // Ảnh tương tác (SPEC §11.7 "Ảnh tương tác"): dạng dữ liệu phần tương tác của một mục Hình ảnh (icon Thông tin,
 // Quiz, Map gắn trên ảnh), kiểm dữ liệu và lời nhắc gợi ý câu hỏi. Hàm thuần, dùng chung cho app và máy chủ.
-import { parseRich, plainText, serializeRuns } from '../lecture/rich';
+import { parseRich, plainText, serializeRuns } from './rich';
 import {
   asType,
   checkQuiz,

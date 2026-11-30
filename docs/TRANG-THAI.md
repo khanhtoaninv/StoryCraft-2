@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.16**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.108`. Mức 3 (`0.12.102`): đạt, trừ ~40 ca e2e hết giờ.
+- **Phiên bản app:** `0.12.109`. Mức 3 (`0.12.102`): đạt, trừ ~40 ca e2e hết giờ.
 - Course: `formatVersion` 13.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.108`; chờ mức 3, kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.109`; chờ mức 3, kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Ảnh tương tác `0.12.108`** (đủ 3 loại icon; `LICH-SU.md` "Đợt 0.12.108"): mức 2: 968/971, 195/195, e2e 90/90; 3 ca đơn vị đỏ. Thử tay: bản đồ trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube, video. Sau khi gộp `main`: chạy `npm install` (thêm `maplibre-gl`).
+- **Ảnh tương tác `0.12.108`** (`LICH-SU.md` "Đợt 0.12.108"): mức 2: 968/971, 195/195, e2e 90/90; 3 ca đỏ sửa ở `0.12.109`, chưa chạy lại. Thử tay: bản đồ trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube, video. Ở `main` cần `npm install`.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
 - **`0.12.88`, HTML `0.12.86`:** chờ xem tay (`LICH-SU.md` "Đợt 0.12.88").
 - **Thư mục Thư viện `0.12.90`** (`KE-HOACH-THU-MUC-THU-VIEN.md`; `LICH-SU.md` "Đợt 0.12.90", "Đề nghị sửa đặc tả: Thư mục"): code đợt 0–5; đạt mức 3. Kế: xem tay màn thư mục (SPEC 3.15, tự quyết đã duyệt).
