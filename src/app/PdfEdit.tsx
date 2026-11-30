@@ -451,20 +451,20 @@ function Editor({
   };
 
   /* ---- Tìm chỗ trống, Dán đáp án ---- */
-  /** Ô trống của trang đang thao tác: ô Điền chưa có đáp án, ô Đánh dấu chưa có nhãn (không đụng ô khóa). */
+  /** Ô trống của trang đang thao tác: chỉ ô Điền chưa có đáp án (ô Đánh dấu mặc định là đúng nên không tính trống; không đụng ô khóa). */
   const clearEmpty = async () => {
     const ids = page.regions
       .filter(
         (r) =>
           !r.lock &&
-          ((r.kind === 'fill' && !(r.text ?? '').trim()) ||
-            (r.kind === 'ring' && !(r.label ?? '').trim())),
+          r.kind === 'fill' &&
+          !(r.text ?? '').trim(),
       )
       .map((r) => r.id);
     if (!ids.length) return toast('Trang này không có ô trống.', 'warn');
     const ok = await confirmDialog({
       title: `Xóa ${ids.length} ô trống ở trang ${safePi + 1}?`,
-      body: 'Xóa ô Điền chưa có đáp án và ô Đánh dấu chưa có nhãn trong trang này. Có thể hoàn tác.',
+      body: 'Xóa ô Điền chưa có đáp án trong trang này (ô Đánh dấu giữ nguyên). Có thể hoàn tác.',
       confirmLabel: 'Xóa',
       danger: true,
     });
@@ -1595,7 +1595,7 @@ function Editor({
               type="button"
               className="ui-btn ui-btn--danger-line pe-tools__end"
               data-testid="pdf-clear-empty"
-              title="Xóa ô Điền chưa có đáp án và ô Đánh dấu chưa có nhãn trong trang đang thao tác"
+              title="Xóa ô Điền chưa có đáp án trong trang đang thao tác"
               onClick={() => void clearEmpty()}
             >
               <Icon name="trash" /> Xóa ô trống

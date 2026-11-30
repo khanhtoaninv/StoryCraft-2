@@ -645,7 +645,7 @@ test('soạn 2 trang: kéo ô đáp án từ trang này sang trang kia; trang đ
   await gv.dispose();
 });
 
-test('soạn: Xóa ô trống chỉ trong trang đang thao tác (Điền chưa đáp án, Đánh dấu chưa nhãn)', async ({
+test('soạn: Xóa ô trống chỉ trong trang đang thao tác (chỉ ô Điền chưa đáp án, giữ ô Đánh dấu)', async ({
   page,
 }) => {
   const { gv, id } = await setup(page);
@@ -667,7 +667,7 @@ test('soạn: Xóa ô trống chỉ trong trang đang thao tác (Điền chưa �
   await page.getByTestId('pdf-clear-empty').click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa', exact: true }).click();
   const act = page.getByTestId('pdf-page');
-  await expect(act.locator('[data-testid^="pdf-rg-"]')).toHaveCount(2);
+  await expect(act.locator('[data-testid^="pdf-rg-"]')).toHaveCount(3);
   await expect(act.getByTestId('pdf-rg-fill')).toContainText('has lived');
   await expect(page.getByTestId('pdf-page-alt').locator('[data-testid^="pdf-rg-"]')).toHaveCount(4);
   await gv.dispose();

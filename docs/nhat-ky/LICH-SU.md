@@ -6,7 +6,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Yêu cầu:** (1) lề trong trang là đích hít; (2) di chuyển mọi mục (kể cả nhiều mục chọn cùng lúc) đều hít cạnh; (3) kéo góc đổi cỡ cũng hít cạnh phải / dưới; (4) Khối Ảnh và Vùng nhìn đang chọn bỏ khung ngoài, chỉ đậm viền, giữ nút kéo góc phải dưới.
 - **Mã:** `pdfKit.ts`: `PAGE_PAD = 0.03` (y theo tỷ lệ trang), `snapLines`, `snapCorner`. `PdfEdit.tsx`: hít theo khung bao của nhóm; kéo góc hít (Shift tắt hít). `pdf.css`: `.pe-media--image.pe-sel`, `.pe-view.pe-sel`.
 - **Tự quyết:** lề trong 3 % bề rộng trang cho cả hai chiều (chiều dọc quy theo tỷ lệ trang); không vẽ đường lề cố định, chỉ hiện đường gióng khi hít. **Đề nghị sửa đặc tả:** soạn PDF: thêm lề trong 3 % làm đích hít, hít cho nhóm và khi kéo góc.
-- 30/11/2026 `0.12.104` · chưa chạy test.
+- 30/11/2026 `0.12.105` · sửa lỗi: Xóa ô trống chỉ xóa ô Điền chưa đáp án, không xóa ô Đánh dấu (mặc định đúng, không có trạng thái trống); chưa chạy test.
 
 ## Đợt 0.12.103: PDF: tự lưu, màn Sửa có xem trước thao tác, kéo ô qua trang kia, Xóa ô trống (30/11/2026; người dùng "code đi")
 - **Tự lưu (PDF):** màn Soạn trên trang lưu sau ~0,8 s ngừng sửa và lưu nốt khi rời màn; bỏ nút "Lưu" và hộp hỏi khi rời. Màn Sửa PDF tự lưu Tên, Mô tả, Tag; "Đổi tệp" có hiệu lực ngay (sau hộp xác nhận). Hoàn tác / Làm lại chỉ trong phiên đang mở (vào lại thì lịch sử mới).
