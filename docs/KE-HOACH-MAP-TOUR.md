@@ -1,11 +1,11 @@
 # Kế hoạch code: Map tour (lập 30/11/2026, app `0.12.115`)
 
-Chuẩn: `SPEC.md` 3.17 §11.7 "Map tour" (thắng tài liệu này), nghiệm thu ở `KE-HOACH-DUNG.md` mốc 12, bản phác `ban-phac/map-tour/map-tour.html`. **Chưa code.**
+Chuẩn: `SPEC.md` 3.17 §11.7 "Map tour" (thắng tài liệu này), nghiệm thu ở `KE-HOACH-DUNG.md` mốc 12, bản phác `ban-phac/map-tour/map-tour.html`. **Đã duyệt 30/11/2026** (kế hoạch, M1–M10 và 8 tự quyết của SPEC 3.17). **Chưa code.**
 
 ## 1. Đã chốt
 Tách thành loại riêng, chung phần nền; 7 điểm và bản phác (gồm 7 tự quyết): `DE-XUAT-MAP-TOUR.md`.
 
-## 2. Quyết định kỹ thuật (tự quyết, chờ duyệt cùng kế hoạch)
+## 2. Quyết định kỹ thuật (đã duyệt)
 | # | Quyết định | Lý do |
 |---|---|---|
 | M1 | Loại mục mới `maptour`, không có tệp chính (như `reading`). Cột `library_items.kind` là chữ tự do, cột `interactive` có sẵn nên **chưa thấy cần di chuyển D1** | Đi theo đường Reading |
