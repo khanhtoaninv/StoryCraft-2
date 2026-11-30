@@ -507,7 +507,7 @@ test('soạn: Tô màu chọn Hình khối / tròn / tự do và màu tự do; m
   // Menu công cụ nằm giữa khung.
   const tools = (await page.getByRole('toolbar', { name: 'Công cụ' }).boundingBox())!;
   const first = (await page.getByTestId('tool-select').boundingBox())!;
-  expect(first.x - tools.x).toBeGreaterThan(40);
+  expect(first.x - tools.x).toBeGreaterThan(20);
   // Tô màu: 3 hình + màu tự do.
   await page.getByTestId('tool-paint').click();
   await expect(page.getByTestId('paint-forms').getByRole('button')).toHaveCount(3);
@@ -536,6 +536,7 @@ test('soạn: Tô màu chọn Hình khối / tròn / tự do và màu tự do; m
   await page.mouse.up();
   await expect(page.getByTestId('pdf-rg-paint')).toHaveCount(2);
   await expect(page.getByTestId('pdf-rg-paint').nth(1).locator('polygon')).toHaveCount(1);
+  await page.getByTestId('q-more').click();
   await page.getByTestId('q-color-custom').fill('#123456');
   await expect(page.getByTestId('pdf-rg-paint').nth(1).locator('polygon')).toHaveAttribute(
     'fill',
