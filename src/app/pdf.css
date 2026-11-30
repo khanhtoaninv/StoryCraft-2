@@ -282,7 +282,13 @@
   flex: none;
 }
 .pf-mb__btn--video {
-  padding-right: calc(14px * var(--u, 1));
+  height: calc(38px * var(--u, 1));
+  min-width: calc(38px * var(--u, 1));
+  padding: calc(6px * var(--u, 1));
+}
+.pf-mb__btn--video svg {
+  width: calc(24px * var(--u, 1));
+  height: calc(24px * var(--u, 1));
 }
 .pf-mb[data-playing] .pf-mb__btn {
   background: var(--ui-ink);
@@ -763,11 +769,6 @@
   width: 13px;
   height: 13px;
 }
-.pe-media--audio,
-.pe-media--video {
-  outline: 1.5px dashed var(--ui-accent);
-  outline-offset: 3px;
-}
 /* Nút Audio / Video trên trang soạn (cỡ theo trang, như màn Dạy). */
 .pe-mb {
   box-sizing: border-box;
@@ -791,7 +792,13 @@
   flex: none;
 }
 .pe-mb--video {
-  padding-right: calc(14px * var(--u, 1));
+  height: calc(38px * var(--u, 1));
+  min-width: calc(38px * var(--u, 1));
+  padding: calc(6px * var(--u, 1));
+}
+.pe-mb--video svg {
+  width: calc(24px * var(--u, 1));
+  height: calc(24px * var(--u, 1));
 }
 .pe-sel {
   outline: 2px solid color-mix(in srgb, var(--ui-ink) 60%, transparent);
@@ -1191,4 +1198,13 @@
 }
 .pe-quick--shut {
   padding: 2px;
+}
+/* Nút Audio / Video: không khung vuông chọn; đang chọn thì chỉ viền mờ quanh nút. */
+.pe-media--audio.pe-sel,
+.pe-media--video.pe-sel {
+  outline: none;
+}
+.pe-media--audio.pe-sel .pe-mb,
+.pe-media--video.pe-sel .pe-mb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ui-ink) 22%, transparent);
 }

@@ -2,6 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.99: PDF: nút Video chỉ còn Play đỏ, bỏ khung nét đứt Audio / Video (30/11/2026; người dùng yêu cầu)
+Mức 2 trên `0.12.98` đạt: đơn vị 952/952, máy chủ 189/189, e2e 26/26. Sửa: bỏ khung vuông nét đứt quanh nút Audio / Video khi soạn (đang chọn chỉ viền mờ quanh nút); nút Video (soạn và dạy) bỏ icon máy quay và chữ, chỉ còn nút Play đỏ bo góc, nút nhỏ hơn (38 thay 44). Chưa chạy test.
+
 ## Đợt 0.12.98: PDF: sửa cách kéo tay nắm (30/11/2026; người dùng báo lỗi)
 Tay nắm tính cỡ theo vị trí tuyệt đối của con trỏ so với góc trái trên (tay nắm nằm dưới ô nên kích thước nhảy, khó đổi chiều cao). Nay góc trái trên đứng yên, góc phải dưới đi theo độ dời con trỏ từ lúc bấm: kéo mọi hướng để mở rộng hoặc thu hẹp. Chưa chạy test.
 

@@ -26,7 +26,7 @@ import {
 } from '../core/pdfKit';
 import { readingFileUrl, type LibApi } from '../core/serverLib';
 import { LectureIcon } from '../lecture/icons';
-import { VideoMark } from './PdfIcons';
+import { PlayMark } from './PdfIcons';
 import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
 import { go } from './accountRoutes';
@@ -1004,8 +1004,7 @@ function MediaMark({
             setOpen(true);
           }}
         >
-          <VideoMark />
-          <span>Video</span>
+          <PlayMark />
         </button>
       </span>
       {open &&

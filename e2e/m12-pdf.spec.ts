@@ -240,7 +240,8 @@ test('soạn: nút Audio, Video riêng trên thanh công cụ; ô có icon', asy
   await expect(marks).toHaveCount(2);
   await expect(marks.nth(0).locator('svg')).toHaveCount(1);
   await expect(marks.nth(1).locator('svg')).toHaveCount(1);
-  await expect(marks.nth(1)).toContainText('Video');
+  await expect(marks.nth(1)).not.toContainText('Video');
+  await expect(marks.nth(1).locator('svg')).toBeVisible();
   await expect(page.getByTestId('pane-media')).toBeVisible();
   await gv.dispose();
 });

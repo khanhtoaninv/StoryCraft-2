@@ -37,7 +37,7 @@ import {
 } from '../core/pdfKit';
 import type { LibApi } from '../core/serverLib';
 import { LectureIcon } from '../lecture/icons';
-import { VideoMark } from './PdfIcons';
+import { PlayMark, VideoMark } from './PdfIcons';
 import { Icon } from '../ui/Icon';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
@@ -1160,8 +1160,7 @@ function Editor({
                         </>
                       ) : (
                         <span className={`pe-mb pe-mb--${m.kind}`}>
-                          {m.kind === 'audio' ? <LectureIcon name="volume" /> : <VideoMark />}
-                          {m.kind === 'video' && <span>Video</span>}
+                          {m.kind === 'audio' ? <LectureIcon name="volume" /> : <PlayMark />}
                         </span>
                       )}
                     </div>

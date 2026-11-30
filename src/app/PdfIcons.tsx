@@ -17,3 +17,13 @@ export function VideoMark() {
     </svg>
   );
 }
+
+/** Nút Play đỏ (hình chữ nhật bo góc, tam giác trắng) dùng làm dấu Video trên trang phiếu. */
+export function PlayMark() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="1.500" y="4" width="21" height="16" rx="5" fill="var(--ui-danger)" />
+      <path d="M10 8.600v6.800l5.600-3.400z" fill="var(--ui-onDanger)" />
+    </svg>
+  );
+}
