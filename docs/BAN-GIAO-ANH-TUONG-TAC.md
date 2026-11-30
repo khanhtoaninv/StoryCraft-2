@@ -12,7 +12,7 @@ Tài liệu cho phiên mới. **Chưa có dòng mã app nào.** Ảnh tương t�
 ## 2. Trạng thái
 | Loại | Mức chốt | Việc kế |
 |---|---|---|
-| Ảnh tương tác | 19 điểm đã duyệt 30/11/2026; bản phác HTML đã sửa theo | đã vào SPEC 3.16; chờ "code đợt 1" |
+| Ảnh tương tác | 19 điểm đã duyệt 30/11/2026; bản phác HTML đã sửa theo | đã vào SPEC 3.16; kế hoạch code: [KE-HOACH-ANH-TUONG-TAC.md](KE-HOACH-ANH-TUONG-TAC.md); chờ "code đợt 1" |
 | Map tour | mới chốt là loại riêng, bản đồ 3D | còn bàn (câu hỏi mở trong đề xuất) |
 
 ## 3. Đề xuất gốc của người dùng (nguyên văn)

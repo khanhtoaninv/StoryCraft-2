@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Ảnh tương tác: chốt 10 tự quyết, lập kế hoạch code (30/11/2026; chỉ tài liệu; người dùng "Tự quyết đi, rồi đưa tôi kế hoạch code")
+- 10 điểm tự quyết ở mục "Sửa đặc tả bản 3.16": **giữ nguyên cả 10**, không đổi `SPEC.md`.
+- Kế hoạch: `docs/KE-HOACH-ANH-TUONG-TAC.md` (quyết định kỹ thuật K1–K12 chờ duyệt cùng kế hoạch; đợt 1 gồm 8 bước).
+- Ghi nhận (đọc mã, chưa chạy thử): Tạo âm ở màn PDF có lẽ bị từ chối với vai Vận hành (`/ai/speech`).
+- 30/11/2026 `0.12.107` (không đổi) · chỉ tài liệu.
+
 ## Sửa đặc tả bản 3.16: Ảnh tương tác (30/11/2026; người dùng "Đưa vào đặc tả"; chỉ tài liệu, chưa code)
 - `SPEC.md`: mục §11.7 "Ảnh tương tác"; dòng "Cơ chế chung"; §11.6 bảng "Sửa" (Hình ảnh); §15 thẻ Cài đặt › Bản đồ. `KE-HOACH-DUNG.md`: nghiệm thu ba đợt. Bản phác HTML sửa theo; kiểm bằng trình duyệt không giao diện 20 ý đạt, không lỗi script (không phải bộ kiểm app).
 - **Tự quyết khi viết (ngoài 19 điểm, chờ duyệt):** (1) "Quiz c/d" chỉ đếm icon có câu; (2) icon Quiz trống hiện "(Chưa có câu hỏi)"; (3) ✓ Quiz khi đã Submit hết câu; đóng mở lại giữ câu đã làm; (4) "Làm lại" xóa cả ✓ của Thông tin, Map; (5) A− A+ chỉ áp chữ trong khung nổi; (6) AI Gen mờ khi chưa có chữ, có "tạo lại từng câu", vượt 50 câu thì báo và không thêm; (7) Gen khi đã có âm, gỡ media thì hỏi; (8) "Xem khi dạy" theo nội dung đang sửa; câu Nháp chưa Lưu thì không hiện; (9) đã Lưu ảnh khác thì Hoàn tác không lùi qua; (10) đóng khung thì dừng âm, video.

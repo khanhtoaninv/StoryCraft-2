@@ -34,7 +34,7 @@
 5. Còn mở: mẫu báo cáo, bộ khởi đầu, dạy thử; nền mốc 10 (`DocBlock` K29, K32…).
 
 ## Chờ duyệt
-- **Ảnh tương tác** (SPEC 3.16): đã đặc tả, nghiệm thu, sửa bản phác. Chờ xem bản phác, duyệt tự quyết (`LICH-SU.md` "Sửa đặc tả bản 3.16"), rồi "code đợt 1".
+- **Ảnh tương tác** (SPEC 3.16): chờ duyệt `KE-HOACH-ANH-TUONG-TAC.md` (K1–K12), rồi "code đợt 1".
 - Đề nghị, tự quyết Audio / Video đã vào SPEC 3.7 (`LICH-SU.md` "Sửa đặc tả bản 3.7"). Còn chờ: tự quyết `0.12.62`–`0.12.67`, `0.12.70`–`0.12.72` phần chưa vào SPEC.
 - Tự quyết `0.12.62` (8), `0.12.60`, `0.12.63`, `0.12.59` và đề nghị sửa đặc tả.
 - **7 điểm tự quyết đã ghi vào SPEC 3.3**, cần xác nhận (`LICH-SU.md` "Sửa đặc tả bản 3.3").
