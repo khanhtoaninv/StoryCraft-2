@@ -36,6 +36,10 @@ export interface PdfRegion extends Rect {
   fl?: boolean;
   /** `paint`: màu tô. */
   color?: string;
+  /** `paint`: hình tô; bỏ trống = hình chữ nhật. `free`: đa giác kín nối từ `pts`. */
+  form?: 'ellipse' | 'free';
+  /** `paint` + `free`: các điểm nối liền (x, y xen kẽ), tỉ lệ 0–1 trong khung `x, y, w, h` của ô; tự khép kín. */
+  pts?: number[];
   /** `cover`: tên vùng; `ring`, `link`: nhãn. */
   label?: string;
   lock?: boolean;
@@ -75,6 +79,7 @@ export const PAINT_COLORS = [
 ] as const;
 /** Chiều cao ô S / M / L theo tỷ lệ chiều cao trang (18 / 26 / 38 trên trang cao 848). */
 export const SIZE_H: Record<SizeKey, number> = { S: 18 / 848, M: 26 / 848, L: 38 / 848 };
+export const MAX_PAINT_PTS = 400;
 export const MAX_PAGES = 600;
 export const MAX_ITEMS_PER_PAGE = 600;
 /** Đệm hít cạnh, tính theo bề rộng trang (7 px trên trang rộng 600). */
@@ -187,6 +192,16 @@ export function checkPdf(input: unknown): Checked<PdfData> {
       }
       if (out.kind === 'paint') {
         out.color = typeof g.color === 'string' && COLOR.test(g.color) ? g.color : PAINT_COLORS[0];
+        if (g.form === 'ellipse') out.form = 'ellipse';
+        if (g.form === 'free' && Array.isArray(g.pts)) {
+          const p = g.pts.slice(0, MAX_PAINT_PTS * 2);
+          if (p.length >= 6 && p.every((n) => typeof n === 'number' && Number.isFinite(n))) {
+            out.form = 'free';
+            out.pts = p
+              .slice(0, p.length - (p.length % 2))
+              .map((n) => Math.round(clamp01(n as number) * 1e3) / 1e3);
+          }
+        }
       }
       const label = text(g.label, 80).trim();
       if (label && (out.kind === 'cover' || out.kind === 'ring' || out.kind === 'link'))

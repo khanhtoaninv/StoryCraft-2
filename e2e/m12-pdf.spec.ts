@@ -496,3 +496,84 @@ test('soạn: thanh Trang dưới màn; ô vuông số; xem 2 trang ghép 1–2,
   await expect(page.getByTestId('pdf-page-alt')).toHaveCount(0);
   await gv.dispose();
 });
+
+test('soạn: Tô màu chọn Hình khối / tròn / tự do và màu tự do; mũi tên dịch ô; thanh Trang < > ; zoom', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  // Menu công cụ nằm giữa khung.
+  const tools = (await page.getByRole('toolbar', { name: 'Công cụ' }).boundingBox())!;
+  const first = (await page.getByTestId('tool-select').boundingBox())!;
+  expect(first.x - tools.x).toBeGreaterThan(40);
+  // Tô màu: 3 hình + màu tự do.
+  await page.getByTestId('tool-paint').click();
+  await expect(page.getByTestId('paint-forms').getByRole('button')).toHaveCount(3);
+  const ov = (await page.getByTestId('pdf-overlay').boundingBox())!;
+  await page.getByTestId('paint-form-ellipse').click();
+  await page.mouse.move(ov.x + ov.width * 0.5, ov.y + ov.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(ov.x + ov.width * 0.7, ov.y + ov.height * 0.6, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByTestId('pdf-rg-paint')).toHaveCount(1);
+  await expect(page.getByTestId('pdf-rg-paint').locator('.pe-paint')).toHaveCSS(
+    'border-radius',
+    /50%|px/,
+  );
+  await page.getByTestId('paint-form-free').click();
+  await page.mouse.move(ov.x + ov.width * 0.2, ov.y + ov.height * 0.6);
+  await page.mouse.down();
+  for (const [fx, fy] of [
+    [0.3, 0.6],
+    [0.32, 0.7],
+    [0.25, 0.75],
+    [0.2, 0.7],
+  ])
+    await page.mouse.move(ov.x + ov.width * fx, ov.y + ov.height * fy, { steps: 3 });
+  await expect(page.getByTestId('pdf-free-draft')).toBeVisible();
+  await page.mouse.up();
+  await expect(page.getByTestId('pdf-rg-paint')).toHaveCount(2);
+  await expect(page.getByTestId('pdf-rg-paint').nth(1).locator('polygon')).toHaveCount(1);
+  await page.getByTestId('q-color-custom').fill('#123456');
+  await expect(page.getByTestId('pdf-rg-paint').nth(1).locator('polygon')).toHaveAttribute(
+    'fill',
+    '#123456',
+  );
+  // Mũi tên dịch ô đã chọn 1 px; Shift 10 px.
+  await page.getByTestId('tool-select').click();
+  const ring = page.getByTestId('pdf-rg-ring');
+  await ring.click({ force: true });
+  const b0 = (await ring.boundingBox())!;
+  await page.keyboard.press('ArrowRight');
+  const b1 = (await ring.boundingBox())!;
+  expect(b1.x - b0.x).toBeGreaterThan(0.3);
+  await page.keyboard.press('Shift+ArrowDown');
+  const b2 = (await ring.boundingBox())!;
+  expect(b2.y - b1.y).toBeGreaterThan(3);
+  // Thanh Trang: < > đổi trang; hai trang đang hiện đều đen.
+  await expect(page.getByTestId('pdf-prev')).toBeDisabled();
+  await page.getByTestId('pdf-next').click();
+  await expect(page.getByTestId('pdf-ptab-2')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('pdf-view-2').click();
+  await expect(page.getByTestId('pdf-ptab-1')).toHaveClass(/is-on/);
+  await expect(page.getByTestId('pdf-ptab-2')).toHaveClass(/is-on/);
+  // Zoom: thanh trượt và Vừa chiều dọc.
+  await page.getByTestId('pdf-view-1').click();
+  await page.getByTestId('pdf-zoom').fill('200');
+  await expect(page.getByTestId('pdf-stage')).toHaveAttribute('data-zoom', '2.00');
+  await page.getByTestId('pdf-zoom-fit').click();
+  const st = (await page.getByTestId('pdf-stage').boundingBox())!;
+  const pg = (await page.getByTestId('pdf-page').boundingBox())!;
+  expect(pg.height).toBeLessThanOrEqual(st.height + 1);
+  expect(pg.height).toBeGreaterThan(st.height - 40);
+  // Không rung: phóng vượt khung, kích thước trang giữ yên giữa hai lần đo.
+  await page.getByTestId('pdf-zoom').fill('120');
+  await page.waitForTimeout(300);
+  const s1 = (await page.getByTestId('pdf-page').boundingBox())!;
+  await page.waitForTimeout(300);
+  const s2 = (await page.getByTestId('pdf-page').boundingBox())!;
+  expect(s2.width).toBeCloseTo(s1.width, 0);
+  await gv.dispose();
+});

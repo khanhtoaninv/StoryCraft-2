@@ -27,6 +27,7 @@ import {
 import { readingFileUrl, type LibApi } from '../core/serverLib';
 import { LectureIcon } from '../lecture/icons';
 import { PlayMark } from './PdfIcons';
+import { PaintShape } from './PaintShape';
 import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
 import { go } from './accountRoutes';
@@ -695,11 +696,13 @@ function RegionView({
     return (
       <div
         className={cls}
-        style={{ ...box, background: r.color }}
+        style={box}
         onClick={onClick}
         data-testid="pdf-paint"
         data-shown={shown ? '1' : '0'}
-      />
+      >
+        <PaintShape r={r} />
+      </div>
     );
   }
   // link: đường chéo trong khung

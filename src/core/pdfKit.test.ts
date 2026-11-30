@@ -259,3 +259,31 @@ describe('moveStepTo', () => {
     expect(moveStepTo(same, 1, 1)).toBe(same);
   });
 });
+
+describe('Tô màu: hình tròn, hình tự do', () => {
+  const page = (g: Record<string, unknown>) => ({
+    v: 1,
+    pages: [
+      {
+        n: 1,
+        views: [],
+        media: [],
+        regions: [{ id: 'p1', kind: 'paint', x: 0.1, y: 0.1, w: 0.2, h: 0.1, step: 1, ...g }],
+      },
+    ],
+  });
+  it('giữ form ellipse; form lạ bị bỏ (hình chữ nhật)', () => {
+    const a = checkPdf(page({ form: 'ellipse', color: '#112233' }));
+    expect(a.ok && a.value.pages[0]!.regions[0]!.form).toBe('ellipse');
+    const b = checkPdf(page({ form: 'star' }));
+    expect(b.ok && b.value.pages[0]!.regions[0]!.form).toBeUndefined();
+  });
+  it('free: giữ điểm (kẹp 0–1, làm tròn); thiếu điểm hoặc sai kiểu thì bỏ về hình chữ nhật', () => {
+    const a = checkPdf(page({ form: 'free', pts: [0, 0, 1, 0, 1.5, 1, -2, 0.12345] }));
+    expect(a.ok && a.value.pages[0]!.regions[0]!.pts).toEqual([0, 0, 1, 0, 1, 1, 0, 0.123]);
+    const b = checkPdf(page({ form: 'free', pts: [0, 0, 1, 1] }));
+    expect(b.ok && b.value.pages[0]!.regions[0]!.form).toBeUndefined();
+    const c = checkPdf(page({ form: 'free', pts: [0, 0, 1, 0, 'x', 1] }));
+    expect(c.ok && c.value.pages[0]!.regions[0]!.pts).toBeUndefined();
+  });
+});

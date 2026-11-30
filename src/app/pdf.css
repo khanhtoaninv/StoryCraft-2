@@ -381,7 +381,7 @@
 }
 .pf-hot:hover {
   border-color: var(--ui-accent);
-  background: var(--ui-halo);
+  background: transparent;
 }
 .pf-modal {
   position: fixed;
@@ -484,6 +484,7 @@
 .pe-tools {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: var(--ui-space-1);
   padding: var(--ui-space-2) var(--ui-space-3);
@@ -1122,6 +1123,7 @@
   margin-right: 6px;
 }
 .pe-pbar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1319,4 +1321,54 @@
 .pe-media--audio.pe-sel .pe-mb,
 .pe-media--video.pe-sel .pe-mb {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--ui-ink) 22%, transparent);
+}
+
+/* Tô màu: chọn hình, màu tự do */
+.pe-forms {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.pe-forms .pe-vmode__b svg,
+.pe-zoom .pe-vmode__b svg,
+.pe-pbar .pe-vmode__b svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.pe-swatch--custom {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--ui-border);
+}
+.pe-swatch--custom input {
+  position: absolute;
+  inset: -6px;
+  width: 200%;
+  height: 200%;
+  opacity: 0;
+  cursor: pointer;
+}
+.pe-vmode__b:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pe-zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  flex: none;
+  position: absolute;
+  right: var(--ui-space-3);
+}
+.pe-zoom input[type='range'] {
+  width: 120px;
+  accent-color: var(--ui-primary);
+}
+.pe-zoom__n {
+  min-width: 40px;
+  text-align: right;
+  font-size: var(--ui-size-xs);
+  color: var(--ui-textMuted);
+  font-variant-numeric: tabular-nums;
 }

@@ -26,6 +26,7 @@ import {
   textBlocks,
   wordAt,
   PAINT_COLORS,
+  MAX_PAINT_PTS,
   type PdfData,
   type PdfMedia,
   type PdfPage,
@@ -38,6 +39,7 @@ import {
 import type { LibApi } from '../core/serverLib';
 import { LectureIcon } from '../lecture/icons';
 import { PlayMark, VideoMark } from './PdfIcons';
+import { PaintShape, thin } from './PaintShape';
 import { Icon } from '../ui/Icon';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
@@ -227,6 +229,9 @@ function Editor({
   const [size, setSizeState] = useState<SizeKey>(loadSize);
   const [shape, setShapeState] = useState<'' | 'tick' | 'under'>(loadShape);
   const [color, setColor] = useState<string>(PAINT_COLORS[0]);
+  const [form, setForm] = useState<'rect' | 'ellipse' | 'free'>('rect');
+  const free = useRef<{ x: number; y: number }[]>([]);
+  const [freeLine, setFreeLine] = useState<{ x: number; y: number }[]>([]);
   const [busy, setBusy] = useState(false);
   const [bits, setBits] = useState<TextBit[]>([]);
   const [guides, setGuides] = useState<{ x: number[]; y: number[] }>({ x: [], y: [] });
@@ -272,6 +277,13 @@ function Editor({
       Math.min((box.W * 0.94 - (shown.length - 1) * 16) / shown.length, box.H * 0.94 * ar, 980),
     ) * zoom;
   const ph = pw / ar;
+  /** Thu phóng để cả chiều cao trang vừa khung (trừ đệm khung 12 px mỗi bên). */
+  const fitV = () => {
+    const base = pw / zoom;
+    const z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, (box.H - 24) / (base / ar)));
+    setZoom(Math.round(z * 100) / 100);
+    requestAnimationFrame(() => stage.current?.scrollTo({ top: 0, left: 0 }));
+  };
   useLayoutEffect(() => {
     const a = anchor.current;
     const el = stage.current;
@@ -309,9 +321,16 @@ function Editor({
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setBox({ W: el.clientWidth, H: el.clientHeight }));
+    /* Đo kích thước ngoài (gồm thanh cuộn): thanh cuộn hiện / mất không làm đổi cỡ gốc của trang → không rung. */
+    const measure = () =>
+      setBox((b) =>
+        b.W === el.offsetWidth && b.H === el.offsetHeight
+          ? b
+          : { W: el.offsetWidth, H: el.offsetHeight },
+      );
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    setBox({ W: el.clientWidth, H: el.clientHeight });
+    measure();
     return () => ro.disconnect();
   }, []);
   useEffect(() => {
@@ -591,6 +610,10 @@ function Editor({
       return;
     }
     drag.current = { t: 'draw', start: pt };
+    if (tool === 'paint' && form === 'free') {
+      free.current = [pt];
+      setFreeLine([pt]);
+    }
   };
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const pn = pan.current;
@@ -643,6 +666,9 @@ function Editor({
       setMarq(rectOf(d.start, pt));
     } else if (tool === 'link') {
       setLinkPreview({ a: d.start, b: pt });
+    } else if (tool === 'paint' && form === 'free') {
+      free.current.push(pt);
+      setFreeLine([...free.current]);
     } else {
       setPreview(rectOf(d.start, pt));
     }
@@ -706,8 +732,30 @@ function Editor({
       return;
     }
     if (tool === 'paint') {
+      if (form === 'free') {
+        const line = thin(free.current, MAX_PAINT_PTS);
+        free.current = [];
+        setFreeLine([]);
+        const bb = line.length >= 3 ? rectOf(...bounds2(line)) : null;
+        if (bb && (bb.w >= 0.006 || bb.h >= 0.006)) {
+          const bw = Math.max(bb.w, 0.003);
+          const bh = Math.max(bb.h, 0.003);
+          addRegion('paint', bb, {
+            color,
+            form: 'free',
+            pts: line.flatMap((p) => [
+              Math.round(Math.min(1, Math.max(0, (p.x - bb.x) / bw)) * 1e3) / 1e3,
+              Math.round(Math.min(1, Math.max(0, (p.y - bb.y) / bh)) * 1e3) / 1e3,
+            ]),
+          });
+          return;
+        }
+        addRegion('paint', { x: pt.x - 0.07, y: pt.y - 0.012, w: 0.14, h: 0.024 }, { color });
+        return;
+      }
       addRegion('paint', click ? { x: pt.x - 0.07, y: pt.y - 0.012, w: 0.14, h: 0.024 } : r, {
         color,
+        ...(form === 'ellipse' ? { form: 'ellipse' as const } : {}),
       });
       return;
     }
@@ -925,6 +973,33 @@ function Editor({
         return;
       }
       if (mod) return;
+      const arrow = (
+        { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<
+          string,
+          [number, number]
+        >
+      )[e.key];
+      if (arrow && sel.length) {
+        /* Phím mũi tên dịch mục đang chọn 1 px (Shift: 10 px) theo trang 600 px. */
+        const step = e.shiftKey ? 10 : 1;
+        const rects = new Map<string, Rect>();
+        for (const i of selItems)
+          if (!i.v.lock && i.kind !== 'view')
+            rects.set(
+              i.v.id,
+              clampRect({
+                x: i.v.x + (arrow[0] * step) / 600,
+                y: i.v.y + (arrow[1] * step) / 848,
+                w: i.v.w,
+                h: i.v.h,
+              }),
+            );
+        if (rects.size) {
+          e.preventDefault();
+          moveRects(rects);
+        }
+        return;
+      }
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (sel.length) {
           e.preventDefault();
@@ -1138,6 +1213,15 @@ function Editor({
               />
             </svg>
           )}
+          {act && freeLine.length > 1 && (
+            <svg className="pe-linkdraft" viewBox="0 0 1 1" preserveAspectRatio="none">
+              <polygon
+                points={freeLine.map((p) => `${p.x},${p.y}`).join(' ')}
+                vectorEffect="non-scaling-stroke"
+                data-testid="pdf-free-draft"
+              />
+            </svg>
+          )}
           {act && selBox && selItems.length > 0 && !editing && (
             <QuickBar
               key={sel.join(',')}
@@ -1323,6 +1407,53 @@ function Editor({
                 </div>
               )}
             </div>
+            {tool === 'paint' && (
+              <div className="pe-forms" role="group" aria-label="Hình tô" data-testid="paint-forms">
+                {(
+                  [
+                    ['rect', 'Hình khối', '<rect x="3" y="5" width="14" height="10" rx="1.5"/>'],
+                    ['ellipse', 'Hình tròn', '<ellipse cx="10" cy="10" rx="7" ry="5.5"/>'],
+                    [
+                      'free',
+                      'Hình tự do',
+                      '<path d="M4 13c-1-5 3-8 6-6s4-2 6 1-1 7-5 7-6 1-7-2z"/>',
+                    ],
+                  ] as const
+                ).map(([f, name, svg]) => (
+                  <button
+                    key={f}
+                    type="button"
+                    className="pe-vmode__b"
+                    aria-pressed={form === f}
+                    aria-label={name}
+                    title={f === 'free' ? 'Hình tự do: vẽ bằng chuột, app tự khép kín' : name}
+                    data-testid={`paint-form-${f}`}
+                    onClick={() => setForm(f)}
+                  >
+                    <svg
+                      viewBox="0 0 20 20"
+                      aria-hidden="true"
+                      dangerouslySetInnerHTML={{ __html: svg }}
+                    />
+                  </button>
+                ))}
+                <label
+                  className="pe-swatch pe-swatch--custom"
+                  title="Chọn màu tự do"
+                  style={{
+                    background: `conic-gradient(${[...PAINT_COLORS, PAINT_COLORS[0]].join(',')})`,
+                  }}
+                >
+                  <input
+                    type="color"
+                    value={color}
+                    aria-label="Chọn màu tự do"
+                    data-testid="paint-color-custom"
+                    onChange={(e) => setColor(e.target.value)}
+                  />
+                </label>
+              </div>
+            )}
             <span className="pe-sep" />
             <button
               type="button"
@@ -1349,6 +1480,17 @@ function Editor({
             <div className="pe-spread">{shown.map((k) => renderPage(k))}</div>
           </div>
           <div className="pe-pbar">
+            <button
+              type="button"
+              className="pe-vmode__b"
+              aria-label="Trang trước"
+              title="Trang trước"
+              data-testid="pdf-prev"
+              disabled={shown[0]! <= 0}
+              onClick={() => setPi(Math.max(0, shown[0]! - shown.length))}
+            >
+              <Icon name="chevronLeft" />
+            </button>
             <div
               className="pe-ptabs"
               role="tablist"
@@ -1363,7 +1505,7 @@ function Editor({
                   aria-selected={k === safePi}
                   aria-label={`Trang ${k + 1}`}
                   title={`Trang ${k + 1}`}
-                  className={`pe-ptab${k === safePi ? ' is-on' : shown.includes(k) ? ' is-pair' : ''}`}
+                  className={`pe-ptab${shown.includes(k) ? ' is-on' : ''}`}
                   data-testid={`pdf-ptab-${k + 1}`}
                   onClick={() => setPi(k)}
                 >
@@ -1371,6 +1513,17 @@ function Editor({
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              className="pe-vmode__b"
+              aria-label="Trang sau"
+              title="Trang sau"
+              data-testid="pdf-next"
+              disabled={shown[shown.length - 1]! >= data.pages.length - 1}
+              onClick={() => setPi(Math.min(data.pages.length - 1, shown[shown.length - 1]! + 1))}
+            >
+              <Icon name="chevronRight" />
+            </button>
             <div className="pe-vmode" role="group" aria-label="Số trang hiển thị">
               <button
                 type="button"
@@ -1400,6 +1553,31 @@ function Editor({
                 </svg>
               </button>
             </div>
+            <div className="pe-zoom" data-testid="pdf-zoombar">
+              <button
+                type="button"
+                className="pe-vmode__b"
+                aria-label="Vừa chiều dọc"
+                title="Vừa chiều dọc: đưa cả chiều cao trang vào khung"
+                data-testid="pdf-zoom-fit"
+                onClick={fitV}
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 3v14M6 6l4-3 4 3M6 14l4 3 4-3" />
+                </svg>
+              </button>
+              <input
+                type="range"
+                min={ZOOM_MIN * 100}
+                max={ZOOM_MAX * 100}
+                step={5}
+                value={Math.round(zoom * 100)}
+                aria-label="Thu phóng"
+                data-testid="pdf-zoom"
+                onChange={(e) => setZoom(Number(e.target.value) / 100)}
+              />
+              <span className="pe-zoom__n">{Math.round(zoom * 100)}%</span>
+            </div>
           </div>
         </section>
         <PdfPanel ctx={ctx} empties={empties} />
@@ -1416,6 +1594,13 @@ const rectOf = (a: { x: number; y: number }, b: { x: number; y: number }): Rect 
   w: Math.abs(a.x - b.x),
   h: Math.abs(a.y - b.y),
 });
+/** Hai góc (trên trái, dưới phải) bao các điểm. */
+const bounds2 = (
+  p: { x: number; y: number }[],
+): [{ x: number; y: number }, { x: number; y: number }] => [
+  { x: Math.min(...p.map((q) => q.x)), y: Math.min(...p.map((q) => q.y)) },
+  { x: Math.max(...p.map((q) => q.x)), y: Math.max(...p.map((q) => q.y)) },
+];
 const grow = (r: Rect, d: number): Rect => ({
   x: r.x - d,
   y: r.y - d,
@@ -1510,7 +1695,7 @@ function RegionEdit({
         <span className="pe-tick">{bad ? '✗' : '✓'}</span>
       )}
       {r.kind === 'cover' && <span className="pe-cover">{r.label || 'Che'}</span>}
-      {r.kind === 'paint' && <span className="pe-paint" style={{ background: r.color }} />}
+      {r.kind === 'paint' && <PaintShape r={r} />}
       {r.kind === 'link' && (
         <svg className="pe-link" viewBox="0 0 100 100" preserveAspectRatio="none">
           <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} vectorEffect="non-scaling-stroke" />
@@ -1726,6 +1911,24 @@ function QuickBar(props: {
                   }}
                 />
               ))}
+              <label
+                className="pe-swatch pe-swatch--custom"
+                title="Chọn màu tự do"
+                style={{
+                  background: `conic-gradient(${[...PAINT_COLORS, PAINT_COLORS[0]].join(',')})`,
+                }}
+              >
+                <input
+                  type="color"
+                  value={one.kind === 'region' && one.v.color ? one.v.color : props.color}
+                  aria-label="Chọn màu tự do"
+                  data-testid="q-color-custom"
+                  onChange={(e) => {
+                    props.setColor(e.target.value);
+                    props.patch((r) => ({ ...r, color: e.target.value }));
+                  }}
+                />
+              </label>
             </span>
           )}
           {regions.length > 0 && (

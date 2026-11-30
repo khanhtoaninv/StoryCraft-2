@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.102: PDF: Tô màu hình khối / tròn / tự do, màu tự do, thu phóng, phím mũi tên, trang < >, hết rung (30/11/2026; người dùng "ok các đề xuất, code đi")
+- Menu công cụ ở giữa khung; màn Dạy: hotspot ảnh hover không còn nền trắng (trong suốt).
+- Tô màu: chọn Hình khối / Hình tròn / Hình tự do (vẽ chuột, app khép kín thành đa giác); ô màu tự do ở thanh công cụ và Quick menu.
+- Thu phóng: thanh trượt và nút "Vừa chiều dọc" ở góc dưới phải; phím mũi tên dịch ô chọn 1 px (Shift 10 px); nút < > ở thanh Trang (bước 1 hoặc 2 trang theo chế độ), mọi trang đang hiện đều đen.
+- Hết rung khi phóng vượt khung: cỡ gốc trang đo theo `offsetWidth/offsetHeight` (không phụ thuộc thanh cuộn).
+- **Tự quyết:** "menu ở header" hiểu là thanh công cụ; "Hình khối" = chữ nhật; trần 400 điểm cho hình tự do.
+- **Đề nghị sửa đặc tả:** `PdfRegion` (paint) thêm `form?: 'ellipse'|'free'` và `pts?: number[]` (x, y xen kẽ, 0–1 trong khung ô). Trường tùy chọn, dữ liệu cũ vẫn hợp lệ nên giữ `v: 1`, `formatVersion` course không đổi; không có tệp schema riêng cho PDF.
+- Test: chưa chạy khi commit.
+
 ## Đợt 0.12.101: PDF: Audio tròn, Video chỉ tam giác đỏ, thanh Trang giữa, bỏ thanh gợi ý (30/11/2026; người dùng "code đi")
 Nút Audio hình tròn đường kính 36 (bằng chiều cao nút Video); nút Video giữ khung 4:3, bên trong chỉ một tam giác đỏ. Thanh Trang đặt giữa; bỏ dòng gợi ý dưới trang, gợi ý từng công cụ chuyển vào tooltip nút công cụ. Sửa kèm: Shift + bấm ô đã chọn không bỏ chọn ngay khi bắt đầu kéo (chỉ bỏ chọn khi thả mà chưa kéo). Mức 2 đạt: đơn vị 952/952, máy chủ 189/189, e2e 27/27 (m12-pdf 13, gen-am, m12-thu-vien, m12-hop-chon).
 
