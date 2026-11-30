@@ -405,15 +405,20 @@ test('soạn: chỉ một tay nắm ở góc phải dưới; kéo co giãn cả 
   await expect(page.getByTestId('pdf-handle')).toHaveCount(1);
   await expect(page.locator('.pe-handle')).toHaveCount(1);
   const ring = page.getByTestId('pdf-rg-ring');
-  const w0 = (await ring.boundingBox())!.width;
+  const b0 = (await ring.boundingBox())!;
+  const w0 = b0.width;
   const h = (await page.getByTestId('pdf-handle').boundingBox())!;
   await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
   await page.mouse.down();
-  await page.mouse.move(h.x + h.width / 2 + 60, h.y + h.height / 2 + 10, { steps: 5 });
+  await page.mouse.move(h.x + h.width / 2 + 60, h.y + h.height / 2 + 20, { steps: 5 });
   await expect(page.locator('.pe-sizetag')).toBeVisible();
   await page.mouse.up();
   await expect(page.locator('.pe-sizetag')).toHaveCount(0);
-  expect((await ring.boundingBox())!.width).toBeGreaterThan(w0 + 30);
+  const b1 = (await ring.boundingBox())!;
+  expect(b1.width).toBeGreaterThan(w0 + 30);
+  expect(b1.height).toBeGreaterThan(b0.height + 4);
+  expect(Math.abs(b1.x - b0.x)).toBeLessThan(1.5);
+  expect(Math.abs(b1.y - b0.y)).toBeLessThan(1.5);
   // Chọn cả nhóm (Ctrl+A): vẫn một tay nắm.
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+a');

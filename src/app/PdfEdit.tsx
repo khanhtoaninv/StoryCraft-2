@@ -186,7 +186,7 @@ export function PdfEdit({ id }: { id: string }) {
 
 type Drag =
   | { t: 'move'; ids: string[]; start: { x: number; y: number }; orig: Map<string, Rect> }
-  | { t: 'resize'; orig: Map<string, Rect>; box: Rect }
+  | { t: 'resize'; orig: Map<string, Rect>; box: Rect; start: { x: number; y: number } }
   | { t: 'marq'; start: { x: number; y: number } }
   | { t: 'draw'; start: { x: number; y: number } };
 
@@ -594,8 +594,9 @@ function Editor({
       moveRects(rects);
     } else if (d.t === 'resize') {
       /* Một tay nắm ở góc phải dưới: co giãn cả nhóm theo khung bao. */
-      const bw = Math.max(0.01, pt.x - d.box.x);
-      const bh = Math.max(0.006, pt.y - d.box.y);
+      /* Góc trái trên đứng yên; góc phải dưới đi theo độ dời của con trỏ (mọi hướng). */
+      const bw = Math.max(0.01, d.box.w + (pt.x - d.start.x));
+      const bh = Math.max(0.006, d.box.h + (pt.y - d.start.y));
       const sx = bw / d.box.w;
       const sy = bh / d.box.h;
       const rects = new Map<string, Rect>();
@@ -735,6 +736,7 @@ function Editor({
     setSizing(true);
     drag.current = {
       t: 'resize',
+      start: point(e),
       box: sizeBox,
       orig: new Map(sizable.map((i) => [i.v.id, { x: i.v.x, y: i.v.y, w: i.v.w, h: i.v.h }])),
     };

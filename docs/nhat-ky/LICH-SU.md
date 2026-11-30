@@ -2,6 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.98: PDF: sửa cách kéo tay nắm (30/11/2026; người dùng báo lỗi)
+Tay nắm tính cỡ theo vị trí tuyệt đối của con trỏ so với góc trái trên (tay nắm nằm dưới ô nên kích thước nhảy, khó đổi chiều cao). Nay góc trái trên đứng yên, góc phải dưới đi theo độ dời con trỏ từ lúc bấm: kéo mọi hướng để mở rộng hoặc thu hẹp. Chưa chạy test.
+
 ## Đợt 0.12.97: PDF: bỏ viền xanh biển, một tay nắm (30/11/2026; người dùng "code đi")
 Ô đang chọn không còn viền xanh ngoài, khung bao và 8 tay nắm: ô Điền / Khoanh đổi viền cùng tông, đậm hơn; mục khác viền trung tính mảnh. Chỉ một tay nắm ở góc phải, ngay dưới nhóm; kéo co giãn cả nhóm theo khung bao (bỏ ô khóa, đường nối, nút Audio / Video); nhãn kích thước chỉ hiện khi kéo. Chưa chạy test.
 
