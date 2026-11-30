@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.17**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.116`. Mức 3 (`0.12.102`): đạt, trừ ~40 ca e2e hết giờ.
+- **Phiên bản app:** `0.12.116`. Mức 3 (`0.12.116`): đạt (16 ca e2e chạy lại mới đạt).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.116`; chờ mức 3, kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.116`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
@@ -58,4 +58,4 @@
 - Chưa so phiên 36–54.
 
 ## Git
-- Đã đẩy `main` tới `0.12.90`.
+- Đã đẩy `main` tới `0.12.116`.

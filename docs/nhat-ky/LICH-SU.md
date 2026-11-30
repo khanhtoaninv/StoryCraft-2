@@ -10,7 +10,8 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Tự quyết khi code:** (1) một lệnh cho ba đợt nên một số phiên bản. (2) Thanh "Thoát" của trình dạy giữ như khung khác ("không có hàng chân" hiểu là hàng chân của khung). (3) Màn sửa có nút "Đóng" ở hàng chân (bản phác không vẽ). (4) Quiz trong thẻ dùng luật Quiz Card sẵn có như Audio, Ảnh: sai lần đầu được thử lại, xong khi đúng hoặc hết 2 lượt (bản phác chấm một lượt); ✓ và "Quiz c/d" tính theo đó. (5) Bấm "Nghe" hoặc phát video thì tự tham quan dừng. (6) Bật / tắt 3D lúc đang bay thì bay lại tới điểm. (7) Tệp `.task.json` đọc được từ bản 10 tới bản hiện tại (trước chỉ 10 và bản hiện tại). (8) Điểm mới tên "Điểm n".
 - **Đề nghị sửa đặc tả:** bỏ chữ "chưa code" ở tiêu đề "Map tour"; ghi luật hai lượt của quiz (4) và thanh "Thoát" (2).
 - **Chưa kiểm tay:** mạng lớp, máy chiếu, bay 3D trên máy yếu (người dùng bỏ qua bước thử bản phác trước đợt 1), kéo đổi thứ tự, kéo xoay bản đồ, Gen âm và AI Gen bằng khóa thật, video, YouTube, cảm ứng.
-- 01/12/2026 `0.12.116` · Map tour ba đợt; build, lint đạt.
+- **Test mức 3** (01/12/2026): đơn vị 990/990; máy chủ 199/199; trình duyệt 774 đạt, 3 bỏ qua (có sẵn), 16 đỏ ở lượt đầu do hết giờ / chậm khi chạy 2 luồng (không ca Map tour, Ảnh), chạy lại từng ca đạt 16/16; không sửa mã.
+- 01/12/2026 `0.12.116` · Map tour ba đợt; mức 3 đạt; gộp `main`, đẩy git.
 
 ## Duyệt đặc tả và kế hoạch Map tour (30/11/2026)
 - Người dùng: "Duyệt các điểm và kế hoạch": **đã duyệt** 8 tự quyết của SPEC 3.17 (mục ngay dưới) và `KE-HOACH-MAP-TOUR.md` gồm M1–M10. Chưa có lệnh code.
