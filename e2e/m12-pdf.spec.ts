@@ -230,11 +230,13 @@ test('dạy: ảnh phóng to ở giữa màn hình, nằm gọn trong khung nhì
   await gv.dispose();
 });
 
-test('soạn: nút Audio, Video riêng trên thanh công cụ; ô có icon', async ({ page }) => {
+test('soạn: Ảnh, Audio, Video gộp một nút Audio ▾; ô có icon', async ({ page }) => {
   const { gv, id } = await setup(page);
   await page.goto(`/#/thu-vien/${id}/phieu`);
   await expect(page.getByTestId('pdf-page')).toBeVisible();
+  await page.getByTestId('tool-media').click();
   await page.getByTestId('tool-audio').click();
+  await page.getByTestId('tool-media').click();
   await page.getByTestId('tool-video').click();
   const marks = page.getByTestId('pdf-media-mark');
   await expect(marks).toHaveCount(2);
@@ -367,6 +369,7 @@ test('soạn: Ctrl+lăn zoom; Alt+kéo nhân đôi; Ctrl+C / V cả ô media; T�
   await page.keyboard.press('Control+0');
   await expect.poll(async () => Math.round((await pg.boundingBox())!.width)).toBe(Math.round(w0));
   // Nút Audio rồi Ctrl+C / V: có 2 ô.
+  await page.getByTestId('tool-media').click();
   await page.getByTestId('tool-audio').click();
   await expect(page.getByTestId('pdf-media-mark')).toHaveCount(1);
   await page.keyboard.press('Control+c');
@@ -424,5 +427,72 @@ test('soạn: chỉ một tay nắm ở góc phải dưới; kéo co giãn cả 
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+a');
   await expect(page.locator('.pe-handle')).toHaveCount(1);
+  await gv.dispose();
+});
+
+test('soạn: thanh công cụ một hàng, phím tắt nằm ở tooltip; Shift khóa phương kéo', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  const tools = page.getByRole('toolbar', { name: 'Công cụ' });
+  const ys = await tools
+    .locator(':scope > button, :scope > div > button')
+    .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(ys).size).toBe(1);
+  await expect(page.getByTestId('tool-fill')).toHaveAttribute('title', 'Điền (F)');
+  await expect(page.getByTestId('tool-fill')).toHaveText('Điền');
+  await expect(page.getByTestId('pdf-find')).toHaveText('');
+  await expect(page.getByTestId('pdf-paste')).toHaveText('');
+  await expect(page.getByTestId('tool-media')).toContainText('Audio');
+  await page.getByTestId('tool-media').click();
+  await expect(page.getByTestId('tool-media-menu').getByRole('menuitem')).toHaveText([
+    'Ảnh',
+    'Audio',
+    'Video',
+  ]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('tool-media-menu')).toHaveCount(0);
+  // Shift + kéo ô: chỉ dời theo một phương.
+  const ring = page.getByTestId('pdf-rg-ring');
+  const b0 = (await ring.boundingBox())!;
+  await page.getByRole('listitem').filter({ hasText: 'Đánh dấu' }).click();
+  await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+  await page.keyboard.down('Shift');
+  await page.mouse.down();
+  await page.mouse.move(b0.x + b0.width / 2 + 60, b0.y + b0.height / 2 + 25, { steps: 6 });
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  const b1 = (await ring.boundingBox())!;
+  expect(b1.x - b0.x).toBeGreaterThan(30);
+  expect(Math.abs(b1.y - b0.y)).toBeLessThan(1.5);
+  await gv.dispose();
+});
+
+test('soạn: thanh Trang dưới màn; ô vuông số; xem 2 trang ghép 1–2, sửa được cả hai', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  const stage = (await page.getByTestId('pdf-stage').boundingBox())!;
+  const bar = (await page.getByTestId('pdf-page-no').boundingBox())!;
+  expect(bar.y).toBeGreaterThan(stage.y + stage.height - 2);
+  await expect(page.getByTestId('pdf-ptab-1')).toHaveText('1');
+  await expect(page.getByTestId('pdf-page-alt')).toHaveCount(0);
+  await page.getByTestId('pdf-view-2').click();
+  await expect(page.getByTestId('pdf-page-alt')).toBeVisible();
+  // Bấm ô ở trang 2 (trang còn lại): chọn được ngay, Panel theo trang đó.
+  const alt = page.getByTestId('pdf-page-alt');
+  await expect(alt.locator('[data-testid="pdf-rg-ring"]')).toHaveCount(1);
+  const r = (await alt.locator('[data-testid="pdf-rg-ring"]').boundingBox())!;
+  await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+  await expect(page.getByTestId('pdf-ptab-2')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.pe-sel')).toHaveCount(1);
+  await page.getByTestId('pdf-view-1').click();
+  await expect(page.getByTestId('pdf-page-alt')).toHaveCount(0);
   await gv.dispose();
 });

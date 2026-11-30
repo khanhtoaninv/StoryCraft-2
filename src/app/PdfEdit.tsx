@@ -210,6 +210,8 @@ function Editor({
   const dirty = save$(data) !== savedStr;
   useLeaveGuard(dirty);
   const [pi, setPiRaw] = useState(0);
+  const [twin, setTwin] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
   const [tool, setTool] = useState<Tool>('select');
   const [sel, setSel] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>('ans');
@@ -252,7 +254,15 @@ function Editor({
   const pan = useRef<{ x: number; y: number; l: number; t: number } | null>(null);
   /** Điểm dưới con trỏ cần giữ yên khi zoom (tỉ lệ trong trang + vị trí con trỏ). */
   const anchor = useRef<{ fx: number; fy: number; cx: number; cy: number } | null>(null);
-  const pw = Math.max(200, Math.min(box.W * 0.94, box.H * 0.94 * ar, 980)) * zoom;
+  /** Trang đang hiện: một trang, hoặc cặp 1–2, 3–4… ở chế độ hai trang. */
+  const shown = twin
+    ? [safePi - (safePi % 2), safePi - (safePi % 2) + 1].filter((k) => k < data.pages.length)
+    : [safePi];
+  const pw =
+    Math.max(
+      200,
+      Math.min((box.W * 0.94 - (shown.length - 1) * 16) / shown.length, box.H * 0.94 * ar, 980),
+    ) * zoom;
   const ph = pw / ar;
   useLayoutEffect(() => {
     const a = anchor.current;
@@ -510,6 +520,12 @@ function Editor({
       return np;
     });
 
+  /** Giữ Shift: khóa độ dời theo phương ngang hoặc dọc (phương có độ dời lớn hơn, tính theo điểm ảnh). */
+  const axis = (dx: number, dy: number, lock: boolean): [number, number] => {
+    if (!lock) return [dx, dy];
+    return Math.abs(dx * pw) >= Math.abs(dy * ph) ? [dx, 0] : [0, dy];
+  };
+
   /* ---- con trỏ ---- */
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('.pe-ui')) return;
@@ -577,13 +593,12 @@ function Editor({
     if (!d) return;
     const pt = point(e);
     if (d.t === 'move') {
-      const dx = pt.x - d.start.x;
-      const dy = pt.y - d.start.y;
+      const [dx, dy] = axis(pt.x - d.start.x, pt.y - d.start.y, e.shiftKey);
       if (Math.abs(dx) + Math.abs(dy) < 0.002) return;
       const rects = new Map<string, Rect>();
       for (const [rid, o] of d.orig) rects.set(rid, clampRect({ ...o, x: o.x + dx, y: o.y + dy }));
       const first = [...rects.values()][0];
-      if (first && rects.size === 1) {
+      if (first && rects.size === 1 && !e.shiftKey) {
         const others = itemsOf(page)
           .filter((i) => !d.ids.includes(i.v.id) && !i.v.hide)
           .map((i) => i.v as Rect);
@@ -595,8 +610,9 @@ function Editor({
     } else if (d.t === 'resize') {
       /* Một tay nắm ở góc phải dưới: co giãn cả nhóm theo khung bao. */
       /* Góc trái trên đứng yên; góc phải dưới đi theo độ dời của con trỏ (mọi hướng). */
-      const bw = Math.max(0.01, d.box.w + (pt.x - d.start.x));
-      const bh = Math.max(0.006, d.box.h + (pt.y - d.start.y));
+      const [rx, ry] = axis(pt.x - d.start.x, pt.y - d.start.y, e.shiftKey);
+      const bw = Math.max(0.01, d.box.w + rx);
+      const bh = Math.max(0.006, d.box.h + ry);
       const sx = bw / d.box.w;
       const sy = bh / d.box.h;
       const rects = new Map<string, Rect>();
@@ -801,6 +817,40 @@ function Editor({
   const fillMode = (r: PdfRegion) => (r.h >= MULTI_H ? 'multi' : 'one');
   void fillMode;
 
+  /** Bấm lên trang còn lại (chế độ hai trang): chuyển trang đó thành trang đang thao tác rồi xử lý lần bấm. */
+  const takeover = useRef<React.PointerEvent<HTMLDivElement> | null>(null);
+  const takeOver = (e: React.PointerEvent<HTMLDivElement>, k: number) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('.pe-ui')) return;
+    takeover.current = {
+      button: e.button,
+      target: e.target,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      shiftKey: e.shiftKey,
+      altKey: e.altKey,
+      pointerId: e.pointerId,
+    } as unknown as React.PointerEvent<HTMLDivElement>;
+    setPi(k);
+  };
+  useLayoutEffect(() => {
+    const t = takeover.current;
+    if (!t) return;
+    takeover.current = null;
+    onDown(t);
+  });
+  useEffect(() => {
+    if (!mediaOpen) return;
+    const off = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest('.pe-menuwrap')) setMediaOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMediaOpen(false);
+    document.addEventListener('pointerdown', off);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', off);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [mediaOpen]);
   /* ---- bàn phím ---- */
   const focusVal = useRef<string | null>(null);
   useEffect(() => {
@@ -927,6 +977,207 @@ function Editor({
   const regionSel = selItems
     .filter((i): i is Extract<Item, { kind: 'region' }> => i.kind === 'region')
     .map((i) => i.v);
+  /** Một trang trong màn soạn; trang đang thao tác (`act`) đủ điều khiển, trang kia nhận một lần bấm để chuyển sang. */
+  const renderPage = (k: number) => {
+    const pg = data.pages[k]!;
+    const act = k === safePi;
+    const sl = act ? sel : [];
+    return (
+      <div
+        key={pg.n}
+        className="pe-page"
+        style={{ width: pw, height: ph, ['--u' as string]: pw / 600 }}
+        data-testid={act ? 'pdf-page' : 'pdf-page-alt'}
+      >
+        <PageCanvas file={file} n={pg.n} width={pw} className="pe-page__canvas" />
+        <div
+          ref={act ? overlay : undefined}
+          className={`pe-ov pe-ov--${act ? tool : 'select'}${space && act ? ' pe-ov--pan' : ''}`}
+          onPointerDown={act ? onDown : (e) => takeOver(e, k)}
+          onPointerMove={act ? onMove : undefined}
+          onPointerUp={act ? onUp : undefined}
+          onDoubleClick={act ? onDouble : undefined}
+          data-testid={act ? 'pdf-overlay' : 'pdf-overlay-alt'}
+        >
+          {pg.views.map((v, i) =>
+            v.hide ? null : (
+              <div
+                key={v.id}
+                className={`pe-view${v.lock ? ' pe-view--lock' : ''}${sl.includes(v.id) ? ' pe-sel' : ''}`}
+                style={pct(v)}
+                data-testid="pdf-view"
+                data-id={v.id}
+              >
+                <span className="pe-view__tag pe-ui">
+                  Vùng nhìn {i + 1}
+                  <button
+                    type="button"
+                    className="pe-lock"
+                    aria-label={v.lock ? 'Mở khóa vùng nhìn' : 'Khóa vùng nhìn'}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      upPage(
+                        (p) => mapItem(p, v.id, (x) => ({ ...x, lock: x.lock ? undefined : true })),
+                        k,
+                      );
+                    }}
+                  >
+                    <Icon name={v.lock ? 'lock' : 'unlock'} />
+                  </button>
+                </span>
+              </div>
+            ),
+          )}
+          {pg.regions.map((r) =>
+            r.hide ? null : (
+              <RegionEdit
+                key={r.id}
+                r={r}
+                page={pg}
+                pw={pw}
+                ph={ph}
+                selected={sl.includes(r.id)}
+                editing={editing === r.id}
+                onDelete={() => (act ? remove([r.id]) : setPi(k))}
+                onPick={() => {
+                  if (!act) setPi(k);
+                  setSel([r.id]);
+                  setTab('ans');
+                }}
+                onText={(t) =>
+                  upPage(
+                    (p) => ({
+                      ...p,
+                      regions: p.regions.map((x) => (x.id === r.id ? { ...x, text: t } : x)),
+                    }),
+                    k,
+                  )
+                }
+                onDone={(dir) => {
+                  setEditing(null);
+                  if (!dir) return;
+                  const fills = [...pg.regions]
+                    .filter((x) => x.kind === 'fill')
+                    .sort((a, b) => a.step - b.step);
+                  const at = fills.findIndex((x) => x.id === r.id);
+                  const nx = fills[at + 1];
+                  if (nx) {
+                    setSel([nx.id]);
+                    setEditing(nx.id);
+                  }
+                }}
+              />
+            ),
+          )}
+          {pg.media.map((m) =>
+            m.hide ? null : (
+              <div
+                key={m.id}
+                className={`pe-media pe-media--${m.kind}${sl.includes(m.id) ? ' pe-sel' : ''}`}
+                style={pct(m)}
+                data-testid="pdf-media-mark"
+                data-id={m.id}
+              >
+                {m.kind === 'image' ? (
+                  <>
+                    <span className="pe-media__tag">Ảnh</span>
+                    <span className="pe-media__z" aria-hidden="true">
+                      <Icon name="fullscreen" />
+                    </span>
+                  </>
+                ) : (
+                  <span className={`pe-mb pe-mb--${m.kind}`}>
+                    {m.kind === 'audio' ? <LectureIcon name="volume" /> : <PlayMark />}
+                  </span>
+                )}
+              </div>
+            ),
+          )}
+          {act && sizeBox && !editing && (
+            <div className="pe-selbox" style={pct(sizeBox)} data-testid="pdf-selbox">
+              {sizing && (
+                <span className="pe-sizetag">
+                  {Math.round(sizeTag.w * 600)} × {Math.round(sizeTag.h * 848)}
+                </span>
+              )}
+              <span
+                className="pe-handle pe-ui"
+                data-testid="pdf-handle"
+                aria-label="Kéo để đổi cỡ"
+                onPointerDown={startResize}
+              />
+            </div>
+          )}
+          {(act ? guides.x : []).map((g) => (
+            <i key={`gx${g}`} className="pe-guide pe-guide--x" style={{ left: `${g * 100}%` }} />
+          ))}
+          {(act ? guides.y : []).map((g) => (
+            <i key={`gy${g}`} className="pe-guide pe-guide--y" style={{ top: `${g * 100}%` }} />
+          ))}
+          {act && marq && <div className="pe-marq" style={pct(marq)} />}
+          {act && preview && <div className="pe-draft" style={pct(preview)} />}
+          {act && linkPreview && (
+            <svg className="pe-linkdraft" viewBox="0 0 1 1" preserveAspectRatio="none">
+              <line
+                x1={linkPreview.a.x}
+                y1={linkPreview.a.y}
+                x2={linkPreview.b.x}
+                y2={linkPreview.b.y}
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          )}
+          {act && selBox && selItems.length > 0 && !editing && (
+            <QuickBar
+              key={sel.join(',')}
+              box={selBox}
+              items={selItems}
+              regions={regionSel}
+              color={color}
+              setColor={setColor}
+              shape={shape}
+              setShape={setShape}
+              onSize={(s) =>
+                applySize(
+                  regionSel.map((r) => r.id),
+                  s,
+                )
+              }
+              patch={(f) =>
+                patch(
+                  regionSel.map((r) => r.id),
+                  f,
+                )
+              }
+              ids={sel}
+              joinPrev={() => joinPrev(regionSel.map((r) => r.id))}
+              merge={() => upPage((p) => ({ ...p, regions: mergeSteps(p.regions, sel) }))}
+              split={() => upPage((p) => ({ ...p, regions: splitSteps(p.regions, sel) }))}
+              dup={() => dup(sel)}
+              del={() => remove(sel)}
+              lock={() =>
+                upPage((p) => {
+                  let np = p;
+                  const to = !selItems.every((i) => i.v.lock);
+                  for (const i of selItems)
+                    np = mapItem(np, i.v.id, (x) => ({ ...x, lock: to ? true : undefined }));
+                  return np;
+                })
+              }
+              hide={() => {
+                upPage((p) => {
+                  let np = p;
+                  for (const i of selItems) np = mapItem(np, i.v.id, (x) => ({ ...x, hide: true }));
+                  return np;
+                });
+                setSel([]);
+              }}
+            />
+          )}
+        </div>
+      </div>
+    );
+  };
   return (
     <div className="pe" data-testid="pdf-edit">
       <header className="pe-head">
@@ -980,7 +1231,7 @@ function Editor({
       <div className="pe-body">
         <section className="pe-canvas" aria-label="Trang">
           <div className="pe-tools" role="toolbar" aria-label="Công cụ">
-            {TOOLS.map((t) => (
+            {TOOLS.filter((t) => t.id !== 'image').map((t) => (
               <button
                 key={t.id}
                 type="button"
@@ -992,271 +1243,151 @@ function Editor({
               >
                 <ToolIcon id={t.id} />
                 {t.name}
-                <span className="pe-tkey" aria-hidden="true">
-                  {t.key}
-                </span>
               </button>
             ))}
-            <button
-              type="button"
-              className="ui-btn"
-              data-testid="tool-audio"
-              title="Thêm nút Audio"
-              onClick={() => addMark('audio')}
-            >
-              <span className="pe-ticon pe-ticon--lt" aria-hidden="true">
-                <LectureIcon name="volume" />
-              </span>
-              Audio
-            </button>
-            <button
-              type="button"
-              className="ui-btn"
-              data-testid="tool-video"
-              title="Thêm nút Video"
-              onClick={() => addMark('video')}
-            >
-              <span className="pe-ticon pe-ticon--lt" aria-hidden="true">
-                <VideoMark />
-              </span>
-              Video
-            </button>
+            <div className="pe-menuwrap">
+              <button
+                type="button"
+                className={tool === 'image' ? 'ui-btn ui-btn--primary' : 'ui-btn'}
+                aria-haspopup="menu"
+                aria-expanded={mediaOpen}
+                data-testid="tool-media"
+                title="Ảnh, Audio, Video"
+                onClick={() => setMediaOpen((o) => !o)}
+              >
+                <span className="pe-ticon pe-ticon--lt" aria-hidden="true">
+                  <LectureIcon name="volume" />
+                </span>
+                Audio
+                <Icon name="chevronDown" />
+              </button>
+              {mediaOpen && (
+                <div className="pe-menu" role="menu" data-testid="tool-media-menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="pe-menu__it"
+                    data-testid="tool-image"
+                    title="Ảnh (H)"
+                    onClick={() => {
+                      setTool('image');
+                      setMediaOpen(false);
+                    }}
+                  >
+                    <ToolIcon id="image" />
+                    Ảnh
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="pe-menu__it"
+                    data-testid="tool-audio"
+                    title="Thêm nút Audio"
+                    onClick={() => {
+                      addMark('audio');
+                      setMediaOpen(false);
+                    }}
+                  >
+                    <span className="pe-ticon pe-ticon--lt" aria-hidden="true">
+                      <LectureIcon name="volume" />
+                    </span>
+                    Audio
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="pe-menu__it"
+                    data-testid="tool-video"
+                    title="Thêm nút Video"
+                    onClick={() => {
+                      addMark('video');
+                      setMediaOpen(false);
+                    }}
+                  >
+                    <span className="pe-ticon pe-ticon--lt" aria-hidden="true">
+                      <VideoMark />
+                    </span>
+                    Video
+                  </button>
+                </div>
+              )}
+            </div>
             <span className="pe-sep" />
             <button
               type="button"
-              className="ui-btn ui-btn--soft"
+              className="ui-btn ui-btn--soft pe-iconbtn"
               data-testid="pdf-find"
+              aria-label="Tìm chỗ trống"
+              title="Tìm chỗ trống"
               onClick={findBlank}
             >
               <ToolIcon id="find" />
-              Tìm chỗ trống
             </button>
             <button
               type="button"
-              className="ui-btn ui-btn--soft"
+              className="ui-btn ui-btn--soft pe-iconbtn"
               data-testid="pdf-paste"
+              aria-label="Dán đáp án"
+              title="Dán đáp án"
               onClick={() => void pasteAns()}
             >
               <ToolIcon id="paste" />
-              Dán đáp án
             </button>
           </div>
-          <div
-            className="pe-ptabs"
-            role="tablist"
-            aria-label="Trang của phiếu"
-            data-testid="pdf-page-no"
-          >
-            {data.pages.map((pgi, k) => (
-              <button
-                key={pgi.n}
-                type="button"
-                role="tab"
-                aria-selected={k === safePi}
-                className={k === safePi ? 'pe-ptab is-on' : 'pe-ptab'}
-                data-testid={`pdf-ptab-${k + 1}`}
-                onClick={() => setPi(k)}
-              >
-                Trang {k + 1}
-              </button>
-            ))}
-          </div>
           <div ref={stage} className="pe-stage" data-zoom={zoom.toFixed(2)} data-testid="pdf-stage">
+            <div className="pe-spread">{shown.map((k) => renderPage(k))}</div>
+          </div>
+          <div className="pe-pbar">
             <div
-              className="pe-page"
-              style={{ width: pw, height: ph, ['--u' as string]: pw / 600 }}
-              data-testid="pdf-page"
+              className="pe-ptabs"
+              role="tablist"
+              aria-label="Trang của phiếu"
+              data-testid="pdf-page-no"
             >
-              <PageCanvas file={file} n={page.n} width={pw} className="pe-page__canvas" />
-              <div
-                ref={overlay}
-                className={`pe-ov pe-ov--${tool}${space ? ' pe-ov--pan' : ''}`}
-                onPointerDown={onDown}
-                onPointerMove={onMove}
-                onPointerUp={onUp}
-                onDoubleClick={onDouble}
-                data-testid="pdf-overlay"
+              {data.pages.map((pgi, k) => (
+                <button
+                  key={pgi.n}
+                  type="button"
+                  role="tab"
+                  aria-selected={k === safePi}
+                  aria-label={`Trang ${k + 1}`}
+                  title={`Trang ${k + 1}`}
+                  className={`pe-ptab${k === safePi ? ' is-on' : shown.includes(k) ? ' is-pair' : ''}`}
+                  data-testid={`pdf-ptab-${k + 1}`}
+                  onClick={() => setPi(k)}
+                >
+                  {k + 1}
+                </button>
+              ))}
+            </div>
+            <div className="pe-vmode" role="group" aria-label="Số trang hiển thị">
+              <button
+                type="button"
+                className="pe-vmode__b"
+                aria-pressed={!twin}
+                aria-label="Xem một trang"
+                title="Xem một trang"
+                data-testid="pdf-view-1"
+                onClick={() => setTwin(false)}
               >
-                {page.views.map((v, i) =>
-                  v.hide ? null : (
-                    <div
-                      key={v.id}
-                      className={`pe-view${v.lock ? ' pe-view--lock' : ''}${sel.includes(v.id) ? ' pe-sel' : ''}`}
-                      style={pct(v)}
-                      data-testid="pdf-view"
-                      data-id={v.id}
-                    >
-                      <span className="pe-view__tag pe-ui">
-                        Vùng nhìn {i + 1}
-                        <button
-                          type="button"
-                          className="pe-lock"
-                          aria-label={v.lock ? 'Mở khóa vùng nhìn' : 'Khóa vùng nhìn'}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            upPage((p) =>
-                              mapItem(p, v.id, (x) => ({ ...x, lock: x.lock ? undefined : true })),
-                            );
-                          }}
-                        >
-                          <Icon name={v.lock ? 'lock' : 'unlock'} />
-                        </button>
-                      </span>
-                    </div>
-                  ),
-                )}
-                {page.regions.map((r) =>
-                  r.hide ? null : (
-                    <RegionEdit
-                      key={r.id}
-                      r={r}
-                      page={page}
-                      pw={pw}
-                      ph={ph}
-                      selected={sel.includes(r.id)}
-                      editing={editing === r.id}
-                      onDelete={() => remove([r.id])}
-                      onPick={() => {
-                        setSel([r.id]);
-                        setTab('ans');
-                      }}
-                      onText={(t) =>
-                        upPage((p) => ({
-                          ...p,
-                          regions: p.regions.map((x) => (x.id === r.id ? { ...x, text: t } : x)),
-                        }))
-                      }
-                      onDone={(dir) => {
-                        setEditing(null);
-                        if (!dir) return;
-                        const fills = [...page.regions]
-                          .filter((x) => x.kind === 'fill')
-                          .sort((a, b) => a.step - b.step);
-                        const at = fills.findIndex((x) => x.id === r.id);
-                        const nx = fills[at + 1];
-                        if (nx) {
-                          setSel([nx.id]);
-                          setEditing(nx.id);
-                        }
-                      }}
-                    />
-                  ),
-                )}
-                {page.media.map((m) =>
-                  m.hide ? null : (
-                    <div
-                      key={m.id}
-                      className={`pe-media pe-media--${m.kind}${sel.includes(m.id) ? ' pe-sel' : ''}`}
-                      style={pct(m)}
-                      data-testid="pdf-media-mark"
-                      data-id={m.id}
-                    >
-                      {m.kind === 'image' ? (
-                        <>
-                          <span className="pe-media__tag">Ảnh</span>
-                          <span className="pe-media__z" aria-hidden="true">
-                            <Icon name="fullscreen" />
-                          </span>
-                        </>
-                      ) : (
-                        <span className={`pe-mb pe-mb--${m.kind}`}>
-                          {m.kind === 'audio' ? <LectureIcon name="volume" /> : <PlayMark />}
-                        </span>
-                      )}
-                    </div>
-                  ),
-                )}
-                {sizeBox && !editing && (
-                  <div className="pe-selbox" style={pct(sizeBox)} data-testid="pdf-selbox">
-                    {sizing && (
-                      <span className="pe-sizetag">
-                        {Math.round(sizeTag.w * 600)} × {Math.round(sizeTag.h * 848)}
-                      </span>
-                    )}
-                    <span
-                      className="pe-handle pe-ui"
-                      data-testid="pdf-handle"
-                      aria-label="Kéo để đổi cỡ"
-                      onPointerDown={startResize}
-                    />
-                  </div>
-                )}
-                {guides.x.map((g) => (
-                  <i
-                    key={`gx${g}`}
-                    className="pe-guide pe-guide--x"
-                    style={{ left: `${g * 100}%` }}
-                  />
-                ))}
-                {guides.y.map((g) => (
-                  <i
-                    key={`gy${g}`}
-                    className="pe-guide pe-guide--y"
-                    style={{ top: `${g * 100}%` }}
-                  />
-                ))}
-                {marq && <div className="pe-marq" style={pct(marq)} />}
-                {preview && <div className="pe-draft" style={pct(preview)} />}
-                {linkPreview && (
-                  <svg className="pe-linkdraft" viewBox="0 0 1 1" preserveAspectRatio="none">
-                    <line
-                      x1={linkPreview.a.x}
-                      y1={linkPreview.a.y}
-                      x2={linkPreview.b.x}
-                      y2={linkPreview.b.y}
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </svg>
-                )}
-                {selBox && selItems.length > 0 && !editing && (
-                  <QuickBar
-                    key={sel.join(',')}
-                    box={selBox}
-                    items={selItems}
-                    regions={regionSel}
-                    color={color}
-                    setColor={setColor}
-                    shape={shape}
-                    setShape={setShape}
-                    onSize={(s) =>
-                      applySize(
-                        regionSel.map((r) => r.id),
-                        s,
-                      )
-                    }
-                    patch={(f) =>
-                      patch(
-                        regionSel.map((r) => r.id),
-                        f,
-                      )
-                    }
-                    ids={sel}
-                    joinPrev={() => joinPrev(regionSel.map((r) => r.id))}
-                    merge={() => upPage((p) => ({ ...p, regions: mergeSteps(p.regions, sel) }))}
-                    split={() => upPage((p) => ({ ...p, regions: splitSteps(p.regions, sel) }))}
-                    dup={() => dup(sel)}
-                    del={() => remove(sel)}
-                    lock={() =>
-                      upPage((p) => {
-                        let np = p;
-                        const to = !selItems.every((i) => i.v.lock);
-                        for (const i of selItems)
-                          np = mapItem(np, i.v.id, (x) => ({ ...x, lock: to ? true : undefined }));
-                        return np;
-                      })
-                    }
-                    hide={() => {
-                      upPage((p) => {
-                        let np = p;
-                        for (const i of selItems)
-                          np = mapItem(np, i.v.id, (x) => ({ ...x, hide: true }));
-                        return np;
-                      });
-                      setSel([]);
-                    }}
-                  />
-                )}
-              </div>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="5.500" y="3" width="9" height="14" rx="1.500" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="pe-vmode__b"
+                aria-pressed={twin}
+                aria-label="Xem hai trang"
+                title="Xem hai trang (1–2, 3–4…)"
+                data-testid="pdf-view-2"
+                onClick={() => setTwin(true)}
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="2" y="3" width="7" height="14" rx="1.500" />
+                  <rect x="11" y="3" width="7" height="14" rx="1.500" />
+                </svg>
+              </button>
             </div>
           </div>
           <p className="pe-hint acc-muted" data-testid="pdf-hint">

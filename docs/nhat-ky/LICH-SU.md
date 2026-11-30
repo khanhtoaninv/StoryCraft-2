@@ -2,6 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.100: PDF: Shift khóa phương, thanh công cụ một hàng, thanh Trang dưới, xem 1 / 2 trang (30/11/2026; người dùng "code đi")
+(1) Giữ Shift khi kéo ô hoặc tay nắm: khóa theo phương ngang hoặc dọc (phương dời nhiều hơn); không Shift thì kéo tự do. (2) Thanh công cụ một hàng: bỏ chữ phím tắt khỏi nút (chuyển vào tooltip); "Tìm chỗ trống", "Dán đáp án" chỉ còn icon; Ảnh, Audio, Video gộp một nút "Audio ▾" (dropdown, Ảnh vẫn phím H). (3) Thanh Trang xuống dưới màn thao tác: ô vuông số, hai icon 1 trang / 2 trang; chế độ 2 trang ghép 1–2, 3–4; bấm trang còn lại thì chuyển thành trang đang thao tác (Panel theo trang đó) và xử lý luôn lần bấm. (4) Nút Video là khung 4:3 (Play đỏ), icon loa to hơn. Tự quyết: chế độ 2 trang dùng chung cỡ trang với trang đang thao tác. Chưa chạy test.
+
 ## Đợt 0.12.99: PDF: nút Video chỉ còn Play đỏ, bỏ khung nét đứt Audio / Video (30/11/2026; người dùng yêu cầu)
 Mức 2 trên `0.12.98` đạt: đơn vị 952/952, máy chủ 189/189, e2e 26/26. Sửa: bỏ khung vuông nét đứt quanh nút Audio / Video khi soạn (đang chọn chỉ viền mờ quanh nút); nút Video (soạn và dạy) bỏ icon máy quay và chữ, chỉ còn nút Play đỏ bo góc, nút nhỏ hơn (38 thay 44). Chưa chạy test.
 

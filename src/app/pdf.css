@@ -282,13 +282,18 @@
   flex: none;
 }
 .pf-mb__btn--video {
-  height: calc(38px * var(--u, 1));
-  min-width: calc(38px * var(--u, 1));
-  padding: calc(6px * var(--u, 1));
+  width: calc(48px * var(--u, 1));
+  height: calc(36px * var(--u, 1));
+  padding: calc(4px * var(--u, 1));
+  border-radius: calc(8px * var(--u, 1));
 }
 .pf-mb__btn--video svg {
-  width: calc(24px * var(--u, 1));
-  height: calc(24px * var(--u, 1));
+  width: 100%;
+  height: 100%;
+}
+.pf-mb__btn[data-testid='pdf-audio'] svg {
+  width: calc(28px * var(--u, 1));
+  height: calc(28px * var(--u, 1));
 }
 .pf-mb[data-playing] .pf-mb__btn {
   background: var(--ui-ink);
@@ -792,13 +797,18 @@
   flex: none;
 }
 .pe-mb--video {
-  height: calc(38px * var(--u, 1));
-  min-width: calc(38px * var(--u, 1));
-  padding: calc(6px * var(--u, 1));
+  width: calc(48px * var(--u, 1));
+  height: calc(36px * var(--u, 1));
+  padding: calc(4px * var(--u, 1));
+  border-radius: calc(8px * var(--u, 1));
 }
 .pe-mb--video svg {
-  width: calc(24px * var(--u, 1));
-  height: calc(24px * var(--u, 1));
+  width: 100%;
+  height: 100%;
+}
+.pe-mb--audio svg {
+  width: calc(28px * var(--u, 1));
+  height: calc(28px * var(--u, 1));
 }
 .pe-sel {
   outline: 2px solid color-mix(in srgb, var(--ui-ink) 60%, transparent);
@@ -1093,47 +1103,135 @@
   }
 }
 
-/* Phím tắt nhỏ sau tên công cụ (bản phác: "Điền F"). */
-.pe-tkey {
-  margin-left: 6px;
-  font-size: 12px;
-  color: var(--ui-textMuted);
-  font-weight: 500;
-}
-.pe-tools .ui-btn--primary .pe-tkey {
-  color: inherit;
-  opacity: 0.7;
-}
-
 .pe-ticon {
   flex: none;
   margin-right: 6px;
 }
+.pe-pbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-top: 1px solid var(--ui-border);
+}
 .pe-ptabs {
   display: flex;
   gap: var(--ui-space-1);
-  padding: var(--ui-space-2) var(--ui-space-3);
   overflow-x: auto;
+  min-width: 0;
 }
 .pe-ptab {
   flex: none;
+  width: 28px;
   height: 28px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--ui-radius-pill);
-  background: transparent;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
   color: var(--ui-textMuted);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 .pe-ptab:hover {
   background: var(--ui-surfaceAlt);
 }
+.pe-ptab.is-pair {
+  border-color: var(--ui-borderStrong);
+  color: var(--ui-text);
+}
 .pe-ptab.is-on {
   background: var(--ui-primary);
+  border-color: var(--ui-primary);
   color: var(--ui-onPrimary);
+}
+.pe-vmode {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.pe-vmode__b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-textMuted);
+  cursor: pointer;
+}
+.pe-vmode__b:hover {
+  background: var(--ui-surfaceAlt);
+}
+.pe-vmode__b[aria-pressed='true'] {
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-text);
+}
+.pe-vmode__b svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.pe-spread {
+  display: flex;
+  gap: 16px;
+  margin: auto;
+}
+.pe-spread .pe-page {
+  margin: 0;
+  flex: none;
+}
+.pe-menuwrap {
+  position: relative;
+}
+.pe-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 140px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  box-shadow: var(--ui-shadowPop);
+}
+.pe-menu__it {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+.pe-menu__it:hover {
+  background: var(--ui-surfaceAlt);
+}
+.pe-iconbtn {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.pe-iconbtn .pe-ticon {
+  margin: 0;
+}
+.pe-tools .ui-btn {
+  padding-inline: 10px;
 }
 .pe-try {
   background: var(--ui-surfaceAlt);
