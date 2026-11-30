@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import {
   autoViews,
   emptyFills,
-  moveStep,
+  moveStepTo,
   newId,
   reorderByPosition,
   stepCount,
@@ -16,7 +16,17 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { findItem, mapItem, type EditCtx, type Tab } from './pdfEditCtx';
 import { uploadBlob } from './libUpload';
 import { PageCanvas } from './pdfView';
-import { PdfAudioScript } from './PdfScriptEdit';
+import { PdfAudioScript, scriptFromText } from './PdfScriptEdit';
+import {
+  synthesize,
+  speechFileName,
+  TTS_DEFAULT_VOICE,
+  TTS_MAX_CHARS,
+  TTS_VOICES,
+} from '../core/tts';
+import { AiLoginNote, useAiAvailable } from './aiUse';
+import { consent } from './scriptOps';
+import { arrayMove, useDragRows } from './pdfDrag';
 
 const KIND_NAME: Record<PdfRegion['kind'], string> = {
   fill: 'Điền',
@@ -32,17 +42,17 @@ const MEDIA_NAME: Record<PdfMedia['kind'], string> = {
 };
 
 export function PdfPanel({ ctx, empties }: { ctx: EditCtx; empties: number }) {
-  const { page, data, tab } = ctx;
-  const tabs: [Tab, string, number][] = [
-    ['view', 'Vùng chọn', page.views.length],
-    ['ans', 'Đáp án', page.regions.length],
-    ['media', 'Media', page.media.length],
-    ['pages', 'Trang', data.pages.length],
+  const { tab } = ctx;
+  const tabs: [Tab, string][] = [
+    ['view', 'Vùng chọn'],
+    ['ans', 'Đáp án'],
+    ['media', 'Media'],
+    ['pages', 'Trang'],
   ];
   return (
     <aside className="pe-panel" aria-label="Panel" data-testid="pdf-panel">
       <div className="pe-tabs" role="tablist">
-        {tabs.map(([id, name, n]) => (
+        {tabs.map(([id, name]) => (
           <button
             key={id}
             type="button"
@@ -52,7 +62,7 @@ export function PdfPanel({ ctx, empties }: { ctx: EditCtx; empties: number }) {
             data-testid={`tab-${id}`}
             onClick={() => ctx.setTab(id)}
           >
-            {name} <span className="pe-tab__n">{n}</span>
+            {name}
           </button>
         ))}
       </div>
@@ -146,6 +156,9 @@ function Answers({ ctx, empties }: { ctx: EditCtx; empties: number }) {
   const [row, setRow] = useState<string | null>(null);
   const lastClick = useRef<{ id: string; at: number } | null>(null);
   const sorted = [...page.regions].sort((a, b) => a.step - b.step || a.y - b.y || a.x - b.x);
+  const drag = useDragRows((f, t) =>
+    ctx.upPage((p) => ({ ...p, regions: moveStepTo(p.regions, sorted[f]!.step, sorted[t]!.step) })),
+  );
   const toFirst = () => {
     for (let i = 0; i < data.pages.length; i++) {
       const r = emptyFills(data.pages[i]!)[0];
@@ -233,9 +246,10 @@ function Answers({ ctx, empties }: { ctx: EditCtx; empties: number }) {
         </p>
       )}
       <ol className="pe-list" data-testid="pdf-steps">
-        {sorted.map((r) => (
+        {sorted.map((r, ri) => (
           <li
             key={r.id}
+            {...drag(ri, row !== r.id)}
             className={`pe-row${ctx.sel.includes(r.id) ? ' is-sel' : ''}${r.hide ? ' is-hide' : ''}`}
             data-testid="pdf-step-row"
             data-id={r.id}
@@ -309,26 +323,6 @@ function Answers({ ctx, empties }: { ctx: EditCtx; empties: number }) {
               </span>
             )}
             <span className="pe-row__btns" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className="ui-iconbtn"
-                aria-label="Lên một bước"
-                onClick={() =>
-                  ctx.upPage((p) => ({ ...p, regions: moveStep(p.regions, r.step, -1) }))
-                }
-              >
-                <Icon name="chevronUp" />
-              </button>
-              <button
-                type="button"
-                className="ui-iconbtn"
-                aria-label="Xuống một bước"
-                onClick={() =>
-                  ctx.upPage((p) => ({ ...p, regions: moveStep(p.regions, r.step, 1) }))
-                }
-              >
-                <Icon name="chevronDown" />
-              </button>
               <ItemFlags ctx={ctx} id={r.id} lock={r.lock} hide={r.hide} />
             </span>
           </li>
@@ -342,6 +336,9 @@ function Answers({ ctx, empties }: { ctx: EditCtx; empties: number }) {
 
 function Views({ ctx }: { ctx: EditCtx }) {
   const { page, data } = ctx;
+  const drag = useDragRows((f, t) =>
+    ctx.upPage((p) => ({ ...p, views: arrayMove(p.views, f, t) })),
+  );
   const auto = () => {
     const made = autoViews(page, ctx.blocks);
     if (!made.length) return toast('Mọi khối bài đã có vùng nhìn.', 'warn');
@@ -395,6 +392,7 @@ function Views({ ctx }: { ctx: EditCtx }) {
         {page.views.map((v, i) => (
           <li
             key={v.id}
+            {...drag(i)}
             className={`pe-row${ctx.sel.includes(v.id) ? ' is-sel' : ''}${v.hide ? ' is-hide' : ''}`}
             data-testid="pdf-view-row"
             onClick={() => ctx.setSel([v.id])}
@@ -421,25 +419,61 @@ function Views({ ctx }: { ctx: EditCtx }) {
 
 /* ------------------------------------------------------------------ Media */
 
+const MEDIA_ORDER: PdfMedia['kind'][] = ['image', 'video', 'audio'];
+const MEDIA_BLOCK: Record<PdfMedia['kind'], string> = {
+  image: 'Ảnh',
+  video: 'Video',
+  audio: 'Audio',
+};
+const MEDIA_ACCEPT: Record<PdfMedia['kind'], string> = {
+  image: 'image/png,image/jpeg,image/gif,image/webp',
+  video: 'video/*',
+  audio: 'audio/*',
+};
+/** Ô mặc định trên trang (tỉ lệ theo trang): ảnh là khung, Audio / Video là nút giữa trang. */
+const MEDIA_BOX = {
+  image: { x: 0.3, y: 0.3, w: 0.3, h: 0.2 },
+  video: { x: 0.43, y: 0.45, w: 0.075, h: 0.052 },
+  audio: { x: 0.43, y: 0.45, w: 0.075, h: 0.052 },
+} as const;
+
 function MediaTab({ ctx }: { ctx: EditCtx }) {
   const { page } = ctx;
   const cur = page.media.find((m) => ctx.sel.includes(m.id)) ?? null;
   const input = useRef<HTMLInputElement>(null);
+  /** Việc đang chờ chọn tệp: thêm ô mới của loại `kind`, hoặc đổi tệp của ô `id`. */
+  const want = useRef<{ kind: PdfMedia['kind']; id?: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const add = (kind: PdfMedia['kind']) => {
-    const m: PdfMedia =
-      kind === 'image'
-        ? { id: newId('m'), kind, x: 0.3, y: 0.3, w: 0.3, h: 0.2 }
-        : { id: newId('m'), kind, x: 0.43, y: 0.45, w: 0.075, h: 0.052 };
+  const drag = useDragRows((f, t) =>
+    ctx.upPage((p) => ({ ...p, media: arrayMove(p.media, f, t) })),
+  );
+  const choose = (kind: PdfMedia['kind'], id?: string) => {
+    want.current = { kind, id };
+    if (input.current) {
+      input.current.accept = MEDIA_ACCEPT[kind];
+      input.current.click();
+    }
+  };
+  /** Thêm ô mới đã có tệp (và script nếu có) rồi chọn nó. */
+  const addWith = (kind: PdfMedia['kind'], file: PdfMedia['file'], script?: PdfMedia['script']) => {
+    const m: PdfMedia = {
+      id: newId('m'),
+      kind,
+      ...MEDIA_BOX[kind],
+      file,
+      ...(script ? { script } : {}),
+    };
     ctx.upPage((p) => ({ ...p, media: [...p.media, m] }));
     ctx.setSel([m.id]);
   };
   const upload = async (f: File) => {
-    if (!cur) return;
+    const w = want.current;
+    if (!w) return;
     setBusy(true);
     try {
       const file = await uploadBlob(ctx.lib, f);
-      ctx.upPage((p) => mapItem(p, cur.id, (x) => ({ ...x, file }) as typeof x));
+      if (w.id) ctx.upPage((p) => mapItem(p, w.id!, (x) => ({ ...x, file }) as typeof x));
+      else addWith(w.kind, file);
       toast(`Đã tải "${f.name}". Bấm Lưu để ghi vào phiếu.`);
     } catch (e) {
       toast((e as Error).message, 'error');
@@ -449,95 +483,83 @@ function MediaTab({ ctx }: { ctx: EditCtx }) {
   };
   return (
     <div data-testid="pane-media">
-      <div className="pe-actions">
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          data-testid="media-add-audio"
-          onClick={() => add('audio')}
-        >
-          + Audio
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          data-testid="media-add-video"
-          onClick={() => add('video')}
-        >
-          + Video
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          data-testid="media-add-image"
-          onClick={() => add('image')}
-        >
-          + Ảnh
-        </button>
-      </div>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        data-testid="media-file"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) void upload(f);
+        }}
+      />
       <GroupFlags ctx={ctx} ids={page.media.map((m) => m.id)} />
-      {!page.media.length && (
-        <p className="acc-muted">
-          Chưa có media. Thêm Audio, Video hoặc Ảnh rồi kéo tới chỗ cần đặt trên trang.
-        </p>
-      )}
-      <ol className="pe-list">
-        {page.media.map((m) => (
-          <li
-            key={m.id}
-            className={`pe-row${ctx.sel.includes(m.id) ? ' is-sel' : ''}${m.hide ? ' is-hide' : ''}`}
-            data-testid="pdf-media-row"
-            onClick={() => ctx.setSel([m.id])}
-          >
-            <span className="pe-row__kind">{MEDIA_NAME[m.kind]}</span>
-            <span className="pe-row__txt" data-empty={m.file ? undefined : '1'}>
-              {m.file?.name ?? 'chưa có tệp'}
-            </span>
-            <span className="pe-row__btns" onClick={(e) => e.stopPropagation()}>
-              <ItemFlags ctx={ctx} id={m.id} lock={m.lock} hide={m.hide} />
+      {MEDIA_ORDER.map((kind) => {
+        const mine = page.media.filter((m) => m.kind === kind);
+        return (
+          <section key={kind} className="pe-mblock" data-testid={`mblock-${kind}`}>
+            <h4 className="pn-subhead">
+              {MEDIA_BLOCK[kind]}
+              {mine.length ? ` (${mine.length})` : ''}
+            </h4>
+            <div className="pe-actions">
               <button
                 type="button"
-                className="ui-iconbtn"
-                aria-label="Xóa media"
-                onClick={() => ctx.remove([m.id])}
+                className="ui-btn ui-btn--line"
+                disabled={busy}
+                data-testid={`media-upload-${kind}`}
+                onClick={() => choose(kind)}
               >
-                <Icon name="trash" />
+                <Icon name="upload" /> Tải lên
               </button>
-            </span>
-          </li>
-        ))}
-      </ol>
+              {kind === 'audio' && (
+                <GenAudio ctx={ctx} busy={busy} setBusy={setBusy} onDone={addWith} />
+              )}
+            </div>
+            <ol className="pe-list">
+              {mine.map((m) => (
+                <li
+                  key={m.id}
+                  {...drag(page.media.indexOf(m))}
+                  className={`pe-row${ctx.sel.includes(m.id) ? ' is-sel' : ''}${m.hide ? ' is-hide' : ''}`}
+                  data-testid="pdf-media-row"
+                  data-kind={kind}
+                  onClick={() => ctx.setSel([m.id])}
+                >
+                  <span className="pe-row__txt" data-empty={m.file ? undefined : '1'}>
+                    {m.file?.name ?? 'chưa có tệp'}
+                  </span>
+                  <span className="pe-row__btns" onClick={(e) => e.stopPropagation()}>
+                    <ItemFlags ctx={ctx} id={m.id} lock={m.lock} hide={m.hide} />
+                    <button
+                      type="button"
+                      className="ui-iconbtn"
+                      aria-label="Xóa media"
+                      onClick={() => ctx.remove([m.id])}
+                    >
+                      <Icon name="trash" />
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
       {cur && (
         <section className="pe-card" data-testid="media-detail">
           <p className="pe-crumb">
             Trang {ctx.pi + 1} › {MEDIA_NAME[cur.kind]}
             {cur.file ? ` › ${cur.file.name}` : ''}
           </p>
-          <input
-            ref={input}
-            type="file"
-            hidden
-            accept={
-              cur.kind === 'audio'
-                ? 'audio/*'
-                : cur.kind === 'video'
-                  ? 'video/*'
-                  : 'image/png,image/jpeg,image/gif,image/webp'
-            }
-            data-testid="media-file"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (f) void upload(f);
-            }}
-          />
           <div className="pe-actions">
             <button
               type="button"
               className="ui-btn ui-btn--line"
               disabled={busy}
               data-testid="media-upload"
-              onClick={() => input.current?.click()}
+              onClick={() => choose(cur.kind, cur.id)}
             >
               <Icon name="upload" /> {cur.file ? 'Đổi tệp' : 'Tải lên'}
             </button>
@@ -549,24 +571,148 @@ function MediaTab({ ctx }: { ctx: EditCtx }) {
   );
 }
 
+/** Gen Audio: nhập script, chọn giọng, OpenAI đọc thành mp3; mp3 và script thành một ô Audio mới. */
+function GenAudio({
+  ctx,
+  busy,
+  setBusy,
+  onDone,
+}: {
+  ctx: EditCtx;
+  busy: boolean;
+  setBusy: (b: boolean) => void;
+  onDone: (kind: PdfMedia['kind'], file: PdfMedia['file'], script: PdfMedia['script']) => void;
+}) {
+  const ai = useAiAvailable();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [voice, setVoice] = useState<string>(TTS_DEFAULT_VOICE);
+  const abort = useRef<AbortController | null>(null);
+  const n = text.trim().length;
+  const run = async () => {
+    if (busy || !n) return;
+    if (n > TTS_MAX_CHARS) return toast(`Chữ dài ${n} ký tự, tối đa ${TTS_MAX_CHARS}.`, 'error');
+    if (
+      !(await consent(
+        ['tts'],
+        'Gửi chữ tới OpenAI?',
+        `Đoạn chữ (${n} ký tự) sẽ được gửi tới dịch vụ của OpenAI để đọc thành âm thanh.`,
+        'Đồng ý, tạo âm',
+      ))
+    )
+      return;
+    const ctrl = new AbortController();
+    abort.current = ctrl;
+    setBusy(true);
+    try {
+      const blob = await synthesize(text, voice, ctrl.signal);
+      const f = new File([blob], speechFileName(text), { type: 'audio/mpeg' });
+      const file = await uploadBlob(ctx.lib, f);
+      const url = URL.createObjectURL(blob);
+      const script = await scriptFromText(text, url);
+      URL.revokeObjectURL(url);
+      onDone('audio', file, script);
+      setOpen(false);
+      setText('');
+      toast('Đã tạo âm. Bấm Lưu để ghi vào phiếu.');
+    } catch (e) {
+      const err = e as { code?: string; message?: string };
+      if (err.code === 'aborted') toast('Đã hủy tạo âm.');
+      else toast(`Không tạo được âm: ${err.message ?? String(e)}`, 'error');
+    } finally {
+      abort.current = null;
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className="ui-btn ui-btn--line"
+        disabled={busy && !open}
+        aria-expanded={open}
+        data-testid="media-gen"
+        onClick={() => setOpen((v) => !v)}
+      >
+        Gen Audio
+      </button>
+      {open && (
+        <div className="pn-speech pe-gen" data-testid="gen-box">
+          {ai ? (
+            <>
+              <textarea
+                className="ui-input pn-text"
+                aria-label="Script để đọc"
+                rows={4}
+                placeholder="Nhập script (mỗi dòng một dòng script), rồi bấm Gen…"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+              />
+              <div className="pn-speech__row">
+                <select
+                  className="ui-input"
+                  aria-label="Giọng đọc"
+                  title="Giọng đọc (Voice)"
+                  value={voice}
+                  onChange={(e) => setVoice(e.target.value)}
+                >
+                  {TTS_VOICES.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+                <span className="pn-speech__count" data-over={n > TTS_MAX_CHARS ? '1' : undefined}>
+                  {n} / {TTS_MAX_CHARS}
+                </span>
+              </div>
+              {busy ? (
+                <div className="pn-script__busy" role="status">
+                  <span>Đang tạo âm…</span>
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    onClick={() => abort.current?.abort()}
+                  >
+                    Hủy
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="ui-btn pn-wide"
+                  disabled={!n || n > TTS_MAX_CHARS}
+                  data-testid="media-gen-run"
+                  onClick={() => void run()}
+                >
+                  Gen
+                </button>
+              )}
+            </>
+          ) : (
+            <AiLoginNote what="tạo âm từ chữ" />
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ Trang */
 
 function Pages({ ctx }: { ctx: EditCtx }) {
   const { data } = ctx;
-  const swap = (i: number, j: number) =>
-    ctx.change((d) => {
-      const pages = [...d.pages];
-      [pages[i], pages[j]] = [pages[j]!, pages[i]!];
-      return { ...d, pages };
-    });
-  const follow = (to: number) => () => {
-    ctx.setPi(to);
-  };
+  const drag = useDragRows((f, t) => {
+    ctx.change((d) => ({ ...d, pages: arrayMove(d.pages, f, t) }));
+    const pi = ctx.pi;
+    ctx.setPi(pi === f ? t : f < pi && t >= pi ? pi - 1 : f > pi && t <= pi ? pi + 1 : pi);
+  });
   return (
     <ol className="pe-list pe-pages" data-testid="pane-pages">
       {data.pages.map((p: PdfPage, i) => (
         <li
           key={`${p.n}`}
+          {...drag(i)}
           className={`pe-row pe-row--page${i === ctx.pi ? ' is-sel' : ''}${p.skip ? ' is-hide' : ''}`}
           data-testid="pdf-page-row"
           onClick={() => ctx.setPi(i)}
@@ -597,32 +743,6 @@ function Pages({ ctx }: { ctx: EditCtx }) {
               }
             >
               <Icon name={p.skip ? 'eyeOff' : 'eye'} />
-            </button>
-            <button
-              type="button"
-              className="ui-iconbtn"
-              aria-label="Lên"
-              disabled={i === 0}
-              data-testid="page-up"
-              onClick={() => {
-                swap(i, i - 1);
-                follow(i - 1)();
-              }}
-            >
-              <Icon name="chevronUp" />
-            </button>
-            <button
-              type="button"
-              className="ui-iconbtn"
-              aria-label="Xuống"
-              disabled={i === data.pages.length - 1}
-              data-testid="page-down"
-              onClick={() => {
-                swap(i, i + 1);
-                follow(i + 1)();
-              }}
-            >
-              <Icon name="chevronDown" />
             </button>
           </span>
         </li>

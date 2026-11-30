@@ -642,3 +642,16 @@ export function lineAt(
     h: (hit.h * 1.15) / pageH,
   });
 }
+
+/** Kéo bước `from` tới vị trí của bước `to` (theo số bước đang dùng): các bước khác xếp lại, số bước giữ nguyên tập giá trị. */
+export function moveStepTo(regions: PdfRegion[], from: number, to: number): PdfRegion[] {
+  const all = [...new Set(regions.map((r) => r.step))].sort((a, b) => a - b);
+  const i = all.indexOf(from);
+  const j = all.indexOf(to);
+  if (i < 0 || j < 0 || i === j) return regions;
+  const order = [...all];
+  const [x] = order.splice(i, 1);
+  order.splice(j, 0, x!);
+  const next = new Map(order.map((old, k) => [old, all[k]!]));
+  return regions.map((r) => ({ ...r, step: next.get(r.step) ?? r.step }));
+}

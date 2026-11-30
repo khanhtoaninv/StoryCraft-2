@@ -9,6 +9,7 @@ import {
   findBlanks,
   mergeSteps,
   moveStep,
+  moveStepTo,
   normSteps,
   pasteAnswers,
   playEvents,
@@ -238,5 +239,23 @@ describe('Tìm chỗ trống', () => {
     ];
     expect(wordAt(bits, 100 / 600, 106 / 800, 600, 800)).not.toBeNull();
     expect(textBlocks(bits, 600, 800)).toHaveLength(2);
+  });
+});
+
+describe('moveStepTo', () => {
+  const R = (id: string, step: number) => ({ id, step }) as unknown as PdfRegion;
+  it('kéo bước 1 xuống vị trí bước 3: 2→1, 3→2, 1→3', () => {
+    const out = moveStepTo([R('a', 1), R('b', 2), R('c', 3)], 1, 3);
+    expect(out.map((r) => [r.id, r.step])).toEqual([
+      ['a', 3],
+      ['b', 1],
+      ['c', 2],
+    ]);
+  });
+  it('kéo lên và giữ nguyên khi trùng', () => {
+    const out = moveStepTo([R('a', 1), R('b', 2), R('c', 3)], 3, 1);
+    expect(out.map((r) => r.step)).toEqual([2, 3, 1]);
+    const same = [R('a', 1)];
+    expect(moveStepTo(same, 1, 1)).toBe(same);
   });
 });

@@ -46,6 +46,13 @@ function spread(lines: ScriptLine[], dur: number): ScriptLine[] {
   }));
 }
 
+/** Script từ chữ thuần (mỗi dòng một dòng), thời gian chia đều theo độ dài tệp âm tại `src`. */
+export async function scriptFromText(text: string, src: string): Promise<AudioScript> {
+  const ls = linesFromText(text).map((l) => ({ ...l, html: esc(plainText(l.html)) }));
+  const dur = (await durationOf(src)) || ls.length * 4;
+  return { lines: spread(ls, dur) };
+}
+
 export function PdfAudioScript({ ctx, media }: { ctx: EditCtx; media: PdfMedia }) {
   const ai = useAiAvailable();
   const [busy, setBusy] = useState(false);
@@ -136,15 +143,8 @@ export function PdfAudioScript({ ctx, media }: { ctx: EditCtx; media: PdfMedia }
       confirmLabel: lines.length ? 'Thay script' : 'Lưu script',
     });
     if (!r.ok) return;
-    const ls = linesFromText(r.value);
-    if (!ls.length) return toast('Chưa có chữ nào.', 'warn');
-    const dur = (await durationOf(readingFileUrl(ctx.itemId, file.hash))) || ls.length * 4;
-    setScript({
-      lines: spread(
-        ls.map((l) => ({ ...l, html: esc(plainText(l.html)) })),
-        dur,
-      ),
-    });
+    if (!linesFromText(r.value).length) return toast('Chưa có chữ nào.', 'warn');
+    setScript(await scriptFromText(r.value, readingFileUrl(ctx.itemId, file.hash)));
   };
   const clear = async () => {
     const r = await confirmDialog({

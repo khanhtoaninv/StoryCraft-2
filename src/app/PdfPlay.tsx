@@ -26,6 +26,7 @@ import {
 } from '../core/pdfKit';
 import { readingFileUrl, type LibApi } from '../core/serverLib';
 import { LectureIcon } from '../lecture/icons';
+import { VideoMark } from './PdfIcons';
 import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
 import { go } from './accountRoutes';
@@ -33,6 +34,7 @@ import { libApi } from './ctx';
 import { NeedSchool } from './KhoBai';
 import { PageCanvas, usePageInfo, usePdf } from './pdfView';
 import { PdfScript } from './PdfScript';
+import type { ScriptAudio } from '../lecture/track';
 import './account.css';
 import './pdf.css';
 
@@ -759,6 +761,66 @@ function MediaMark({
     const a = au.current;
     return () => a?.pause();
   }, []);
+  /** Điều khiển cho khung Script (cùng giao diện khung Script của app). */
+  const scriptAudio = useMemo<ScriptAudio>(() => {
+    const running = () => {
+      const a = au.current;
+      return !!a && !a.ended && !(a.paused && a.currentTime === 0);
+    };
+    /** Phát; chỉ dừng media khác khi âm này chưa chạy (không thì tự đóng cả khung Script). */
+    const go = (fresh: boolean) => {
+      const a = au.current;
+      if (!a) return;
+      if (fresh) stop();
+      void a.play().catch(() => toast('Không phát được audio.', 'error'));
+      setPlaying(true);
+      setPaused(false);
+    };
+    return {
+      state: () => {
+        const a = au.current;
+        if (!a || a.ended || (a.paused && a.currentTime === 0)) return null;
+        return {
+          paused: a.paused,
+          t: a.currentTime,
+          d: Number.isFinite(a.duration) ? a.duration : 0,
+        };
+      },
+      play: () => {
+        const a = au.current;
+        if (a?.paused && a.currentTime > 0) {
+          void a.play();
+          setPaused(false);
+        } else go(true);
+      },
+      pause: () => {
+        au.current?.pause();
+        setPaused(true);
+      },
+      stop: () => {
+        const a = au.current;
+        if (!a) return;
+        a.pause();
+        a.currentTime = 0;
+        setPlaying(false);
+        setPaused(false);
+      },
+      reset: () => {
+        const fresh = !running();
+        if (au.current) au.current.currentTime = 0;
+        go(fresh);
+      },
+      seek: (frac) => {
+        const a = au.current;
+        if (a && a.duration > 0) a.currentTime = frac * a.duration;
+      },
+      jump: (sec) => {
+        const fresh = !running();
+        if (au.current) au.current.currentTime = sec;
+        go(fresh);
+      },
+    };
+  }, [stop]);
   const box: CSSProperties = {
     left: `${m.x * 100}%`,
     top: `${m.y * 100}%`,
@@ -921,15 +983,8 @@ function MediaMark({
           nest(
             <PdfScript
               script={m.script}
-              time={t}
-              onSeek={(sec) => {
-                if (au.current) {
-                  au.current.currentTime = sec;
-                  void au.current.play();
-                  setPlaying(true);
-                  setPaused(false);
-                }
-              }}
+              audio={scriptAudio}
+              host={host}
               onClose={() => setScript(false)}
             />,
           )}
@@ -949,7 +1004,7 @@ function MediaMark({
             setOpen(true);
           }}
         >
-          <Icon name="video" />
+          <VideoMark />
           <span>Video</span>
         </button>
       </span>

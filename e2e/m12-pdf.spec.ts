@@ -278,5 +278,69 @@ test('Audio: nhập script ở panel; lúc dạy bấm nghe, rê chuột hiện 
   await expect(page.getByTestId('pdf-audio-bar')).toBeVisible();
   await page.getByTestId('pdf-audio-script').click();
   await expect(page.getByTestId('pdf-script')).toBeVisible();
+  const vp = page.viewportSize()!;
+  const fb = (await page.locator('.lt-float__box').boundingBox())!;
+  expect(Math.abs(fb.x + fb.width / 2 - vp.width / 2)).toBeLessThan(4);
+  expect(Math.abs(fb.y + fb.height / 2 - vp.height / 2)).toBeLessThan(4);
+  await expect(page.getByTestId('script-play').or(page.getByTestId('script-stop'))).toBeVisible();
+  await gv.dispose();
+});
+
+test('Panel: tab không số; Media chia khối Ảnh, Video, Audio; Tải lên thêm ô; Gen Audio có script', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  const tabs = page.getByTestId('pdf-panel').getByRole('tab');
+  await expect(tabs).toHaveText(['Vùng chọn', 'Đáp án', 'Media', 'Trang']);
+  await page.getByTestId('tab-media').click();
+  const blocks = page.locator('[data-testid^="mblock-"]');
+  await expect(blocks).toHaveCount(3);
+  await expect(blocks.nth(0)).toHaveAttribute('data-testid', 'mblock-image');
+  await expect(blocks.nth(1)).toHaveAttribute('data-testid', 'mblock-video');
+  await expect(blocks.nth(2)).toHaveAttribute('data-testid', 'mblock-audio');
+  for (const k of ['image', 'video', 'audio'])
+    await expect(page.getByTestId(`media-upload-${k}`)).toBeVisible();
+  // Tải lên ở khối Ảnh: thêm một ô ảnh có tệp.
+  await page.getByTestId('media-upload-image').click();
+  await page.getByTestId('media-file').setInputFiles({
+    name: 'a.png',
+    mimeType: 'image/png',
+    buffer: PNG,
+  });
+  await expect(blocks.nth(0).getByTestId('pdf-media-row')).toHaveCount(1);
+  // Gen Audio (giả lập dịch vụ): nhập script, Gen → ô Audio có tệp và script 2 dòng.
+  await page.evaluate(() => localStorage.setItem('sc.ai.consent', JSON.stringify({ tts: true })));
+  await page.route('**/api/v1/ai/speech', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'audio/wav',
+      headers: { 'access-control-allow-origin': '*' },
+      body: wav(2),
+    }),
+  );
+  await page.getByTestId('media-gen').click();
+  await page.getByLabel('Script để đọc').fill('Hello there.\nHow are you?');
+  await page.getByTestId('media-gen-run').click();
+  await expect(blocks.nth(2).getByTestId('pdf-media-row')).toHaveCount(1);
+  await expect(page.getByTestId('script-lines').locator('li')).toHaveCount(2);
+  await gv.dispose();
+});
+
+test('Panel: kéo thả đổi thứ tự bước; không còn nút Lên / Xuống', async ({ page }) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  await page.getByTestId('tab-ans').click();
+  const rows = page.getByTestId('pdf-step-row');
+  await expect(rows).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Lên một bước' })).toHaveCount(0);
+  await expect(rows.nth(0)).toHaveAttribute('data-id', 'r_1a');
+  await rows.nth(0).dragTo(rows.nth(1));
+  await expect(rows.nth(0)).toHaveAttribute('data-id', 'r_1b');
+  await page.getByTestId('tab-pages').click();
+  await expect(page.getByTestId('page-up')).toHaveCount(0);
   await gv.dispose();
 });
