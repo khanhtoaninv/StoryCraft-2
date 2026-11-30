@@ -46,8 +46,8 @@
 }
 .pin:focus-visible,
 .pin.is-sel {
-  outline: 3px solid var(--pin-ink);
-  outline-offset: 3px;
+  outline: 3px solid var(--pin-select);
+  outline-offset: 4px;
 }
 .pin__no,
 .pin__done {

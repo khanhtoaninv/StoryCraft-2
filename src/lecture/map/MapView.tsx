@@ -57,6 +57,26 @@ export function MapView({
   handle?: Ref<MapHandle>;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  /** Khung đang bị thu bằng `transform`: phóng ngược để chữ, nút, ghim của bản đồ giữ cỡ thật trên màn. */
+  const [shrink, setShrink] = useState(1);
+  useEffect(() => {
+    if (!frame) return;
+    const measure = () => {
+      const w = frame.offsetWidth;
+      const k = w ? frame.getBoundingClientRect().width / w : 1;
+      // Lệch ít (hộp thoại đang mở có hiệu ứng) thì coi như không thu.
+      setShrink(k > 0 && Math.abs(k - 1) > 0.06 ? k : 1);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(frame);
+    addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      removeEventListener('resize', measure);
+    };
+  }, [frame]);
   const map = useRef<LibreMap | null>(null);
   const pin = useRef<Marker | null>(null);
   const lib = useRef<typeof import('maplibre-gl') | null>(null);
@@ -198,8 +218,28 @@ export function MapView({
   }, [ready, lat, lng, markerColor]);
 
   return (
-    <div className="map-view" data-testid="map" data-ready={ready && !note ? '1' : undefined}>
-      <div className="map-view__host" ref={host} />
+    <div
+      className="map-view"
+      ref={setFrame}
+      data-testid="map"
+      data-ready={ready && !note ? '1' : undefined}
+    >
+      <div
+        className="map-view__host"
+        ref={host}
+        style={
+          shrink === 1
+            ? undefined
+            : {
+                width: `${shrink * 100}%`,
+                height: `${shrink * 100}%`,
+                right: 'auto',
+                bottom: 'auto',
+                transform: `scale(${1 / shrink})`,
+                transformOrigin: '0 0',
+              }
+        }
+      />
       {note && (
         <div className="map-view__note" role="status" data-testid="map-note">
           {note}

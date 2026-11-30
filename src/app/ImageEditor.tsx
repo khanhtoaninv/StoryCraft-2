@@ -118,6 +118,7 @@ export function ImageEditor({
             body: 'Giữ thì icon đứng theo cùng tỉ lệ trên ảnh mới. Bỏ thì mất mọi icon và câu hỏi. Chưa bấm "Lưu" thì chưa đổi gì.',
             cancelLabel: 'Hủy',
             extraLabel: 'Bỏ icon',
+            extraDanger: true,
             confirmLabel: 'Giữ icon',
           });
           if (!r.ok) return;
@@ -190,7 +191,7 @@ export function ImageEditor({
             }))}
             colors={colors}
             showNames
-            pinSize={48}
+            pinSize={52}
             selected={selected}
             adding={!!adding && !locked}
             onOpen={setSelected}
@@ -319,6 +320,7 @@ export function ImageEditor({
           value={picked.map!}
           styleUrl={mapUrl}
           markerColor={colors.kinds.quiz.bg}
+          frameColor={colors.kinds.map.bg}
           onClose={() => setPicking(null)}
           onUse={(map) => {
             setPicking(null);

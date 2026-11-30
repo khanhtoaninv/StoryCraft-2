@@ -28,8 +28,15 @@ export const TITLE_MAX = 200;
 export const CONTENT_MAX = 3800;
 export const PIN_VIDEO_MAX = 50 * 1024 * 1024;
 export const IMAGE_MIME = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
-/** Màu chữ chọn được trong Content: token của theme (đổi theme thì màu theo). */
-export const TEXT_COLORS = ['token:color.primary', 'token:color.accent'] as const;
+/** Màu chữ giữ được trong Content: token của theme (đổi theme thì màu theo). Nút màu chọn hai token có sắc
+ * xanh dương và đỏ (`markTokens`). */
+export const TEXT_COLORS = [
+  'token:color.primary',
+  'token:color.secondary',
+  'token:color.accent',
+  'token:color.danger',
+  'token:color.success',
+] as const;
 
 export interface PinFile {
   /** SHA-256 của tệp trong kho. */

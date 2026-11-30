@@ -1,11 +1,14 @@
 // Popup câu hỏi của mốc (SPEC §11.7): nền tối 60 % phủ cả khung, Quiz Card ở giữa; đóng bằng ✕, Esc hoặc bấm vùng
 // tối. Thẻ vẽ bằng đúng đối tượng Quiz Card của course tạm nên chấm, đáp án và trạng thái giữ khi đóng mở.
+import type { CSSProperties } from 'react';
+import { DEFAULT_TYPE, roleSize, typeOf } from '../../core/typeScale';
 import type { Layer } from '../../core/types';
 import { LectureIcon } from '../icons';
+import { pinColors } from '../ImageStage';
 import type { ViewCtx } from '../ObjectView';
 import { LayerView } from '../SlideView';
-import { colorOf, unit } from '../theme';
-import { HALF_W } from './audioFrame';
+import { colorOf, fontFamily, unit } from '../theme';
+import { AUDIO_DENSITY, HALF_W } from './audioFrame';
 import type { FramePopup } from './types';
 
 /** Khung của popup (đơn vị logic): rộng bằng một nửa Chung màn. */
@@ -32,6 +35,48 @@ export function CuePopup({
     w: (BOX.w - PAD * 2) * u,
     h: (BOX.h - PAD * 2) * u,
   };
+  const closeStyle: CSSProperties = {
+    width: 64 * u,
+    height: 64 * u,
+    padding: 16 * u,
+    borderRadius: 999,
+    background: colorOf(theme, 'card'),
+    color: colorOf(theme, 'ink'),
+    border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'line')}`,
+  };
+  const close = (
+    <button
+      type="button"
+      className={popup.titled ? 'lt-btn' : 'lt-btn lt-cuepop__close'}
+      data-testid="cue-popup-close"
+      aria-label="Đóng câu hỏi"
+      title="Đóng"
+      onClick={onClose}
+      style={
+        popup.titled
+          ? { ...closeStyle, flex: 'none' }
+          : { ...closeStyle, left: (BOX.x + BOX.w - 28) * u, top: (BOX.y - 28) * u }
+      }
+    >
+      <LectureIcon name="close" />
+    </button>
+  );
+  const questions = (
+    <LayerView
+      layer={{
+        ...layer,
+        base: false,
+        bg: undefined,
+        objects: [card],
+      }}
+      ctx={ctx}
+    />
+  );
+  const paper = {
+    borderRadius: (theme.tokens.radius.card ?? 0) * u,
+    background: colorOf(theme, 'paper'),
+  };
+  const type = typeOf(theme) ?? DEFAULT_TYPE;
   return (
     <div className="lt-cuepop" role="dialog" aria-label={popup.title} data-testid="cue-popup">
       <div
@@ -40,48 +85,62 @@ export function CuePopup({
         style={{ background: colorOf(theme, 'overlay'), opacity: 0.6 }}
         onClick={onClose}
       />
-      <div
-        className="lt-cuepop__box"
-        data-testid="cue-popup-box"
-        style={{
-          left: BOX.x * u,
-          top: BOX.y * u,
-          width: BOX.w * u,
-          height: BOX.h * u,
-          borderRadius: (theme.tokens.radius.card ?? 0) * u,
-          background: colorOf(theme, 'paper'),
-        }}
-      >
-        <LayerView
-          layer={{
-            ...layer,
-            base: false,
-            bg: undefined,
-            objects: [card],
-          }}
-          ctx={ctx}
-        />
-      </div>
-      <button
-        type="button"
-        className="lt-btn lt-cuepop__close"
-        data-testid="cue-popup-close"
-        aria-label="Đóng câu hỏi"
-        title="Đóng"
-        onClick={onClose}
-        style={{
-          left: (BOX.x + BOX.w - 28) * u,
-          top: (BOX.y - 28) * u,
-          width: 64 * u,
-          height: 64 * u,
-          padding: 16 * u,
-          background: colorOf(theme, 'card'),
-          color: colorOf(theme, 'ink'),
-          border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'line')}`,
-        }}
-      >
-        <LectureIcon name="close" />
-      </button>
+      {popup.titled ? (
+        <div
+          className="lt-pinpop__slot"
+          style={{ left: BOX.x * u, top: BOX.y * u, width: BOX.w * u, height: BOX.h * u }}
+        >
+          <div
+            className="lt-pinquiz"
+            data-testid="cue-popup-box"
+            style={
+              {
+                ...paper,
+                color: colorOf(theme, 'ink'),
+                fontFamily: fontFamily(theme.tokens.font.body),
+                '--pinquiz-main': `${(BOX.h - 220) * u}px`,
+                // Viền và nền đáp án đang chọn: sắc xanh của khung Ảnh.
+                '--pinquiz-pick': pinColors(theme).select,
+              } as CSSProperties
+            }
+          >
+            <div
+              className="lt-pinpop__head"
+              style={{ padding: `${16 * u}px ${32 * u}px`, gap: 14 * u }}
+            >
+              <h2
+                data-testid="cue-popup-title"
+                style={{
+                  fontSize: roleSize(type, 'h3', type.density[AUDIO_DENSITY]) * u,
+                  fontWeight: type.roles.h3.w,
+                  lineHeight: type.roles.h3.line,
+                }}
+              >
+                {popup.title}
+              </h2>
+              {close}
+            </div>
+            {questions}
+          </div>
+        </div>
+      ) : (
+        <>
+          <div
+            className="lt-cuepop__box"
+            data-testid="cue-popup-box"
+            style={{
+              left: BOX.x * u,
+              top: BOX.y * u,
+              width: BOX.w * u,
+              height: BOX.h * u,
+              ...paper,
+            }}
+          >
+            {questions}
+          </div>
+          {close}
+        </>
+      )}
     </div>
   );
 }

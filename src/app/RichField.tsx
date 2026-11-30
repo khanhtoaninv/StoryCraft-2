@@ -2,16 +2,12 @@
 // theo). Dán vào chỉ lấy chữ thường.
 import { useRef, useState } from 'react';
 import { cleanContent, CONTENT_MAX, TEXT_COLORS } from '../core/imageKit';
+import { markTokens } from '../core/markColors';
 import type { Theme } from '../core/types';
 import { parseRich, plainText, serializeRuns } from '../lecture/rich';
 import { applyInline, contentFromDom } from '../lecture/richEdit';
 import { RichText } from '../lecture/RichText';
 import { colorOf } from '../lecture/theme';
-
-const COLOR_NAME: Record<(typeof TEXT_COLORS)[number], string> = {
-  'token:color.primary': 'Màu chữ chính',
-  'token:color.accent': 'Màu chữ nhấn',
-};
 
 export function RichField({
   value,
@@ -25,6 +21,11 @@ export function RichField({
   onChange: (v: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const hue = markTokens(theme);
+  const buttons = [
+    { token: `token:color.${hue.blue}`, name: 'Chữ màu xanh' },
+    { token: `token:color.${hue.red}`, name: 'Chữ màu đỏ' },
+  ];
   // Vùng gõ tự giữ chữ; chỉ vẽ lại khi giá trị đổi từ ngoài (Hoàn tác, chọn icon khác).
   const [shown, setShown] = useState({ value, theme, n: 0 });
   const [sent, setSent] = useState(value);
@@ -71,14 +72,14 @@ export function RichField({
             {kind === 'bold' ? <b>B</b> : <i>I</i>}
           </button>
         ))}
-        {TEXT_COLORS.map((t) => (
+        {buttons.map(({ token: t, name }) => (
           <button
             key={t}
             type="button"
             className="ui-btn ui-btn--line"
             disabled={disabled}
-            aria-label={COLOR_NAME[t]}
-            title={COLOR_NAME[t]}
+            aria-label={name}
+            title={name}
             data-testid="image-color"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => run({ kind: 'color', value: colorOf(theme, t) })}

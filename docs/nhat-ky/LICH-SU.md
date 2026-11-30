@@ -2,12 +2,29 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.110: sửa UI Ảnh tương tác theo bản phác (30/11/2026; "code sửa hết các vấn đề đi")
+Nguồn: rà soát đối chiếu bản phác trên `0.12.109` (1280×800, sáng). Lỗi nặng: chữ báo trống không đọc được (điểm lệch 8/10), khung nổi Quiz (7), màu icon, bản đồ thu nhỏ, màu chữ Content (6).
+Đọc đặc tả: §11.7 "Cơ chế chung", "Audio", "Video", "Ảnh tương tác"; bản phác `docs/ban-phac/anh-tuong-tac/`.
+
+- Khung nổi Thông tin, Map: cao theo nội dung; ảnh, video 16:10 đầy bề ngang; chữ báo trống theo cỡ chữ thân; Map chưa có vị trí hiện ô xám và đủ nút; nút "Nghe" dùng hình ▶.
+- Bản đồ trong khung bị thu: vẽ ở cỡ màn thật (chữ, + −, ghim, dòng nguồn đọc được).
+- "Toàn màn hình" (media, bản đồ): phủ cả cửa sổ (popover, không dựng lại video, bản đồ).
+- Khung nổi Quiz của ảnh: tên icon và ✕ ở đầu khung, đáp án 2 cột, bỏ dòng Điểm · Lượt, khung cao theo câu, Q1 nền đậm, ô vuông khi "Chọn nhiều", đáp án chọn / đúng / sai tô nền; Submit bên trái. Popup Video không đổi.
+- Màu icon xanh, đỏ, xanh lá lấy từ token theme (`core/markColors.ts`); cỡ icon 52 px; vòng chọn màu xanh.
+- Content: hai nút màu xanh, đỏ; chữ đã lưu bằng màu `primary` giữ nguyên.
+- Màn sửa: toàn màn hình (không thanh bên, đường dẫn, thẻ ngoài); chân màn Đóng · Hoàn tác, Làm lại, Xem khi dạy, Lưu; nút đang chọn tô đặc; "Bỏ icon" chữ đỏ; khung chọn vị trí viền xanh lá.
+- Bỏ dòng tên tệp và "Đổi tệp…" của media icon: bấm lại "Ảnh" / "Video tải lên" để đổi tệp (tên tệp ở chú giải).
+
+Tự quyết (chờ duyệt): (1) chọn token màu theo sắc gần nhất; (2) màn sửa giữ nút "Đóng" ở đầu hàng chân; (3) đổi tệp media bằng cách bấm lại nút loại; (4) "Về khung đã lưu" mờ khi chưa có vị trí; (5) viền đáp án đang chọn màu xanh, ô A–D tô đặc như Audio.
+Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Quiz Card (2 lượt, "Try again!"); khung 16:9 có thanh "Thoát" nên ảnh nhỏ hơn, nền theo theme, icon menu của app; hộp hỏi xóa "Thôi", nút đỏ đặc; "Xóa âm…", tên giọng thật, chữ A–D và nút thùng rác ở ô soạn câu; dòng nguồn bản đồ có thêm "© OpenStreetMap".
+
 ## Đợt 0.12.109: sửa 3 ca đơn vị đỏ (30/11/2026; người dùng "sửa mã")
 - Bóng của icon trên ảnh lấy màu từ token (`color-mix` với `--pin-ink`), thay mã màu cứng. Theme nền tối thì bóng thành viền sáng mờ; chờ xem tay.
 - `rich.ts` chuyển sang `core/` (core không import lớp bài giảng); `lecture/rich.ts` chỉ xuất lại.
 - Đã soát: build, lint. Chưa chạy lại test.
 - 30/11/2026 `0.12.109` · sửa 3 ca đơn vị đỏ; chưa chạy test.
 - 30/11/2026 `0.12.109` · test mức 1: đơn vị 971/971, máy chủ 195/195.
+- 30/11/2026 `0.12.110` · sửa UI Ảnh tương tác theo bản phác; build, lint, chụp đối chiếu; chưa chạy test.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.

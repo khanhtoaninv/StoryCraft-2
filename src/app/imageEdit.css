@@ -3,9 +3,30 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   gap: var(--ui-gap);
-  height: calc(100vh - 220px);
+  flex: 1;
   min-height: 520px;
   min-width: 0;
+}
+/* Màn sửa toàn màn hình (theo bản phác): hai khối và hàng nút ở đáy. */
+.img-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+  height: 100%;
+  padding: var(--ui-gap);
+  overflow: auto;
+}
+.img-screen > .edit-lock {
+  flex: 1;
+  min-height: 0;
+}
+.img-screen > .edit-foot {
+  position: static;
+  flex: none;
+  padding: var(--ui-space-2);
+}
+.img-screen__close {
+  margin-right: auto;
 }
 .img-edit__box {
   display: flex;
@@ -87,9 +108,11 @@
   padding-top: var(--ui-space-3);
   border-top: 1px solid var(--ui-border);
 }
-.img-choice[aria-pressed='true'] {
+.img-choice[aria-pressed='true'],
+.img-choice[aria-pressed='true']:hover:not(:disabled) {
   border-color: var(--ui-primary);
-  font-weight: 700;
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
 }
 .img-voice {
   width: auto;
@@ -136,8 +159,14 @@
 @media (max-width: 860px) {
   .img-edit {
     grid-template-columns: minmax(0, 1fr);
-    height: auto;
+    flex: none;
     min-height: 0;
+  }
+  .img-screen > .edit-lock {
+    flex: none;
+  }
+  .img-screen > .edit-foot {
+    position: sticky;
   }
   .img-edit__stage {
     height: 50vh;

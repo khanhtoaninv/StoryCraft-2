@@ -32,6 +32,8 @@ export interface FramePopup {
   card: Obj;
   /** Câu mở trước. */
   at: number;
+  /** Hiện tên ở đầu khung, khung cao theo câu hỏi (khung Ảnh). */
+  titled?: boolean;
 }
 
 /** Khung nổi theo dữ liệu của một icon trên ảnh (khung Ảnh). */

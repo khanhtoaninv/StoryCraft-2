@@ -2118,15 +2118,15 @@ div.lt-lesson__title {
   /* Trừ đệm của card: chữ ở một màn rộng đúng bằng ở nửa khung (904 = nửa khung 908 trừ viền card). */
   padding-inline: max(var(--lc-pad), calc((100% - 904px) / 2 + var(--lc-pad)));
 }
-[data-oid='au_quiz'] .lq-prompt {
+:is([data-oid='au_quiz'], .lt-pinquiz) .lq-prompt {
   align-items: flex-start;
 }
-[data-oid='au_quiz'] .lq-prompt__text {
+:is([data-oid='au_quiz'], .lt-pinquiz) .lq-prompt__text {
   font-size: var(--ts-h3, 1.25em);
   line-height: var(--tl-h3, 1.28);
   font-weight: var(--tw-h3, 600);
 }
-[data-oid='au_quiz'] .lq-qtag {
+:is([data-oid='au_quiz'], .lt-pinquiz) .lq-qtag {
   flex: none;
   font-size: var(--ts-label, 0.93em);
   font-weight: var(--tw-label, 600);
@@ -2139,18 +2139,18 @@ div.lt-lesson__title {
   color: var(--lc-fill);
   font-variant-numeric: tabular-nums;
 }
-[data-oid='au_quiz'] .lq-opt {
+:is([data-oid='au_quiz'], .lt-pinquiz) .lq-opt {
   font-weight: var(--tw-body, 400);
   line-height: var(--tl-body, 1.4);
 }
-[data-oid='au_quiz'] :is(.lq-opt__key, .lq-score, .lq-btn) {
+:is([data-oid='au_quiz'], .lt-pinquiz) :is(.lq-opt__key, .lq-score, .lq-btn) {
   font-weight: var(--tw-label, 600);
 }
 /* Ô A–D: tròn ở câu "Chọn một", vuông ở câu "Chọn nhiều"; đã chọn thì tô đặc. */
-[data-oid='au_quiz'] .lq-opts[role='group'] .lq-opt__key {
+:is([data-oid='au_quiz'], .lt-pinquiz) .lq-opts[role='group'] .lq-opt__key {
   border-radius: 0.3em;
 }
-[data-oid='au_quiz'] .lq-opt[data-sel] .lq-opt__key {
+:is([data-oid='au_quiz'], .lt-pinquiz) .lq-opt[data-sel] .lq-opt__key {
   border-color: var(--lc-accent);
   background: var(--lc-accent);
   color: var(--lc-on-accent);
@@ -2514,11 +2514,22 @@ div.lt-lesson__title {
 .lt-imagestage__count {
   margin-left: auto;
 }
-.lt-pinpop {
+/* Chỗ của khung nổi: khung cao theo nội dung, đứng giữa; quá cao thì cuộn trong khung. */
+.lt-pinpop__slot {
   position: absolute;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+.lt-pinpop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
   overflow: hidden;
+  pointer-events: auto;
 }
 .lt-pinpop__head {
   display: flex;
@@ -2541,12 +2552,12 @@ div.lt-lesson__title {
 .lt-pinpop__body {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow: auto;
 }
 .lt-pinpop__empty {
-  margin: auto;
+  margin: 0;
 }
 .lt-pinpop__text {
   flex: none;
@@ -2557,12 +2568,9 @@ div.lt-lesson__title {
   position: relative;
   display: flex;
   flex: none;
-  height: 58%;
-}
-.lt-pinpop__media.is-alone {
-  flex: 1;
-  min-height: 0;
-  height: auto;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
 }
 .lt-pinpop__media > img,
 .lt-pinpop__media > video,
@@ -2583,31 +2591,103 @@ div.lt-lesson__title {
   top: 0.5em;
   bottom: auto;
 }
-/* Toàn màn hình: cùng phần tử (video không phát lại từ đầu), chỉ đổi cách bày. */
-.lt-pinpop.is-media .lt-pinpop__head,
-.lt-pinpop.is-media .lt-pinpop__text {
-  display: none;
-}
-.lt-pinpop.is-media .lt-pinpop__body {
-  padding: 0 !important;
-}
-.lt-pinpop.is-media .lt-pinpop__media {
-  flex: 1;
-  height: auto;
-  min-height: 0;
-}
 .lt-pinpop__map {
   position: relative;
   flex: none;
   width: 100%;
   aspect-ratio: 16 / 10;
-  margin: auto 0;
+  overflow: hidden;
 }
+.lt-pinpop__map.is-blank {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+/* Toàn màn hình: cùng phần tử (video không phát lại từ đầu), phủ cả cửa sổ. */
+.lt-pinpop.is-media,
+.lt-pinpop.is-map {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lt-pinpop.is-media .lt-pinpop__head,
+.lt-pinpop.is-media .lt-pinpop__text {
+  display: none;
+}
+.lt-pinpop.is-media .lt-pinpop__body,
+.lt-pinpop.is-map .lt-pinpop__body {
+  flex: 1;
+}
+.lt-pinpop.is-media .lt-pinpop__body {
+  padding: 0 !important;
+}
+.lt-pinpop.is-media .lt-pinpop__media,
 .lt-pinpop.is-map .lt-pinpop__map {
   flex: 1;
   min-height: 0;
   aspect-ratio: auto;
-  margin: 0;
+}
+
+/* Khung nổi câu hỏi của icon Quiz trên ảnh: tên icon và ✕ ở đầu khung, thẻ cao theo câu hỏi, đáp án 2 cột. */
+.lt-pinquiz {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.lt-pinquiz .lt-pinpop__head .lt-btn {
+  display: grid;
+  place-items: center;
+}
+.lt-pinquiz .lt-layer,
+.lt-pinquiz .lt-obj {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+}
+.lt-pinquiz .lc.lq {
+  height: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.lt-pinquiz .lq-head {
+  display: none;
+}
+.lt-pinquiz .lq-main {
+  flex: 0 1 auto;
+  max-height: var(--pinquiz-main);
+  padding-top: 0;
+  overflow: auto;
+}
+.lt-pinquiz .lq-q,
+.lt-pinquiz .lq-opts {
+  flex: none;
+}
+.lt-pinquiz .lq-foot > [data-testid='quiz-submit'] {
+  order: -1;
+}
+.lt-pinquiz .lq-foot > .lq-fb {
+  flex: 1;
+}
+.lt-pinquiz .lq-opt[data-sel] {
+  border-color: var(--pinquiz-pick);
+  box-shadow: 0 0 0 0.12em var(--pinquiz-pick);
+  background: color-mix(in srgb, var(--pinquiz-pick) 14%, var(--lq-fill));
+}
+.lt-pinquiz .lq-opt[data-mark='ok'] {
+  background: color-mix(in srgb, var(--lc-ok) 16%, var(--lq-fill));
+}
+.lt-pinquiz .lq-opt[data-mark='no'] {
+  background: color-mix(in srgb, var(--lc-no) 14%, var(--lq-fill));
 }
 /* Khung Ảnh: khung nổi hiện ngay (hiệu ứng sáng dần chỉ dành cho mốc của Video). */
 .lt-frame:has(.lt-imagestage) .lt-cuepop {

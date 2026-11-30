@@ -11,12 +11,15 @@ export function ImageMapPicker({
   value,
   styleUrl,
   markerColor,
+  frameColor,
   onUse,
   onClose,
 }: {
   value: PinMap;
   styleUrl: string | null;
   markerColor: string;
+  /** Viền khung xem trước (màu icon Map). */
+  frameColor: string;
   onUse: (v: PinMap) => void;
   onClose: () => void;
 }) {
@@ -87,10 +90,10 @@ export function ImageMapPicker({
           </button>
         </div>
         <p className="acc-muted">
-          <b>Khung viền là đúng những gì hiện khi dạy.</b> Kéo để dời, cuộn hoặc + / − để chỉnh tầm
-          nhìn, bấm lên bản đồ để đặt ghim.
+          <b>Khung viền xanh là đúng những gì hiện khi dạy.</b> Kéo để dời, cuộn hoặc + / − để chỉnh
+          tầm nhìn, bấm lên bản đồ để đặt ghim.
         </p>
-        <div className="img-picker__map">
+        <div className="img-picker__map" style={{ outlineColor: frameColor }}>
           <MapView
             handle={map}
             styleUrl={styleUrl}

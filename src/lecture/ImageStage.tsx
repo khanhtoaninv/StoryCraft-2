@@ -1,6 +1,7 @@
 // Đối tượng `imageStage` (SPEC §11.7 "Ảnh tương tác"): ảnh thu phóng kèm icon và hàng chân (− % + "Đặt lại",
 // "Đã xem a/b · Quiz c/d"). Icon nào hiện, dấu ✓ và số đếm do khung đặt vào `config`.
 import { useEffect, useRef } from 'react';
+import { markTokens } from '../core/markColors';
 import type { Obj, Theme } from '../core/types';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import { AUDIO_DENSITY, BAR_H } from './frame/audioFrame';
@@ -10,23 +11,25 @@ import { PinStage, type PinColors } from './PinStage';
 import { colorOf, fontFamily, unit } from './theme';
 import './pinStage.css';
 
-/** Màu icon theo token theme: Thông tin `primary`, Quiz `accent`, Map `secondary`. */
+/** Màu icon theo token theme: Thông tin sắc xanh dương, Quiz sắc đỏ, Map sắc xanh lá (`markTokens`). */
 export function pinColors(theme: Theme): PinColors {
   const c = (name: string, back: string) => colorOf(theme, name, back);
+  const hue = markTokens(theme);
+  const kind = (token: string) => ({
+    bg: c(token, 'ink'),
+    fg: c(`on${token[0].toUpperCase()}${token.slice(1)}`, 'card'),
+  });
   return {
-    kinds: {
-      info: { bg: c('primary', 'ink'), fg: c('onPrimary', 'card') },
-      quiz: { bg: c('accent', 'ink'), fg: c('onAccent', 'card') },
-      map: { bg: c('secondary', 'ink'), fg: c('onSecondary', 'card') },
-    },
+    kinds: { info: kind(hue.blue), quiz: kind(hue.red), map: kind(hue.green) },
     edge: c('card', 'paper'),
     ink: c('ink', 'ink'),
+    select: c(hue.blue, 'ink'),
     done: { bg: c('success', 'primary'), fg: c('onSuccess', 'card') },
   };
 }
 
 /** Cỡ icon theo khung 1080. */
-const PIN = 72;
+const PIN = 78;
 
 export function ImageStageView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const theme = ctx.course.theme;

@@ -547,6 +547,49 @@ function Form({
       </div>
     );
 
+  // Ảnh tương tác soạn toàn màn hình theo bản phác: không thanh bên, thẻ "Thông tin"; "Đóng" ở đầu hàng chân.
+  if (idraft && image)
+    return (
+      <div className="img-screen" data-testid="resource-edit">
+        <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
+          <ImageEditor
+            lib={lib}
+            id={item.id}
+            view={image}
+            draft={idraft}
+            setDraft={setIdraft}
+            locked={saving}
+            title={field('title', 'Tên bài', 200)}
+          />
+        </fieldset>
+        <div className="edit-foot">
+          <button
+            type="button"
+            className="ui-btn ui-btn--line img-screen__close"
+            onClick={() => go(resourceHash(item.id))}
+          >
+            Đóng
+          </button>
+          {(imageError || badQuiz) && (
+            <p className="aud-error" data-testid="edit-problem">
+              {imageError ?? 'Có câu hỏi chưa đủ nội dung.'}
+            </p>
+          )}
+          {historyButtons(false)}
+          {teachButton}
+          {saveButton('ui-btn ui-btn--primary')}
+        </div>
+        {preview && (
+          <ImagePreview
+            id={item.id}
+            title={form.title}
+            draft={idraft}
+            onExit={() => setPreview(false)}
+          />
+        )}
+      </div>
+    );
+
   return (
     <Shell title={`Sửa: ${item.title}`}>
       <p className="ops-crumbs">
@@ -584,17 +627,7 @@ function Form({
               </div>
             </Card>
           )}
-          {idraft && image ? (
-            <ImageEditor
-              lib={lib}
-              id={item.id}
-              view={image}
-              draft={idraft}
-              setDraft={setIdraft}
-              locked={saving}
-              title={field('title', 'Tên bài', 200)}
-            />
-          ) : draft && audio ? (
+          {draft && audio ? (
             <AudioEditor lib={lib} id={item.id} view={audio} draft={draft} setDraft={setDraft} />
           ) : vdraft && video ? (
             <VideoEditor lib={lib} id={item.id} view={video} draft={vdraft} setDraft={setVdraft} />
@@ -725,14 +758,6 @@ function Form({
           )}
         </div>
       </div>
-      {preview && idraft && (
-        <ImagePreview
-          id={item.id}
-          title={form.title}
-          draft={idraft}
-          onExit={() => setPreview(false)}
-        />
-      )}
     </Shell>
   );
 }

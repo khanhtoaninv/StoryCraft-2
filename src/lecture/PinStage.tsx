@@ -38,6 +38,8 @@ export interface PinColors {
   /** Viền icon, nền số thứ tự và tên. */
   edge: string;
   ink: string;
+  /** Vòng quanh icon đang chọn hoặc đang có tiêu điểm. */
+  select: string;
   /** Nền dấu ✓ và chữ của nó. */
   done: { bg: string; fg: string };
 }
@@ -267,6 +269,7 @@ export function PinStage({
               color: c.fg,
               '--pin-edge': colors.edge,
               '--pin-ink': colors.ink,
+              '--pin-select': colors.select,
             } as CSSProperties;
             return (
               <button

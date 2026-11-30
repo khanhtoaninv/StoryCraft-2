@@ -22,8 +22,8 @@ import { newId } from '../core/ids';
 import type { LibApi } from '../core/serverLib';
 import { TTS_DEFAULT_VOICE, TTS_MAX_CHARS, TTS_VOICES, speechFileName } from '../core/tts';
 import type { Theme } from '../core/types';
+import { pinColors } from '../lecture/ImageStage';
 import { MapView } from '../lecture/map/MapView';
-import { colorOf } from '../lecture/theme';
 import { toast } from '../ui/overlay';
 import { keepLocal, type DraftImageQuestion, type ImageDraft } from './imageDraft';
 import { uploadBlob } from './libUpload';
@@ -119,9 +119,9 @@ function InfoFields({ lib, itemId, pin, setDraft, theme, ready, locked, service 
     input.click();
   };
   const pickKind = async (id: (typeof MEDIA)[number]['id']) => {
-    if (id === (media?.type ?? 'none')) return;
-    // Ảnh, video chỉ thay media cũ khi tệp mới đã tải xong (hỏi lúc đó).
+    // Ảnh, video chỉ thay media cũ khi tệp mới đã tải xong (hỏi lúc đó). Bấm lại nút đang chọn là đổi tệp.
     if (id === 'image' || id === 'video') return choose(id);
+    if (id === (media?.type ?? 'none')) return;
     if (!(await dropAsk())) return;
     patch({ media: id === 'youtube' ? { type: 'youtube', url: '' } : null });
   };
@@ -180,6 +180,11 @@ function InfoFields({ lib, itemId, pin, setDraft, theme, ready, locked, service 
               className="ui-btn ui-btn--line img-choice"
               aria-pressed={(media?.type ?? 'none') === m.id}
               disabled={!idle}
+              title={
+                media && media.type !== 'youtube' && media.type === m.id
+                  ? `${media.file.name} · bấm để đổi tệp`
+                  : undefined
+              }
               data-testid={`image-media-${m.id}`}
               onClick={() => void pickKind(m.id)}
             >
@@ -187,19 +192,6 @@ function InfoFields({ lib, itemId, pin, setDraft, theme, ready, locked, service 
             </button>
           ))}
         </div>
-        {media && media.type !== 'youtube' && (
-          <div className="acc-row">
-            <span data-testid="image-media-name">{media.file.name}</span>
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              disabled={!idle}
-              onClick={() => choose(media.type as 'image' | 'video')}
-            >
-              Đổi tệp…
-            </button>
-          </div>
-        )}
         {service.busy === 'file' && <span role="status">Đang tải…</span>}
         <input
           ref={picker}
@@ -506,7 +498,7 @@ function MapFields({ pin, theme, mapUrl, locked, onPickPlace }: PinFormProps) {
               styleUrl={mapUrl}
               view={map.view}
               marker={map.marker}
-              markerColor={colorOf(theme, 'accent', 'primary')}
+              markerColor={pinColors(theme).kinds.quiz.bg}
             />
           </div>
         ) : (

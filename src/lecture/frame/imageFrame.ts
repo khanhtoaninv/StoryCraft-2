@@ -2,9 +2,11 @@
 // chạy bằng trình dạy. Một đối tượng `imageStage` (ảnh thu phóng kèm icon); mỗi icon Quiz có câu là một Quiz Card
 // ẩn, hiện trong popup như Video; khung nổi Thông tin, Map vẽ từ dữ liệu của icon.
 import { newCourse } from '../../core/courseOps';
+import type { AudioQuestion } from '../../core/audioKit';
 import { readImage, type ImageInteractive, type PinFile, type PinKind } from '../../core/imageKit';
 import type { MapBox, MapPoint } from '../../core/mapKit';
 import type { Course, Layer, Obj, Theme } from '../../core/types';
+import type { QuizData } from '../card/quiz';
 import type { StagePin } from '../PinStage';
 import { AUDIO_DENSITY, quizData, TOP, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './audioFrame';
 import type { FrameCommand, FrameKind, QuizRuns } from './types';
@@ -54,6 +56,17 @@ export interface ImageStageConfig {
   /** Icon đang mở khung nổi. */
   open?: string | null;
   progress?: string;
+}
+
+/** Quiz của một icon: từng câu, đáp án 2 cột, không hiện dòng điểm và lượt (theo bản phác). */
+function pinQuiz(questions: AudioQuestion[]): QuizData {
+  const base = quizData(questions);
+  return {
+    ...base,
+    pages: 'one',
+    optView: { layout: 'row', cols: 2 },
+    parts: { ...base.parts, score: false },
+  };
 }
 
 /** Course tạm của một mục Hình ảnh: một slide, một layer nền. */
@@ -118,7 +131,7 @@ export function imageCourse(src: ImageSource, theme: Theme): Course {
     if (p.kind !== 'quiz' || !questions.length) continue;
     objects.push(
       box(pinCardId(p.id), 'quizCard', p.name || 'Quiz', {
-        quiz: { ...quizData(questions), pages: 'one' } as unknown as Record<string, unknown>,
+        quiz: pinQuiz(questions) as unknown as Record<string, unknown>,
         config: { inFrame: true },
       }),
     );
@@ -331,7 +344,7 @@ export const IMAGE_FRAME: FrameKind<ImageState> = {
     const card = s.open ? cardOf(layer, s.open) : undefined;
     if (!card) return null;
     const pin = configOf(layer).all.find((p) => p.id === s.open)!;
-    return { key: pin.id, title: pin.name || `Quiz ${pin.no}`, card, at: 0 };
+    return { key: pin.id, title: pin.name || `Quiz ${pin.no}`, card, at: 0, titled: true };
   },
   pinPopup: (layer, s) => {
     // Icon Quiz đã có câu thì dùng popup câu hỏi.

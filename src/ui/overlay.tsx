@@ -26,6 +26,8 @@ export interface ConfirmOptions {
   };
   /** Nút phụ thứ ba. */
   extraLabel?: string;
+  /** Nút phụ thứ hai làm mất dữ liệu: chữ màu cảnh báo. */
+  extraDanger?: boolean;
   /**
    * Nhiều ô nhập (hộp "Điền nội dung" của mẫu): Tab đi tiếp; Enter ở ô một dòng đi sang ô sau, ở ô cuối là
    * xác nhận; Ctrl Enter xác nhận ở mọi ô. Ô `file`: nút chọn tệp, `value` là tên đang dùng.
@@ -285,7 +287,11 @@ function Dialog({ p }: { p: Pending }) {
             {p.cancelLabel ?? 'Thôi'}
           </button>
           {p.extraLabel && (
-            <button type="button" className="ui-btn ui-btn--soft" onClick={() => done(true, true)}>
+            <button
+              type="button"
+              className={`ui-btn ${p.extraDanger ? 'ui-btn--danger-line' : 'ui-btn--soft'}`}
+              onClick={() => done(true, true)}
+            >
               {p.extraLabel}
             </button>
           )}
