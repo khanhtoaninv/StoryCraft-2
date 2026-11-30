@@ -22,6 +22,7 @@ import {
   sizeOf,
   SIZE_H,
   snapRect,
+  snapCorner,
   splitSteps,
   textBlocks,
   wordAt,
@@ -736,13 +737,16 @@ function Editor({
       d.moved = true;
       const rects = new Map<string, Rect>();
       for (const [rid, o] of d.orig) rects.set(rid, clampRect({ ...o, x: o.x + dx, y: o.y + dy }));
-      const first = [...rects.values()][0];
-      if (first && rects.size === 1 && !e.shiftKey) {
+      if (rects.size && !e.shiftKey) {
+        /* Hít cả nhóm theo khung bao: nhóm dời đúng bằng độ lệch hít. */
         const others = itemsOf(page)
           .filter((i) => !d.ids.includes(i.v.id) && !i.v.hide)
           .map((i) => i.v as Rect);
-        const s = snapRect(first, others, ar);
-        rects.set([...rects.keys()][0]!, clampRect(s.rect));
+        const gb = boundsOf([...rects.values()])!;
+        const s = snapRect(gb, others, ar);
+        const ox = s.rect.x - gb.x;
+        const oy = s.rect.y - gb.y;
+        for (const [rid, r] of rects) rects.set(rid, clampRect({ ...r, x: r.x + ox, y: r.y + oy }));
         setGuides({ x: s.gx, y: s.gy });
       }
       moveRects(rects);
@@ -751,8 +755,18 @@ function Editor({
       /* Một tay nắm ở góc phải dưới: co giãn cả nhóm theo khung bao. */
       /* Góc trái trên đứng yên; góc phải dưới đi theo độ dời của con trỏ (mọi hướng). */
       const [rx, ry] = axis(pt.x - d.start.x, pt.y - d.start.y, e.shiftKey);
-      const bw = Math.max(0.01, d.box.w + rx);
-      const bh = Math.max(0.006, d.box.h + ry);
+      let bw = Math.max(0.01, d.box.w + rx);
+      let bh = Math.max(0.006, d.box.h + ry);
+      if (!e.shiftKey) {
+        /* Hít cạnh phải / dưới vào mép trang, lề trong và cạnh đối tượng khác. */
+        const others = itemsOf(page)
+          .filter((i) => !d.orig.has(i.v.id) && !i.v.hide)
+          .map((i) => i.v as Rect);
+        const s = snapCorner({ ...d.box, w: bw, h: bh }, others, ar);
+        bw = Math.max(0.01, s.w);
+        bh = Math.max(0.006, s.h);
+        setGuides({ x: s.gx, y: s.gy });
+      }
       const sx = bw / d.box.w;
       const sy = bh / d.box.h;
       const rects = new Map<string, Rect>();

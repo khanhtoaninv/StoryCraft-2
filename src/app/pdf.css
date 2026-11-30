@@ -1391,3 +1391,17 @@
   top: 50%;
   transform: translateY(-50%);
 }
+
+/* Khối Ảnh, Vùng nhìn đang chọn: không khung ngoài, chỉ viền đậm hơn (nút kéo ở góc phải dưới). */
+.pe-media--image.pe-sel,
+.pe-view.pe-sel {
+  outline: none;
+}
+.pe-media--image.pe-sel {
+  border: 3px solid var(--ui-warning);
+  border-style: solid;
+}
+.pe-view.pe-sel {
+  border: 3px solid var(--ui-accent);
+  border-style: solid;
+}

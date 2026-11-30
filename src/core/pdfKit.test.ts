@@ -19,6 +19,7 @@ import {
   SIZE_H,
   sizeOf,
   snapRect,
+  snapCorner,
   spreadOf,
   splitSteps,
   stepsOf,
@@ -190,6 +191,16 @@ describe('hình học', () => {
     const far = snapRect({ x: 0.35, y: 0.5, w: 0.1, h: 0.02 }, others);
     expect(far.rect.x).toBeCloseTo(0.35, 5);
     expect(far.gx).toEqual([]);
+  });
+  it('lề trong 3 % là đích hít; kéo góc hít cạnh phải / dưới', () => {
+    const a = snapRect({ x: 0.032, y: 0.5, w: 0.1, h: 0.02 }, []);
+    expect(a.rect.x).toBeCloseTo(0.03, 5);
+    const others = [{ x: 0.5, y: 0.5, w: 0.2, h: 0.1 }];
+    const c = snapCorner({ x: 0.1, y: 0.1, w: 0.402, h: 0.2 }, others);
+    expect(c.w).toBeCloseTo(0.4, 5);
+    expect(c.gx[0]).toBeCloseTo(0.5, 5);
+    expect(c.h).toBeCloseTo(0.2, 5);
+    expect(c.gy).toEqual([]);
   });
 });
 

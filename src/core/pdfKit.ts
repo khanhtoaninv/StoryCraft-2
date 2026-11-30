@@ -416,6 +416,47 @@ export function fillFontH(r: Rect, lines = 1): number {
   return Math.max(per * 0.56, 11 / 848);
 }
 
+/** Lề trong của trang (tỷ lệ bề rộng trang): mép trang và đường lề đều là đích hít. */
+export const PAGE_PAD = 0.03;
+
+/** Các đường đích hít: mép trang, đường lề trong, cạnh các khung khác. */
+function snapLines(others: Rect[], ratio: number): { xs: number[]; ys: number[] } {
+  const py = PAGE_PAD * ratio;
+  return {
+    xs: [0, PAGE_PAD, 1 - PAGE_PAD, 1, ...others.flatMap((o) => [o.x, o.x + o.w])],
+    ys: [0, py, 1 - py, 1, ...others.flatMap((o) => [o.y, o.y + o.h])],
+  };
+}
+
+/** Hít cạnh phải và cạnh dưới của khung (khi kéo góc đổi cỡ); trả cỡ mới và các đường gióng. */
+export function snapCorner(
+  r: Rect,
+  others: Rect[],
+  ratio = 600 / 848,
+): { w: number; h: number; gx: number[]; gy: number[] } {
+  const { xs, ys } = snapLines(others, ratio);
+  const pick = (e: number, ts: number[], tol: number) => {
+    let best = tol;
+    let hit: number | null = null;
+    for (const t of ts) {
+      const d = Math.abs(e - t);
+      if (d < best) {
+        best = d;
+        hit = t;
+      }
+    }
+    return hit;
+  };
+  const tx = pick(r.x + r.w, xs, SNAP);
+  const ty = pick(r.y + r.h, ys, SNAP * ratio);
+  return {
+    w: tx === null ? r.w : r5(tx - r.x),
+    h: ty === null ? r.h : r5(ty - r.y),
+    gx: tx === null ? [] : [tx],
+    gy: ty === null ? [] : [ty],
+  };
+}
+
 /** Hít một khung vào cạnh các khung khác trong `SNAP`; trả khung đã hít và các đường gióng (x, y). */
 export function snapRect(
   r: Rect,
@@ -427,8 +468,7 @@ export function snapRect(
   let { x, y } = r;
   const sx = SNAP;
   const sy = SNAP * ratio;
-  const xs = [0, 1, ...others.flatMap((o) => [o.x, o.x + o.w])];
-  const ys = [0, 1, ...others.flatMap((o) => [o.y, o.y + o.h])];
+  const { xs, ys } = snapLines(others, ratio);
   let bx = sx;
   for (const e of [r.x, r.x + r.w]) {
     for (const t of xs) {
