@@ -16,6 +16,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Tự quyết:** (1) một lệnh nên một số phiên bản cho cả ba đợt; (2) một đường `/speech` chung PDF và ảnh (kế hoạch ghi `image-speech`); (3) mức phóng giữ trong thành phần ảnh, menu "Đặt lại thu phóng" báo qua số lần; (4) kéo ảnh luôn còn thấy ít nhất 80 px; (5) "Đổi ảnh" chỉ hỏi khi đã có icon; (6) thêm nút "Xóa âm…"; (7) chọn "Ảnh" / "Video" mở luôn hộp tệp, tệp mới về rồi mới hỏi bỏ media cũ; (8) "Tạo lại" có ở mọi câu; (9) "Xem khi dạy" bỏ câu Nháp, câu dở; (10) khung nổi của Ảnh không sáng dần; (11) Cài đặt › Bản đồ có "Thử nguồn", chỉ nhận `https`.
 - **Đề nghị sửa đặc tả:** không có mới.
 - 30/11/2026 `0.12.108` · Ảnh tương tác (Thông tin, Quiz, Map), tạo âm PDF cho Vận hành; chưa chạy test.
+- 30/11/2026 `0.12.108` · test mức 2: đơn vị 968/971, máy chủ 195/195, trình duyệt 90/90 (`m12-anh`, `m12-pdf`, `m12-thu-vien`, `m12-audio`, `m12-video`, `m12-video-khung`, `m1-data`, `m6-quiz`). 3 ca đỏ: `pinStage.css` có mã màu cứng (`tokensScan`, `tokens`), `core/imageKit.ts` import `lecture/rich` (`thu.test`).
 
 ## Ảnh tương tác: chốt 10 tự quyết, lập kế hoạch code (30/11/2026; chỉ tài liệu; người dùng "Tự quyết đi, rồi đưa tôi kế hoạch code")
 - 10 điểm tự quyết ở mục "Sửa đặc tả bản 3.16": **giữ nguyên cả 10**, không đổi `SPEC.md`.

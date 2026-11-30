@@ -6,11 +6,11 @@
 ## Bàn giao
 - **Phiên bản app:** `0.12.108`. Mức 3 (`0.12.102`): đạt, trừ ~40 ca e2e hết giờ.
 - Course: `formatVersion` 13.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.108`; chờ test, kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.108`; chờ mức 3, kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Ảnh tương tác `0.12.108`** (đủ 3 loại icon; `LICH-SU.md` "Đợt 0.12.108"): chưa chạy test. Thử tay: bản đồ trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube, video. Sau khi gộp `main`: chạy `npm install` (thêm `maplibre-gl`).
-- **PDF `0.12.107`:** chưa chạy test (e2e `m12-pdf.spec.ts`, 19 ca); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
+- **Ảnh tương tác `0.12.108`** (đủ 3 loại icon; `LICH-SU.md` "Đợt 0.12.108"): mức 2: 968/971, 195/195, e2e 90/90; 3 ca đơn vị đỏ. Thử tay: bản đồ trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube, video. Sau khi gộp `main`: chạy `npm install` (thêm `maplibre-gl`).
+- **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
 - **`0.12.88`, HTML `0.12.86`:** chờ xem tay (`LICH-SU.md` "Đợt 0.12.88").
 - **Thư mục Thư viện `0.12.90`** (`KE-HOACH-THU-MUC-THU-VIEN.md`; `LICH-SU.md` "Đợt 0.12.90", "Đề nghị sửa đặc tả: Thư mục"): code đợt 0–5; đạt mức 3. Kế: xem tay màn thư mục (SPEC 3.15, tự quyết đã duyệt).
 - **PDF tương tác `0.12.89`** (SPEC 3.14; `LICH-SU.md` "Đợt 0.12.89"): đạt mức 2; chưa e2e riêng, chưa thử phiếu thật. Kế: e2e PDF, mức 3, xem tay, đối chiếu bản phác, duyệt tự quyết.
