@@ -82,6 +82,7 @@ Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Q
 - 30/11/2026 `0.12.114` · nâng eslint, typescript-eslint (cảnh báo npm); build, lint đạt; chưa chạy test.
 - 30/11/2026 `0.12.114` · test mức 2 (gồm cả `.113`): đơn vị 980/980, máy chủ 195/195, e2e 6/6 (`m12-anh`, `m12-video`, `m12-video-khung`). Không sửa mã. Chưa có ca e2e bấm "Xem", "Get Info".
 - 30/11/2026 `0.12.115` · máy chủ dev không theo dõi thư mục phiên cũ và dữ liệu wrangler; build, lint, đo tốc độ; chưa chạy test.
+- 30/11/2026 `0.12.115` · dọn 7 thư mục phiên cũ trong `.claude/worktrees` theo duyệt của người dùng (giữ nhánh), lấy lại khoảng 8 GB; còn thư mục rỗng `mo-phien-23d173` đang bị chương trình khác giữ. Không sửa mã.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.
