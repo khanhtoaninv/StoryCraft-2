@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.115: máy chủ dev mở app nhanh trở lại (30/11/2026; người dùng báo "app load rất chậm", chọn "cả 2")
+1. **Nguyên nhân:** máy chủ dev ở thư mục chính theo dõi cả `.claude/worktrees` (8 phiên cũ và phiên này, khoảng 65.000 tệp ngoài `node_modules`, chủ yếu dữ liệu test).
+2. **Sửa** (`vite.config.ts`): không theo dõi `.claude`, `.wrangler`, `server/.wrangler`; so theo đường dẫn tính từ gốc dự án nên phiên làm việc vẫn theo dõi mã của nó.
+3. **Đo** (cổng 5273, bộ đệm riêng, tải 242 mô-đun): trước khoảng 196 giây (sau khởi động lại 173), RAM 1,6 GB; sau khoảng 11 giây (sau khởi động lại 5), RAM 0,6 GB.
+4. Cần tắt, bật lại máy chủ dev một lần sau khi gộp `main`.
+
+**Tự quyết:** không thêm ca test; phần này kiểm bằng phép đo.
+
 ## Đợt 0.12.114: nâng công cụ kiểm mã theo cảnh báo bảo mật npm (30/11/2026; người dùng "Cho tải, nâng đi")
 1. `eslint` 10.14.0 → 10.16.0, `typescript-eslint` 8.72.2 → 8.74.0, kéo theo `minimatch` 11.0.9 (thêm gói phụ `@isaacs/nonrecursive-glob-match`, cùng tác giả). Chỉ `package-lock.json`; công cụ phát triển, không vào app. Hết 9 cảnh báo trung bình (GHSA-g3hv-75wg-m249).
 2. **Còn 1 cảnh báo "nghiêm trọng" `maplibre-gl` (GHSA-jrc7-96c5-q579): đánh giá là báo nhầm, không nâng.** Bản đang dùng 5.24.1 (11/11/2026) có bản vá #8189 theo ghi chú phát hành; thử chuỗi tấn công trong dòng ghi nguồn thì mã không chạy. Cảnh báo ghi phạm vi "<= 6.4.0" không tách nhánh 5.x. Không chạy `npm audit fix --force` (lên 6.x, đổi số chính).
@@ -73,6 +81,7 @@ Còn khác bản phác (theo đặc tả hoặc quy ước app): chấm bằng Q
 - 30/11/2026 `0.12.113` · Khung Map khi dạy: chọn quốc gia, "Get Info"; build, lint, chụp đối chiếu; chưa chạy test.
 - 30/11/2026 `0.12.114` · nâng eslint, typescript-eslint (cảnh báo npm); build, lint đạt; chưa chạy test.
 - 30/11/2026 `0.12.114` · test mức 2 (gồm cả `.113`): đơn vị 980/980, máy chủ 195/195, e2e 6/6 (`m12-anh`, `m12-video`, `m12-video-khung`). Không sửa mã. Chưa có ca e2e bấm "Xem", "Get Info".
+- 30/11/2026 `0.12.115` · máy chủ dev không theo dõi thư mục phiên cũ và dữ liệu wrangler; build, lint, đo tốc độ; chưa chạy test.
 
 ## Đợt 0.12.108: Ảnh tương tác cả ba đợt, tạo âm PDF cho Vận hành (30/11/2026; người dùng "code hết tất cả các việc đi")
 - **Phạm vi:** `KE-HOACH-ANH-TUONG-TAC.md` đợt 1 (ảnh thu phóng, icon Thông tin), đợt 2 (Quiz), đợt 3 (Map) và ghi nhận §8 (Tạo âm PDF của Vận hành). Lệnh này duyệt luôn K1–K12.
