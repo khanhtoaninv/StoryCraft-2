@@ -1405,3 +1405,34 @@
   border: 3px solid var(--ui-accent);
   border-style: solid;
 }
+
+/* Tô màu đang chọn: cùng kiểu Ảnh (bỏ khung ngoài, viền đậm bao khung vùng). */
+.pe-rg--paint.pe-sel {
+  outline: none;
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ui-ink) 70%, transparent);
+}
+/* Nút 6 chấm ở hàng panel: bấm giữ và kéo để đổi chỗ. */
+.pe-grip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  color: var(--ui-textMuted);
+  cursor: grab;
+}
+.pe-grip svg {
+  width: 8px;
+  height: 14px;
+  fill: currentColor;
+}
+.pe-row:active .pe-grip {
+  cursor: grabbing;
+}
+/* Nút x của Ảnh / Audio / Video nằm sát góc trên phải khung. */
+.pe-media .pe-x {
+  right: 2px;
+  top: 2px;
+}
+.pe-media--image .pe-x {
+  right: 30px;
+}

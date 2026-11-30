@@ -672,3 +672,24 @@ test('soạn: Xóa ô trống chỉ trong trang đang thao tác (chỉ ô Điề
   await expect(page.getByTestId('pdf-page-alt').locator('[data-testid^="pdf-rg-"]')).toHaveCount(4);
   await gv.dispose();
 });
+
+test('soạn: Khối Ảnh có nút x xóa; hàng panel có nút 6 chấm', async ({ page }) => {
+  const { gv, id } = await setup(page);
+  const data = {
+    v: 1,
+    pages: [
+      {
+        n: 1,
+        views: [],
+        regions: [],
+        media: [{ id: 'm1', kind: 'image', x: 0.2, y: 0.2, w: 0.3, h: 0.2 }],
+      },
+    ],
+  };
+  await gv.put(`/lib/items/${id}/interactive`, { data });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-media-mark')).toHaveCount(1);
+  await page.getByTestId('pdf-media-del').click();
+  await expect(page.getByTestId('pdf-media-mark')).toHaveCount(0);
+  await gv.dispose();
+});

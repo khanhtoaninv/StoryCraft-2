@@ -1301,6 +1301,22 @@ function Editor({
                     {m.kind === 'audio' ? <LectureIcon name="volume" /> : <PlayMark />}
                   </span>
                 )}
+                {!m.lock && (
+                  <button
+                    type="button"
+                    className="pe-x pe-ui"
+                    aria-label="Xóa media"
+                    data-testid="pdf-media-del"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (act) remove([m.id]);
+                      else setPi(k);
+                    }}
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
             ),
           )}

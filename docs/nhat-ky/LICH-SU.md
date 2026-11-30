@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.106: PDF: nút x cho Ảnh / Audio / Video, Tô màu chọn kiểu viền đậm, nút 6 chấm ở panel (30/11/2026; người dùng "có, làm luôn")
+- **Mã:** `PdfEdit.tsx`: nút `pdf-media-del` trong khối media (xóa qua `remove`, có thể hoàn tác, giống ô đáp án). `PdfPanel.tsx`: `Grip` (6 chấm) trước hàng bước, vùng nhìn, media, trang; kéo thả đổi chỗ đã có từ trước (`useDragRows`). `pdf.css`: `.pe-rg--paint.pe-sel` viền đậm trong, không khung ngoài.
+- **Tự quyết:** xóa media dùng chung `remove` (không hộp xác nhận, hoàn tác được như ô đáp án). **Đề nghị sửa đặc tả:** không có.
+- 30/11/2026 `0.12.106` · chưa chạy test.
+
 ## Đợt 0.12.104: PDF: lề trong 3 %, hít cạnh cả nhóm, hít khi kéo góc, viền đậm Ảnh / Vùng nhìn (30/11/2026; người dùng "code đi, lề trong 3%, đồng bộ luôn Vùng nhìn")
 - **Yêu cầu:** (1) lề trong trang là đích hít; (2) di chuyển mọi mục (kể cả nhiều mục chọn cùng lúc) đều hít cạnh; (3) kéo góc đổi cỡ cũng hít cạnh phải / dưới; (4) Khối Ảnh và Vùng nhìn đang chọn bỏ khung ngoài, chỉ đậm viền, giữ nút kéo góc phải dưới.
 - **Mã:** `pdfKit.ts`: `PAGE_PAD = 0.03` (y theo tỷ lệ trang), `snapLines`, `snapCorner`. `PdfEdit.tsx`: hít theo khung bao của nhóm; kéo góc hít (Shift tắt hít). `pdf.css`: `.pe-media--image.pe-sel`, `.pe-view.pe-sel`.

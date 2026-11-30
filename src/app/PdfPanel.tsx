@@ -12,6 +12,17 @@ import {
   type PdfRegion,
 } from '../core/pdfKit';
 import { Icon } from '../ui/Icon';
+
+/** Nút 6 chấm: báo hàng này bấm giữ và kéo để đổi chỗ. */
+function Grip() {
+  return (
+    <span className="pe-grip" aria-hidden="true" title="Kéo để đổi chỗ">
+      <svg viewBox="0 0 8 14">
+        {[2, 7, 12].flatMap((y) => [1.5, 6.5].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.2" />))}
+      </svg>
+    </span>
+  );
+}
 import { confirmDialog, toast } from '../ui/overlay';
 import { findItem, mapItem, type EditCtx, type Tab } from './pdfEditCtx';
 import { uploadBlob } from './libUpload';
@@ -261,6 +272,7 @@ function Answers({ ctx, empties }: { ctx: EditCtx; empties: number }) {
               if (dbl) setRow(r.id);
             }}
           >
+            <Grip />
             <span className="pe-row__no">{r.step}</span>
             <span className="pe-row__kind">{KIND_NAME[r.kind]}</span>
             {row === r.id ? (
@@ -397,6 +409,7 @@ function Views({ ctx }: { ctx: EditCtx }) {
             data-testid="pdf-view-row"
             onClick={() => ctx.setSel([v.id])}
           >
+            <Grip />
             <span className="pe-row__no">{i + 1}</span>
             <span className="pe-row__txt">Vùng nhìn {i + 1}</span>
             <span className="pe-row__btns" onClick={(e) => e.stopPropagation()}>
@@ -549,6 +562,7 @@ function MediaTab({ ctx }: { ctx: EditCtx }) {
                   data-kind={kind}
                   onClick={() => ctx.setSel([m.id])}
                 >
+                  <Grip />
                   <span className="pe-row__txt" data-empty={m.file ? undefined : '1'}>
                     {m.file?.name ?? 'chưa có tệp'}
                   </span>
@@ -739,6 +753,7 @@ function Pages({ ctx }: { ctx: EditCtx }) {
           data-testid="pdf-page-row"
           onClick={() => ctx.setPi(i)}
         >
+          <Grip />
           <span className="pe-thumb">
             <PageCanvas file={ctx.file} n={p.n} width={64} />
           </span>
