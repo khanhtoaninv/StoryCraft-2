@@ -2,6 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.95: sửa 2 ca token CSS của PDF (30/11/2026; người dùng "Test mức 2")
+Mức 2 trên `0.12.94`: đơn vị 950/952 (2 đỏ `tokens.test.ts`: `pdf.css` có `rgb()` ở bóng nút Audio / Video và chữ 10,5 px ở nhãn "Ảnh"), máy chủ 189/189, e2e 24/24 (`m12-pdf`, `gen-am`, `m12-thu-vien`, `m12-hop-chon`). Sửa: bóng dùng `--ui-shadowPop`, nhãn 12 px. Chạy lại đơn vị: 952/952.
+
 ## Đợt 0.12.94: PDF tương tác, khung Script như app, Media 3 khối, Gen Audio, kéo thả (30/11/2026; người dùng "code đi")
 (1) Khung Script trên màn Dạy dùng đúng `QuickScript` của app (giữa màn hình, thanh phát / tạm dừng / reset, −A A +A, che chữ, toàn màn hình, đóng, bấm dòng nhảy tới; `PdfScript.tsx` chỉ bọc, điều khiển âm qua `ScriptAudio`). (2) Icon: Audio / Video nhỏ lại (20 thay 24); Video có nút play đỏ bo góc trong thân máy quay (`PdfIcons.tsx`); icon phóng to của Ảnh nền trong mờ. (3) Tab Media chia 3 khối Ảnh → Video → Audio, mỗi khối có "Tải lên" (thêm ô mới có tệp); Audio thêm "Gen Audio" (nhập script, chọn giọng, `synthesize` qua `/api/v1/ai/speech` có sẵn từ Gen Âm, mp3 và script thành một ô Audio); Audio tải lên thì có "Tạo script" ở chi tiết. (4) Tab panel bỏ số; bỏ nút Lên / Xuống, thay bằng kéo thả cho Đáp án (đổi bước, `moveStepTo`), Vùng chọn, Media, Trang. Giữ tên "Vùng chọn". Tự quyết: Gen Audio dùng lại đường chuyển TTS và hộp xin phép `tts` của Gen Âm (OpenAI `gpt-4o-mini-tts` do máy chủ chọn, không thêm khóa); kéo thả dùng HTML5 drag, chưa có tay cầm riêng; Gen Audio chỉ kiểm bằng giả lập.
 

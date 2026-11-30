@@ -272,7 +272,7 @@
   color: var(--ui-ink);
   border: calc(2px * var(--u, 1)) solid var(--ui-ink);
   border-radius: 999px;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  box-shadow: var(--ui-shadowPop);
   cursor: pointer;
   font: 600 calc(14px * var(--u, 1)) var(--ui-font);
 }
@@ -303,7 +303,7 @@
   color: var(--ui-ink);
   border: calc(2px * var(--u, 1)) solid var(--ui-ink);
   border-radius: 999px;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  box-shadow: var(--ui-shadowPop);
 }
 .pf-mb--left .pf-mb__ctl {
   left: auto;
@@ -742,7 +742,7 @@
   padding: 0 7px;
   background: var(--ui-warning);
   color: var(--ui-onAccent);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 17px;
   border-radius: 999px 999px 999px 0;
@@ -783,7 +783,7 @@
   color: var(--ui-ink);
   border: calc(2px * var(--u, 1)) solid var(--ui-ink);
   border-radius: 999px;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  box-shadow: var(--ui-shadowPop);
   font: 600 calc(14px * var(--u, 1)) var(--ui-font);
 }
 .pe-mb svg {
