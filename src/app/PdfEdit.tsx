@@ -59,6 +59,37 @@ import { PageCanvas, usePageInfo, usePdf } from './pdfView';
 import './account.css';
 import './pdf.css';
 
+// Icon công cụ theo bản phác (lưới 20 × 20, nét 1,5).
+const TOOL_ICON: Record<string, string> = {
+  select: '<path d="M5 3l12 7-5 1.5L9.5 17z"/>',
+  fill: '<path d="M4 17h12M6 13l7-9 3 2.5-7 9H6z"/>',
+  ring: '<ellipse cx="10" cy="10" rx="7" ry="5"/>',
+  cover: '<rect x="3" y="5" width="14" height="10" rx="1.5"/><path d="M6 15l6-10M10 15l6-10"/>',
+  link: '<circle cx="4.5" cy="5" r="1.6"/><circle cx="15.5" cy="15" r="1.6"/><path d="M6 6l8 8"/>',
+  paint: '<path d="M10 3c3 4 5 6 5 9a5 5 0 01-10 0c0-3 2-5 5-9z"/>',
+  view: '<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>',
+  image: '<rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.3"/><path d="M4 15l4-4 3 3 2-2 3 3"/>',
+  find: '<circle cx="9" cy="9" r="5"/><path d="M13 13l4 4"/>',
+  paste: '<rect x="5" y="4" width="10" height="13" rx="2"/><path d="M8 4V3h4v1M8 9h4M8 12h4"/>',
+};
+function ToolIcon({ id }: { id: string }) {
+  return (
+    <svg
+      className="pe-ticon"
+      viewBox="0 0 20 20"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: TOOL_ICON[id] ?? '' }}
+    />
+  );
+}
+
 const SIZE_KEY = 'sc-pdf-size';
 const SHAPE_KEY = 'sc-pdf-shape';
 const MULTI_H = 36 / 848;
@@ -825,6 +856,7 @@ function Editor({
                 title={`${t.name} (${t.key})`}
                 onClick={() => setTool(t.id)}
               >
+                <ToolIcon id={t.id} />
                 {t.name}
                 <span className="pe-tkey" aria-hidden="true">
                   {t.key}
@@ -838,6 +870,7 @@ function Editor({
               data-testid="pdf-find"
               onClick={findBlank}
             >
+              <ToolIcon id="find" />
               Tìm chỗ trống
             </button>
             <button
@@ -846,32 +879,25 @@ function Editor({
               data-testid="pdf-paste"
               onClick={() => void pasteAns()}
             >
+              <ToolIcon id="paste" />
               Dán đáp án
             </button>
-            <span className="pe-sep" />
-            <button
-              type="button"
-              className="ui-btn"
-              aria-label="Trang trước"
-              disabled={safePi <= 0}
-              onClick={() => setPi(safePi - 1)}
-            >
-              <Icon name="chevronLeft" />
-            </button>
-            <span className="pe-pagecount" data-testid="pdf-page-no">
-              Trang {safePi + 1}/{data.pages.length}
-            </span>
-            <button
-              type="button"
-              className="ui-btn"
-              aria-label="Trang sau"
-              disabled={safePi >= data.pages.length - 1}
-              onClick={() => setPi(safePi + 1)}
-            >
-              <Icon name="chevronRight" />
-            </button>
           </div>
-          <p className="pe-hint acc-muted">{hint}</p>
+          <div className="pe-ptabs" role="tablist" aria-label="Trang của phiếu" data-testid="pdf-page-no">
+            {data.pages.map((pgi, k) => (
+              <button
+                key={pgi.n}
+                type="button"
+                role="tab"
+                aria-selected={k === safePi}
+                className={k === safePi ? 'pe-ptab is-on' : 'pe-ptab'}
+                data-testid={`pdf-ptab-${k + 1}`}
+                onClick={() => setPi(k)}
+              >
+                Trang {k + 1}
+              </button>
+            ))}
+          </div>
           <div ref={stage} className="pe-stage">
             <div className="pe-page" style={{ width: pw, height: ph }} data-testid="pdf-page">
               <PageCanvas file={file} n={page.n} width={pw} className="pe-page__canvas" />
@@ -1056,6 +1082,9 @@ function Editor({
               </div>
             </div>
           </div>
+          <p className="pe-hint acc-muted" data-testid="pdf-hint">
+            {hint}
+          </p>
         </section>
         <PdfPanel ctx={ctx} empties={empties} />
       </div>

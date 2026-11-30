@@ -49,8 +49,8 @@ const durationOf = (src: string) =>
 export function PdfPanel({ ctx, empties }: { ctx: EditCtx; empties: number }) {
   const { page, data, tab } = ctx;
   const tabs: [Tab, string, number][] = [
-    ['ans', 'Đáp án', page.regions.length],
     ['view', 'Vùng chọn', page.views.length],
+    ['ans', 'Đáp án', page.regions.length],
     ['media', 'Media', page.media.length],
     ['pages', 'Trang', data.pages.length],
   ];
@@ -227,6 +227,20 @@ function Answers({ ctx, empties }: { ctx: EditCtx; empties: number }) {
         </button>
       </div>
       <GroupFlags ctx={ctx} ids={page.regions.map((r) => r.id)} />
+      <div className="pe-try" data-testid="pdf-try">
+        <b>Thử nhanh</b>
+        <ol>
+          <li>
+            Bấm <b>Dạy ▶</b>: Space hiện đáp án, Backspace lùi.
+          </li>
+          <li>
+            Bấm <b>Xóa hết</b>, rồi <b>Tìm chỗ trống</b>, gõ đáp án, Tab sang ô kế.
+          </li>
+          <li>
+            Công tắc <b>Khoanh</b>: bấm vào lựa chọn trên phiếu.
+          </li>
+        </ol>
+      </div>
       {!sorted.length && (
         <p className="acc-muted">
           Trang này chưa có ô nào. Chọn công cụ Điền, Đánh dấu, Che, Nối hoặc Tô màu rồi bấm lên

@@ -2,6 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.92: màn sửa PDF theo bản phác (30/11/2026; người dùng "Sửa chỗ lệch")
+Icon cho nút công cụ, Tìm chỗ trống, Dán đáp án (lưới 20 như bản phác); hàng tab "Trang 1 / Trang 2" thay nút ‹ ›; dòng gợi ý xuống chân khối canvas; khối "Thử nhanh" ở tab Đáp án; thứ tự tab panel Vùng chọn, Đáp án, Media, Trang. e2e PDF 3/3 đạt; chụp 1440 sáng khớp. Tự quyết: khối "Thử nhanh" luôn hiện (bản phác không nói khi nào ẩn).
+
 ## Đợt 0.12.91: e2e PDF, phím tắt trên nút công cụ (30/11/2026; người dùng "code đi" sau rà soát bản phác PDF)
 Thêm `e2e/m12-pdf.spec.ts` (3 ca, đạt): vẽ ô Điền, gõ đáp án, hoàn tác / làm lại, lưu; xóa nhanh, Ctrl+A / Delete / Ctrl+Z; màn Dạy (bước, lùi, trang, hết phiếu, Shift+Home, trang đôi, bút tạm, Esc). Nút công cụ hiện chữ phím tắt (V F R C N T W H) như bản phác. Chụp đối chiếu 1440 (màn sửa, màn Dạy) còn lệch: công cụ chưa icon; thiếu khối "Thử nhanh"; dòng gợi ý ở trên (bản phác ở dưới); tab Trang dạng ‹ ›; thứ tự tab panel; chưa thử phiếu thật.
 
