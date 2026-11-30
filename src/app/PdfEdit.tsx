@@ -826,6 +826,9 @@ function Editor({
                 onClick={() => setTool(t.id)}
               >
                 {t.name}
+                <span className="pe-tkey" aria-hidden="true">
+                  {t.key}
+                </span>
               </button>
             ))}
             <span className="pe-sep" />

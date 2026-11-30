@@ -1025,3 +1025,15 @@
     transition: none;
   }
 }
+
+/* Phím tắt nhỏ sau tên công cụ (bản phác: "Điền F"). */
+.pe-tkey {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--ui-textMuted);
+  font-weight: 500;
+}
+.pe-tools .ui-btn--primary .pe-tkey {
+  color: inherit;
+  opacity: 0.7;
+}
