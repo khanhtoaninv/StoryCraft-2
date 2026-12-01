@@ -21,6 +21,12 @@
 
 **Gỡ video (×):** hỏi trước; ảnh bìa, script, phụ đề CC, mốc, quiz mất theo; hoàn tác được. Còn lại tên bài và nút "Tải video lên"; các phần khác mờ, "Xem thử" mờ; chưa có video thì chưa áp dụng được (bản đang dùng giữ nguyên). Máy chủ phải nhận bản đang sửa không có tệp (làm ở lần 1).
 
+**Mốc tự dời khi Caption đổi** (người dùng chốt, để quiz không hiện khi câu chưa xong). Áp khi tạo Caption, "Tạo lại từ video", "Dán Caption", sửa dấu câu:
+- Mốc nằm giữa câu thì dời về cuối câu đang chứa nó; nằm ở khoảng lặng thì về cuối câu vừa xong; trước câu đầu thì về cuối câu đầu.
+- Hai mốc về cùng một chỗ (cách dưới 1 giây): giữ mốc trước, câu hỏi của mốc sau chuyển sang (icon về vị trí mặc định).
+- Chung một bước hoàn tác với thay đổi Caption; có mốc dời hoặc gộp thì báo số mốc.
+- Gõ tay: dời khi rời ô dòng, không dời theo từng phím.
+
 ## 3. Khung khi Xem thử, Toàn màn hình, Dạy
 | Đang hiện | Cách xếp |
 |---|---|
@@ -36,9 +42,9 @@ Sau mỗi lần app vẫn dùng được trọn vẹn.
 
 | Lần | Phiên bản | Việc | Cỡ |
 |---|---|---|---|
-| 1 | `0.12.129` | Nền: tách tự lưu, xung đột, hai thẻ, rời màn khỏi Audio thành phần chung; máy chủ nhận bản đang sửa của Video; `videoOps.ts`. Chưa bật cho Video | V |
+| 1 | `0.12.129` | Nền: tách tự lưu, xung đột, hai thẻ, rời màn khỏi Audio thành phần chung; máy chủ nhận bản đang sửa của Video; `videoOps.ts`; hàm dời mốc theo Caption. Chưa bật cho Video | V |
 | 2 | `0.12.130` | Khung như mục 3; "Xem thử", "Toàn màn hình", "Dạy" theo màn trình chiếu chung; "Từng câu" mặc định; quiz 2–4 khi dạy | V |
-| 3 | `0.12.131` | **Bật cách mới:** màn xem, tạo mới, tự lưu; màn sửa như mục 2; bỏ "Lưu"; sáng, tối, 1024 và 1366; sau đó **mức 3** | L |
+| 3 | `0.12.131` | **Bật cách mới:** màn xem, tạo mới, tự lưu; màn sửa như mục 2, mốc tự dời theo Caption; bỏ "Lưu"; sáng, tối, 1024 và 1366; sau đó **mức 3** | L |
 
 ## 5. Rủi ro
 | Rủi ro | Cách giảm |

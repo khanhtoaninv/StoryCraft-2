@@ -4926,3 +4926,8 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Chưa kiểm: video và script thật (thời điểm hết câu của dịch vụ có thể cắt đuôi âm cuối).
 - Bản phác `video.html`: nốt mốc đổi sang quả trám (thanh thời gian và thanh phát); bấm thử không lỗi chạy.
 - **Đề nghị sửa đặc tả:** (6) §11.7: nốt mốc hình quả trám.
+
+## Đưa việc dời mốc theo Caption vào kế hoạch bước 6 (01/12/2026, app `0.12.128`; chỉ tài liệu)
+- Người dùng duyệt ("Có, đưa vào"): Caption đổi thì mốc tự dời về cuối câu đang chứa nó; hai mốc cùng chỗ thì gộp câu hỏi; hoàn tác được. Hàm ở lần code 1, bật ở lần 3 (`KE-HOACH-BUOC-6.md` mục 2).
+- **Tự quyết** (chờ duyệt): (a) mốc ở khoảng lặng về cuối câu vừa xong, trước câu đầu về cuối câu đầu; (b) gộp thì giữ mốc trước, icon của câu chuyển sang về vị trí mặc định; (c) gõ tay thì dời khi rời ô dòng; (d) báo số mốc đã dời, gộp; (e) video đã lưu có mốc giữa câu chỉ được sửa khi Caption đổi, mở màn sửa không tự dời.
+- **Đề nghị sửa đặc tả:** (7) §11.7 "Mốc của Video": mốc tự dời, gộp khi Caption đổi.
