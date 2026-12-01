@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { questionError } from '../core/audioKit';
 import { Offline, StaleItem, type AudioDraftView, type LibApi } from '../core/serverLib';
-import { Icon } from '../ui/Icon';
+import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
@@ -23,6 +23,9 @@ import { record, redo, startHistory, undo, type History } from './editHistory';
 import { dropKept, readKept } from './keepLocal';
 import { useLeaveGate } from './leaveGuard';
 import { Card } from './OpsKit';
+import { placeCrumbs } from './libPlace';
+import { ScreenHead } from './ScreenHead';
+import { useItemPlace } from './useLibPlace';
 import { guard, resourceHash } from './resourceActions';
 import { askStale } from './staleAsk';
 import './ops.css';
@@ -181,6 +184,8 @@ function Screen({
   reloaded: boolean;
   reload: () => void;
 }) {
+  const account = useAccount();
+  const place = useItemPlace(lib, account.status === 'in' ? account.me : null, id);
   const [history, setHistory] = useState<History<Snap>>(() => startHistory(snapOf(view)));
   const { title, d: draft } = history.present;
   const tab = useTabLock(id);
@@ -326,15 +331,9 @@ function Screen({
   useEffect(() => {
     if (!listening) return;
     const onKey = (e: KeyboardEvent) => {
-      // Hộp thoại đang mở: để hộp thoại xử lý.
+      // Hộp thoại đang mở: để hộp thoại xử lý. Esc ("Thoát") do thanh đầu lo.
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const el = e.target instanceof HTMLElement ? e.target : null;
-      if (e.key === 'Escape' && !e.defaultPrevented) {
-        // Đang gõ trong ô: rời ô trước.
-        if (el?.matches('input, textarea, select')) el.blur();
-        else keys.current.exit();
-        return;
-      }
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === 's') {
@@ -371,91 +370,80 @@ function Screen({
                   : 'Đã tự lưu';
 
   return (
-    <Shell title={`Sửa: ${view.liveTitle}`}>
-      <div className="edit-bar" data-testid="edit-bar">
-        <p className="ops-crumbs">
-          <a href="#/kho/cua-toi">Thư viện</a>
-          <span aria-hidden="true">›</span>
-          <a href={resourceHash(id)}>Audio</a>
-          <span aria-hidden="true">›</span>
-          <span>Sửa</span>
-        </p>
-        <span className="aud-grow" />
-        <span className="acc-muted" role="status" data-testid="edit-state">
-          {status}
-        </span>
-        {(sync.trouble === 'offline' || sync.trouble === 'failed') && (
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            data-testid="edit-retry"
-            disabled={sync.sending}
-            onClick={() => void sync.flush().catch((e: Error) => toast(e.message, 'error'))}
-          >
-            Thử lại
-          </button>
-        )}
-        {sync.trouble === 'stale' && (
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            data-testid="edit-reload"
-            onClick={() => void guard(solveStale)}
-          >
-            Tải bản mới
-          </button>
-        )}
-        {(['undo', 'redo'] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            className="ui-btn ui-btn--line"
-            title={k === 'undo' ? 'Ctrl+Z' : 'Ctrl+Y'}
-            data-testid={`edit-${k}`}
-            disabled={!own || leaving || !(k === 'undo' ? history.past : history.future).length}
-            onClick={() => step(k === 'undo')}
-          >
-            <Icon name={k} />
-            {k === 'undo' ? 'Hoàn tác' : 'Làm lại'}
-          </button>
-        ))}
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          data-testid="edit-teach"
-          onClick={openPreview}
+    <Shell
+      title={`Sửa: ${view.liveTitle}`}
+      bare
+      head={
+        <ScreenHead
+          testId="edit-bar"
+          backTest="edit-exit"
+          back={leaving ? null : () => keys.current.exit()}
+          esc={!preview}
+          crumbs={placeCrumbs(place)}
+          version
+          leaf={
+            <input
+              className="shead__title"
+              aria-label="Tên tài nguyên"
+              aria-invalid={!title.trim()}
+              maxLength={200}
+              disabled={!own || leaving}
+              value={title}
+              data-testid="edit-title"
+              onChange={(e) => {
+                const next = e.target.value;
+                change((s) => ({ ...s, title: next }));
+              }}
+            />
+          }
         >
-          Xem thử
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--primary"
-          data-testid="edit-exit"
-          disabled={leaving}
-          onClick={() => keys.current.exit()}
-        >
-          Thoát
-        </button>
-      </div>
+          <span className="shead__state" role="status" data-testid="edit-state">
+            {status}
+          </span>
+          {(sync.trouble === 'offline' || sync.trouble === 'failed') && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="edit-retry"
+              disabled={sync.sending}
+              onClick={() => void sync.flush().catch((e: Error) => toast(e.message, 'error'))}
+            >
+              Thử lại
+            </button>
+          )}
+          {sync.trouble === 'stale' && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="edit-reload"
+              onClick={() => void guard(solveStale)}
+            >
+              Tải bản mới
+            </button>
+          )}
+          {(['undo', 'redo'] as const).map((k) => (
+            <IconButton
+              key={k}
+              icon={k}
+              label={k === 'undo' ? 'Hoàn tác (Ctrl+Z)' : 'Làm lại (Ctrl+Y)'}
+              data-testid={`edit-${k}`}
+              disabled={!own || leaving || !(k === 'undo' ? history.past : history.future).length}
+              onClick={() => step(k === 'undo')}
+            />
+          ))}
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            data-testid="edit-teach"
+            onClick={openPreview}
+          >
+            Xem thử
+          </button>
+        </ScreenHead>
+      }
+    >
       <div className="res-main edit-page" data-testid="resource-edit">
         <fieldset className="edit-lock" disabled={!own || leaving} data-testid="edit-fields">
-          <Card title="Thông tin">
-            <div className="res-edit">
-              <label className="ops-field">
-                <span className="ops-field__label">Tên</span>
-                <input
-                  className="ui-input"
-                  maxLength={200}
-                  value={title}
-                  data-testid="edit-title"
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    change((s) => ({ ...s, title: next }));
-                  }}
-                />
-              </label>
-            </div>
-          </Card>
           <AudioEditor lib={lib} id={id} view={view} draft={draft} setDraft={setDraft} />
         </fieldset>
       </div>

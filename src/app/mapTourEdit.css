@@ -2,6 +2,7 @@
 .mte-screen {
   display: flex;
   flex-direction: column;
+  gap: var(--ui-gap);
   height: 100%;
   padding: var(--ui-gap);
 }

@@ -853,32 +853,6 @@
   border-radius: var(--ui-radius-lg);
   background: var(--ui-surface);
 }
-.rd-head__back {
-  width: var(--ui-rowH);
-  padding: 0;
-}
-.rd-head__title {
-  field-sizing: content;
-  min-width: 80px;
-  max-width: 320px;
-  height: var(--ui-rowH);
-  padding: 0 var(--ui-space-2);
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-md);
-  background: transparent;
-  color: var(--ui-text);
-  font: inherit;
-  font-size: var(--ui-size-md);
-  font-weight: 700;
-  text-overflow: ellipsis;
-}
-.rd-head__title:hover:not(:disabled) {
-  border-color: var(--ui-borderStrong);
-}
-.rd-head__title:focus-visible {
-  border-color: var(--ui-accent);
-  outline: none;
-}
 .rd-screen .rd-steps {
   align-self: center;
 }

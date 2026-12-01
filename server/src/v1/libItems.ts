@@ -24,6 +24,7 @@ import { can } from '../can';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { flagOf, setFlag } from './libFlags';
+import { withFolders } from './libFolders';
 import {
   checkedInteractive,
   editable,
@@ -343,7 +344,9 @@ export const LIB_ITEM_H: Record<string, Handler> = {
   async libItemGet(c) {
     const row = await itemOf(c, c.params.iid);
     const out = itemOut(row, await userNames(c, [row.owner_id]));
-    return (await withLinks(c, [row], [out]))[0];
+    const linked = (await withLinks(c, [row], [out]))[0];
+    // Người quản mục thấy thư mục chứa mục (đường dẫn của màn xem, màn sửa).
+    return (await owns(c, row)) ? (await withFolders(c, [row], [linked]))[0] : linked;
   },
 
   /**

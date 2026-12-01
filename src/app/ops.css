@@ -3363,11 +3363,11 @@ button.vid-group__head {
 }
 
 /* Màn sửa tài nguyên (SPEC §11.6): một cột, chân màn ghim đáy. */
-.edit-page {
+.acc--bare > .acc__main > .edit-page {
   max-width: 880px;
 }
 /* Video: video và script đứng cạnh nhau. */
-.edit-page.edit-page--wide {
+.acc--bare > .acc__main > .edit-page.edit-page--wide {
   max-width: 1200px;
 }
 .edit-foot {
@@ -3388,19 +3388,123 @@ button.vid-group__head {
   margin: 0 auto 0 0;
 }
 
-/* Màn sửa tự lưu (SPEC §11.8): hàng đầu có đường dẫn, trạng thái, Hoàn tác, Xem thử, Thoát; ghim đỉnh. */
-.edit-bar {
+/* Thanh đầu chung (SPEC §11.8): "← Thoát", đường dẫn, lệnh của màn; ghim đỉnh. */
+.shead {
   position: sticky;
   top: 0;
   z-index: 6;
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ui-space-2);
-  padding: var(--ui-space-2) var(--ui-space-3);
+  min-height: var(--ui-topH);
+  padding: var(--ui-space-1) var(--ui-space-3);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
   background: var(--ui-surface);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: var(--ui-size-md);
+}
+.shead__sep {
+  width: 1px;
+  height: var(--ui-space-5);
+  background: var(--ui-border);
+}
+.shead__path {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  white-space: nowrap;
+  color: var(--ui-textMuted);
+}
+.shead__seg {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.shead__crumb,
+.acc a.shead__crumb {
+  overflow: hidden;
+  min-height: var(--ui-ctlH);
+  padding: var(--ui-space-1) 6px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: none;
+  color: var(--ui-textMuted);
+  font: inherit;
+  line-height: var(--ui-space-4);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.shead__crumb:hover {
+  background: var(--ui-surfaceAlt);
+}
+.shead__crumb.is-over {
+  border-color: var(--ui-accent);
+  background: var(--ui-accentSoft);
+}
+.shead__leaf {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 6px;
+  color: var(--ui-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.shead__title {
+  width: 260px;
+  max-width: 100%;
+  min-width: 80px;
+  height: var(--ui-rowH);
+  padding: 0 var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-text);
+  font: inherit;
+  font-weight: 600;
+}
+.shead__title:focus-visible {
+  border-color: var(--ui-accent);
+  outline: none;
+}
+.shead__title[aria-invalid='true'] {
+  border-color: var(--ui-danger);
+}
+.shead__state {
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-sm);
+  white-space: nowrap;
+}
+.shead__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+/* Màn xem, màn sửa: chỉ còn thanh đầu, nội dung dùng hết bề ngang. */
+.acc.acc--bare > .acc__main {
+  width: 100%;
+  margin: 0;
+  padding: 0 0 var(--ui-space-5);
+}
+.acc--bare > .acc__main > :not(.shead) {
+  width: min(1180px, 100%);
+  margin-inline: auto;
+}
+/* Trong hộp giữa màn: thanh đầu liền mép trên của hộp. */
+.ops-drawer__panel > .shead {
+  border-width: 0 0 1px;
+  border-radius: 0;
 }
 /* Còn thay đổi chưa áp dụng. */
 .pending-banner {
@@ -3526,35 +3630,6 @@ button.vid-group__head {
   flex-direction: column;
   gap: var(--ui-space-2);
 }
-.lib-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-space-1);
-  color: var(--ui-textMuted);
-}
-.lib-crumbs__seg {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ui-space-1);
-}
-.lib-crumb {
-  padding: 2px var(--ui-space-2);
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-pill);
-  background: none;
-  color: var(--ui-text);
-  font: inherit;
-  font-size: var(--ui-size-sm);
-  cursor: pointer;
-}
-.lib-crumb:hover {
-  background: var(--ui-surfaceAlt);
-}
-.lib-crumb[aria-current='page'] {
-  font-weight: 600;
-}
-.lib-crumb.is-over,
 .lib-folder.is-over {
   border-color: var(--ui-accent);
   background: var(--ui-accentSoft);

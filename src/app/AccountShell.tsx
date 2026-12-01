@@ -18,6 +18,8 @@ export function Shell({
   sub,
   crumbs,
   actions,
+  head,
+  bare,
 }: {
   title: string;
   children: ReactNode;
@@ -27,6 +29,10 @@ export function Shell({
   crumbs?: { label: string; href: string }[];
   /** Nút ở góc phải tiêu đề. */
   actions?: ReactNode;
+  /** Thanh đầu chung (§11.8): thay tiêu đề trang; tên trang vẫn giữ cho trình đọc màn. */
+  head?: ReactNode;
+  /** Màn xem, màn sửa: chỉ còn thanh đầu (không thanh trên, không thanh bên). */
+  bare?: boolean;
 }) {
   const a = useAccount();
   const hash = useHash();
@@ -37,16 +43,21 @@ export function Shell({
   const opsSchools = me ? me.schools.filter((s) => s.roles.includes('ops')) : [];
   const sc = me ? opsSchoolOf(me, hash) : null;
   return (
-    <div className={me ? 'acc acc--nav' : 'acc'} data-testid="account-page">
-      <header className="topbar acc__top">
-        <a className="topbar__title acc__brand" href={me ? homeOf(me) : '#'} title="Về trang đầu">
-          StoryCraft
-        </a>
-        <Version />
-        <span className="topbar__spacer" />
-        <AccountBar />
-      </header>
-      {me && (
+    <div
+      className={bare ? 'acc acc--bare' : me ? 'acc acc--nav' : 'acc'}
+      data-testid="account-page"
+    >
+      {!bare && (
+        <header className="topbar acc__top">
+          <a className="topbar__title acc__brand" href={me ? homeOf(me) : '#'} title="Về trang đầu">
+            StoryCraft
+          </a>
+          <Version />
+          <span className="topbar__spacer" />
+          <AccountBar />
+        </header>
+      )}
+      {me && !bare && (
         <nav className="ops-nav" aria-label="Điều hướng" data-testid="ops-nav">
           {opsSchools.length > 1 && sc && (
             <select
@@ -90,23 +101,28 @@ export function Shell({
         </nav>
       )}
       <main className="acc__main">
-        <div className="acc__head">
-          <div>
-            {crumbs && crumbs.length > 0 && (
-              <nav className="acc__crumbs" aria-label="Đường dẫn">
-                {crumbs.map((c) => (
-                  <span key={c.href}>
-                    <a href={c.href}>{c.label}</a> ›
-                  </span>
-                ))}
-              </nav>
-            )}
-            <h1 className="acc__h">{title}</h1>
-            {sub && <p className="acc__sub">{sub}</p>}
+        {head}
+        {head ? (
+          <h1 className="ui-sr">{title}</h1>
+        ) : (
+          <div className="acc__head">
+            <div>
+              {crumbs && crumbs.length > 0 && (
+                <nav className="acc__crumbs" aria-label="Đường dẫn">
+                  {crumbs.map((c) => (
+                    <span key={c.href}>
+                      <a href={c.href}>{c.label}</a> ›
+                    </span>
+                  ))}
+                </nav>
+              )}
+              <h1 className="acc__h">{title}</h1>
+              {sub && <p className="acc__sub">{sub}</p>}
+            </div>
+            {actions && <div className="acc-row">{actions}</div>}
           </div>
-          {actions && <div className="acc-row">{actions}</div>}
-        </div>
-        {me && <RehearsalGuide me={me} />}
+        )}
+        {me && !bare && <RehearsalGuide me={me} />}
         {children}
       </main>
     </div>

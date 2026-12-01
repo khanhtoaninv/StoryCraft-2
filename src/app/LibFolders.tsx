@@ -1,7 +1,6 @@
-// Thư mục trong Thư viện (SPEC §11.6 "Thư mục"; kế hoạch docs/KE-HOACH-THU-MUC-THU-VIEN.md): đường dẫn, thẻ
-// thư mục, hộp "Chuyển vào thư mục". Thư mục chỉ để sắp xếp: không đổi quyền xem, khóa, chia sẻ.
+// Thư mục trong Thư viện (SPEC §11.6 "Thư mục"; kế hoạch docs/KE-HOACH-THU-MUC-THU-VIEN.md): thẻ thư mục, hộp "Chuyển vào thư mục". Thư mục chỉ để sắp xếp: không đổi quyền xem, khóa, chia sẻ.
 import { useState, type DragEvent } from 'react';
-import { childFolders, folderPath, type FolderNode } from '../core/folderKit';
+import { childFolders, type FolderNode } from '../core/folderKit';
 import type { FolderInfo } from '../core/serverLib';
 import { Icon } from '../ui/Icon';
 import { MoreMenu } from './OpsKit';
@@ -22,7 +21,7 @@ export function droppedIds(e: DragEvent): string[] {
 }
 
 /** Vùng nhận thả: tô viền khi mục đang kéo qua. */
-function useDropTarget(onDrop: (ids: string[]) => void) {
+export function useDropTarget(onDrop: (ids: string[]) => void) {
   const [over, setOver] = useState(false);
   return {
     over,
@@ -42,34 +41,6 @@ function useDropTarget(onDrop: (ids: string[]) => void) {
       },
     },
   };
-}
-
-function Crumb({
-  label,
-  current,
-  onGo,
-  onDrop,
-  testId,
-}: {
-  label: string;
-  current: boolean;
-  onGo: () => void;
-  onDrop: (ids: string[]) => void;
-  testId: string;
-}) {
-  const drop = useDropTarget(onDrop);
-  return (
-    <button
-      type="button"
-      className={`lib-crumb${drop.over ? ' is-over' : ''}`}
-      aria-current={current ? 'page' : undefined}
-      data-testid={testId}
-      onClick={onGo}
-      {...drop.props}
-    >
-      {label}
-    </button>
-  );
 }
 
 function FolderCard({
@@ -132,9 +103,8 @@ function FolderCard({
   );
 }
 
-/** Đường dẫn và thẻ thư mục con của thư mục đang mở. */
+/** Thẻ thư mục con của thư mục đang mở (đường dẫn ở thanh đầu). */
 export function FolderStrip({
-  root,
   folders,
   at,
   onGo,
@@ -143,8 +113,6 @@ export function FolderStrip({
   onMove,
   onRemove,
 }: {
-  /** Tên gốc ("Của tôi", "Hệ thống"). */
-  root: string;
   folders: FolderInfo[];
   at: string | null;
   onGo: (id: string | null) => void;
@@ -153,49 +121,25 @@ export function FolderStrip({
   onMove: (f: FolderInfo) => void;
   onRemove: (f: FolderInfo) => void;
 }) {
-  const path = folderPath(asNodes(folders), at);
   const kids = childFolders(asNodes(folders), at) as FolderInfo[];
-  if (!folders.length) return null;
+  if (!kids.length) return null;
   return (
     <div className="lib-folders" data-testid="lib-folders">
-      <nav className="lib-crumbs" aria-label="Đường dẫn thư mục" data-testid="lib-crumbs">
-        <Crumb
-          label={root}
-          current={!at}
-          onGo={() => onGo(null)}
-          onDrop={(ids) => onDropItems(null, ids)}
-          testId="lib-crumb-root"
-        />
-        {path.map((p) => (
-          <span key={p.id} className="lib-crumbs__seg">
-            <span aria-hidden="true">›</span>
-            <Crumb
-              label={p.name}
-              current={p.id === at}
-              onGo={() => onGo(p.id)}
-              onDrop={(ids) => onDropItems(p.id, ids)}
-              testId="lib-crumb"
-            />
-          </span>
+      <div className="lib-folder-grid">
+        {kids.map((f) => (
+          <FolderCard
+            key={f.id}
+            f={f}
+            onOpen={() => onGo(f.id)}
+            onDrop={(ids) => onDropItems(f.id, ids)}
+            menu={{
+              rename: () => onRename(f),
+              move: () => onMove(f),
+              remove: () => onRemove(f),
+            }}
+          />
         ))}
-      </nav>
-      {kids.length > 0 && (
-        <div className="lib-folder-grid">
-          {kids.map((f) => (
-            <FolderCard
-              key={f.id}
-              f={f}
-              onOpen={() => onGo(f.id)}
-              onDrop={(ids) => onDropItems(f.id, ids)}
-              menu={{
-                rename: () => onRename(f),
-                move: () => onMove(f),
-                remove: () => onRemove(f),
-              }}
-            />
-          ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }

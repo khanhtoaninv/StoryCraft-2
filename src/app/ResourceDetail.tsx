@@ -28,6 +28,9 @@ import { ReadingGradeBox } from './ReadingGradeBox';
 import { ResourceInfoForm } from './ResourceInfo';
 import { ReviewPreview } from './ReviewPreview';
 import { UseForSession } from './UseForSession';
+import { ScreenHead } from './ScreenHead';
+import { goPlace, placeCrumbs } from './libPlace';
+import { useLibPlace } from './useLibPlace';
 import './ops.css';
 
 const day = (t: number) => new Date(t).toLocaleDateString('vi-VN');
@@ -88,6 +91,7 @@ export function ResourceDetail({ id }: { id: string }) {
     );
   }, [lib, id]);
   useEffect(load, [load]);
+  const place = useLibPlace(lib!, me, item);
 
   if (!lib) return <NeedSchool title="Tài nguyên" />;
   if (error || !item)
@@ -162,7 +166,97 @@ export function ResourceDetail({ id }: { id: string }) {
   const description = item.description || facts;
 
   return (
-    <Shell title={item.title}>
+    <Shell
+      title={item.title}
+      bare
+      head={
+        <ScreenHead
+          back={() => goPlace(place)}
+          crumbs={placeCrumbs(place)}
+          leaf={item.title}
+          version
+        >
+          <span className="shead__acts" data-testid="res-head">
+            <Badge tone="info">{VISIBILITY_NAME[visibility]}</Badge>
+            {item.system && <Badge>Hệ thống</Badge>}
+            {item.kind === 'course' && <Badge>bản {item.rev}</Badge>}
+            {canClone && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="kho-clone"
+                onClick={() => void guard(() => cloneCourse(item))}
+              >
+                Nhân bản về Của tôi
+              </button>
+            )}
+            {canEdit && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="res-edit-open"
+                onClick={() =>
+                  void guard(async () => {
+                    if (viewOnly) await editCourse(item.id);
+                    else if (await editEntry(lib, me, item.id)) load();
+                  })
+                }
+              >
+                {viewOnly ? 'Mở soạn' : 'Sửa'}
+              </button>
+            )}
+            {isFramed(item.kind) && author && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="res-teach"
+                onClick={() => teach(item)}
+              >
+                Dạy
+              </button>
+            )}
+            {item.kind === 'reading' && (
+              <a className="ui-btn ui-btn--line" data-testid="res-print" href={printHash(item.id)}>
+                In / PDF
+              </a>
+            )}
+            {teacher && !waiting && item.rejected == null && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--primary"
+                data-testid="kho-use"
+                onClick={use}
+              >
+                Dùng cho buổi…
+              </button>
+            )}
+            {(canRev || canDelete) && (
+              <MoreMenu label={`Thao tác khác: ${item.title}`}>
+                {canRev && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    onClick={() => void guard(() => newRevision(item))}
+                  >
+                    Bản mới
+                  </button>
+                )}
+                {canDelete && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--danger-line"
+                    data-testid="res-delete"
+                    onClick={() => void remove()}
+                  >
+                    Xóa…
+                  </button>
+                )}
+              </MoreMenu>
+            )}
+          </span>
+        </ScreenHead>
+      }
+    >
       {item.pending && (
         <PendingBanner
           lib={lib}
@@ -172,92 +266,6 @@ export function ResourceDetail({ id }: { id: string }) {
           onDone={() => void load()}
         />
       )}
-      {/* 0.12.44: hàng đầu trang có đường dẫn, chip trạng thái và các nút (bỏ thẻ "Thao tác"). */}
-      <div className="ops-pagehead" data-testid="res-head">
-        <p className="ops-crumbs">
-          <a href="#/kho">Thư viện</a>
-          <span aria-hidden="true">›</span>
-          <span>{KIND_NAME[item.kind]}</span>
-          <Badge tone="info">{VISIBILITY_NAME[visibility]}</Badge>
-          {item.system && <Badge>Hệ thống</Badge>}
-          {item.kind === 'course' && <Badge>bản {item.rev}</Badge>}
-        </p>
-        <span className="ops-pagehead__acts">
-          {canClone && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid="kho-clone"
-              onClick={() => void guard(() => cloneCourse(item))}
-            >
-              Nhân bản về Của tôi
-            </button>
-          )}
-          {canEdit && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid="res-edit-open"
-              onClick={() =>
-                void guard(async () => {
-                  if (viewOnly) await editCourse(item.id);
-                  else if (await editEntry(lib, me, item.id)) load();
-                })
-              }
-            >
-              {viewOnly ? 'Mở soạn' : 'Sửa'}
-            </button>
-          )}
-          {isFramed(item.kind) && author && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid="res-teach"
-              onClick={() => teach(item)}
-            >
-              Dạy
-            </button>
-          )}
-          {item.kind === 'reading' && (
-            <a className="ui-btn ui-btn--line" data-testid="res-print" href={printHash(item.id)}>
-              In / PDF
-            </a>
-          )}
-          {teacher && !waiting && item.rejected == null && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--primary"
-              data-testid="kho-use"
-              onClick={use}
-            >
-              Dùng cho buổi…
-            </button>
-          )}
-          {(canRev || canDelete) && (
-            <MoreMenu label={`Thao tác khác: ${item.title}`}>
-              {canRev && (
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  onClick={() => void guard(() => newRevision(item))}
-                >
-                  Bản mới
-                </button>
-              )}
-              {canDelete && (
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--danger-line"
-                  data-testid="res-delete"
-                  onClick={() => void remove()}
-                >
-                  Xóa…
-                </button>
-              )}
-            </MoreMenu>
-          )}
-        </span>
-      </div>
       <div className="res-two" data-testid="resource-detail">
         <div className="res-main">
           <section className="acc-card res-preview" data-testid="res-preview">

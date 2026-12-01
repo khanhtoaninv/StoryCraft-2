@@ -3,7 +3,7 @@
 // tài khoản, không có quyền thì ẩn nút. Chủ mục tự chia sẻ bằng khóa; set một cha nhiều con; "+ Tạo mới".
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { importCourseJson } from '../core/io';
-import { pathLabel, placeTargets } from '../core/folderKit';
+import { folderPath, pathLabel, placeTargets } from '../core/folderKit';
 import {
   KIND_NAME,
   type FolderInfo,
@@ -53,6 +53,8 @@ import { cloneCourse, editItemInfo, guard, newRevision } from './resourceActions
 import { HtmlAddDialog, type HtmlAdd } from './HtmlAddDialog';
 import { readHtmlPack, readStorylineZip, uploadStoryline } from './storylineUpload';
 import { UseForSession } from './UseForSession';
+import { forgetFolder, peekFolder, TAB_NAME } from './libPlace';
+import { ScreenHead } from './ScreenHead';
 
 /** Đường khung tương tác theo loại mục (SPEC §11.7). */
 const FRAME_PATH: Partial<Record<ItemKind, string>> = {
@@ -174,7 +176,12 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     list: [],
   });
   const folders = fold.scope === scope ? fold.list : [];
-  const [openState, setOpenState] = useState<{ tab: string; id: string | null }>({ tab, id: null });
+  // Về từ màn xem, màn sửa thì mở đúng thư mục đã để mục.
+  const [openState, setOpenState] = useState<{ tab: string; id: string | null }>(() => ({
+    tab,
+    id: peekFolder(tab),
+  }));
+  useEffect(forgetFolder, []);
   const openAt = openState.tab === tab ? openState.id : null;
   const setOpenAt = (id: string | null) => setOpenState({ tab, id });
   const [pickState, setPickState] = useState<{ tab: string; ids: string[] }>({ tab, ids: [] });
@@ -282,7 +289,27 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     });
   };
   // ----- Thư mục -----
-  const rootName = tab === 'system' ? 'Hệ thống' : 'Của tôi';
+  const rootName = TAB_NAME[tab];
+  const openFolder = (id: string | null) => {
+    setOpenAt(id);
+    setPicked([]);
+    setLimit(PAGE);
+  };
+  /** Đường dẫn: Thư viện › tab › thư mục đang mở; mọi cấp trên bấm được và nhận kéo thả. */
+  const path = folderPath(folders, here);
+  const inPath = path.slice(0, -1);
+  const level = (id: string | null, label: string, testId: string) => ({
+    label,
+    testId,
+    onGo: () => openFolder(id),
+    onDrop: (ids: string[]) => moveItems(ids, id),
+  });
+  const crumbs = [
+    { label: 'Thư viện', href: '#/kho' },
+    ...(here ? [level(null, rootName, 'lib-crumb-root')] : []),
+    ...inPath.map((f) => level(f.id, f.name, 'lib-crumb')),
+  ];
+  const up = here ? () => openFolder(path.at(-2)?.id ?? null) : null;
   /** Mục chuyển được: của mình (hoặc Hệ thống với Học vụ), không phải mục con của set. */
   const movable = (x: LibCard) => foldersOn && !x.hasParent && ownsEntry(me, x);
   const newFolder = () =>
@@ -664,7 +691,76 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   );
 
   return (
-    <Shell title="Thư viện">
+    <Shell
+      title="Thư viện"
+      head={
+        <ScreenHead
+          back={up}
+          crumbs={crumbs}
+          navTest="lib-crumbs"
+          leaf={here ? path.at(-1)?.name : rootName}
+          leafTest={here ? 'lib-crumb' : 'lib-crumb-root'}
+        >
+          {hasMine && (
+            <MoreMenu label="Tạo mới" text="+ Tạo" testId="lib-create">
+              {manager && (
+                <label className="acc-check">
+                  <input
+                    type="checkbox"
+                    checked={toSystem}
+                    onChange={(e) => setToSystem(e.target.checked)}
+                    data-testid="lib-create-system"
+                  />
+                  Đưa vào Hệ thống
+                </label>
+              )}
+              {foldersOn && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="lib-create-folder"
+                  onClick={newFolder}
+                >
+                  Thư mục mới
+                </button>
+              )}
+              {/* Bài app, Storyline chỉ người soạn bài. */}
+              {KINDS.filter((k) => author || (k !== 'course' && k !== 'storyline')).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid={`lib-create-${k}`}
+                  onClick={() => {
+                    if (k === 'course') setCreating(true);
+                    else if (k === 'link') addLink();
+                    else if (k === 'reading') addBlank('reading', 'Reading mới');
+                    else if (k === 'maptour') addBlank('maptour', TOUR_TEMP_NAME);
+                    else if (k === 'storyline') setAddingHtml(true);
+                    else if (file.current) {
+                      file.current.accept = ACCEPT[k] ?? '';
+                      file.current.click();
+                    }
+                  }}
+                >
+                  {KIND_NAME[k]}
+                </button>
+              ))}
+              {author && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="lib-import"
+                  onClick={() => json.current?.click()}
+                >
+                  Nhập bài app từ tệp JSON
+                </button>
+              )}
+            </MoreMenu>
+          )}
+        </ScreenHead>
+      }
+    >
       <div className="lib-tabs">
         <LibTabs me={me} tab={tab} />
         <input
@@ -679,63 +775,6 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           }}
           data-testid="lib-search"
         />
-        {hasMine && (
-          <MoreMenu label="Tạo mới" text="+ Tạo mới" testId="lib-create">
-            {manager && (
-              <label className="acc-check">
-                <input
-                  type="checkbox"
-                  checked={toSystem}
-                  onChange={(e) => setToSystem(e.target.checked)}
-                  data-testid="lib-create-system"
-                />
-                Đưa vào Hệ thống
-              </label>
-            )}
-            {foldersOn && (
-              <button
-                type="button"
-                className="ui-btn ui-btn--line"
-                data-testid="lib-create-folder"
-                onClick={newFolder}
-              >
-                Thư mục mới
-              </button>
-            )}
-            {/* Bài app, Storyline chỉ người soạn bài. */}
-            {KINDS.filter((k) => author || (k !== 'course' && k !== 'storyline')).map((k) => (
-              <button
-                key={k}
-                type="button"
-                className="ui-btn ui-btn--line"
-                data-testid={`lib-create-${k}`}
-                onClick={() => {
-                  if (k === 'course') setCreating(true);
-                  else if (k === 'link') addLink();
-                  else if (k === 'reading') addBlank('reading', 'Reading mới');
-                  else if (k === 'maptour') addBlank('maptour', TOUR_TEMP_NAME);
-                  else if (k === 'storyline') setAddingHtml(true);
-                  else if (file.current) {
-                    file.current.accept = ACCEPT[k] ?? '';
-                    file.current.click();
-                  }
-                }}
-              >
-                {KIND_NAME[k]}
-              </button>
-            ))}
-            {author && (
-              <button
-                type="button"
-                className="ui-btn ui-btn--line"
-                data-testid="lib-import"
-                onClick={() => json.current?.click()}
-              >
-                Nhập bài app từ tệp JSON
-              </button>
-            )}
-          </MoreMenu>
-        )}
         <input
           ref={zip}
           type="file"
@@ -785,14 +824,9 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       />
       {foldersOn && !searching && (
         <FolderStrip
-          root={rootName}
           folders={folders}
           at={here}
-          onGo={(id) => {
-            setOpenAt(id);
-            setPicked([]);
-            setLimit(PAGE);
-          }}
+          onGo={openFolder}
           onDropItems={(folder, ids) => moveItems(ids, folder)}
           onRename={renameFolder}
           onMove={(f) => setMoving({ kind: 'folder', f })}
@@ -853,7 +887,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
               ? 'Thư mục trống. Kéo mục vào đây hoặc dùng "Chuyển vào thư mục…".'
               : 'Không có mục nào khớp.'
             : tab === 'mine'
-              ? 'Chưa có mục nào. Bấm "+ Tạo mới".'
+              ? 'Chưa có mục nào. Bấm "+ Tạo".'
               : tab === 'system'
                 ? 'Chưa có tài nguyên Hệ thống.'
                 : 'Chưa có mục nào được chia sẻ. Ở "Của tôi", bấm icon khóa để chia sẻ.'}

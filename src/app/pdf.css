@@ -437,24 +437,7 @@
   color: var(--ui-text);
   font-family: var(--ui-font);
 }
-.pe-head {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-2) var(--ui-space-4);
-  background: var(--ui-surface);
-  border-bottom: 1px solid var(--ui-border);
-}
-.pe-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ui-textMuted);
-  font-size: var(--ui-size-sm);
-  text-decoration: none;
-}
 .pe-title {
-  flex: 1;
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;

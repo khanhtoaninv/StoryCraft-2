@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type Dispatch,
+  type ReactNode,
   type SetStateAction,
 } from 'react';
 import { questionError } from '../core/audioKit';
@@ -40,6 +41,9 @@ import { askReshare, editEntry, isDraft, markReshare } from './editEntry';
 import { rebase, record, redo, undo, type History } from './editHistory';
 import { NeedSchool, teach } from './KhoBai';
 import { useLeaveGuard } from './leaveGuard';
+import { placeCrumbs } from './libPlace';
+import { ScreenHead } from './ScreenHead';
+import { useLibPlace } from './useLibPlace';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
 import { Card } from './OpsKit';
 import { editCourse, guard, resourceHash } from './resourceActions';
@@ -197,6 +201,7 @@ function Form({
   const media = video ?? reading ?? image ?? tour;
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
+  const place = useLibPlace(lib, me, item);
   const { form, video: vdraft, reading: rdraft, image: idraft, tour: tdraft } = history.present;
   const [preview, setPreview] = useState(false);
   /** Mọi thay đổi trên màn đi qua đây để Hoàn tác lấy lại được. */
@@ -355,9 +360,21 @@ function Form({
     !imageError;
   const kind = item.kind;
 
+  /** Thanh đầu chung: "Thoát" về trang Chi tiết. Loại chưa chuyển không gắn Esc (giữ cách sửa cũ). */
+  const head = (leaf: ReactNode, backTest?: string) => (
+    <ScreenHead
+      back={() => go(resourceHash(item.id))}
+      backTest={backTest}
+      esc={false}
+      crumbs={placeCrumbs(place)}
+      leaf={leaf}
+      version
+    />
+  );
+
   if (kind === 'course' || !keeper || waiting || !open)
     return (
-      <Shell title={`Sửa: ${item.title}`}>
+      <Shell title={`Sửa: ${item.title}`} bare head={head(item.title)}>
         <Card title="Chưa sửa được" testId="edit-locked">
           <p className="acc-muted">
             {kind === 'course'
@@ -529,6 +546,18 @@ function Form({
   if (rdraft && reading)
     return (
       <div className="rd-screen" data-testid="resource-edit">
+        {head(
+          <input
+            className="shead__title"
+            aria-label="Tên"
+            maxLength={200}
+            disabled={saving}
+            value={form.title}
+            data-testid="edit-title"
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+          />,
+          'edit-back',
+        )}
         <ReadingEditor
           lib={lib}
           id={item.id}
@@ -537,29 +566,8 @@ function Form({
           setDraft={setRdraft}
           locked={saving}
           seal={() => setHistory((h) => (h.last ? { ...h, last: null } : h))}
-          back={
-            <button
-              type="button"
-              className="ui-btn ui-btn--line rd-head__back"
-              aria-label="Về Thư viện"
-              title="Về Thư viện"
-              data-testid="edit-back"
-              onClick={() => go('#/kho/cua-toi')}
-            >
-              ←
-            </button>
-          }
-          title={
-            <input
-              className="rd-head__title"
-              aria-label="Tên"
-              maxLength={200}
-              disabled={saving}
-              value={form.title}
-              data-testid="edit-title"
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-            />
-          }
+          back={null}
+          title={null}
           actions={
             <>
               {badQuiz && <span className="aud-error">Có câu hỏi chưa đủ nội dung.</span>}
@@ -587,6 +595,7 @@ function Form({
   if (tdraft && tour)
     return (
       <div className="mte-screen" data-testid="resource-edit">
+        {head(form.title)}
         <fieldset className="edit-lock" disabled={saving} data-testid="edit-fields">
           <MapTourEditor
             lib={lib}
@@ -598,13 +607,6 @@ function Form({
             title={field('title', 'Tên bài', 200)}
             foot={
               <>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  onClick={() => go(resourceHash(item.id))}
-                >
-                  Đóng
-                </button>
                 {historyButtons(true)}
                 <span className="aud-grow" />
                 {tourError ? (
@@ -637,6 +639,7 @@ function Form({
   if (idraft && image)
     return (
       <div className="img-screen" data-testid="resource-edit">
+        {head(form.title)}
         <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
           <ImageEditor
             lib={lib}
@@ -649,13 +652,6 @@ function Form({
           />
         </fieldset>
         <div className="edit-foot">
-          <button
-            type="button"
-            className="ui-btn ui-btn--line img-screen__close"
-            onClick={() => go(resourceHash(item.id))}
-          >
-            Đóng
-          </button>
           {(imageError || badQuiz) && (
             <p className="aud-error" data-testid="edit-problem">
               {imageError ?? 'Có câu hỏi chưa đủ nội dung.'}
@@ -677,14 +673,7 @@ function Form({
     );
 
   return (
-    <Shell title={`Sửa: ${item.title}`}>
-      <p className="ops-crumbs">
-        <a href="#/kho/cua-toi">Thư viện</a>
-        <span aria-hidden="true">›</span>
-        <a href={resourceHash(item.id)}>{KIND_NAME[kind]}</a>
-        <span aria-hidden="true">›</span>
-        <span>Sửa</span>
-      </p>
+    <Shell title={`Sửa: ${item.title}`} bare head={head(form.title || item.title)}>
       <div
         className={video || image ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
         data-testid="resource-edit"
@@ -820,13 +809,6 @@ function Form({
               {imageError ?? 'Có câu hỏi chưa đủ nội dung.'}
             </p>
           )}
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            onClick={() => go(resourceHash(item.id))}
-          >
-            Đóng
-          </button>
           {media && teachButton}
           {undoable && historyButtons(true)}
           {auto ? (

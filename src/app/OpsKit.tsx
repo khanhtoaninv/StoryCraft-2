@@ -345,6 +345,7 @@ export function Drawer({
   label,
   footer,
   className,
+  head,
 }: {
   title: ReactNode;
   onClose: () => void;
@@ -356,6 +357,8 @@ export function Drawer({
   /** Hàng nút cố định ở chân ngăn (không cuộn theo nội dung). */
   footer?: ReactNode;
   className?: string;
+  /** Thanh đầu chung (§11.8) thay hàng tiêu đề và nút "Đóng". */
+  head?: ReactNode;
 }) {
   useEffect(() => {
     // Hộp xác nhận đang chồng lên thì Esc thuộc về hộp đó.
@@ -379,12 +382,19 @@ export function Drawer({
         aria-label={label ?? (typeof title === 'string' ? title : undefined)}
         data-testid={testId}
       >
-        <header className="ops-drawer__head">
-          <h2 className="acc-h2">{title}</h2>
-          <button type="button" className="ui-btn ui-btn--line" onClick={onClose} aria-label="Đóng">
-            Đóng
-          </button>
-        </header>
+        {head ?? (
+          <header className="ops-drawer__head">
+            <h2 className="acc-h2">{title}</h2>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={onClose}
+              aria-label="Đóng"
+            >
+              Đóng
+            </button>
+          </header>
+        )}
         <div className="ops-drawer__body">{children}</div>
         {footer && <footer className="ops-drawer__foot">{footer}</footer>}
       </aside>

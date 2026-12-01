@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.119: bước 3 lần 1, thanh đầu và đường dẫn (01/12/2026)
+- Lệnh: "code cả 3 lần". Đã đọc: `SPEC.md` §9.2, §11.3, §11.6 (gồm Thư mục), §11.8 (thanh đầu, màn xem, tạo mới, lưu, mục chưa đủ, AI, màn sửa, khai báo theo loại), §16.1.
+- Thanh đầu chung (`ScreenHead.tsx`): "← Thoát", đường dẫn, lệnh bên phải ở Thư viện (cả thư mục), Trang buổi, trang Chi tiết, các màn sửa. "+ Tạo mới" thành "+ Tạo" trên thanh đầu. Màn xem, sửa ẩn thanh trên và thanh bên. Audio đang sửa: ô tên ở đường dẫn, bỏ thẻ "Thông tin", Hoàn tác / Làm lại chỉ icon.
+- **Tự quyết** (chờ duyệt): số phiên bản nằm cuối thanh đầu ở màn không còn thanh trên; màn sửa loại chưa chuyển không gắn Esc cho "Thoát" (tránh thoát giữa lúc chỉnh), bỏ nút "Đóng" ở Hình ảnh, Map tour; Reading có thanh đầu riêng phía trên hàng bốn bước, "Thoát" về trang Chi tiết (trước về Thư viện); màn "đang tải", "bị khóa" của PDF giữ khung cũ.
+- 01/12/2026 `0.12.119` · bước 3 lần 1: thanh đầu và đường dẫn; chưa chạy test.
+
 ## Duyệt kế hoạch bước 3 chuẩn UX (01/12/2026, app `0.12.118`)
 - Người dùng: "duyệt cả 8 đề xuất" (`KE-HOACH-BUOC-3.md` mục 7). Chưa ra lệnh "code".
 - **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): Trang buổi giữ hộp giữa màn, thanh đầu nằm trong hộp; màn xem, sửa ẩn thanh bên; không có trang gốc "Thư viện" riêng; thanh đầu khi Dạy, Toàn màn hình, Xem thử làm ở bước 4; thẻ "Thông tin" cho người quản mục sửa tại chỗ (trừ tên); thẻ Thư viện của Audio bỏ "Xem", giữ "Dùng cho buổi", khóa, ⋯; giữ nút "Thư mục mới" cạnh "+ Tạo", "Nhập từ JSON" và "Đưa vào Hệ thống" ở chân hộp "+ Tạo".

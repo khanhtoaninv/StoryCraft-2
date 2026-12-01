@@ -61,6 +61,9 @@ import {
   type Tool,
 } from './pdfEditCtx';
 import { PdfPanel } from './PdfPanel';
+import { placeCrumbs } from './libPlace';
+import { ScreenHead } from './ScreenHead';
+import { useItemPlace } from './useLibPlace';
 import { askStale } from './staleAsk';
 import { PageCanvas, usePageInfo, usePdf } from './pdfView';
 import './account.css';
@@ -266,6 +269,8 @@ function Editor({
   file: NonNullable<ReturnType<typeof usePdf>['file']>;
   reload: () => void;
 }) {
+  const account = useAccount();
+  const place = useItemPlace(lib, account.status === 'in' ? account.me : null, id);
   const initial = useMemo(() => ensurePages(got.data, file.count), [got.data, file.count]);
   const [hist, setHist] = useState<History<PdfData>>(() =>
     startHistory(got.local ? ensurePages(got.local, file.count) : initial),
@@ -1548,13 +1553,19 @@ function Editor({
   };
   return (
     <div className="pe" data-testid="pdf-edit">
-      <header className="pe-head">
-        <a className="pe-back" href={`#/thu-vien/${encodeURIComponent(id)}`}>
-          <Icon name="chevronLeft" /> Mục
-        </a>
-        <h1 className="pe-title" title={got.title}>
-          {got.title}
-        </h1>
+      <ScreenHead
+        back={() => {
+          location.hash = `#/thu-vien/${encodeURIComponent(id)}`;
+        }}
+        esc={false}
+        crumbs={placeCrumbs(place)}
+        leaf={
+          <h1 className="pe-title" title={got.title}>
+            {got.title}
+          </h1>
+        }
+        version
+      >
         <span className="pe-dirty acc-muted" data-testid="pdf-dirty" role="status">
           {!dirty && !busy
             ? ''
@@ -1605,7 +1616,7 @@ function Editor({
         >
           <Icon name="play" /> Dạy
         </button>
-      </header>
+      </ScreenHead>
       <div className="pe-body">
         <section className="pe-canvas" aria-label="Trang">
           <div className="pe-tools" role="toolbar" aria-label="Công cụ">

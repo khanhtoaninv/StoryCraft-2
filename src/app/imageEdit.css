@@ -25,9 +25,6 @@
   flex: none;
   padding: var(--ui-space-2);
 }
-.img-screen__close {
-  margin-right: auto;
-}
 .img-edit__box {
   display: flex;
   flex-direction: column;

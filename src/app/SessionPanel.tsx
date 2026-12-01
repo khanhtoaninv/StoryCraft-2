@@ -18,6 +18,7 @@ import { SessionInfo, type LiveMode, type PrevReport } from './SessionInfo';
 import type { SessionTab } from './sessionLinks';
 import { SessionReport } from './SessionReport';
 import { startAndTeach } from './TeachShell';
+import { ScreenHead } from './ScreenHead';
 
 export const STATUS_TONE: Record<SessionView['status'], Tone> = {
   planned: 'muted',
@@ -226,6 +227,16 @@ export function SessionPanel({
       onClose={onClose}
       testId="session-panel"
       wide
+      head={
+        <ScreenHead
+          back={onClose}
+          backTest="panel-exit"
+          esc={false}
+          testId="panel-head"
+          crumbs={[{ label: `Lớp ${className}`, onGo: onClose }]}
+          leaf={whenText(s.scheduledAt)}
+        />
+      }
     >
       <div className="acc-row">
         <Badge tone={STATUS_TONE[s.status]}>
