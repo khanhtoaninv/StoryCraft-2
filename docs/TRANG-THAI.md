@@ -59,4 +59,4 @@
 - Chưa so phiên 36–54.
 
 ## Git
-- Đã đẩy tới `0.12.121`. `main` cục bộ tới `0.12.124` (nhánh `claude/ux-step-4-plan-2e074d`), **chưa đẩy**.
+- Đã đẩy tới `.121`. `main` cục bộ: `.124`, **chưa đẩy**.
