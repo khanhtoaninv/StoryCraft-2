@@ -104,7 +104,10 @@ test('tab Chung không có thư mục; người khác không thấy thư mục c
   const { gv } = await setup(page);
   await gv.post('/lib/folders', { scope: 'mine', name: `Riêng ${rnd()}` });
   await page.goto('/#/kho');
-  await expect(page.getByTestId('kho-list')).toBeVisible();
+  // Tab Chung có thể trống: chờ tải xong, có danh sách hoặc dòng báo trống.
+  await expect(
+    page.getByTestId('kho-list').or(page.getByText('Chưa có mục nào được chia sẻ')),
+  ).toBeVisible();
   await expect(page.getByTestId('lib-folders')).toHaveCount(0);
   await expect(page.getByTestId('lib-create-folder')).toHaveCount(0);
   const other = await freshSchool();

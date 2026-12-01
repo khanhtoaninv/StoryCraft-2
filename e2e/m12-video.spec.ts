@@ -194,9 +194,12 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await expect(page.getByTestId('script-box')).toHaveCount(0);
   await expect(page.getByTestId('video-cc')).toHaveCount(0);
   const stage = page.getByTestId('stage-video');
-  const narrow = (await stage.boundingBox())!;
+  // Hiện Caption: video thu vào cột giữa.
+  const wide = async () => Math.round((await stage.boundingBox())!.width);
+  const full = await wide();
   await page.getByTestId('frame-script').click();
-  expect(Math.round((await stage.boundingBox())!.width)).toBe(Math.round(narrow.width));
+  await expect.poll(wide).toBeLessThan(full);
+  const narrow = await wide();
   await page.getByTestId('frame-cc').click();
   await page.getByTestId('track-play').click();
   await expect(page.getByTestId('video-cc')).toBeVisible();
@@ -225,7 +228,7 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await page.goto(`/#/vd/${id}`);
   await expect(page.getByTestId('stage-video')).toBeVisible();
   await page.getByTestId('frame-script').click();
-  expect(Math.round((await stage.boundingBox())!.width)).toBe(Math.round(narrow.width));
+  await expect.poll(wide).toBe(narrow);
   await expect(page.getByTestId('frame-stop')).toHaveCount(0);
   await page.getByTestId('frame-quiz').click();
   await expect(page.locator('.lq')).toBeVisible();

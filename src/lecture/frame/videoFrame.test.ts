@@ -34,7 +34,7 @@ const at = (s: Partial<VideoState>, ratio?: number) => {
 describe('khung Video', () => {
   it('course tạm hợp lệ; nhận câu 2 đáp án; "Từng câu" mặc định', () => {
     const c = make();
-    expect(validateCourse(migrateCourse(c))).toEqual([]);
+    expect(validateCourse(migrateCourse(c))).toMatchObject({ ok: true });
     expect(layer(c).objects.some((o) => o.id === VIDEO_IDS.quiz)).toBe(true);
     expect(VIDEO_INITIAL.oneByOne).toBe(true);
   });

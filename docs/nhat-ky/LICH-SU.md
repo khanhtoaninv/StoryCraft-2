@@ -4964,3 +4964,7 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Kế hoạch `KE-HOACH-BUOC-7.md`: năm lần code (`.133`–`.137`), 5 điểm cần quyết; **chờ duyệt**.
 - **Tự quyết** trong bản phác (chờ duyệt): (a) nhỏ nhất là rộng bằng khung, lớn nhất 250 % khi soạn; khi dạy nháy đúp phóng gấp đôi; (b) icon giữ trong vùng thấy được khi dạy; (c) thao tác khi dạy không ghi vào bài.
 - **Đề nghị sửa đặc tả:** (11) §11.8 bảng icon: bỏ "Tạo lại bằng AI: ngôi sao lấp lánh", nút AI chỉ ghi chữ, bỏ "Tạo lại câu này" chỉ có icon; (12) §11.7 "Ảnh tương tác" và §11.8 khai báo Hình ảnh: các thay đổi ở `KE-HOACH-BUOC-7.md` mục 9.
+
+## Duyệt kế hoạch bước 7, sửa ca kiểm bước 6, gộp `main` (02/12/2026)
+- Người dùng duyệt kế hoạch bước 7 cùng 5 đề xuất ở mục 10 ("duyệt tất"), lệnh "code hết tất cả các lần".
+- Sửa 3 ca kiểm đỏ của `0.12.132` (chỉ tệp kiểm): chạy lại `videoFrame.test.ts` 4/4, `m12-video` và `m12-thu-muc` 4/4. Gộp fast-forward vào `main` cục bộ.
