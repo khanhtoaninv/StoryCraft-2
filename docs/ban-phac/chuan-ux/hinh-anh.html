@@ -282,7 +282,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const P = {
   back: 'M19 12H5M11 6l-6 6 6 6', undo: 'M9 7H5V3M5 7c2-3 5-4 8-3 4 1 6 5 5 9s-5 6-9 5', redo: 'M15 7h4V3M19 7c-2-3-5-4-8-3-4 1-6 5-5 9s5 6 9 5',
-  up: 'M12 15V4M7 9l5-5 5 5M4 15v5h16v-5', spark: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  up: 'M12 15V4M7 9l5-5 5 5M4 15v5h16v-5', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   plus: 'M12 5v14M5 12h14', pin: 'M12 21s-7-6-7-12a7 7 0 0114 0c0 6-7 12-7 12zM12 11.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z', x: 'M6 6l12 12M18 6L6 18',
   open: 'M15 6l-6 6 6 6', close: 'M9 6l6 6-6 6', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z', retry: 'M4 4v5h5M4 9a8 8 0 112 8', fit: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'
 };
@@ -472,7 +472,7 @@ function cardHtml(p, edit) {
     // Mỗi câu là một icon: ‹ › đi qua các câu của ảnh đang xem (khi dạy chỉ câu đã đủ).
     const list = ofKind('quiz', doc.imgs[homeOf(p)]).filter((v) => edit || !missing(v)), at = list.indexOf(p);
     const empty = !edit && missing(p);
-    head = `<div class="qtitle"><b>${label(p)}</b>${empty ? '' : `<span ${go(`qt:${p.id}`)} style="font-size:${edit ? 35 : 35 * pl.size / 100}px">${text(p.t, 'Câu hỏi')}</span>`}${edit ? `<button type="button" data-act="regen" data-id="${p.id}" aria-label="Tạo lại câu này" title="Tạo lại câu này" ${S.nokey || !hasText() ? 'disabled' : ''}>${icon('spark', 26)}</button><button type="button" data-act="del-pin" data-id="${p.id}" aria-label="Xóa câu hỏi" title="Xóa câu hỏi">${icon('trash', 26)}</button>` : ''}</div>`;
+    head = `<div class="qtitle"><b>${label(p)}</b>${empty ? '' : `<span ${go(`qt:${p.id}`)} style="font-size:${edit ? 35 : 35 * pl.size / 100}px">${text(p.t, 'Câu hỏi')}</span>`}${edit ? `<button type="button" data-act="del-pin" data-id="${p.id}" aria-label="Xóa câu hỏi" title="Xóa câu hỏi">${icon('trash', 26)}</button>` : ''}</div>`;
     if (empty) inner = '<p class="mu">(Chưa có câu hỏi)</p>';
     else {
       const sel = edit ? p.ans : pl.picked[p.id] || [], sent = !edit && pl.sent[p.id], show = edit || pl.reveal, dark = 'background:#18181b;color:#fff';
@@ -507,10 +507,10 @@ function drawFrame() {
   const s = $('#stage', fit).getBoundingClientRect(), r = el.getBoundingClientRect(), f = fit.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   if (cx < s.left || cx > s.right || r.top > s.bottom || r.bottom < s.top) return; // mục khuất thì ẩn
-  const d = `data-id="${p.id}"`, off = (c) => `${d} ${c ? 'disabled' : ''}`;
-  const acts = p.kind === 'info' ? bare('media', 'up', 'Đổi ảnh / video', '', d) + bare('voice', 'spark', 'Gen Voice', '', off(S.nokey || !(p.title || p.content)))
-    : p.kind === 'audio' ? bare('load-audio', 'up', 'Tải Audio', '', d) + bare('gen-audio', 'spark', 'Gen Audio', '', off(S.nokey))
-      : p.kind === 'quiz' ? bare('regen', 'spark', 'Tạo lại câu này', '', off(S.nokey || !hasText())) : bare('open-map', 'pin', 'Chọn vị trí, tầm nhìn', '', d);
+  const d = `data-id="${p.id}"`;
+  const acts = p.kind === 'info' ? bare('media', 'up', 'Đổi ảnh / video', '', d)
+    : p.kind === 'audio' ? bare('load-audio', 'up', 'Tải Audio', '', d)
+      : p.kind === 'quiz' ? '' : bare('open-map', 'pin', 'Chọn vị trí, tầm nhìn', '', d);
   fit.insertAdjacentHTML('beforeend', `<div class="qm" role="toolbar" aria-label="Thao tác với icon" style="left:${Math.min(Math.max(cx - f.left, 60), fit.clientWidth - 60)}px;top:${Math.max(r.top - f.top - 10, 42)}px">${acts}${bare('del-pin', 'trash', 'Xóa icon', 'd', d)}</div>`);
 }
 
@@ -532,7 +532,7 @@ function infoBody(p) {
   <div class="part" style="gap:6px"><h3>Content</h3>
   <div class="fmt" role="toolbar" aria-label="Định dạng Content">${f('formatBlock', 'H1', 'Tiêu đề 1', 'h1')}${f('formatBlock', 'H2', 'Tiêu đề 2', 'h2')}${f('formatBlock', 'H3', 'Tiêu đề 3', 'h3')}${f('bold', '<b>B</b>', 'Đậm')}${f('italic', '<i>I</i>', 'Nghiêng')}${f('underline', '<u>U</u>', 'Gạch chân')}<span class="pal"><button type="button" class="b bare" data-pal aria-label="Màu chữ" title="Màu chữ" aria-haspopup="true" aria-expanded="false"><i style="background:${COLORS[0][1]}"></i></button><span class="palbox" role="group" aria-label="Chọn màu chữ" hidden>${COLORS.map(([n, c]) => `<button type="button" class="swatch" data-fmt="foreColor" data-v="${c}" data-id="${p.id}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('')}</span></span></div>
   <div class="x-in"><div class="f rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Content" data-f="content:${p.id}">${p.content}</div>${bare('clear-content', 'x', 'Xoá nội dung Content', '', `data-id="${p.id}" ${p.content ? '' : 'hidden'}`)}</div></div>
-  <div class="two">${mini(`voice:${p.id}`, 'Giọng đọc', p.voice, [['Nữ', 'Giọng nữ'], ['Nam', 'Giọng nam']])}${btn('voice', `${icon('spark')} Gen Voice`, '', `${d} ${S.nokey || !(p.title || p.content) ? 'disabled' : ''}`)}</div>
+  <div class="two">${mini(`voice:${p.id}`, 'Giọng đọc', p.voice, [['Nữ', 'Giọng nữ'], ['Nam', 'Giọng nam']])}${btn('voice', `Gen Voice`, '', `${d} ${S.nokey || !(p.title || p.content) ? 'disabled' : ''}`)}</div>
   <div class="imgrow"><span class="${p.audio === 'stale' ? 'warn' : 'mu'}">${state}</span>${p.audio ? bare('drop-voice', 'x', 'Gỡ âm', 'd', d) : ''}</div>`;
 }
 function scriptCells(p) {
@@ -547,18 +547,18 @@ function audioBody(p) {
     ${p.paste !== null ? `<textarea class="f" data-f="paste:${p.id}" aria-label="Chữ dán" placeholder="Dán chữ vào đây">${esc(p.paste)}</textarea>${btn('align', 'Canh thời gian theo âm', '', d)}` : p.lines.length ? scriptCells(p) : '<p class="mu">Chưa có script.</p>'}`;
   } else if (p.mode === 'gen') {
     body = `<label>Script<textarea class="f" data-f="text:${p.id}" placeholder="Nhập chữ cần đọc">${esc(p.text)}</textarea></label>
-    <div class="two">${mini(`voice:${p.id}`, 'Giọng đọc', p.voice, [['Nữ', 'Giọng nữ'], ['Nam', 'Giọng nam']])}${btn('make', `${icon('spark')} Gen`, 'p', `${d} ${S.nokey || !p.text.trim() ? 'disabled' : ''}`)}</div>
+    <div class="two">${mini(`voice:${p.id}`, 'Giọng đọc', p.voice, [['Nữ', 'Giọng nữ'], ['Nam', 'Giọng nam']])}${btn('make', `Gen`, 'p', `${d} ${S.nokey || !p.text.trim() ? 'disabled' : ''}`)}</div>
     ${p.file ? `${fileRow(p.file, 'drop-audio', 'Gỡ âm', d)}${p.text !== p.made ? '<p class="warn">Âm không còn khớp với Script.</p>' : ''}<h3>Dòng đã canh thời gian</h3>${scriptCells(p)}` : '<p class="mu">Chưa có âm.</p>'}`;
   }
   return `${field(`name:${p.id}`, 'Tên icon', p.name, 'maxlength="60"')}
-  <div class="two">${btn('load-audio', `${icon('up')} Tải Audio`, p.mode === 'up' ? 'on' : '', `${d} aria-pressed="${p.mode === 'up'}"`)}${btn('gen-audio', `${icon('spark')} Gen Audio`, p.mode === 'gen' ? 'on' : '', `${d} aria-pressed="${p.mode === 'gen'}"`)}</div>${S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ.</p>' : ''}${body}`;
+  <div class="two">${btn('load-audio', `${icon('up')} Tải Audio`, p.mode === 'up' ? 'on' : '', `${d} aria-pressed="${p.mode === 'up'}"`)}${btn('gen-audio', `Gen Audio`, p.mode === 'gen' ? 'on' : '', `${d} aria-pressed="${p.mode === 'gen'}"`)}</div>${S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ.</p>' : ''}${body}`;
 }
 const twist = (p, title) => `<button type="button" class="it" data-act="twist" data-id="${p.id}" aria-expanded="${S.open.has(p.id)}"><b aria-hidden="true" style="width:12px">${S.open.has(p.id) ? '▾' : '▸'}</b><span>${title}</span>${!S.open.has(p.id) && pinSoft(p) ? `<small class="mu">${pinSoft(p)}</small>` : ''}</button>`;
 function itemHtml(p) {
   const trash = bare('del-pin', 'trash', `Xóa ${label(p)}`, 'd', `data-id="${p.id}"`), open = S.open.has(p.id);
   if (p.kind !== 'quiz') return `<section class="item" data-item="${p.id}"><div class="ih"><i class="dot ${p.kind}"></i>${twist(p, `${label(p)}${p.name ? ` · ${esc(p.name)}` : ''}`)}${trash}</div>${open ? (p.kind === 'info' ? infoBody(p) : audioBody(p)) : ''}</section>`;
   const many = doc.qtype === 'many';
-  return `<section class="item" data-item="${p.id}"><div class="qhead"><button type="button" class="tw" data-act="twist" data-id="${p.id}" aria-expanded="${open}" aria-label="Thu, thả ${label(p)}"><span aria-hidden="true">${open ? '▾' : '▸'}</span>${label(p)}</button>${xin(`qt:${p.id}`, p.t, 'Câu hỏi')}${bare('regen', 'spark', 'Tạo lại câu này', '', `data-id="${p.id}" ${S.nokey || !hasText() ? 'disabled' : ''}`)}${trash}</div>
+  return `<section class="item" data-item="${p.id}"><div class="qhead"><button type="button" class="tw" data-act="twist" data-id="${p.id}" aria-expanded="${open}" aria-label="Thu, thả ${label(p)}"><span aria-hidden="true">${open ? '▾' : '▸'}</span>${label(p)}</button>${xin(`qt:${p.id}`, p.t, 'Câu hỏi')}${trash}</div>
   ${open ? `${p.opts.map((o, n) => `<div class="opt"><input type="${many ? 'checkbox' : 'radio'}" name="ans-${p.id}" data-f="ans:${p.id}:${n}" ${p.ans.includes(n) ? 'checked' : ''} aria-label="Đáp án ${'ABCD'[n]} đúng"><span>${'ABCD'[n]}</span>${xin(`opt:${p.id}:${n}`, o, `Đáp án ${'ABCD'[n]}`)}${bare('del-opt', 'trash', `Xóa đáp án ${'ABCD'[n]}`, 'd', `data-id="${p.id}" data-i="${n}" ${p.opts.length <= 2 ? 'disabled' : ''}`)}</div>`).join('')}
   ${p.opts.length < 4 ? `<div>${btn('add-opt', '+ Thêm đáp án', '', `data-id="${p.id}"`)}</div>` : ''}` : ''}${missing(p) ? `<p class="warn">Chưa đủ: ${missing(p).toLowerCase()}.</p>` : ''}</section>`;
 }
@@ -587,7 +587,7 @@ function panelHtml() {
   <h2 class="sec">Ảnh</h2><div class="imgrow">${img().file ? `<span class="nm">${esc(img().file)}</span>${bare('del-img', 'x', 'Gỡ ảnh này', 'd')}` : '<span class="mu">Chưa có ảnh</span>'}<span class="grow"></span>${btn('load-img', `${icon('up')} Tải ảnh lên`)}</div></div><div class="line"></div>`;
   if (!img().file) return `<aside class="card panel" aria-label="Panel">${part1}<h2 class="sec">Tương tác</h2><p class="empty">Tải ảnh lên để thêm Info, Audio, Quiz, Map.</p></aside>`;
   const quizTop = k !== 'quiz' ? '' : `<div class="three">${mini('count', 'Số câu', S.count, [[3, '3 câu'], [5, '5 câu'], [8, '8 câu']])}${mini('level', 'Độ khó', S.level, [['Dễ', 'Dễ'], ['Vừa', 'Vừa'], ['Khó', 'Khó']])}${mini('qtype', 'Dạng câu (cả bài)', doc.qtype, [['one', 'Chọn một'], ['many', 'Chọn nhiều']])}</div>
-  <div>${btn('gen-q', `${icon('spark')} Gen Quiz`, 'p', S.nokey || !hasText() ? 'disabled' : '')}</div>${S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ.</p>' : hasText() ? '' : '<p class="mu">Gen Quiz cần chữ ở một icon Info.</p>'}`;
+  <div>${btn('gen-q', `Gen Quiz`, 'p', S.nokey || !hasText() ? 'disabled' : '')}</div>${S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ.</p>' : hasText() ? '' : '<p class="mu">Gen Quiz cần chữ ở một icon Info.</p>'}`;
   const body = k === 'map' ? mapTab() : `${quizTop}${list.length ? `<div class="part">${list.map(itemHtml).join('')}</div>` : `<p class="empty">Ảnh này chưa có ${k === 'quiz' ? 'câu hỏi' : NAME[k]}.</p>`}
   <button type="button" class="b add ${S.adding === k ? 'on' : ''}" data-act="add" data-k="${k}" aria-pressed="${S.adding === k}" ${img().pins.length >= 30 ? 'disabled' : ''}>+ ${k === 'quiz' ? 'Question' : NAME[k]}</button>`;
   return `<aside class="card panel" aria-label="Panel">${part1}<h2 class="sec">Tương tác</h2><div class="kinds" role="tablist" aria-label="Tương tác">${KINDS.map((t) => `<button type="button" role="tab" data-act="tab" data-id="${t}" aria-selected="${k === t}">${NAME[t]}</button>`).join('')}</div>${body}</aside>`;
@@ -718,7 +718,6 @@ const A = {
     img().pins = img().pins.filter((p) => p.kind !== 'quiz').concat(made);
     S.open = new Set([made[0].id]); select(made[0].id, { card: false }); toast(`Đã tạo ${S.count} câu (giả lập). Kéo icon tới đúng chỗ.`);
   },
-  regen: (b) => { const p = at(b); Object.assign(p, mock(p)); select(p.id, { card: S.card }); },
   'add-opt': (b) => { at(b).opts.push(''); },
   'del-opt': async (b) => { const i = +b.dataset.i, x = at(b); if (!(await confirmDel(`Xóa đáp án ${'ABCD'[i]}?`, 'Các đáp án sau dồn lên.', 'Xóa đáp án'))) return; x.opts.splice(i, 1); x.ans = x.ans.filter((v) => v !== i).map((v) => (v > i ? v - 1 : v)); S.field = null; },
   clear: (b) => { const key = b.dataset.k; put(key, ''); select(owner(key).id, { field: key }); setTimeout(() => reveal(true), 40); },
