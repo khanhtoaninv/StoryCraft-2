@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 2 của 0.12.124 (01/12/2026; lệnh "Chạy test mức 2"; không đổi mã)
+- Đơn vị **998/998**, máy chủ **212/212**. Trình duyệt (cổng 4173 / 8887, 2 luồng, 2,8 phút) `m12-mot-loi-day`, `m12-ui-day`, `m11-hoc-sinh`, `m12-vao-buoi`, `m12-hom-nay`, `m12-audio`: **19/19**.
+- 01/12/2026 `0.12.124` · test mức 2: đạt (đơn vị 998, máy chủ 212, trình duyệt 19/19).
+
 ## Đợt 0.12.124: mã buổi lên thanh đầu khi dạy Audio (01/12/2026)
 - Lệnh: "Sửa đi" (theo đề xuất: ô mã buổi che menu khung). Đã đọc: `SPEC.md` §11.8 (thanh đầu, khung hiển thị).
 - Màn dạy có thanh đầu (Audio): nút "Mã buổi 123456" trên thanh, bấm hiện mã QR lớn, Esc đóng QR trước rồi mới "Thoát" (`TeachCode.tsx`). Loại khác giữ ô nổi cũ. Ảnh chụp 1280 trên máy chủ thử: menu khung không còn bị che.
