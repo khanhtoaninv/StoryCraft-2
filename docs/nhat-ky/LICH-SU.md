@@ -4952,3 +4952,15 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Giới hạn đã biết: rời ô Caption bằng Esc thì mốc dời ở lần sửa kế; Hoàn tác về tệp video chọn ở phiên trước và chưa áp dụng có thể không xem được tới khi lưu lại.
 - **Tự quyết** (chờ duyệt): (1) `#/vd` ngoài buổi học thành "Toàn màn hình", không ghi sự kiện học, như Audio; (2) menu khung dạy ghi "Caption", "CC"; (3) bỏ icon rùa, người, thỏ, giữ tên đọc của nút tốc độ; (4) câu hỏi chưa đủ nào, kể cả chưa gắn mốc, cũng chặn áp dụng; (5) không có video thì "Xem thử" mờ; Video không bắt đầu xem thử theo thẻ; (6) tạo hay dán Caption đè lên chữ đã có thì hỏi "Thay Caption?"; (7) ảnh bìa hiện làm ảnh chờ của trình phát; bấm "Frame đầu" khi có ảnh bìa thì hỏi gỡ; (8) "Tạo lại" có ở mọi câu; (9) gõ tay: dời mốc gộp vào bước hoàn tác của lần gõ; ngắt, gộp dòng dời ngay; (10) đổi dòng thì câu hỏi vẫn trỏ đúng câu căn cứ; (11) Audio: bấm một lần trên khung chỉ làm sáng ô, nháy đúp hoặc Enter ở dòng đang chọn đưa con trỏ vào ô và mở lại panel; thời gian trong ô là chữ; (12) quick menu dòng script chờ 0,5 giây mới lùi chữ.
 - 01/12/2026 `0.12.132` · code bước 6 (bốn lần); build, lint đạt; chưa chạy test.
+
+## Test mức 2 của 0.12.132 (01/12/2026; lệnh "test mức 2 rồi gộp main")
+- Đơn vị 1016/1017; máy chủ 213/213; trình duyệt 212 đạt, 10 đỏ, 1 bỏ qua; chạy riêng 10 ca đỏ: 8 đạt, 2 đỏ.
+- 3 ca còn đỏ, đều do ca kiểm (chưa thấy lỗi app): `videoFrame.test.ts` so sai dạng trả về của `validateCourse`; `m12-video` đòi bề rộng khung video không đổi khi hiện Caption (trái bố cục đã duyệt); `m12-thu-muc` "tab Chung" đòi danh sách khi dữ liệu mới chưa có mục chia sẻ. Phần sau của hai ca đầu chưa chạy tới.
+- Chưa gộp `main`.
+
+## Bản phác Hình ảnh và kế hoạch bước 7 (01–02/12/2026, app `0.12.132`; chỉ tài liệu)
+- Bản phác `chuan-ux/hinh-anh.html` qua 12 lần góp ý, người dùng duyệt ("ok rồi", 02/12/2026): tối đa 5 ảnh; thẻ Info, Audio, Quiz, Map; bỏ hàng chân và nút bật tắt loại icon; ảnh luôn vừa ngang khung, nháy đúp để phóng, dời tâm; icon đứng yên khi phóng; ảnh trong thẻ Info cũng vậy.
+- Quy tắc người dùng đặt: toàn app không dùng biểu tượng ngôi sao AI, không thay thế.
+- Kế hoạch `KE-HOACH-BUOC-7.md`: năm lần code (`.133`–`.137`), 5 điểm cần quyết; **chờ duyệt**.
+- **Tự quyết** trong bản phác (chờ duyệt): (a) nhỏ nhất là rộng bằng khung, lớn nhất 250 % khi soạn; khi dạy nháy đúp phóng gấp đôi; (b) icon giữ trong vùng thấy được khi dạy; (c) thao tác khi dạy không ghi vào bài.
+- **Đề nghị sửa đặc tả:** (11) §11.8 bảng icon: bỏ "Tạo lại bằng AI: ngôi sao lấp lánh", nút AI chỉ ghi chữ, bỏ "Tạo lại câu này" chỉ có icon; (12) §11.7 "Ảnh tương tác" và §11.8 khai báo Hình ảnh: các thay đổi ở `KE-HOACH-BUOC-7.md` mục 9.
