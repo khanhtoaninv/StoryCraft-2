@@ -79,7 +79,12 @@ export function CuePopup({
   };
   const type = typeOf(theme) ?? DEFAULT_TYPE;
   return (
-    <div className="lt-cuepop" role="dialog" aria-label={popup.title} data-testid="cue-popup">
+    <div
+      className="lt-cuepop"
+      role="dialog"
+      aria-label={popup.title || popup.label}
+      data-testid="cue-popup"
+    >
       <div
         className="lt-float__dim"
         data-testid="cue-popup-dim"
@@ -105,20 +110,22 @@ export function CuePopup({
             }
           >
             <div
-              className="lt-pinpop__head"
+              className={popup.title ? 'lt-pinpop__head' : 'lt-pinpop__head is-corner'}
               style={{ padding: `${16 * u}px ${32 * u}px`, gap: 14 * u }}
             >
-              <h2
-                data-testid="cue-popup-title"
-                style={{
-                  // Tiêu đề cùng cỡ với khung Thông tin, Map.
-                  fontSize: roleSize(type, 'body', type.density[AUDIO_DENSITY]) * u,
-                  fontWeight: type.roles.h3.w,
-                  lineHeight: type.roles.h3.line,
-                }}
-              >
-                {popup.title}
-              </h2>
+              {popup.title && (
+                <h2
+                  data-testid="cue-popup-title"
+                  style={{
+                    // Tiêu đề cùng cỡ với khung Thông tin, Map.
+                    fontSize: roleSize(type, 'body', type.density[AUDIO_DENSITY]) * u,
+                    fontWeight: type.roles.h3.w,
+                    lineHeight: type.roles.h3.line,
+                  }}
+                >
+                  {popup.title}
+                </h2>
+              )}
               {close}
             </div>
             {questions}

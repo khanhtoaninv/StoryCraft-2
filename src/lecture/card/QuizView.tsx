@@ -1552,7 +1552,7 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
           <div className="lc-row lq-prompt">
             {inFrame && (
               <span className="lq-qtag" data-testid="quiz-qtag">
-                Q{i + 1}
+                Q{(env.obj.config?.qno as number | undefined) ?? i + 1}
               </span>
             )}
             {show('aud') && (
@@ -1830,6 +1830,28 @@ export function QuizView({ env, stagger }: { env: CardEnv; stagger?: boolean }) 
             {text.check ?? 'Submit'}
           </Btn>
         )}
+        {inFrame &&
+          !!env.obj.config?.nav &&
+          (['prev', 'next'] as const).map((dir) => {
+            // Mỗi câu một icon (khung Ảnh): ‹ › mở thẻ của câu kề trong cùng ảnh.
+            const to = (env.obj.config!.nav as { prev?: string; next?: string })[dir];
+            return (
+              <button
+                key={dir}
+                type="button"
+                className="lq-btn lq-btn--line"
+                data-testid={`quiz-pin-${dir}`}
+                aria-label={dir === 'prev' ? 'Câu trước' : 'Câu sau'}
+                disabled={!to}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (to) ctx.frameRun?.(`open:${to}`);
+                }}
+              >
+                {dir === 'prev' ? '‹' : '›'}
+              </button>
+            );
+          })}
         {live && exam && run.complete && !showSum && pageIdx > 0 && (
           <button
             type="button"

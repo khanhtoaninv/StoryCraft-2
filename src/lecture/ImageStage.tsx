@@ -5,7 +5,8 @@ import { markTokens } from '../core/markColors';
 import type { Obj, Theme } from '../core/types';
 import type { ImageStageConfig } from './frame/imageFrame';
 import { assetSrc, type ViewCtx } from './ObjectView';
-import { PinStage, type PinColors } from './PinStage';
+import type { PinColors } from './PinStage';
+import { SetStage } from './SetStage';
 import { colorOf, fontFamily, unit } from './theme';
 import './pinStage.css';
 
@@ -18,7 +19,12 @@ export function pinColors(theme: Theme): PinColors {
     fg: c(`on${token[0].toUpperCase()}${token.slice(1)}`, 'card'),
   });
   return {
-    kinds: { info: kind(hue.blue), quiz: kind(hue.red), map: kind(hue.green) },
+    kinds: {
+      info: kind(hue.blue),
+      audio: kind('accent'),
+      quiz: kind(hue.red),
+      map: kind(hue.green),
+    },
     edge: c('card', 'paper'),
     ink: c('ink', 'ink'),
     select: c(hue.blue, 'ink'),
@@ -42,23 +48,28 @@ export function ImageStageView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
       root.current?.querySelector<HTMLElement>(`[data-pin="${CSS.escape(last.current)}"]`)?.focus();
     last.current = open;
   }, [open]);
+  const at = config.at ?? 0;
+  const picture = config.images[at] ?? config.images[0];
   return (
     <div
       className="lt-imagestage"
       ref={root}
       data-testid="image-stage"
+      data-image={at + 1}
       style={{ fontFamily: fontFamily(theme.tokens.font.body), color: colorOf(theme, 'ink') }}
     >
-      <PinStage
-        src={assetSrc(ctx.course, config.src) ?? ''}
-        ratio={config.ratio}
-        pins={config.pins ?? config.all}
+      <SetStage
+        src={assetSrc(ctx.course, picture.src) ?? ''}
+        ratio={picture.ratio}
+        saved={picture.crop}
+        pins={config.pins ?? picture.pins}
         colors={pinColors(theme)}
         showNames={!!config.names}
         pinSize={PIN * u}
-        resetKey={config.fit}
+        resetKey={`${at}:${config.fit ?? 0}`}
         inert={!!open}
         onOpen={(id) => ctx.frameRun?.(`open:${id}`)}
+        onMoved={(moved) => ctx.frameRun?.(`moved:${moved ? 1 : 0}`)}
       />
     </div>
   );

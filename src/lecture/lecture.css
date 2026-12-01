@@ -2584,6 +2584,16 @@ div.lt-lesson__title {
   justify-content: center;
   flex: none;
 }
+.lt-pinpop__head.is-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
+/* Chừa chỗ cho ✕ cạnh câu hỏi. */
+.lt-pinquiz:has(.is-corner) .lq-prompt {
+  padding-right: 2.6em;
+}
 .lt-pinpop__body {
   display: flex;
   flex-direction: column;

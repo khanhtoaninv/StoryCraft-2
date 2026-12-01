@@ -1,13 +1,15 @@
 // Khung tương tác Ảnh (SPEC §11.7 "Ảnh tương tác"): từ dữ liệu của một mục Hình ảnh dựng course tạm trong bộ nhớ
-// chạy bằng trình dạy. Một đối tượng `imageStage` (ảnh thu phóng kèm icon); mỗi icon Quiz có câu là một Quiz Card
-// ẩn, hiện trong popup như Video; khung nổi Thông tin, Map vẽ từ dữ liệu của icon.
+// chạy bằng trình dạy. Một đối tượng `imageStage` (ảnh vừa ngang khung kèm icon đứng yên) cho tối đa 5 ảnh; mỗi icon
+// Quiz có câu là một Quiz Card ẩn một câu, hiện trong popup; khung nổi Info, Audio, Map vẽ từ dữ liệu của icon.
+import { AUDIO_MIN_OPTIONS, questionError, type AudioQuestion } from '../../core/audioKit';
 import { newCourse } from '../../core/courseOps';
-import type { AudioQuestion } from '../../core/audioKit';
-import { readImage, type ImageInteractive, type PinFile, type PinKind } from '../../core/imageKit';
+import type { Framing } from '../../core/imageFraming';
+import type { PinFile } from '../../core/imageKit';
+import { openSet, pinNo, readStored, type StoredImage } from '../../core/imageSet';
 import type { MapBox, MapPoint } from '../../core/mapKit';
-import type { Course, Layer, Obj, Theme } from '../../core/types';
+import type { Course, Layer, Obj, ScriptLine, Theme } from '../../core/types';
 import type { QuizData } from '../card/quiz';
-import type { StagePin } from '../PinStage';
+import type { SetStagePin } from '../SetStage';
 import { AUDIO_DENSITY, quizData, TOP, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './audioFrame';
 import type { FrameCommand, FrameKind, QuizRuns } from './types';
 
@@ -18,14 +20,15 @@ export const pinCardId = (pin: string) => `im_quiz_${pin}`;
 export interface ImageSource {
   id: string;
   title: string;
+  /** Ảnh 1 (tệp chính của mục). */
   imageUrl: string;
-  /** Tỉ lệ rộng / cao của ảnh; chưa biết thì 4:3. */
+  /** Tỉ lệ rộng / cao của ảnh 1; cần để đổi bài cũ. Chưa biết thì 4:3. */
   ratio?: number;
-  /** Đường đọc tệp của icon. */
+  /** Đường đọc tệp của icon và của ảnh 2 trở đi. */
   fileUrl: (file: PinFile) => string;
   /** Địa chỉ kiểu bản đồ do Admin đặt; vắng mặt = nguồn mặc định. */
   mapUrl?: string | null;
-  data: ImageInteractive;
+  data: StoredImage;
 }
 
 /** Nội dung khung nổi của một icon. */
@@ -33,35 +36,45 @@ export interface PinContent {
   title?: string;
   content?: string;
   image?: string;
+  /** Khung đã lưu của ảnh trong thẻ Info. */
+  crop?: Framing;
   video?: string;
   youtube?: string;
   audio?: string;
+  /** Dòng có mốc giờ của icon Audio. */
+  lines?: ScriptLine[];
   view?: MapBox | null;
   marker?: MapPoint | null;
   /** Nước được tô đường biên (mã hai chữ). */
   country?: string | null;
 }
 
+export interface StagePicture {
+  src: string;
+  ratio?: number;
+  crop?: Framing;
+  pins: SetStagePin[];
+}
+
 /** Phần khung đặt vào `config` của đối tượng `imageStage`. */
 export interface ImageStageConfig {
-  src: string;
-  ratio: number;
-  /** Mọi icon của ảnh (dữ liệu gốc). */
-  all: StagePin[];
+  images: StagePicture[];
   contents: Record<string, PinContent>;
   mapUrl: string | null;
-  /** Icon đang hiện (đã lọc theo menu, có dấu ✓). */
-  pins?: StagePin[];
+  /** Ảnh đang xem (từ 0). */
+  at?: number;
+  /** Icon đang hiện (kèm dấu ✓). */
+  pins?: SetStagePin[];
   names?: boolean;
-  /** Đổi giá trị thì ảnh về 100 %. */
+  /** Đổi giá trị thì ảnh về khung đã lưu. */
   fit?: number;
   /** Icon đang mở khung nổi. */
   open?: string | null;
 }
 
-/** Quiz của một icon: từng câu, đáp án một cột, không hiện dòng điểm và lượt. */
-function pinQuiz(questions: AudioQuestion[]): QuizData {
-  const base = quizData(questions);
+/** Quiz một câu của một icon: đáp án một cột, không hiện dòng điểm và lượt. */
+function pinQuiz(question: AudioQuestion): QuizData {
+  const base = quizData([question]);
   return {
     ...base,
     pages: 'one',
@@ -72,49 +85,27 @@ function pinQuiz(questions: AudioQuestion[]): QuizData {
 
 /** Course tạm của một mục Hình ảnh: một slide, một layer nền. */
 export function imageCourse(src: ImageSource, theme: Theme): Course {
-  const data = readImage(JSON.stringify(src.data));
+  const data = openSet(readStored(JSON.stringify(src.data)), src.ratio ?? 4 / 3);
   const course = newCourse(src.title || 'Ảnh', '16:9', theme);
   course.id = src.id;
   const slide = course.scenes[0].slides[0];
   slide.id = 'im_slide';
   slide.name = src.title || 'Ảnh';
-  course.library = {
-    im_picture: { name: src.title || 'Ảnh', type: 'image', src: src.imageUrl },
-  };
-  const asset = (id: string, type: 'image' | 'video' | 'audio', file: PinFile) => {
-    course.library[id] = { name: file.name, type, src: src.fileUrl(file) };
+  course.library = {};
+  const asset = (id: string, type: 'image' | 'video' | 'audio', name: string, url: string) => {
+    course.library[id] = { name, type, src: url };
     return `asset:${id}`;
   };
-  const contents: Record<string, PinContent> = {};
-  data.pins.forEach((p, i) => {
-    if (p.info) {
-      const m = p.info.media;
-      contents[p.id] = {
-        title: p.info.title,
-        content: p.info.content,
-        ...(m?.type === 'youtube' ? { youtube: m.url } : {}),
-        ...(m && m.type !== 'youtube' ? { [m.type]: asset(`im_m_${i}`, m.type, m.file) } : {}),
-        ...(p.info.audio ? { audio: asset(`im_a_${i}`, 'audio', p.info.audio.file) } : {}),
-      };
-    } else if (p.map) {
-      const { view, marker = null, country = null } = p.map;
-      contents[p.id] = { view, marker, country };
-    }
-  });
-  const config: ImageStageConfig = {
-    src: 'asset:im_picture',
-    ratio: src.ratio && src.ratio > 0 ? src.ratio : 4 / 3,
-    all: data.pins.map((p, i) => ({
-      id: p.id,
-      kind: p.kind,
-      no: i + 1,
-      x: p.x,
-      y: p.y,
-      name: p.name,
-    })),
-    contents,
-    mapUrl: src.mapUrl ?? null,
+  const file = (id: string, type: 'image' | 'video' | 'audio', f: PinFile) =>
+    asset(id, type, f.name, src.fileUrl(f));
+  /** Câu đủ của một icon (câu dở thì coi như chưa có). */
+  const questionOf = (pin: string) => {
+    const q = data.quiz?.find((x) => x.pin === pin);
+    return q && !questionError(q, AUDIO_MIN_OPTIONS) ? q : null;
   };
+  const contents: Record<string, PinContent> = {};
+  const images: StagePicture[] = [];
+  const cards: Obj[] = [];
   const box = (id: string, type: Obj['type'], name: string, extra: Partial<Obj>): Obj => ({
     id,
     type,
@@ -125,38 +116,91 @@ export function imageCourse(src: ImageSource, theme: Theme): Course {
     h: 1080 - 40 - TOP,
     ...extra,
   });
-  const objects: Obj[] = [
+  // Thẻ ảnh chưa có tệp (bản đang sửa) thì không hiện khi dạy.
+  const shown = data.images.filter((m, i) => !i || m.file);
+  shown.forEach((m, i) => {
+    const picture: StagePicture = {
+      src: i
+        ? file(`im_picture_${i}`, 'image', m.file!)
+        : asset('im_picture', 'image', src.title || 'Ảnh', src.imageUrl),
+      ...(i ? {} : { ratio: src.ratio }),
+      ...(m.crop ? { crop: m.crop } : {}),
+      pins: [],
+    };
+    const quizzes = m.pins.filter((p) => p.kind === 'quiz' && questionOf(p.id));
+    for (const p of m.pins) {
+      const key = `${i}_${picture.pins.length}`;
+      picture.pins.push({
+        id: p.id,
+        kind: p.kind,
+        no: pinNo(data, p.id),
+        x: p.x,
+        y: p.y,
+        name: p.name,
+      });
+      if (p.info) {
+        const media = p.info.media;
+        contents[p.id] = {
+          title: p.info.title,
+          content: p.info.content,
+          ...(media?.type === 'youtube' ? { youtube: media.url } : {}),
+          ...(media && media.type !== 'youtube'
+            ? { [media.type]: file(`im_m_${key}`, media.type, media.file) }
+            : {}),
+          ...(p.crop ? { crop: p.crop } : {}),
+          ...(p.info.audio ? { audio: file(`im_a_${key}`, 'audio', p.info.audio.file) } : {}),
+        };
+      } else if (p.sound) {
+        contents[p.id] = {
+          ...(p.sound.file ? { audio: file(`im_s_${key}`, 'audio', p.sound.file) } : {}),
+          lines: p.sound.lines,
+        };
+      } else if (p.map) {
+        const { view, marker = null, country = null } = p.map;
+        contents[p.id] = { view, marker, country };
+      }
+      const question = p.kind === 'quiz' ? questionOf(p.id) : null;
+      if (!question) continue;
+      const at = quizzes.findIndex((x) => x.id === p.id);
+      cards.push(
+        box(pinCardId(p.id), 'quizCard', `Q${pinNo(data, p.id)}`, {
+          quiz: pinQuiz(question) as unknown as Record<string, unknown>,
+          config: {
+            inFrame: true,
+            qno: pinNo(data, p.id),
+            ...(quizzes.length > 1
+              ? { nav: { prev: quizzes[at - 1]?.id, next: quizzes[at + 1]?.id } }
+              : {}),
+          },
+        }),
+      );
+    }
+    images.push(picture);
+  });
+  const config: ImageStageConfig = { images, contents, mapUrl: src.mapUrl ?? null };
+  slide.layers[0].density = AUDIO_DENSITY;
+  slide.layers[0].objects = [
     box(IMAGE_IDS.stage, 'imageStage', 'Ảnh', {
       config: config as unknown as Record<string, unknown>,
     }),
+    ...cards,
   ];
-  for (const p of data.pins) {
-    const questions = (data.quiz ?? []).filter((q) => q.pin === p.id);
-    if (p.kind !== 'quiz' || !questions.length) continue;
-    objects.push(
-      box(pinCardId(p.id), 'quizCard', p.name || 'Quiz', {
-        quiz: pinQuiz(questions) as unknown as Record<string, unknown>,
-        config: { inFrame: true },
-      }),
-    );
-  }
-  slide.layers[0].density = AUDIO_DENSITY;
-  slide.layers[0].objects = objects;
   return course;
 }
 
 // ---------- Trạng thái khi dạy (không lưu, mở lại về mặc định) ----------
 
 export interface ImageState {
-  info: boolean;
-  quiz: boolean;
-  map: boolean;
+  /** Ảnh đang xem (từ 0). */
+  at: number;
   names: boolean;
   reveal: boolean;
   /** Cỡ chữ trong khung nổi (%). */
   zoom: number;
   /** Số lần "Đặt lại thu phóng". */
   fit: number;
+  /** Ảnh đang khác khung đã lưu. */
+  moved: boolean;
   seen: string[];
   open: string | null;
   /** Ảnh / video trong khung nổi đang toàn màn hình. */
@@ -165,13 +209,12 @@ export interface ImageState {
 }
 
 export const IMAGE_INITIAL: ImageState = {
-  info: true,
-  quiz: true,
-  map: true,
+  at: 0,
   names: false,
   reveal: false,
   zoom: 100,
   fit: 0,
+  moved: false,
   seen: [],
   open: null,
   mediaFull: false,
@@ -183,27 +226,29 @@ const configOf = (layer: Layer) =>
 const cardOf = (layer: Layer, pin: string) => layer.objects.find((o) => o.id === pinCardId(pin));
 const cardIds = (layer: Layer) =>
   layer.objects.filter((o) => o.type === 'quizCard').map((o) => o.id);
+const allPins = (layer: Layer) => configOf(layer).images.flatMap((m) => m.pins);
 
-/** Icon Quiz đã làm hết câu. */
+/** Icon Quiz đã làm xong câu. */
 function answered(layer: Layer, pin: string, runs: QuizRuns) {
   const card = cardOf(layer, pin);
   const list = (card?.quiz as { questions?: { id: string }[] } | undefined)?.questions ?? [];
   return !!list.length && list.every((q) => runs[card!.id]?.qs[q.id]?.done);
 }
 
-/** Icon đã xem (Thông tin, Map) hoặc đã làm hết câu (Quiz): hiện dấu ✓. */
-const isDone = (layer: Layer, s: ImageState, runs: QuizRuns, p: StagePin) =>
+/** Icon đã xem (Info, Audio, Map) hoặc đã làm xong câu (Quiz): hiện dấu ✓. */
+const isDone = (layer: Layer, s: ImageState, runs: QuizRuns, p: SetStagePin) =>
   p.kind === 'quiz' ? answered(layer, p.id, runs) : s.seen.includes(p.id);
 
 function stageObject(layer: Layer, s: ImageState, runs: QuizRuns): Obj {
   const o = layer.objects.find((x) => x.id === IMAGE_IDS.stage)!;
+  const images = configOf(layer).images;
+  const at = Math.min(s.at, images.length - 1);
   return {
     ...o,
     config: {
       ...o.config,
-      pins: configOf(layer)
-        .all.filter((x) => s[x.kind])
-        .map((x) => ({ ...x, done: isDone(layer, s, runs, x) })),
+      at,
+      pins: images[at].pins.map((x) => ({ ...x, done: isDone(layer, s, runs, x) })),
       names: s.names,
       fit: s.fit,
       open: s.open,
@@ -212,28 +257,25 @@ function stageObject(layer: Layer, s: ImageState, runs: QuizRuns): Obj {
 }
 
 function commands(layer: Layer, s: ImageState): FrameCommand[] {
-  const all = configOf(layer).all;
-  const quizzes = cardIds(layer).length > 0;
-  const has = (k: PinKind) => all.some((p) => p.kind === k);
-  const kind = (id: PinKind, label: string, icon: string): FrameCommand => ({
-    id,
-    label,
-    icon,
-    group: 'show',
-    active: has(id) && s[id],
-    disabled: !has(id),
-  });
+  const count = configOf(layer).images.length;
+  const any = allPins(layer).length > 0;
   return [
-    kind('info', 'Icon Thông tin', 'pininfo'),
-    kind('quiz', 'Icon Quiz', 'quiz'),
-    kind('map', 'Icon Map', 'pinmap'),
+    ...(count > 1
+      ? Array.from({ length: count }, (_, i) => ({
+          id: `img:${i}`,
+          label: String(i + 1),
+          title: `Ảnh ${i + 1}`,
+          group: 'image',
+          active: s.at === i,
+        }))
+      : []),
     {
       id: 'names',
-      label: 'Tên icon',
-      icon: 'nametag',
+      label: 'Label',
+      title: 'Hiện tên icon',
       group: 'show',
-      active: all.length > 0 && s.names,
-      disabled: !all.length,
+      active: any && s.names,
+      disabled: !any,
     },
     {
       id: 'reveal',
@@ -241,30 +283,30 @@ function commands(layer: Layer, s: ImageState): FrameCommand[] {
       icon: 'bulb',
       group: 'task',
       active: s.reveal,
-      disabled: !quizzes,
+      disabled: !cardIds(layer).length,
     },
-    { id: 'retry', label: 'Làm lại', icon: 'replay', group: 'task', disabled: !all.length },
-    { id: 'fit', label: 'Đặt lại thu phóng', icon: 'fit', group: 'view' },
+    { id: 'retry', label: 'Làm lại', icon: 'replay', group: 'task', disabled: !any },
+    { id: 'fit', label: 'Đặt lại thu phóng', icon: 'fit', group: 'task', disabled: !s.moved },
     {
       id: 'smaller',
       label: 'A−',
       group: 'zoom',
       title: 'Chữ nhỏ hơn',
-      disabled: !all.length || s.zoom <= ZOOM_MIN,
+      disabled: !any || s.zoom <= ZOOM_MIN,
     },
     {
       id: 'normal',
       label: 'A',
       group: 'zoom',
       title: `Cỡ chữ mặc định (đang ${s.zoom} %)`,
-      disabled: !all.length || s.zoom === 100,
+      disabled: !any || s.zoom === 100,
     },
     {
       id: 'bigger',
       label: 'A+',
       group: 'zoom',
       title: 'Chữ lớn hơn',
-      disabled: !all.length || s.zoom >= ZOOM_MAX,
+      disabled: !any || s.zoom >= ZOOM_MAX,
     },
   ];
 }
@@ -278,7 +320,7 @@ export function runImage(
 ): ReturnType<FrameKind<ImageState>['run']> & { state: ImageState } {
   // Lệnh từ đối tượng và khung nổi (không nằm ở menu).
   if (id.startsWith('open:')) {
-    const pin = configOf(layer).all.find((p) => p.id === id.slice(5));
+    const pin = allPins(layer).find((p) => p.id === id.slice(5));
     if (!pin) return { state: s };
     const viewed = pin.kind !== 'quiz' && !s.seen.includes(pin.id);
     return {
@@ -290,23 +332,26 @@ export function runImage(
       },
     };
   }
+  if (id.startsWith('moved:')) {
+    const moved = id === 'moved:1';
+    return { state: moved === s.moved ? s : { ...s, moved } };
+  }
   if (id === 'close') return { state: { ...s, ...CLOSED } };
   if (id === 'mediaFull') return { state: { ...s, mediaFull: !s.mediaFull } };
   if (id === 'mapFull') return { state: { ...s, mapFull: !s.mapFull } };
   const cmd = commands(layer, s).find((c) => c.id === id);
   if (!cmd || cmd.disabled) return { state: s };
+  if (id.startsWith('img:'))
+    return { state: { ...s, ...CLOSED, at: Number(id.slice(4)), moved: false } };
   switch (id) {
-    case 'info':
-    case 'quiz':
-    case 'map':
     case 'names':
-      return { state: { ...s, [id]: !s[id] } };
+      return { state: { ...s, names: !s.names } };
     case 'reveal':
       return { state: { ...s, reveal: !s.reveal } };
     case 'retry':
       return { state: { ...s, ...CLOSED, reveal: false, seen: [] }, resetQuiz: cardIds(layer) };
     case 'fit':
-      return { state: { ...s, fit: s.fit + 1 } };
+      return { state: { ...s, fit: s.fit + 1, moved: false } };
     case 'smaller':
       return { state: { ...s, zoom: Math.max(ZOOM_MIN, s.zoom - ZOOM_STEP) } };
     case 'bigger':
@@ -336,19 +381,18 @@ export const IMAGE_FRAME: FrameKind<ImageState> = {
   popup: (layer, s) => {
     const card = s.open ? cardOf(layer, s.open) : undefined;
     if (!card) return null;
-    const pin = configOf(layer).all.find((p) => p.id === s.open)!;
-    return { key: pin.id, title: pin.name || `Quiz ${pin.no}`, card, at: 0, titled: true };
+    return { key: s.open!, title: '', label: card.name, card, at: 0, titled: true };
   },
   pinPopup: (layer, s) => {
     // Icon Quiz đã có câu thì dùng popup câu hỏi.
     if (!s.open || cardOf(layer, s.open)) return null;
     const config = configOf(layer);
-    const pin = config.all.find((p) => p.id === s.open);
+    const pin = allPins(layer).find((p) => p.id === s.open);
     return pin
       ? {
           id: pin.id,
           kind: pin.kind,
-          name: pin.name,
+          name: pin.name || (pin.kind === 'audio' ? `Audio ${pin.no}` : ''),
           content: config.contents[pin.id] ?? {},
           mapUrl: config.mapUrl,
           mediaFull: s.mediaFull,

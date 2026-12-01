@@ -1,6 +1,7 @@
 // Khung Ảnh (SPEC §11.7): course tạm hợp lệ, menu, đếm, khung nổi, Esc; phép thu phóng.
 import { describe, expect, it } from 'vitest';
 import type { ImageInteractive } from '../../core/imageKit';
+import type { StoredImage } from '../../core/imageSet';
 import { migrateCourse } from '../../core/migrate';
 import { validateCourse } from '../../core/validate';
 import { DEFAULT_THEME } from '../theme';
@@ -35,7 +36,7 @@ const DATA: ImageInteractive = {
   ],
   quiz: [{ id: 'q1', pin: 'q', q: '?', options: ['a', 'b', 'c', 'd'], answer: 0 }],
 };
-const course = (data: ImageInteractive = DATA) =>
+const course = (data: StoredImage = DATA) =>
   imageCourse(
     { id: 'it_i', title: 'Ảnh', imageUrl: '/a.png', fileUrl: (f) => `/part/${f.hash}`, data },
     DEFAULT_THEME,
@@ -57,20 +58,27 @@ describe('course tạm của Ảnh', () => {
     expect(IMAGE_FRAME.layer(course(), layer(), IMAGE_INITIAL, false).objects).toHaveLength(1);
     expect(migrateCourse({ formatVersion: 12 })).toEqual({ formatVersion: 14 });
   });
-  it('mặc định: hiện ba loại, ẩn tên; menu lọc icon; đếm đã xem và quiz', () => {
+  it('mặc định ẩn tên; đã xem và quiz xong thì có dấu; "Làm lại" xóa dấu', () => {
     const s = IMAGE_INITIAL;
     const done = (x: ImageState, runs: QuizRuns = {}) =>
       config(x, runs)
         .pins!.filter((p) => p.done)
         .map((p) => p.id);
-    expect(config(s)).toMatchObject({ names: false });
+    expect(config(s)).toMatchObject({ names: false, at: 0 });
     expect(done(s)).toEqual([]);
-    expect(config(run(s, 'quiz')).pins!.map((p) => p.id)).toEqual(['i', 'm']);
     const seen = run(s, 'open:i', 'close', 'open:m', 'close');
     expect(done(seen)).toEqual(['i', 'm']);
     const runs = { [pinCardId('q')]: { qs: { q1: { done: true } } } } as unknown as QuizRuns;
     expect(done(seen, runs)).toEqual(['i', 'q', 'm']);
     expect(done(run(seen, 'retry'))).toEqual([]);
+  });
+  it('nhiều ảnh: menu đổi ảnh; thẻ ảnh chưa có tệp không hiện', () => {
+    const png = { hash: 'b'.repeat(64), name: 'b.png', mime: 'image/png', size: 1 };
+    const many = course({ v: 2, images: [{ pins: [] }, { file: png, pins: [] }, { pins: [] }] });
+    const l = many.scenes[0].slides[0].layers[0];
+    const ids = IMAGE_FRAME.commands(l, IMAGE_INITIAL, false).map((c) => c.id);
+    expect(ids.filter((id) => id.startsWith('img:'))).toEqual(['img:0', 'img:1']);
+    expect(IMAGE_FRAME.run(l, IMAGE_INITIAL, 'img:1', false).state.at).toBe(1);
   });
   it('khung nổi theo loại; Esc lùi từng lớp', () => {
     expect(IMAGE_FRAME.popup!(layer(), run(IMAGE_INITIAL, 'open:q'))?.card.id).toBe(pinCardId('q'));
@@ -88,8 +96,7 @@ describe('course tạm của Ảnh', () => {
     const off = IMAGE_FRAME.commands(bare, IMAGE_INITIAL, false)
       .filter((c) => c.disabled)
       .map((c) => c.id);
-    for (const id of ['info', 'quiz', 'map', 'names', 'reveal', 'retry', 'bigger'])
-      expect(off).toContain(id);
+    for (const id of ['names', 'reveal', 'retry', 'fit', 'bigger']) expect(off).toContain(id);
     const big = Array<string>(20).fill('bigger');
     expect(run(IMAGE_INITIAL, ...big).zoom).toBe(200);
   });

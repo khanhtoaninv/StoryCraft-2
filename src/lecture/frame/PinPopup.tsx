@@ -6,7 +6,8 @@
 // không lưu.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { countryBox, countryList, countryPolygons, HOME_COUNTRY } from '../../core/countries';
-import { PIN_NAME, youtubeOf } from '../../core/imageKit';
+import { youtubeOf } from '../../core/imageKit';
+import { KIND_LABEL } from '../../core/imageSet';
 import type { Course } from '../../core/types';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../../core/typeScale';
 import { LectureIcon } from '../icons';
@@ -14,6 +15,7 @@ import { loadAtlas } from '../map/countryData';
 import { MapView, type MapHandle } from '../map/MapView';
 import { pinColors } from '../ImageStage';
 import { assetSrc } from '../ObjectView';
+import { SetStage } from '../SetStage';
 import { RichText } from '../RichText';
 import { colorOf, fontFamily, unit } from '../theme';
 import { AUDIO_DENSITY } from './audioFrame';
@@ -151,7 +153,7 @@ export function PinPopup({
   const media = !!(image || clip || tube);
   const text = !!c.content?.trim();
   const title = c.title?.trim() ?? '';
-  const head = popup.kind === 'info' ? title || popup.name : popup.name || PIN_NAME[popup.kind];
+  const head = popup.kind === 'info' ? title || popup.name : popup.name || KIND_LABEL[popup.kind];
   const source = image || clip;
   const ratio = !tube && natural && natural.src === source ? natural.ratio : WIDE;
   const hasMedia = popup.kind === 'info' && media;
@@ -394,15 +396,23 @@ export function PinPopup({
             background: colorOf(theme, 'overlay'),
           }}
         >
-          {image && (
-            <img
-              src={image}
-              alt={head}
-              onLoad={(e) =>
-                read(image, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
-              }
-            />
-          )}
+          {image &&
+            (popup.mediaFull ? (
+              <img src={image} alt={head} />
+            ) : (
+              // Ảnh vừa ngang khung; kéo, cuộn, nháy đúp để phóng (không ghi vào bài).
+              <SetStage
+                testId="pin-media-stage"
+                src={image}
+                saved={c.crop}
+                pins={[]}
+                colors={pinColors(theme)}
+                showNames={false}
+                pinSize={0}
+                onOpen={() => undefined}
+                onRatio={(r) => setNatural({ src: image, ratio: r })}
+              />
+            ))}
           {clip && (
             <video
               ref={video}
@@ -456,7 +466,7 @@ export function PinPopup({
       ref={setRoot}
       className="lt-cuepop"
       role="dialog"
-      aria-label={head || PIN_NAME[popup.kind]}
+      aria-label={head || KIND_LABEL[popup.kind]}
       data-testid="pin-popup"
       data-kind={popup.kind}
     >

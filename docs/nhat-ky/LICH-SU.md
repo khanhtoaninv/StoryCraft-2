@@ -4969,3 +4969,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Người dùng duyệt kế hoạch bước 7 cùng 5 đề xuất ở mục 10 ("duyệt tất"), lệnh "code hết tất cả các lần".
 - Sửa 3 ca kiểm đỏ của `0.12.132` (chỉ tệp kiểm): chạy lại `videoFrame.test.ts` 4/4, `m12-video` và `m12-thu-muc` 4/4. Gộp fast-forward vào `main` cục bộ.
 - 02/12/2026 `0.12.133` · bước 7 lần 1: nền Hình ảnh v:2 (dữ liệu nhiều ảnh, đổi bài cũ, lệnh sửa, máy chủ), gỡ biểu tượng ngôi sao; chưa bật cách mới; build, lint đạt; chưa chạy test.
+- 02/12/2026 `0.12.134` · bước 7 lần 2: khung dạy Hình ảnh mới (nhiều ảnh, vừa ngang khung, icon đứng yên, menu, thẻ Info phóng ảnh được, mỗi câu một icon); build, lint đạt; chưa chạy test.

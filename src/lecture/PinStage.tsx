@@ -35,7 +35,7 @@ export interface StagePin {
 }
 
 export interface PinColors {
-  kinds: Record<PinKind, { bg: string; fg: string }>;
+  kinds: Record<PinKind | 'audio', { bg: string; fg: string }>;
   /** Viền icon, nền số thứ tự và tên. */
   edge: string;
   ink: string;

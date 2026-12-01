@@ -87,3 +87,30 @@
   line-height: 1.3;
   pointer-events: none;
 }
+/* Ảnh vừa ngang, icon đứng yên (`SetStage`). */
+.pin-stage.set-stage {
+  height: 100%;
+}
+.set-stage.is-still {
+  cursor: default;
+  touch-action: auto;
+}
+.set-stage.is-adding {
+  cursor: crosshair;
+}
+.set-stage.is-cropping {
+  cursor: move;
+  touch-action: none;
+  outline: 3px solid var(--pin-select);
+  outline-offset: -3px;
+}
+.pin--audio {
+  border-radius: 50% 50% 8% 50%;
+}
+.pin__bad {
+  background: var(--pin-ink);
+  color: var(--pin-edge);
+}
+.lt-pinpop__media > .pin-stage {
+  width: 100%;
+}

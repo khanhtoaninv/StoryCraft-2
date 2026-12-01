@@ -1,6 +1,6 @@
 // Khung tương tác của tài nguyên (SPEC §11.7): mỗi loại tệp khai báo qua sổ đăng ký (thành phần, bố cục, lệnh
 // menu). Trình dạy chỉ biết giao diện này; thêm loại mới không sửa trình dạy.
-import type { PinKind } from '../../core/imageKit';
+import type { SetKind } from '../../core/imageSet';
 import type { Course, Layer, Obj } from '../../core/types';
 import type { QuizRun } from '../card/quiz';
 import type { PinContent } from './imageFrame';
@@ -32,14 +32,16 @@ export interface FramePopup {
   card: Obj;
   /** Câu mở trước. */
   at: number;
-  /** Hiện tên ở đầu khung, khung cao theo câu hỏi (khung Ảnh). */
+  /** Đầu khung nằm trong khung, khung cao theo câu hỏi (khung Ảnh); `title` rỗng thì chỉ có ✕. */
   titled?: boolean;
+  /** Tên đọc của khung khi không có tiêu đề. */
+  label?: string;
 }
 
 /** Khung nổi theo dữ liệu của một icon trên ảnh (khung Ảnh). */
 export interface FramePinPopup {
   id: string;
-  kind: PinKind;
+  kind: SetKind;
   name: string;
   content: PinContent;
   mapUrl: string | null;
