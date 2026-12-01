@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Nâng "Nhất quán, rõ ràng" của bản phác khung chung (01/12/2026; chỉ tài liệu)
+- Người dùng hỏi có nâng lên 9 được không. Sửa `khung-chung.html`: bài đọc sửa ngay trên bài; bấm câu hỏi, đáp án, dòng ở vùng giữa thì vào ô sửa; nút xác nhận xóa màu đỏ; "Đã tự lưu"; nhãn ô sửa theo loại mục; "Toàn màn hình" cùng làm toàn màn hình trình duyệt; nhãn ở lại thống nhất.
+- Thử 286 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab).
+- Chấm lại: C 9,5 (còn: Reading hiện dòng chữ ở chỗ nút "+ Thêm"); trung bình **8,9**. Chữ "Thoát" dễ hiểu lầm: đã giảm bằng "Đã tự lưu", chưa kiểm với người dùng.
+- 01/12/2026 `0.12.116` (không đổi) · sửa bản phác; chỉ tài liệu.
+
 ## Sửa bản phác khung chung theo 4 đề xuất (01/12/2026; chỉ tài liệu)
 - Người dùng: "đồng ý với 4 đề xuất" (ghi ở `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0). Sửa `khung-chung.html`: một cửa rời màn, tự lưu lại, hộp bản đã đổi nơi khác, "Toàn màn hình" ở màn xem, giữ tiêu điểm, tên trống, hoàn tác tên, thêm Video và Reading, panel theo nhóm.
 - Thử bằng tập lệnh ở 1366 và 1024: 266 phép kiểm, 1 phép sai do kỳ vọng sai (Tab bỏ qua ô tròn chưa chọn là hành vi sẵn của trình duyệt).
