@@ -163,8 +163,8 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
             : framed?.kind === 'maptour'
               ? MapTourPlay
               : AudioPlay;
-  // Loại đã chuyển sang §11.8 (Audio, Video): thanh đầu "Đang dạy"; loại khác làm đúng lượt.
-  const headed = framed?.kind === 'audio' || framed?.kind === 'video' ? framed : null;
+  // Loại đã chuyển sang §11.8 (Audio, Video, Hình ảnh): thanh đầu "Đang dạy"; loại khác làm đúng lượt.
+  const headed = framed && ['audio', 'video', 'image'].includes(framed.kind) ? framed : null;
   const sessionPage = sessionHash(sid, cid, seid);
   /** Rời màn dạy; buổi vẫn đang dạy. */
   const leave = () => {

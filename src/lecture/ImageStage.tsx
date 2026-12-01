@@ -5,8 +5,7 @@ import { markTokens } from '../core/markColors';
 import type { Obj, Theme } from '../core/types';
 import type { ImageStageConfig } from './frame/imageFrame';
 import { assetSrc, type ViewCtx } from './ObjectView';
-import type { PinColors } from './PinStage';
-import { SetStage } from './SetStage';
+import { SetStage, type PinColors } from './SetStage';
 import { colorOf, fontFamily, unit } from './theme';
 import './pinStage.css';
 

@@ -6,11 +6,12 @@ import type { Course } from '../core/types';
 import { Player } from '../player/Player';
 import { buildAudio } from './AudioPlay';
 import { notes } from './ctx';
+import { buildImage } from './ImagePlay';
 import { buildVideo } from './VideoPlay';
 
 /** Loại phát bằng khung dạy. */
-export type MediaKind = 'audio' | 'video';
-const BUILD = { audio: buildAudio, video: buildVideo };
+export type MediaKind = 'audio' | 'video' | 'image';
+const BUILD = { audio: buildAudio, video: buildVideo, image: buildImage };
 
 export function MediaStage({
   lib,
@@ -41,7 +42,8 @@ export function MediaStage({
         Không mở được: {got}
       </p>
     );
-  if (!got) return <p className="acc-muted rview__wait">Đang mở {kind}…</p>;
+  if (!got)
+    return <p className="acc-muted rview__wait">Đang mở {kind === 'image' ? 'ảnh' : kind}…</p>;
   const exit = () => {
     // Hộp hoặc menu đang mở trên màn: Esc là của chúng.
     if (!document.querySelector('[aria-modal="true"], [role="alertdialog"], .ops-more__list'))

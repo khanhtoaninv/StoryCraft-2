@@ -56,7 +56,7 @@ export function ResourceView({
   reload: () => void;
 }) {
   const place = useLibPlace(lib, me, item);
-  const media = item.kind === 'video' ? 'video' : 'audio';
+  const media = item.kind === 'video' || item.kind === 'image' ? item.kind : 'audio';
   const [tab, setTab] = useState<PanelTab>('thong-tin');
   const [slim, setSlim] = useState(() => window.innerWidth < WIDE);
   const [using, setUsing] = useState<Picked | null>(null);

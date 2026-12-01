@@ -6,7 +6,7 @@ import { mapTourCourse } from '../lecture/frame/mapTourFrame';
 import { DEFAULT_THEME } from '../lecture/theme';
 import { Player } from '../player/Player';
 import { notes } from './ctx';
-import { pinFileUrl } from './imageDraft';
+import { pinFileUrl } from './localFiles';
 import { mapStyleUrl } from './imageSources';
 import { systemTheme } from './systemTheme';
 import { tourPreviewData, type TourDraft } from './tourDraft';

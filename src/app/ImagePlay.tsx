@@ -7,7 +7,8 @@ import { InteractivePlay } from './InteractivePlay';
 import { mapStyleUrl, ratioOfImage } from './imageSources';
 import { systemTheme } from './systemTheme';
 
-async function build(lib: LibApi, id: string) {
+/** Course tạm của bản đang dùng (dạy, màn xem). */
+export async function buildImage(lib: LibApi, id: string) {
   const v = await lib.image(id);
   const [ratio, mapUrl, theme] = await Promise.all([
     ratioOfImage(v.image.url),
@@ -29,5 +30,5 @@ async function build(lib: LibApi, id: string) {
 }
 
 export function ImagePlay(props: { id: string; embedded?: boolean; onExit?: () => void }) {
-  return <InteractivePlay {...props} frame="image" name="Ảnh" build={build} />;
+  return <InteractivePlay {...props} frame="image" name="Ảnh" build={buildImage} noBar />;
 }

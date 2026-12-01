@@ -88,6 +88,8 @@ export interface DraftKind<V extends DraftBase, D> {
     lib: LibApi,
     id: string,
   ) => Promise<{ canEdit: boolean; editReason: string | null; title: string }>;
+  /** Chỉnh bản vừa đọc trước khi dựng phần soạn (đổi dạng cũ cần đọc thêm tệp). */
+  prepare?: (view: V) => Promise<V>;
   /** Phần soạn của bản đang sửa. */
   draft: (view: V) => D;
   /** Thứ gửi lên máy chủ (không gồm tên). */
@@ -135,6 +137,12 @@ async function saveCopy<V extends DraftBase, D>(
   return made.id;
 }
 
+/** Bản người sửa đang thấy, đã chỉnh theo loại. */
+async function readDraft<V extends DraftBase, D>(kind: DraftKind<V, D>, lib: LibApi, id: string) {
+  const view = await lib.draft<V>(id);
+  return kind.prepare ? kind.prepare(view) : view;
+}
+
 type Loaded<V> = { locked: string; title: string } | { view: V; user: string; reloaded: boolean };
 
 export function DraftEdit<V extends DraftBase, D>({
@@ -165,7 +173,7 @@ export function DraftEdit<V extends DraftBase, D>({
           });
           return;
         }
-        let view = await lib.draft<V>(id);
+        let view = await readDraft(kind, lib, id);
         // Thẻ khác đang sửa thì phần giữ trên máy là của thẻ đó.
         const kept = (await editingElsewhere(id)) ? null : readKept<Snap<D>>(user, id);
         if (off) return;
@@ -190,7 +198,7 @@ export function DraftEdit<V extends DraftBase, D>({
             }
           }
           dropKept(user, id);
-          view = await lib.draft<V>(id);
+          view = await readDraft(kind, lib, id);
         }
         if (!off) setGot({ view, user, reloaded: round > 0 });
       } catch (e) {

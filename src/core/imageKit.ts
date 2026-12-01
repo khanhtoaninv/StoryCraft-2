@@ -21,8 +21,6 @@ export const PIN_NAME: Record<PinKind, string> = { info: 'Thông tin', quiz: 'Qu
 /** Hình trong icon. */
 export const PIN_MARK: Record<PinKind, string> = { info: 'i', quiz: '?', map: '⌖' };
 export const MAX_PINS = 30;
-/** Phóng tối đa (1 = ảnh vừa khung). */
-export const MAX_ZOOM = 6;
 export const NAME_MAX = 60;
 export const TITLE_MAX = 200;
 /** Chữ thuần của Content: đọc vừa một lần tạo âm. */

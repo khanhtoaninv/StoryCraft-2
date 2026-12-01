@@ -8,7 +8,7 @@ import { readReading, readingFiles } from './readingKit';
 import { checkVideo, readVideo, type VideoInteractive } from './videoKit';
 
 /** Loại tài nguyên đã lưu theo bản đang sửa (chuyển từng loại một). */
-export const DRAFT_KINDS: ReadonlySet<string> = new Set(['audio', 'video']);
+export const DRAFT_KINDS: ReadonlySet<string> = new Set(['audio', 'video', 'image']);
 export const usesDraft = (kind: string) => DRAFT_KINDS.has(kind);
 
 /** Kiểm bản đang sửa của một loại: đúng dạng, đúng cỡ; mục chưa đủ (câu hỏi thiếu đáp án) vẫn nhận. */

@@ -539,7 +539,8 @@ export function PinPopup({
     <div
       ref={setRoot}
       className="lt-cuepop"
-      role="dialog"
+      // Màn sửa: thẻ không chặn phím của màn.
+      role={edit ? 'group' : 'dialog'}
       aria-label={head || KIND_LABEL[popup.kind]}
       data-testid="pin-popup"
       data-kind={popup.kind}

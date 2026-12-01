@@ -3,9 +3,7 @@ import { useRef } from 'react';
 import {
   AUDIO_STATE_NAME,
   audioState,
-  IMAGE_MIME,
   NAME_MAX,
-  PIN_VIDEO_MAX,
   speechText,
   TITLE_MAX,
   youtubeOf,
@@ -20,7 +18,6 @@ import { uploadBlob } from './libUpload';
 import { keepLocal } from './localFiles';
 import { Badge } from './OpsKit';
 import { ask, Clearable, Running } from './partsEdit';
-import { guard } from './resourceActions';
 import { RichField } from './RichField';
 import type { SetWork } from './useSetWork';
 
@@ -82,27 +79,6 @@ export function SetInfoFields({ work, pin, theme }: { work: SetWork; pin: SetPin
     work.want(pin.id, null);
     patch({ media: id === 'youtube' ? { type: 'youtube', url: '' } : null });
   };
-  const upload = (f: File, type: 'image' | 'video') =>
-    void guard(async () => {
-      const ext = (/\.([a-z0-9]+)$/i.exec(f.name)?.[1] ?? '').toLowerCase();
-      if (type === 'video') {
-        if (!f.type.startsWith('video/') && !['mp4', 'webm', 'mov'].includes(ext))
-          throw new Error('Chọn tệp video (MP4, WEBM, MOV).');
-        if (f.size > PIN_VIDEO_MAX) throw new Error('Video tải lên tối đa 50 MB.');
-      }
-      work.service.setBusy('file');
-      try {
-        const file = await uploadBlob(work.lib, f);
-        if (type === 'image' && !IMAGE_MIME.includes(file.mime))
-          throw new Error('Chỉ nhận ảnh PNG, JPG, GIF, WebP.');
-        keepLocal(file.hash, f);
-        work.want(pin.id, null);
-        patch({ media: { type, file } });
-      } finally {
-        work.service.setBusy(null);
-      }
-    });
-
   const text = speechText(info);
   const state = audioState(info);
   const voice = work.voices[pin.id] ?? info.audio?.voice ?? TTS_DEFAULT_VOICE;
@@ -186,7 +162,7 @@ export function SetInfoFields({ work, pin, theme }: { work: SetWork; pin: SetPin
           const f = e.target.files?.[0];
           const type = e.target.dataset.type === 'video' ? 'video' : 'image';
           e.target.value = '';
-          if (f) upload(f, type);
+          if (f) work.uploadMedia(pin.id, f, type);
         }}
       />
       {media?.type === 'youtube' && (

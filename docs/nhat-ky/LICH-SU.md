@@ -4971,3 +4971,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - 02/12/2026 `0.12.133` · bước 7 lần 1: nền Hình ảnh v:2 (dữ liệu nhiều ảnh, đổi bài cũ, lệnh sửa, máy chủ), gỡ biểu tượng ngôi sao; chưa bật cách mới; build, lint đạt; chưa chạy test.
 - 02/12/2026 `0.12.134` · bước 7 lần 2: khung dạy Hình ảnh mới (nhiều ảnh, vừa ngang khung, icon đứng yên, menu, thẻ Info phóng ảnh được, mỗi câu một icon); build, lint đạt; chưa chạy test.
 - 02/12/2026 `0.12.135` · bước 7 lần 3: thẻ Audio khi dạy; màn sửa Hình ảnh mới (khung, phần Ảnh, Info, chữ định dạng H1–H3, B I U, nút màu), chưa bật; build, lint đạt; chưa chạy test.
+- 02/12/2026 `0.12.136` · bước 7 lần 4: màn sửa Hình ảnh đủ Audio, Quiz, Map; bật cách mới (tự lưu, áp dụng, màn xem, Toàn màn hình, Dạy); bỏ màn sửa cũ; build, lint đạt; chưa chạy test.

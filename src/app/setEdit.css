@@ -116,3 +116,93 @@
   overflow: hidden;
   border-radius: var(--ui-radius-md);
 }
+/* Thẻ câu hỏi ở màn sửa. */
+.setq {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  pointer-events: auto;
+}
+.setq__row,
+.setq__opt {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.setq__text {
+  flex: 1;
+  min-width: 0;
+  padding: 0.2em 0.4em;
+  border: 0;
+  border-radius: 0.4em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.setq__ph {
+  opacity: 0.5;
+}
+.setq__tag {
+  flex: none;
+  padding: 0.1em 0.45em;
+  border-radius: 0.3em;
+  background: var(--setq-ink);
+  color: var(--setq-paper);
+}
+.setq__opt {
+  padding: 0.5em;
+  border: 2px solid var(--setq-line);
+  border-radius: 0.6em;
+}
+.setq__key {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border: 2px solid var(--setq-line);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.setq__key.is-box {
+  border-radius: 0.3em;
+}
+.setq__key[aria-pressed='true'] {
+  border-color: var(--setq-ink);
+  background: var(--setq-ink);
+  color: var(--setq-paper);
+}
+.setq__foot {
+  justify-content: flex-end;
+}
+.setq__submit {
+  padding: 0.5em 1.4em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--setq-ink);
+  color: var(--setq-paper);
+  font: inherit;
+  opacity: 0.4;
+}
+.setp__qtwist {
+  flex: none;
+  min-height: var(--ui-ctlH);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.setp__head > .clearbox {
+  flex: 1;
+  min-width: 0;
+}

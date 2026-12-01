@@ -23,7 +23,6 @@ import { ReadingPlay } from './ReadingPlay';
 import { ReadingPrint } from './ReadingPrint';
 import { ResourceEdit } from './ResourceEdit';
 import { HtmlPlay } from './HtmlPlay';
-import { ImagePlay } from './ImagePlay';
 import { MapTourPlay } from './MapTourPlay';
 import { PdfEdit } from './PdfEdit';
 import { PdfPlay } from './PdfPlay';
@@ -89,7 +88,7 @@ export function AccountPages({ route }: { route: AccountRoute }) {
     case 'video':
       return <MediaFull key={route.id} id={route.id} kind="video" />;
     case 'image':
-      return <ImagePlay key={route.id} id={route.id} />;
+      return <MediaFull key={route.id} id={route.id} kind="image" />;
     case 'maptour':
       return <MapTourPlay key={route.id} id={route.id} />;
     case 'pdf':

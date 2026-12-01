@@ -14,7 +14,6 @@ import {
 import { questionError } from '../core/audioKit';
 import {
   KIND_NAME,
-  type ImageView,
   type ItemInfo,
   type LibApi,
   type MapTourView,
@@ -29,9 +28,7 @@ import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go, printHash } from './accountRoutes';
 import { AudioEdit } from './AudioEdit';
-import { ImageEditor } from './ImageEditor';
-import { ImagePreview } from './ImagePreview';
-import { imageData, imageDraft, imageProblem, type ImageDraft } from './imageDraft';
+import { ImageEdit } from './ImageEdit';
 import { libApi } from './ctx';
 import { MapTourEditor } from './MapTourEditor';
 import { MapTourPreview } from './MapTourPreview';
@@ -70,7 +67,6 @@ const stamp = () => Date.now();
 interface Snap {
   form: ReturnType<typeof formOf>;
   reading: ReadingDraft | null;
-  image: ImageDraft | null;
   tour: TourDraft | null;
 }
 
@@ -78,8 +74,6 @@ interface Loaded {
   item: ItemInfo;
   /** Phần tương tác (mục Reading). */
   reading: ReadingView | null;
-  /** Phần tương tác (mục Hình ảnh). */
-  image: ImageView | null;
   /** Phần tương tác (mục Map tour). */
   tour: MapTourView | null;
   /** Đổi sau mỗi lần đọc lại: màn dựng lại bản nháp. */
@@ -110,6 +104,7 @@ export function ResourceEdit({ id }: { id: string }) {
     );
   if (got.kind === 'audio') return <AudioEdit key={id} lib={lib} id={id} />;
   if (got.kind === 'video') return <VideoEdit key={id} lib={lib} id={id} />;
+  if (got.kind === 'image') return <ImageEdit key={id} lib={lib} id={id} />;
   return <OtherEdit key={id} id={id} />;
 }
 
@@ -127,20 +122,18 @@ function OtherEdit({ id }: { id: string }) {
     try {
       const item = await lib.item(id);
       const reading = item.kind === 'reading' ? await lib.reading(id) : null;
-      const image = item.kind === 'image' ? await lib.image(id) : null;
       const tour = item.kind === 'maptour' ? await lib.mapTour(id) : null;
-      const url = image?.image.url ?? null;
+      const url = null;
       // Đã lưu tệp khác thì bước cũ (đi theo tệp trước) không lấy lại được.
       const keep = url === media.current;
       media.current = url;
       const saved: Snap = {
         form: formOf(item),
         reading: reading ? readingDraft(reading) : null,
-        image: image ? imageDraft(image) : null,
         tour: tour ? tourDraft(tour.data) : null,
       };
       setHistory((h) => rebase(h, saved, keep));
-      setData({ item, reading, image, tour, seq: ++seq.current });
+      setData({ item, reading, tour, seq: ++seq.current });
       setError(null);
       return item;
     } catch (e) {
@@ -191,13 +184,13 @@ function Form({
   history: History<Snap>;
   setHistory: (f: (h: History<Snap>) => History<Snap>) => void;
 }) {
-  const { item, reading, image, tour } = data;
-  /** Mục có phần tương tác (Reading, Hình ảnh, Map tour). */
-  const media = reading ?? image ?? tour;
+  const { item, reading, tour } = data;
+  /** Mục có phần tương tác (Reading, Map tour). */
+  const media = reading ?? tour;
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
   const place = useLibPlace(lib, me, item);
-  const { form, reading: rdraft, image: idraft, tour: tdraft } = history.present;
+  const { form, reading: rdraft, tour: tdraft } = history.present;
   const [preview, setPreview] = useState(false);
   /** Mọi thay đổi trên màn đi qua đây để Hoàn tác lấy lại được. */
   const change = (f: (s: Snap) => Snap) => {
@@ -210,12 +203,6 @@ function Form({
       if (!s.reading) return s;
       const next = typeof v === 'function' ? v(s.reading) : v;
       return next === s.reading ? s : { ...s, reading: next };
-    });
-  const setIdraft = (f: (d: ImageDraft) => ImageDraft) =>
-    change((s) => {
-      if (!s.image) return s;
-      const next = f(s.image);
-      return next === s.image ? s : { ...s, image: next };
     });
   const setTdraft = (f: (d: TourDraft) => TourDraft) =>
     change((s) => {
@@ -231,11 +218,6 @@ function Form({
   const start = formOf(item);
   const changed = (k: keyof typeof start) => form[k].trim() !== start[k].trim();
   const partsChanged =
-    (!!image &&
-      !!idraft &&
-      (!!idraft.file ||
-        JSON.stringify(imageData(idraft)) !== JSON.stringify(imageData(imageDraft(image))) ||
-        idraft.quiz.some((q) => q.draft))) ||
     (!!tour &&
       !!tdraft &&
       (JSON.stringify(tourData(tdraft)) !== JSON.stringify(tourData(tourDraft(tour.data))) ||
@@ -331,8 +313,6 @@ function Form({
   const badQuiz = rdraft?.quiz.some((q) => questionError(q)) ?? false;
   // Tư liệu của Reading quá giới hạn thì chưa lưu được.
   const tooLong = !!rdraft && materialsLength(rdraft.materials) > MATERIAL_TOTAL;
-  /** Lý do ảnh tương tác chưa lưu được. */
-  const imageError = idraft ? imageProblem(idraft) : null;
   /** Lý do Map tour chưa lưu được. */
   const tourError = tdraft ? tourProblem(tdraft) : null;
   const valid =
@@ -340,8 +320,7 @@ function Form({
     !tourError &&
     (item.kind !== 'link' || !!form.url.trim()) &&
     !badQuiz &&
-    !tooLong &&
-    !imageError;
+    !tooLong;
   const kind = item.kind;
 
   /** Thanh đầu chung: "Thoát" về trang Chi tiết. Loại chưa chuyển không gắn Esc (giữ cách sửa cũ). */
@@ -409,10 +388,7 @@ function Form({
         const patch: Parameters<LibApi['patchItem']>[1] = {};
         if (changed('title')) patch.title = form.title.trim();
         if (kind === 'link' && changed('url')) patch.url = form.url.trim();
-        if (idraft) {
-          if (idraft.file) patch.file = idraft.file;
-          if (partsChanged) patch.interactive = imageData(idraft);
-        } else if (tdraft) {
+        if (tdraft) {
           if (partsChanged) patch.interactive = tourData(tdraft);
         } else if (rdraft) {
           if (partsChanged) patch.interactive = readingData(rdraft);
@@ -487,10 +463,10 @@ function Form({
       type="button"
       className="ui-btn ui-btn--line"
       // Ảnh tương tác, Map tour xem được ngay bản đang sửa; loại khác phải lưu trước.
-      disabled={tdraft ? !tdraft.stops.length : !idraft && dirty}
-      title={!idraft && !tdraft && dirty ? 'Lưu trước để xem' : undefined}
+      disabled={tdraft ? !tdraft.stops.length : dirty}
+      title={!tdraft && dirty ? 'Lưu trước để xem' : undefined}
       data-testid="edit-teach"
-      onClick={() => (idraft || tdraft ? setPreview(true) : teach(item))}
+      onClick={() => (tdraft ? setPreview(true) : teach(item))}
     >
       Xem khi dạy
     </button>
@@ -615,73 +591,31 @@ function Form({
       </div>
     );
 
-  // Ảnh tương tác soạn toàn màn hình theo bản phác: không thanh bên, thẻ "Thông tin"; "Đóng" ở đầu hàng chân.
-  if (idraft && image)
-    return (
-      <div className="img-screen" data-testid="resource-edit">
-        {head(form.title)}
-        <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
-          <ImageEditor
-            lib={lib}
-            id={item.id}
-            view={image}
-            draft={idraft}
-            setDraft={setIdraft}
-            locked={saving}
-            title={field('title', 'Tên bài', 200)}
-          />
-        </fieldset>
-        <div className="edit-foot">
-          {(imageError || badQuiz) && (
-            <p className="aud-error" data-testid="edit-problem">
-              {imageError ?? 'Có câu hỏi chưa đủ nội dung.'}
-            </p>
-          )}
-          {historyButtons(false)}
-          {teachButton}
-          {saveButton('ui-btn ui-btn--primary')}
-        </div>
-        {preview && (
-          <ImagePreview
-            id={item.id}
-            title={form.title}
-            draft={idraft}
-            onExit={() => setPreview(false)}
-          />
-        )}
-      </div>
-    );
-
   return (
     <Shell title={`Sửa: ${item.title}`} bare head={head(form.title || item.title)}>
-      <div
-        className={image ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
-        data-testid="resource-edit"
-      >
+      <div className="res-main edit-page" data-testid="resource-edit">
         <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
-          {!idraft && (
-            <Card title="Thông tin">
-              <div className="res-edit">
-                {field('title', 'Tên', 200)}
-                {kind === 'link' && field('url', 'Địa chỉ link')}
-                {!media && (
-                  <>
-                    <label className="ops-field">
-                      <span className="ops-field__label">Mô tả ngắn</span>
-                      <textarea
-                        className="ui-input ops-note-input"
-                        maxLength={1000}
-                        value={form.description}
-                        data-testid="edit-description"
-                        onChange={(e) => setForm({ ...form, description: e.target.value })}
-                      />
-                    </label>
-                    {field('tags', 'Tag (cách nhau bằng dấu phẩy)')}
-                  </>
-                )}
-              </div>
-            </Card>
-          )}
+          <Card title="Thông tin">
+            <div className="res-edit">
+              {field('title', 'Tên', 200)}
+              {kind === 'link' && field('url', 'Địa chỉ link')}
+              {!media && (
+                <>
+                  <label className="ops-field">
+                    <span className="ops-field__label">Mô tả ngắn</span>
+                    <textarea
+                      className="ui-input ops-note-input"
+                      maxLength={1000}
+                      value={form.description}
+                      data-testid="edit-description"
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    />
+                  </label>
+                  {field('tags', 'Tag (cách nhau bằng dấu phẩy)')}
+                </>
+              )}
+            </div>
+          </Card>
           {kind !== 'link' && kind !== 'storyline' && (
             <>
               {kind === 'pdf' && (
@@ -779,9 +713,9 @@ function Form({
           </p>
         )}
         <div className="edit-foot">
-          {(imageError || badQuiz) && (
+          {badQuiz && (
             <p className="aud-error" data-testid="edit-problem">
-              {imageError ?? 'Có câu hỏi chưa đủ nội dung.'}
+              Có câu hỏi chưa đủ nội dung.
             </p>
           )}
           {media && teachButton}

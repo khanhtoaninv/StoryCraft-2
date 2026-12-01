@@ -1,5 +1,5 @@
-// Ảnh tương tác (SPEC §11.7 "Ảnh tương tác"): màn sửa (đặt, kéo, hoàn tác, lưu, xóa), khung dạy (icon đúng chỗ,
-// cỡ không đổi khi phóng, khung nổi, quiz, Esc), không gọi dịch vụ ngoài trước khi bấm. Bản đồ dùng nguồn giả.
+// Ảnh tương tác (SPEC §11.7 "Ảnh tương tác", §11.8): màn sửa (đặt icon, tự lưu, hoàn tác, áp dụng, nhiều ảnh), khung
+// dạy (icon đứng yên khi phóng, khung nổi, quiz, Esc), không gọi dịch vụ ngoài trước khi bấm. Bản đồ dùng nguồn giả.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { createHash } from 'node:crypto';
 import { expect, test, type Page } from './fixtures';
@@ -41,18 +41,13 @@ async function setup(page: Page) {
   expect(saved.status()).toBe(200);
   return { gv, id: item.id as string };
 }
-/** Tâm icon theo % của ảnh đang vẽ. */
+/** Chỗ và cỡ của icon trên màn. */
 async function spot(page: Page, pin: string) {
-  const p = (await page.locator(`[data-pin="${pin}"]`).boundingBox())!;
-  const i = (await page.getByTestId('pin-image').boundingBox())!;
-  return {
-    x: ((p.x + p.width / 2 - i.x) / i.width) * 100,
-    y: ((p.y + p.height / 2 - i.y) / i.height) * 100,
-    size: p.width,
-  };
+  const p = (await page.locator(`[data-pin="${pin}"]`).first().boundingBox())!;
+  return { x: p.x + p.width / 2, y: p.y + p.height / 2, size: p.width };
 }
 
-test('khung dạy: icon đúng chỗ, giữ cỡ khi phóng; không gọi ra ngoài trước khi bấm', async ({
+test('khung dạy: icon đứng yên khi phóng ảnh; không gọi ra ngoài trước khi bấm', async ({
   page,
 }) => {
   const outside: string[] = [];
@@ -63,17 +58,15 @@ test('khung dạy: icon đúng chỗ, giữ cỡ khi phóng; không gọi ra ngo
   await page.goto(`/#/im/${id}`);
   await expect(page.getByTestId('pin')).toHaveCount(3);
   const start = await spot(page, 'i');
-  expect(start.x).toBeCloseTo(30, 0);
-  expect(start.y).toBeCloseTo(40, 0);
-  // Khung dạy không có hàng chân: phóng bằng cuộn chuột, về 100 % bằng menu.
-  await expect(page.getByTestId('image-zoom-in')).toHaveCount(0);
   const stage = page.getByTestId('pin-stage');
+  await expect(page.getByTestId('frame-fit')).toBeDisabled();
   const area = (await stage.boundingBox())!;
   await page.mouse.move(area.x + area.width * 0.3, area.y + area.height * 0.4);
   for (let k = 0; k < 3; k++) await page.mouse.wheel(0, -100);
   await expect(stage).not.toHaveAttribute('data-zoom', '100');
   const zoomed = await spot(page, 'i');
-  expect(zoomed.x).toBeCloseTo(30, 0);
+  expect(zoomed.x).toBeCloseTo(start.x, 0);
+  expect(zoomed.y).toBeCloseTo(start.y, 0);
   expect(zoomed.size).toBeCloseTo(start.size, 0);
   await page.getByTestId('frame-fit').click();
   await expect(stage).toHaveAttribute('data-zoom', '100');
@@ -96,6 +89,7 @@ test('khung nổi: đã xem, quiz chấm, Esc, tiêu điểm về icon, bàn ph�
   await page.getByTestId('pin-popup-close').click();
   await page.locator('[data-pin="q"]').click();
   const pop = page.getByTestId('cue-popup');
+  await expect(pop.getByTestId('quiz-qtag')).toHaveText('Q1');
   await pop.getByText('Duck', { exact: true }).click();
   await pop.getByRole('button', { name: /Submit/ }).click();
   await page.getByTestId('cue-popup-close').click();
@@ -105,29 +99,54 @@ test('khung nổi: đã xem, quiz chấm, Esc, tiêu điểm về icon, bàn ph�
   await gv.dispose();
 });
 
-test('màn sửa: đặt, kéo, hoàn tác, xem khi dạy theo bản đang sửa, lưu, xóa phải hỏi', async ({
+test('màn sửa: đặt icon, tự lưu, hoàn tác, xem thử, xóa phải hỏi, "Thoát" áp dụng', async ({
   page,
 }) => {
   const { gv, id } = await setup(page);
   await page.goto(`/#/thu-vien/${id}/sua`);
-  await expect(page.getByTestId('image-pin-row')).toHaveCount(3);
+  await expect(page.getByTestId('image-pin-row')).toHaveCount(1);
   await page.getByTestId('image-add-info').click();
-  const box = (await page.getByTestId('pin-image').boundingBox())!;
-  await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.8);
-  await expect(page.getByTestId('image-pin-row')).toHaveCount(4);
+  const box = (await page.getByTestId('pin-stage').boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.6);
+  await expect(page.getByTestId('image-pin-row')).toHaveCount(2);
   await page.getByTestId('image-title').fill('Ghế');
+  await expect(page.getByTestId('pin-popup')).toContainText('Ghế');
+  await expect(page.getByTestId('edit-state')).toContainText('Thoát để áp dụng');
   await page.getByTestId('edit-teach').click();
-  await expect(page.getByTestId('player').getByTestId('pin')).toHaveCount(4);
-  await page.keyboard.press('Escape');
-  await page.getByTestId('edit-save').click();
-  await expect(page.getByTestId('edit-save')).toBeDisabled();
-  await page.getByTestId('image-pin-row').nth(1).click();
-  await page.getByTestId('image-pin-remove').click();
-  await expect(page.getByRole('alertdialog')).toContainText('1 câu hỏi');
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa icon' }).click();
-  await expect(page.getByTestId('image-pin-row')).toHaveCount(3);
+  await expect(page.getByTestId('show-screen').getByTestId('pin')).toHaveCount(4);
+  await page.getByTestId('show-exit').click();
+  await page.getByTestId('image-pin-remove').last().click();
+  await expect(page.getByRole('alertdialog')).toContainText('Hoàn tác được');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa' }).click();
+  await expect(page.getByTestId('image-pin-row')).toHaveCount(1);
   await page.getByTestId('edit-undo').click();
-  await expect(page.getByTestId('image-pin-row')).toHaveCount(4);
+  await expect(page.getByTestId('image-pin-row')).toHaveCount(2);
+  await page.getByTestId('edit-exit').click();
+  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  const saved = (await gv.get(`/lib/items/${id}/interactive`)) as any;
+  expect(saved.data.v).toBe(2);
+  expect(saved.data.images[0].pins).toHaveLength(4);
+  await gv.dispose();
+});
+
+test('nhiều ảnh: thẻ ảnh trống chặn áp dụng; câu hỏi mỗi icon một câu', async ({ page }) => {
+  const { gv, id } = await setup(page);
+  await page.goto(`/#/thu-vien/${id}/sua`);
+  await page.getByTestId('image-add').click();
+  await expect(page.getByTestId('image-tab')).toHaveCount(2);
+  await page.getByTestId('edit-exit').click();
+  await expect(page.getByRole('alertdialog')).toContainText('Ảnh 2 chưa có tệp ảnh');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Ở lại sửa' }).click();
+  await page.getByTestId('image-remove').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Gỡ ảnh' }).click();
+  await expect(page.getByTestId('image-tab')).toHaveCount(1);
+  await page.getByRole('tab', { name: 'Quiz' }).click();
+  await expect(page.getByTestId('image-question')).toHaveCount(1);
+  await page.getByTestId('image-add-quiz').click();
+  const box = (await page.getByTestId('pin-stage').boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.7);
+  await expect(page.getByTestId('image-question')).toHaveCount(2);
+  await expect(page.getByTestId('image-question').last()).toContainText('Chưa đủ');
   await gv.dispose();
 });
 
@@ -135,13 +154,11 @@ test('bản đồ: nguồn không tải được thì báo rõ', async ({ page }
   await page.route('**/tiles.openfreemap.org/**', (r) => r.abort());
   const { gv, id } = await setup(page);
   await page.goto(`/#/thu-vien/${id}/sua`);
-  await page.getByTestId('image-pin-row').nth(2).click();
-  await page.getByTestId('image-place').click();
+  await page.getByRole('tab', { name: 'Map' }).click();
   await expect(page.getByTestId('map-picker').getByTestId('map-note')).toContainText(
     /Không tải được bản đồ|cần WebGL/,
   );
   await expect(page.getByTestId('map-use')).toBeDisabled();
-  await expect(page.getByTestId('map-country')).toHaveValue('VN');
-  await expect(page.getByTestId('map-show')).toBeDisabled();
+  await expect(page.getByTestId('map-country')).toHaveCount(0);
   await gv.dispose();
 });

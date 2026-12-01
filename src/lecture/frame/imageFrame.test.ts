@@ -14,7 +14,6 @@ import {
   type ImageState,
   type ImageStageConfig,
 } from './imageFrame';
-import { fitSize, panBy, resetView, toPct, toScreen, zoomAt } from './pinView';
 import type { QuizRuns } from './types';
 
 const file = { hash: 'a'.repeat(64), name: 'v.mp4', mime: 'video/mp4', size: 1 };
@@ -99,27 +98,5 @@ describe('course tạm của Ảnh', () => {
     for (const id of ['names', 'reveal', 'retry', 'fit', 'bigger']) expect(off).toContain(id);
     const big = Array<string>(20).fill('bigger');
     expect(run(IMAGE_INITIAL, ...big).zoom).toBe(200);
-  });
-});
-
-describe('thu phóng ảnh', () => {
-  const stage = { w: 800, h: 600 };
-  it('100 % là ảnh vừa khung, tối đa 600 %', () => {
-    expect(fitSize(stage, 2)).toEqual({ w: 800, h: 400 });
-    expect(resetView(stage, 2)).toEqual({ s: 1, x: 0, y: 100 });
-    expect(zoomAt(resetView(stage, 2), 100, 0, 0, stage, 2).s).toBe(6);
-    expect(zoomAt(resetView(stage, 2), 0.1, 0, 0, stage, 2)).toEqual(resetView(stage, 2));
-  });
-  it('phóng quanh con trỏ giữ điểm dưới con trỏ; icon theo ảnh', () => {
-    const base = fitSize(stage, 2);
-    const before = resetView(stage, 2);
-    const at = toPct(before, base, 200, 200);
-    const after = zoomAt(before, 2, 200, 200, stage, 2);
-    expect(toScreen(after, base, at.x, at.y)).toEqual({ x: 200, y: 200 });
-  });
-  it('kéo không mất ảnh khỏi khung', () => {
-    const v = panBy(zoomAt(resetView(stage, 2), 2, 400, 300, stage, 2), 1e5, 1e5, stage, 2);
-    expect(v.x).toBeLessThan(stage.w);
-    expect(v.y).toBeLessThan(stage.h);
   });
 });

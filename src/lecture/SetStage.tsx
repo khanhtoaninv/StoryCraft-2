@@ -14,9 +14,18 @@ import {
   type Framing,
 } from '../core/imageFraming';
 import { KIND_LABEL, KIND_MARK, type SetKind } from '../core/imageSet';
-import { isClick } from './frame/pinView';
-import type { PinColors } from './PinStage';
 import './pinStage.css';
+
+export interface PinColors {
+  kinds: Record<SetKind, { bg: string; fg: string }>;
+  /** Viền icon, nền số thứ tự và tên. */
+  edge: string;
+  ink: string;
+  /** Vòng quanh icon đang chọn hoặc đang có tiêu điểm. */
+  select: string;
+  /** Nền dấu ✓ và chữ của nó. */
+  done: { bg: string; fg: string };
+}
 
 export interface SetStagePin {
   id: string;
@@ -35,6 +44,9 @@ export interface SetStagePin {
 export const setPinName = (p: Pick<SetStagePin, 'kind' | 'no'>) =>
   p.kind === 'map' ? 'Map' : p.kind === 'quiz' ? `Q${p.no}` : `${KIND_LABEL[p.kind]} ${p.no}`;
 
+/** Dời dưới chừng này (điểm ảnh màn hình) tính là bấm. */
+const CLICK_SLOP = 6;
+const isClick = (dx: number, dy: number) => Math.hypot(dx, dy) < CLICK_SLOP;
 const WHEEL = 1.15;
 const DOUBLE_MS = 400;
 const DOUBLE_SLOP = 10;
