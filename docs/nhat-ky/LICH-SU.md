@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác: nút thao tác vào panel của phần (01/12/2026; chỉ tài liệu)
+- Người dùng: nút của phần nào phải nằm trong panel phần đó; không có phần "Script" vì script thuộc Âm thanh; header phụ chỉ khi rất nhiều thao tác (như PDF).
+- Sửa `khung-chung.html`: bỏ header phụ ở màn sửa trừ PDF; Audio còn ba thẻ **Âm thanh** (Đổi tệp, tạo / dán script, canh giờ, dòng đang chọn), **Ảnh** (chọn, đổi, gỡ), **Quiz** (thêm câu, dạng, số câu, độ khó, gợi ý); Video gộp tương tự (Video, Mốc, Quiz); Reading, Map tour chuyển nút vào panel; panel giữ chỗ cuộn khi vẽ lại.
+- Thử 954 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab); không lỗi trang. Chưa chấm lại điểm.
+- **Tự quyết** (chờ duyệt): (1) thứ tự Âm thanh, Ảnh, Quiz, mở "Sửa" vào Âm thanh; (2) trong thẻ: nút của phần ở trên, mục đang chọn, rồi danh sách; (3) áp cho cả Video (script thuộc Video), Reading, Map tour trong bản phác; (4) header phụ ở **màn xem** (menu khung khi xem, xem thử, dạy) giữ nguyên.
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.7 màn sửa Audio chia theo ba phần ở panel; mục Video gộp thẻ Script vào thẻ Video; Map tour bỏ "hàng công cụ" bên trái, nút vào panel (app thật còn tọa độ, xoay, nghiêng, 3D: quyết khi làm đại trà).
+- 01/12/2026 `0.12.116` (không đổi) · nút thao tác vào panel; chỉ tài liệu.
+
 ## Bản phác Audio đầy đủ (01/12/2026; chỉ tài liệu)
 - Người dùng: "Duyệt 7 điểm và chọn Audio làm mẫu" (hết mục "Tự quyết" chờ duyệt ở đợt dưới).
 - Vẽ theo §11.7, §12.4 và mã `AudioEditor.tsx`, `partsEdit.tsx`: thẻ Ảnh (chọn, đổi, gỡ, Normal / Fit ngang, kéo dời tâm, phóng, Đặt lại); thẻ Script (tạo tự động, dán chữ rồi canh giờ, Enter ngắt, Backspace gộp, không xóa dòng); thẻ Quiz (dạng cả quiz, số câu, độ khó, gợi ý, tạo lại từng câu, câu căn cứ, báo câu chưa đủ); hỏi gửi dịch vụ ngoài, hủy, chưa có khóa; "Đổi tệp" bỏ cả ảnh; khung khi xem, xem thử, dạy (menu khung, che chữ, hai bố cục, từng câu, chấm, cỡ chữ, tốc độ).

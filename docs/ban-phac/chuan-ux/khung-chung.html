@@ -103,7 +103,9 @@ button.obj:hover{background:var(--alt)}
 .read{width:min(620px,100%);padding:24px;font-size:15px;line-height:1.7;white-space:pre-wrap}
 /* Audio: màn sửa */
 select{height:32px;border:1px solid var(--bds);border-radius:10px;background:var(--alt);padding:0 8px;font:inherit;color:inherit}
-.tools label{flex-direction:row;align-items:center;gap:6px}
+.three{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}
+.three select{width:100%;min-width:0;color:var(--tx);font-size:13px}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lines{width:min(620px,100%);padding:12px;list-style:none;display:flex;flex-direction:column;gap:4px}
 .lines li{display:flex;align-items:center;gap:8px}
 .lines input{flex:1;min-width:0;font-size:15px;min-height:36px;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:var(--alt)}
@@ -190,9 +192,9 @@ const li = (...a) => a.map((t) => ({ t }));
 /* Mỗi loại khai báo các nhóm mục. Kiểu nhóm: list (danh sách), quiz (câu hỏi), text (một khối chữ). */
 const G = (key, name, one, add, kind = 'list') => ({ key, name, one, add, kind });
 const TYPES = {
-  audio: { name: 'Audio', title: 'Farm talk', groups: [G('image', 'Ảnh', 'ảnh', '', 'image'), G('script', 'Script', 'dòng', '', 'script'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu', 'quiz')],
+  audio: { name: 'Audio', title: 'Farm talk', groups: [G('script', 'Âm thanh', 'dòng', '', 'script'), G('image', 'Ảnh', 'ảnh', '', 'image'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu', 'quiz')],
     data: { image: [{ t: 'farm.jpg', fit: 'normal', x: 50, y: 50, zoom: 100 }], script: [{ t: 'A duck can [swim] very well.', a: 0, b: 4 }, { t: 'The cat is under the table.', a: 4, b: 8 }, { t: 'We [feed the dog] every day.', a: 8, b: 12 }], quiz: [{ ...q('What can a duck do?'), line: 0 }, { t: 'Where is the cat?', opts: ['under the table', 'on the bed', 'in the box', 'at school'], ans: 0, line: 1 }] } },
-  video: { name: 'Video', title: 'Farm animals', groups: [G('cue', 'Mốc', 'mốc', '+ Thêm mốc'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu hỏi', 'quiz'), G('script', 'Script', 'dòng', '+ Thêm dòng')],
+  video: { name: 'Video', title: 'Farm animals', groups: [G('script', 'Video', 'dòng', '+ Thêm dòng'), G('cue', 'Mốc', 'mốc', '+ Thêm mốc'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu hỏi', 'quiz')],
     data: { cue: li('0:05', '0:09'), quiz: [q('What can a duck do?', 0), q('Where is the cat?', 0), q('Who feeds the dog?', 1)], script: li('A duck can swim very well.', 'The cat is under the table.', 'We feed the dog every day.') } },
   reading: { name: 'Reading', title: 'Our school garden', groups: [G('text', 'Bài đọc', 'bài đọc', '', 'text'), G('audio', 'Âm', 'đoạn âm', '+ Thêm âm'), G('vocab', 'Từ mới', 'từ', '+ Thêm từ'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu hỏi', 'quiz')],
     data: { text: li('Students plant herbs in the garden. They water the plants every day.\n\nIn spring, the garden is full of flowers.'), audio: [], vocab: li('herb', 'water'), quiz: [q('What do students plant?')] } },
@@ -591,45 +593,50 @@ function mergeLine(i, value) {
   S.sel = i - 1; render(); const el = document.querySelector(`[data-line="${S.sel}"]`); el.focus(); el.setSelectionRange(head.length + 1, head.length + 1);
 }
 
-function audioTools() {
-  const g = grp(), d = doc[S.id], busy = !!job, nokey = S.nokey;
-  const running = `<span role="status">${job?.label}</span>${btn('stop', 'Hủy')}`;
-  const off = (x) => (x ? 'disabled' : '');
-  if (g.key === 'image') return btn('image', d.g.image.length ? 'Đổi ảnh' : 'Chọn ảnh') + (d.g.image.length ? btn('noimage', 'Gỡ ảnh', 'd') : '');
-  if (g.key === 'script') return busy && job.type === 'script' ? running : btn('auto', 'Tạo script tự động', '', off(busy || nokey)) + btn('paste', 'Dán chữ có sẵn', paste !== null ? 'on' : '', `${off(busy || nokey)} aria-expanded="${paste !== null}"`);
-  const sel = (id, label, list, now) => `<label>${label}<select id="${id}">${list.map(([v, n]) => `<option value="${v}" ${String(v) === String(now) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
-  return btn('add', g.add, '', off(d.g.quiz.length >= 50))
-    + sel('qtype', 'Dạng (cả quiz)', [['one', 'Chọn một'], ['many', 'Chọn nhiều']], d.qtype)
-    + sel('count', 'Số câu', [[3, 3], [5, 5], [8, 8]], gen.count)
-    + sel('level', 'Độ khó', [['Dễ', 'Dễ'], ['Vừa', 'Vừa'], ['Khó', 'Khó']], gen.level)
-    + (busy && job.type === 'quiz' ? running : btn('ai', 'Gợi ý câu hỏi từ script', '', `${off(busy || nokey || !d.g.script.length)} title="${d.g.script.length ? 'Gợi ý câu hỏi từ script' : 'Cần có script'}"`));
-}
+/* tệp của bài: nằm trong panel của phần đó (PDF nhiều thao tác nên nằm ở hàng công cụ) */
+const fileName = () => `<span class="grow mu" ${upload ? 'role="status"' : ''}>${upload ? 'Đang tải tệp mới…' : esc(data().file)}</span>`;
+const swapBtn = () => btn('swap', 'Đổi tệp', '', upload ? 'disabled' : '');
+const fileBlock = () => `<h3>Tệp ${SWAP[S.type].name}</h3><div class="row file">${fileName()}${swapBtn()}</div><div class="line"></div>`;
 function audioStage() {
   const g = grp(), d = doc[S.id].g;
-  const nokey = S.nokey && g.key !== 'image' ? '<p class="note">Admin chưa nhập khóa dịch vụ nên chưa tạo script, gợi ý câu hỏi được.</p>' : '';
-  if (g.key === 'image') return d.image.length ? picture(d.image[0], true) : '<div class="empty">Chưa có ảnh. Bấm "Chọn ảnh". Ảnh, script, quiz đều tùy chọn.</div>';
+  if (g.key === 'image') return d.image.length ? picture(d.image[0], true) : '<div class="empty">Chưa có ảnh. Bấm "Chọn ảnh" ở bên phải. Ảnh, script, quiz đều tùy chọn.</div>';
   if (g.key === 'script') {
-    if (paste !== null) return nokey + `<div class="card paste"><label for="pasted">Chữ của bài nghe (mỗi dòng một dòng script)</label><textarea id="pasted">${esc(paste)}</textarea>${btn('align', 'Canh thời gian theo âm', 'p', paste.trim() && !job ? '' : 'disabled')}</div>`;
-    return nokey + (d.script.length ? `<ol class="card lines">${d.script.map((x, i) => `<li><span class="time">${mmss(x.a)}</span><input type="text" data-line="${i}" aria-label="Dòng ${i + 1}" aria-current="${i === S.sel}" value="${esc(x.t)}"></li>`).join('')}</ol><p class="note">Enter ngắt dòng tại con trỏ, Backspace ở đầu dòng gộp với dòng trên. Chữ trong [ ] được che khi dạy.</p>` : '<div class="empty">Chưa có script. Bấm "Tạo script tự động" hoặc "Dán chữ có sẵn".</div>');
+    if (paste !== null) return `<div class="card paste"><label for="pasted">Chữ của bài nghe (mỗi dòng một dòng script)</label><textarea id="pasted">${esc(paste)}</textarea></div>`;
+    return (d.script.length ? `<ol class="card lines">${d.script.map((x, i) => `<li><span class="time">${mmss(x.a)}</span><input type="text" data-line="${i}" aria-label="Dòng ${i + 1}" aria-current="${i === S.sel}" value="${esc(x.t)}"></li>`).join('')}</ol><p class="note">Enter ngắt dòng tại con trỏ, Backspace ở đầu dòng gộp với dòng trên. Chữ trong [ ] được che khi dạy.</p>` : '<div class="empty">Chưa có script. Bấm "Tạo script tự động" hoặc "Dán chữ có sẵn" ở bên phải.</div>');
   }
   const many = doc[S.id].qtype === 'many';
-  return nokey + (d.quiz.map((x, i) => `<div class="card q"><button type="button" class="qt" data-sel="${i}" data-to="val" aria-current="${i === S.sel}"><span class="qn">Q${i + 1}</span>${esc(x.t) || '<span class="mu">Chưa có câu hỏi</span>'}</button>${x.opts.map((o, k) => `<button type="button" class="o" data-sel="${i}" data-to="${k}"><span class="mark ${many ? 'sq' : ''}">${'ABCD'[k]}</span>${esc(o)}${[x.ans].flat().includes(k) ? ' <span class="mu">· đúng</span>' : ''}</button>`).join('')}${qError(x) ? `<p class="warn">${qError(x)}</p>` : ''}</div>`).join('') || '<div class="empty">Chưa có câu hỏi. Bấm "+ Thêm câu" hoặc "Gợi ý câu hỏi từ script".</div>');
+  return (d.quiz.map((x, i) => `<div class="card q"><button type="button" class="qt" data-sel="${i}" data-to="val" aria-current="${i === S.sel}"><span class="qn">Q${i + 1}</span>${esc(x.t) || '<span class="mu">Chưa có câu hỏi</span>'}</button>${x.opts.map((o, k) => `<button type="button" class="o" data-sel="${i}" data-to="${k}"><span class="mark ${many ? 'sq' : ''}">${'ABCD'[k]}</span>${esc(o)}${[x.ans].flat().includes(k) ? ' <span class="mu">· đúng</span>' : ''}</button>`).join('')}${qError(x) ? `<p class="warn">${qError(x)}</p>` : ''}</div>`).join('') || '<div class="empty">Chưa có câu hỏi. Bấm "+ Thêm câu" hoặc "Gợi ý câu hỏi từ script" ở bên phải.</div>');
 }
 function audioPanel() {
   const g = grp(), d = doc[S.id], tabs = tablist('Nhóm mục', T().groups.map((v, i) => [i, v.name]), S.grp);
   const wrap = (body) => `<aside class="panel card">${tabs}${body}</aside>`;
+  const off = (x) => (x ? 'disabled' : '');
+  const busy = !!job, running = `<div class="row"><span role="status">${job?.label}</span>${btn('stop', 'Hủy')}</div>`;
+  const nokey = S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ nên chưa dùng được AI.</p>' : '';
   const rows = (list) => `<div class="line"></div><h3>Danh sách (${list.length})</h3><ul class="list">${list.map((v, i) => `<li><button type="button" class="it" data-sel="${i}" aria-current="${i === S.sel}">${i + 1}. ${esc(v.t) || '(chưa có chữ)'}</button></li>`).join('')}</ul>`;
   if (g.key === 'image') {
     const m = d.g.image[0];
-    if (!m) return wrap('<h3>Chưa có ảnh</h3><p class="mu">Một ảnh đại diện cho bài nghe.</p>');
+    const acts = `<div class="row">${btn('image', m ? 'Đổi ảnh' : 'Chọn ảnh')}${m ? btn('noimage', 'Gỡ ảnh', 'd') : ''}</div>`;
+    if (!m) return wrap(`${acts}<p class="mu">Chưa có ảnh. Một ảnh đại diện cho bài nghe.</p>`);
     const radio = (v, n, hint) => `<label class="radio"><input type="radio" id="fit-${v}" name="fit" value="${v}" ${m.fit === v ? 'checked' : ''}><span><b>${n}</b> <span class="mu">(${hint})</span></span></label>`;
-    return wrap(`<h3>Đang chọn: ${esc(m.t)}</h3><h3>Kiểu khung ảnh</h3><div role="radiogroup" aria-label="Kiểu khung ảnh">${radio('normal', 'Normal', 'cả ảnh, thu gọn')}${radio('wide', 'Fit ngang', 'rộng bằng khung script')}</div>${m.fit === 'wide' ? `<label>Phóng ${m.zoom} %<input type="range" id="zoom" min="100" max="250" step="5" value="${m.zoom}"></label>${btn('center', 'Đặt lại', '', m.x === 50 && m.y === 50 && m.zoom === 100 ? 'disabled' : '')}<p class="mu">Kéo ảnh ở giữa màn để dời tâm. Ảnh gốc giữ nguyên.</p>` : ''}`);
+    return wrap(`<h3>Đang chọn: ${esc(m.t)}</h3>${acts}<div class="line"></div><h3>Kiểu khung ảnh</h3><div role="radiogroup" aria-label="Kiểu khung ảnh">${radio('normal', 'Normal', 'cả ảnh, thu gọn')}${radio('wide', 'Fit ngang', 'rộng bằng khung script')}</div>${m.fit === 'wide' ? `<label>Phóng ${m.zoom} %<input type="range" id="zoom" min="100" max="250" step="5" value="${m.zoom}"></label>${btn('center', 'Đặt lại', '', m.x === 50 && m.y === 50 && m.zoom === 100 ? 'disabled' : '')}<p class="mu">Kéo ảnh ở giữa màn để dời tâm. Ảnh gốc giữ nguyên.</p>` : ''}`);
   }
   const list = d.g[g.key], x = list[S.sel];
-  if (g.key === 'script') return wrap(x ? `<h3>Đang chọn: dòng ${S.sel + 1}</h3><p>${mmss(x.a)} đến ${mmss(x.b)}</p><p class="mu">Sửa chữ ngay ở giữa màn. Muốn làm lại cả script: tạo lại hoặc dán chữ.</p>${rows(list)}` : '<h3>Chưa có script</h3>');
-  if (!x) return wrap('<h3>Chưa có câu hỏi nào</h3>');
+  if (g.key === 'script') {
+    const acts = busy && job.type === 'script' ? running : `<div class="row">${btn('auto', 'Tạo script tự động', '', off(busy || S.nokey))}${btn('paste', 'Dán chữ có sẵn', paste !== null ? 'on' : '', `${off(busy || S.nokey)} aria-expanded="${paste !== null}"`)}</div>`;
+    let body;
+    if (paste !== null) body = `<p class="mu">Dán chữ vào ô ở giữa màn, rồi canh thời gian.</p>${btn('align', 'Canh thời gian theo âm', 'p', paste.trim() && !job ? '' : 'disabled')}`;
+    else body = x ? `<h3>Đang chọn: dòng ${S.sel + 1}</h3><p>${mmss(x.a)} đến ${mmss(x.b)}</p><p class="mu">Sửa chữ ngay ở giữa màn. Muốn làm lại cả script: tạo lại hoặc dán chữ.</p>${rows(list)}` : '<p class="mu">Chưa có script.</p>';
+    return wrap(`${fileBlock()}<h3>Script</h3>${acts}${nokey}${body}`);
+  }
+  const sel = (id, label, opts, now) => `<label>${label}<select id="${id}">${opts.map(([v, n]) => `<option value="${v}" ${String(v) === String(now) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  const tools = btn('add', g.add, '', off(list.length >= 50))
+    + `<div class="three">${sel('qtype', 'Dạng (cả quiz)', [['one', 'Chọn một'], ['many', 'Chọn nhiều']], d.qtype)}${sel('count', 'Số câu', [[3, 3], [5, 5], [8, 8]], gen.count)}${sel('level', 'Độ khó', [['Dễ', 'Dễ'], ['Vừa', 'Vừa'], ['Khó', 'Khó']], gen.level)}</div>`
+    + (busy && job.type === 'quiz' ? running : btn('ai', 'Gợi ý câu hỏi từ script', '', `${off(busy || S.nokey || !d.g.script.length)} title="${d.g.script.length ? 'Gợi ý câu hỏi từ script' : 'Cần có script'}"`))
+    + nokey + '<div class="line"></div>';
+  if (!x) return wrap(`${tools}<h3>Chưa có câu hỏi nào</h3>`);
   const many = d.qtype === 'many', src = x.line !== undefined && d.g.script[x.line];
-  return wrap(`<h3>Đang chọn: câu hỏi ${S.sel + 1}</h3><label>Câu hỏi<input id="val" value="${esc(x.t)}"></label><h3>Đáp án (đánh dấu đáp án đúng)</h3>${x.opts.map((o, k) => `<div class="opt"><input type="${many ? 'checkbox' : 'radio'}" name="ans" data-ans="${k}" aria-label="${'ABCD'[k]} là đáp án đúng" ${[x.ans].flat().includes(k) ? 'checked' : ''}><input type="text" data-opt="${k}" aria-label="Đáp án ${'ABCD'[k]}" value="${esc(o)}"></div>`).join('')}${src ? `<p class="mu">Căn cứ (${mmss(src.a)}): ${esc(src.t.replace(/[\[\]]/g, ''))}</p>` : ''}${qError(x) ? `<p class="warn">${qError(x)}</p>` : ''}<div class="row">${btn('regen', 'Tạo lại câu này', '', job || S.nokey || !d.g.script.length ? 'disabled' : '')}${btn('del', 'Xóa câu hỏi', 'd')}</div>${rows(list)}`);
+  return wrap(`${tools}<h3>Đang chọn: câu hỏi ${S.sel + 1}</h3><label>Câu hỏi<input id="val" value="${esc(x.t)}"></label><h3>Đáp án (đánh dấu đáp án đúng)</h3>${x.opts.map((o, k) => `<div class="opt"><input type="${many ? 'checkbox' : 'radio'}" name="ans" data-ans="${k}" aria-label="${'ABCD'[k]} là đáp án đúng" ${[x.ans].flat().includes(k) ? 'checked' : ''}><input type="text" data-opt="${k}" aria-label="Đáp án ${'ABCD'[k]}" value="${esc(o)}"></div>`).join('')}${src ? `<p class="mu">Căn cứ (${mmss(src.a)}): ${esc(src.t.replace(/[\[\]]/g, ''))}</p>` : ''}${qError(x) ? `<p class="warn">${qError(x)}</p>` : ''}<div class="row">${btn('regen', 'Tạo lại câu này', '', job || S.nokey || !d.g.script.length ? 'disabled' : '')}${btn('del', 'Xóa câu hỏi', 'd')}</div>${rows(list)}`);
 }
 
 /* khung khi xem, xem thử, toàn màn hình, dạy: mở ra chỉ có thanh phát và ảnh */
@@ -771,14 +778,12 @@ function work(edit) {
   const k = S.type, d = data().g;
   const on = S.showQuiz ? 'on' : '';
   const own = { video: ['quiz'], reading: ['quiz'], pdf: ['Trang đôi', 'Bút', 'Hiện hết'], map: ['quiz', 'Tự tham quan'] }[k];
-  let tools;
-  if (k === 'audio') {
-    tools = edit ? audioTools() + `<span class="grow"></span><span class="mu file" ${upload ? 'role="status"' : ''}>${upload ? 'Đang tải tệp mới…' : esc(data().file)}</span>` + btn('swap', 'Đổi tệp', '', upload ? 'disabled' : '') : audioMenu();
-  } else if (edit) {
+  let tools = '';
+  if (!edit) tools = k === 'audio' ? audioMenu() : own.map((x) => (x === 'quiz' ? btn('quiz', 'Quiz', on, `aria-pressed="${S.showQuiz}"`) : btn('own', x))).join('');
+  else if (k === 'pdf') {
     const g = grp();
-    tools = (g.add ? btn('add', g.add) : '<span class="mu">Bấm vào bài để sửa</span>') + (k === 'pdf' && g.key === 'ans' ? btn('own', 'Tìm chỗ trống') : '') + (g.key === 'script' ? btn('own', 'Dán script') : '') + (k === 'map' && g.key === 'stop' ? btn('own', 'Đặt làm Toàn cảnh') : '');
-    if (SWAP[k]) tools += `<span class="grow"></span><span class="mu file" ${upload ? 'role="status"' : ''}>${upload ? 'Đang tải tệp mới…' : esc(data().file)}</span>` + btn('swap', 'Đổi tệp', '', upload ? 'disabled' : '');
-  } else tools = own.map((x) => (x === 'quiz' ? btn('quiz', 'Quiz', on, `aria-pressed="${S.showQuiz}"`) : btn('own', x))).join('');
+    tools = (g.add ? btn('add', g.add) : '') + (g.key === 'ans' ? btn('own', 'Tìm chỗ trống') : '') + `<span class="grow"></span><span class="row file">${fileName()}${swapBtn()}</span>`;
+  }
   let foot;
   if (k === 'audio') foot = edit ? btn('own', '▶', 'i', 'aria-label="Phát"') + '<span class="track"></span><span class="mu">0:00 / 0:12</span>' : audioFoot();
   else if (k === 'video') foot = btn('own', '▶', 'i', 'aria-label="Phát"') + '<span class="track"></span>' + d.cue.map((c, i) => {
@@ -788,7 +793,7 @@ function work(edit) {
   else if (k === 'pdf') foot = btn('own', '‹', 'i', 'aria-label="Trang trước"') + `<span>Trang 1 / ${d.page.length}</span>` + btn('own', '›', 'i', 'aria-label="Trang sau"');
   else if (k === 'map') foot = btn('own', '‹', 'i', 'aria-label="Điểm trước"') + `<span>${d.stop.length} điểm</span>` + btn('own', '›', 'i', 'aria-label="Điểm sau"');
   else foot = `<span class="mu">${words(d.text[0]?.t)} từ</span>`;
-  return `<main class="work card"><div class="tools">${tools}</div><div class="stage">${content(edit)}</div><div class="foot">${foot}</div></main>`;
+  return `<main class="work card">${tools ? `<div class="tools">${tools}</div>` : ''}<div class="stage">${content(edit)}</div><div class="foot">${foot}</div></main>`;
 }
 const tablist = (label, list, current) => `<div class="tabs" role="tablist" aria-label="${label}">${list.map(([key, n]) => `<button type="button" role="tab" data-tab="${key}" aria-selected="${String(key) === String(current)}" tabindex="${String(key) === String(current) ? 0 : -1}">${n}</button>`).join('')}</div>`;
 function panelView() {
@@ -803,6 +808,9 @@ function panelEdit() {
   if (S.type === 'audio') return audioPanel();
   const g = grp(), list = items(), x = list[S.sel];
   const tabs = tablist('Nhóm mục', T().groups.map((v, i) => [i, v.name]), S.grp);
+  const here = S.type !== 'pdf';
+  const file = here && SWAP[S.type] && g.key === 'script' ? fileBlock() + '<h3>Script</h3>' : '';
+  const acts = here && g.add ? `<div class="row">${btn('add', g.add)}${g.key === 'script' ? btn('own', 'Dán script') : ''}</div>` : '';
   if (g.kind === 'text') return `<aside class="panel card">${tabs}<h3>Đang chọn: bài đọc</h3><p>${words(x?.t)} từ</p><p class="mu">Bấm vào bài ở giữa màn để sửa chữ.</p></aside>`;
   let props = `<h3>Chưa có ${g.one} nào</h3>`;
   if (x) {
@@ -810,13 +818,14 @@ function panelEdit() {
     props = `<h3>Đang chọn: ${g.one} ${S.sel + 1}</h3><label>${LABEL[g.key] || 'Nội dung'}<input id="val" value="${esc(x.t)}"></label>`;
     if (g.kind === 'quiz') props += '<h3>Đáp án (chọn ô tròn là đáp án đúng)</h3>' + x.opts.map((o, k) => `<div class="opt"><input type="radio" name="ans" data-ans="${k}" aria-label="${'ABCD'[k]} là đáp án đúng" ${x.ans === k ? 'checked' : ''}><input type="text" data-opt="${k}" aria-label="Đáp án ${'ABCD'[k]}" value="${esc(o)}"></div>`).join('');
     if (g.kind === 'quiz' && x.cue !== undefined && cues) props += `<h3>Thuộc mốc</h3><div class="row" role="group" aria-label="Thuộc mốc">${cues.map((c, i) => btn('move', `Mốc ${i + 1}`, x.cue === i ? 'on' : '', `data-to="${i}" aria-pressed="${x.cue === i}"`)).join('')}</div>`;
+    if (g.key === 'stop') props += btn('own', 'Đặt làm Toàn cảnh');
     props += btn('del', 'Xóa ' + g.one, 'd');
   }
   const row = (v, i) => `<li><button type="button" class="it" data-sel="${i}" aria-current="${i === S.sel}">${i + 1}. ${esc(v.t)}</button></li>`;
   const rows = S.type === 'video' && g.kind === 'quiz'
     ? doc[S.id].g.cue.map((c, m) => `<li class="head2">Mốc ${m + 1} · ${esc(c.t)}</li>` + list.map((v, i) => (v.cue === m ? row(v, i) : '')).join('')).join('')
     : list.map(row).join('');
-  return `<aside class="panel card">${tabs}${props}<div class="line"></div><h3>Danh sách (${list.length})</h3><ul class="list">${rows}</ul></aside>`;
+  return `<aside class="panel card">${tabs}${file}${acts}${props}<div class="line"></div><h3>Danh sách (${list.length})</h3><ul class="list">${rows}</ul></aside>`;
 }
 
 /* giữ tiêu điểm bàn phím qua mỗi lần vẽ lại */
@@ -827,7 +836,7 @@ function describe(el) {
   for (const a of ['data-au', 'data-line', 'data-send', 'data-mask', 'data-act', 'data-sel', 'data-tab', 'data-cue', 'data-ans', 'data-opt', 'data-open', 'data-folder', 'data-start', 'data-kind', 'data-mock']) {
     if (el.hasAttribute(a)) {
       const extra = ['data-i', 'data-to'].map((x) => (el.hasAttribute(x) ? `[${x}="${el.getAttribute(x)}"]` : '')).join('');
-      const scope = el.closest('.list') ? '.list ' : el.closest('.stage') ? '.stage ' : el.closest('.tools') ? '.tools ' : '';
+      const scope = el.closest('.list') ? '.list ' : el.closest('.stage') ? '.stage ' : el.closest('.tools') ? '.tools ' : el.closest('.panel') ? '.panel ' : '';
       return `${scope}[${a}="${el.getAttribute(a)}"]${extra}`;
     }
   }
@@ -839,7 +848,18 @@ function refocus(key) {
   if (!el || el.disabled) el = document.querySelector('[data-act=exit]:enabled') || document.querySelector('.page button');
   el?.focus();
 }
+/* thẻ mở sau: khóa mọi nút sửa */
+function lock() {
+  if (!locked()) return;
+  document.querySelectorAll('#title, .panel input, .panel select, [data-act=add], [data-act=del], [data-act=move], [data-act=undo], [data-act=redo], [data-act=swap], [data-act=image], [data-act=noimage], [data-act=auto], [data-act=paste], [data-act=ai], [data-act=center], [data-act=regen], [data-act=align], .tools [data-act=own], .panel [data-act=own]').forEach((el) => (el.disabled = true));
+  document.querySelectorAll('.stage input[data-line], textarea').forEach((el) => (el.readOnly = true));
+  const note = '<p class="mu why">Đóng thẻ kia để sửa ở đây.</p>';
+  if (!document.querySelector('.why')) document.querySelector('.panel .tabs').insertAdjacentHTML('afterend', note);
+}
+let panelAt = '';
 function render() {
+  const at = `${S.id}/${S.screen}/${S.grp}`, scrolled = at === panelAt ? document.querySelector('.panel')?.scrollTop : 0;
+  panelAt = at;
   const key = describe(document.activeElement);
   const was = document.activeElement, caret = was?.matches?.('#app input[type=text]') ? [was.selectionStart, was.selectionEnd] : null;
   const s = S.screen;
@@ -858,14 +878,8 @@ function render() {
     html = head() + banner + `<div class="body ${alone ? 'one' : ''}">${work(s === 'edit')}${alone ? '' : s === 'edit' ? panelEdit() : panelView()}</div>`;
   }
   $('app').innerHTML = html;
-  if (locked()) {
-    document.querySelectorAll('.tools select, .tools [data-act=image], .tools [data-act=noimage], .tools [data-act=auto], .tools [data-act=paste], .tools [data-act=ai], [data-act=center], [data-act=regen], [data-act=align]').forEach((el) => (el.disabled = true));
-    document.querySelectorAll('.stage input[data-line]').forEach((el) => (el.readOnly = true));
-    document.querySelectorAll('#title, .panel input, [data-act=add], [data-act=del], [data-act=move], [data-act=undo], [data-act=redo], .tools [data-act=own], [data-act=swap]').forEach((el) => (el.disabled = true));
-    document.querySelectorAll('textarea').forEach((el) => (el.readOnly = true));
-    document.querySelector('.tools .mu:not(.file)')?.remove();
-    document.querySelector('.tools').insertAdjacentHTML('beforeend', '<span class="mu">Đóng thẻ kia để sửa ở đây.</span>');
-  }
+  if (scrolled) document.querySelector('.panel').scrollTop = scrolled;
+  lock();
   paintState();
   const mb = (a, label, on) => `<button type="button" ${a} aria-pressed="${on}">${label}</button>`;
   $('mock').innerHTML = `<b>Bản phác</b><span>Mở từ:</span>${mb('data-start="lib"', 'Thư viện', S.from === 'lib')}${mb('data-start="session"', 'Buổi học', S.from === 'session')}<span>Loại:</span>${Object.entries(TYPES).map(([k, t]) => mb(`data-kind="${k}"`, t.name, S.type === k)).join('')}${mb('data-mock="net"', 'Giả mất mạng', S.offline)}${mb('data-mock="else"', 'Giả nơi khác vừa sửa', S.elsewhere)}${mb('data-mock="tab"', 'Giả đang sửa ở thẻ khác', S.other)}${mb('data-mock="close"', 'Giả đóng ngang', false)}${mb('data-mock="key"', 'Giả chưa có khóa AI', S.nokey)}<span class="grow">Thanh vàng này không có trong app.</span>`;
@@ -915,7 +929,7 @@ document.addEventListener('click', (e) => {
   else if (d.cue !== undefined) {
     if (S.screen !== 'edit') return toast(`Đến mốc ${+d.cue + 1}.`);
     if (grp().kind === 'quiz') { const i = items().findIndex((x) => x.cue === +d.cue); if (i < 0) return toast('Mốc này chưa có câu hỏi.'); S.sel = i; }
-    else { S.grp = 0; S.sel = +d.cue; }
+    else { S.grp = T().groups.findIndex((x) => x.key === 'cue'); S.sel = +d.cue; }
   }
   else if (d.tab !== undefined) { if (S.screen === 'edit') { S.grp = +d.tab; S.sel = 0; } else S.tab = d.tab; }
   else {
@@ -1021,6 +1035,7 @@ document.addEventListener('focusin', (e) => {
   S.sel = +i;
   document.querySelectorAll('[data-line]').forEach((el) => el.setAttribute('aria-current', el.dataset.line === i));
   document.querySelector('.panel').outerHTML = panelEdit();
+  lock();
 });
 document.addEventListener('click', (e) => { const m = e.target.dataset?.mask; if (m) { au.opened[m] = true; render(); } });
 /* kéo dời tâm ảnh: một lần kéo là một bước hoàn tác */
