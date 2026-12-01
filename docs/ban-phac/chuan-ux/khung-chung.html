@@ -99,7 +99,6 @@ button.obj:hover{background:var(--alt)}
 .read{width:min(620px,100%);padding:24px;font-size:15px;line-height:1.7;white-space:pre-wrap}
 /* thư viện, buổi học */
 .page{padding:20px;overflow:auto;flex:1}
-.page h1{font-size:18px;margin-bottom:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tile{padding:12px;text-align:left;display:flex;flex-direction:column;gap:8px}
 .tile:hover{border-color:var(--bds)}
@@ -136,7 +135,11 @@ const TYPES = {
   map: { name: 'Map tour', title: 'Văn Miếu', groups: [G('stop', 'Điểm', 'điểm', '+ Thêm điểm'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu hỏi', 'quiz')],
     data: { stop: li('Cổng chính', 'Khuê Văn Các', 'Giếng Thiên Quang'), quiz: [q('What is this?')] } },
 };
-const S = { type: 'audio', screen: 'lib', from: 'lib', back: 'view', sel: 0, grp: 0, tab: 'info', showQuiz: false, offline: false, elsewhere: false, other: false };
+const S = { type: 'audio', screen: 'lib', from: 'lib', back: 'view', sel: 0, grp: 0, tab: 'info', showQuiz: false, offline: false, elsewhere: false, other: false, depth: 2 };
+/* đường dẫn của hai nơi mở tài nguyên; cấp cuối là nơi chứa tài nguyên */
+const PATH = { lib: ['Thư viện', 'Của tôi', 'Unit 3'], session: ['Lớp 3A', 'Buổi 12'] };
+const browsing = () => S.screen === 'lib' || S.screen === 'session';
+const deepest = (area) => PATH[area].length - 1;
 /* thẻ mở sau: cùng bố cục màn sửa, chỉ xem */
 const locked = () => S.screen === 'edit' && S.other;
 const doc = {}, hist = {}, save = {}, timers = {}, lastTitle = {};
@@ -242,10 +245,10 @@ function exit() {
   fullScreen(false);
   /* thoát Xem thử, toàn màn hình: chỉ đóng lớp xem, chưa rời màn sửa nên không hỏi */
   if (S.screen === 'full') { S.screen = S.back; S.showQuiz = false; return render(); }
+  if (browsing()) { if (S.depth) { S.depth--; render(); } return; }
   leave(() => {
-    if (S.screen === 'teach') S.screen = 'session';
-    else if (S.screen === 'edit') S.screen = 'view';
-    else S.screen = S.from;
+    if (S.screen === 'edit') S.screen = 'view';
+    else { S.screen = S.screen === 'teach' ? 'session' : S.from; S.depth = deepest(S.screen); }
   });
 }
 function remove() {
@@ -264,15 +267,17 @@ function remove() {
 const words = (t) => (t || '').split(/\s+/).filter(Boolean).length;
 function head() {
   const t = T(), s = S.screen, d = doc[S.type];
-  const inSession = S.from === 'session';
-  const root = (inSession ? [['session', 'Lớp 3A'], ['session', 'Buổi 12']] : [['lib', 'Thư viện'], ['lib', 'Của tôi'], ['lib', 'Unit 3']])
-    .map(([a, n], i) => `<button type="button" data-act="${a}" data-i="${i}">${n}</button><span class="mu">›</span>`).join('');
+  const list = browsing(), area = list ? s : S.from;
+  const parents = list ? PATH[area].slice(0, S.depth) : PATH[area];
+  const root = parents.map((n, i) => `<button type="button" data-act="crumb" data-i="${i}">${n}</button><span class="mu">›</span>`).join('');
   const leaf = s === 'edit'
     ? `<input id="title" value="${esc(d.title)}" aria-label="Tên tài nguyên">`
-    : `<b>${esc(d.title.trim() || lastTitle[S.type])}</b>`;
+    : `<b aria-current="page">${list ? PATH[area][S.depth] : esc(d.title.trim() || lastTitle[S.type])}</b>`;
   const state = '<span class="state" id="state" role="status"></span>';
-  const showState = s === 'edit' || save[S.type] !== 'ok';
+  const showState = s === 'edit' || (!list && save[S.type] !== 'ok');
   let right = '';
+  if (s === 'lib' && S.depth > 0) right = btn('own', '+ Tạo', 'p');
+  if (s === 'session' && S.depth === deepest(s)) right = btn('own', '+ Thêm tài nguyên', 'p');
   if (s === 'view') right = btn('more', '⋯', 'i', 'aria-label="Thao tác khác"') + btn('use', 'Dùng cho buổi', 'p') + btn('edit', 'Sửa') + btn('full', 'Toàn màn hình');
   if (s === 'edit') {
     const h = hist[S.type];
@@ -280,7 +285,7 @@ function head() {
   }
   if (s === 'full') right = `<span class="tag">${S.back === 'edit' ? 'Đang xem thử' : 'Toàn màn hình'}</span>`;
   if (s === 'teach') right = '<span class="tag">Đang dạy</span>' + btn('screen', 'Toàn màn hình');
-  return `<header class="head card">${btn('exit', '← Thoát', '', 'title="Thoát (Esc)"')}<span class="sep"></span><nav class="crumb" aria-label="Đường dẫn">${root}${leaf}</nav>${showState ? state : ''}${right}</header>`;
+  return `<header class="head card">${btn('exit', '← Thoát', '', list && !S.depth ? 'disabled title="Đang ở cấp đầu"' : 'title="Thoát (Esc)"')}<span class="sep"></span><nav class="crumb" aria-label="Đường dẫn">${root}${leaf}</nav>${showState ? state : ''}${right}</header>`;
 }
 
 function quizCard(x, i, edit) {
@@ -373,7 +378,7 @@ function panelEdit() {
 function describe(el) {
   if (!el || el === document.body) return null;
   if (el.id) return '#' + el.id;
-  for (const a of ['data-act', 'data-sel', 'data-tab', 'data-cue', 'data-ans', 'data-opt', 'data-open', 'data-start', 'data-kind', 'data-mock']) {
+  for (const a of ['data-act', 'data-sel', 'data-tab', 'data-cue', 'data-ans', 'data-opt', 'data-open', 'data-folder', 'data-start', 'data-kind', 'data-mock']) {
     if (el.hasAttribute(a)) {
       const extra = ['data-i', 'data-to'].map((x) => (el.hasAttribute(x) ? `[${x}="${el.getAttribute(x)}"]` : '')).join('');
       const scope = el.closest('.list') ? '.list ' : el.closest('.stage') ? '.stage ' : el.closest('.tools') ? '.tools ' : '';
@@ -385,16 +390,20 @@ function describe(el) {
 function refocus(key) {
   if (!key) return;
   let el = document.querySelector(key);
-  if (!el || el.disabled) el = document.querySelector('[data-act=exit]') || document.querySelector('[data-open]');
+  if (!el || el.disabled) el = document.querySelector('[data-act=exit]:enabled') || document.querySelector('.page button');
   el?.focus();
 }
 function render() {
   const key = describe(document.activeElement);
   const s = S.screen;
   let html;
-  if (s === 'lib' || s === 'session') {
-    const lib = s === 'lib';
-    html = `<div class="card page"><h1>${lib ? 'Thư viện › Của tôi › Unit 3' : 'Lớp 3A › Buổi 12'}</h1><div class="cards">${Object.entries(TYPES).map(([k, t]) => `<button type="button" class="card tile" data-open="${k}"><i>${t.name}</i><b>${esc(doc[k].title)}</b><span class="mu">${save[k] !== 'ok' ? 'Chưa lưu lên máy chủ' : lib ? 'Bấm để xem' : 'Bấm để dạy'}</span></button>`).join('')}</div></div>`;
+  if (browsing()) {
+    const tile = (attr, kind, name, note) => `<button type="button" class="card tile" ${attr}><i>${kind}</i><b>${name}</b><span class="mu">${note}</span></button>`;
+    const folder = (name, drawn = true) => tile(drawn ? `data-folder="${name}"` : 'data-act="own"', 'Thư mục', name, 'Bấm để mở');
+    const cards = S.depth === deepest(s)
+      ? Object.entries(TYPES).map(([k, t]) => tile(`data-open="${k}"`, t.name, esc(doc[k].title), save[k] !== 'ok' ? 'Chưa lưu lên máy chủ' : s === 'lib' ? 'Bấm để xem' : 'Bấm để dạy')).join('')
+      : (s === 'lib' && !S.depth ? folder('Chung', false) : '') + folder(PATH[s][S.depth + 1]);
+    html = head() + `<div class="card page"><div class="cards">${cards}</div></div>`;
   } else {
     const alone = s === 'full' || s === 'teach';
     html = head() + `<div class="body ${alone ? 'one' : ''}">${work(s === 'edit')}${alone ? '' : s === 'edit' ? panelEdit() : panelView()}</div>`;
@@ -416,7 +425,7 @@ function open(k) { S.type = k; S.sel = 0; S.grp = 0; S.tab = 'info'; S.showQuiz 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.closest('dialog')) return;
   const d = b.dataset;
-  if (d.start) { return leave(() => { S.from = S.screen = d.start; }); }
+  if (d.start) { return leave(() => { S.from = S.screen = d.start; S.depth = deepest(d.start); }); }
   if (d.kind) { return leave(() => { open(d.kind); if (S.screen === 'edit' || S.screen === 'full') S.screen = 'view'; }); }
   if (d.mock === 'net') { S.offline = !S.offline; if (!S.offline) for (const k in save) if (save[k] === 'bad') { attempt(k); toast('Đã lưu lại được.'); } }
   else if (d.mock === 'else') { S.elsewhere = !S.elsewhere; }
@@ -424,6 +433,7 @@ document.addEventListener('click', (e) => {
     if (!S.other && Object.values(save).some((v) => v !== 'ok')) return toast('Thẻ này sửa trước và còn phần chưa lưu, nên thẻ kia mới là thẻ chỉ xem.');
     S.other = !S.other; if (!S.other) toast('Thẻ kia đã đóng. Thẻ này sửa được.');
   }
+  else if (d.folder) { S.depth++; }
   else if (d.open) { open(d.open); S.screen = S.from === 'session' ? 'teach' : 'view'; }
   else if (d.sel !== undefined) {
     S.sel = +d.sel; render();
@@ -440,7 +450,7 @@ document.addEventListener('click', (e) => {
   else {
     const a = d.act;
     if (a === 'exit') return exit();
-    if (a === 'lib' || a === 'session') return leave(() => { S.screen = a; S.from = a; });
+    if (a === 'crumb') { const area = browsing() ? S.screen : S.from; return leave(() => { S.screen = S.from = area; S.depth = +d.i; }); }
     if (a === 'edit') { S.screen = 'edit'; S.grp = 0; S.sel = 0; }
     else if (a === 'try' || a === 'full') { if (a === 'full') fullScreen(true); S.back = S.screen; S.screen = 'full'; S.showQuiz = a === 'try' && grp().kind === 'quiz'; }
     else if (a === 'screen') return fullScreen(true);
@@ -482,7 +492,7 @@ document.addEventListener('keydown', (e) => {
     const all = [...tab.parentElement.children], next = all[(all.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length];
     next.focus(); next.click(); return;
   }
-  if (S.screen === 'lib' || S.screen === 'session') return;
+  if (browsing()) { if (e.key === 'Escape') { e.preventDefault(); exit(); } return; }
   const typing = e.target.matches('input[type=text],input:not([type]),textarea');
   const k = e.key.toLowerCase();
   if (e.key === 'Escape') { e.preventDefault(); return typing ? e.target.blur() : exit(); }

@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác khung chung: thanh đầu chung (01/12/2026; chỉ tài liệu)
+- Người dùng gửi ảnh hai màn: breadcrumb thư viện (tiêu đề trong vùng nội dung, không bấm được, không có Thoát) khác màn tài nguyên. Lần tự chấm trước bỏ sót.
+- **Duyệt** ("Đồng ý, sửa bản phác"): một thanh đầu cho mọi màn; cấp cha xám bấm được, cấp cuối đậm; "← Thoát" luôn ở góc trái, lùi một bước, cấp gốc mờ nhưng giữ chỗ; bên phải là lệnh của màn.
+- Thử 456 phép kiểm ở 1366, 1024: thanh đầu cùng vị trí, cỡ ở thư viện, thư mục, buổi học, xem, sửa; 1 phép sai do kỳ vọng sai (phím Tab).
+- Chấm: C 8 khi phát hiện lỗi, sửa xong 9,5; trung bình **9,1** (A 9,5; B 8; D 9,5; E 9).
+- **Tự quyết** (chờ duyệt): vẽ thêm trang gốc "Thư viện" (thẻ Chung, Của tôi; Chung chưa vẽ tiếp) và trang lớp "Lớp 3A"; nút phải "+ Tạo" (thư viện, trừ cấp gốc), "+ Thêm tài nguyên" (buổi học), chưa vẽ màn mở ra; Esc cũng lùi một cấp.
+- 01/12/2026 `0.12.116` (không đổi) · sửa bản phác; chỉ tài liệu.
+
 ## Bản phác khung chung: hai nơi cùng sửa (01/12/2026; chỉ tài liệu)
 - Người dùng hỏi vì sao có hai nơi cùng sửa (tài nguyên ai người đó sửa). Hai trường hợp: cùng người mở hai thẻ / hai máy; tài nguyên Hệ thống do Học vụ, Admin cùng quản (§11.6). Rút đề xuất so sánh hai bản. Người dùng: "Đồng ý, sửa bản phác".
 - **Duyệt:** (1) thẻ mở sau chỉ xem, ghi "Đang sửa ở thẻ khác"; (2) khác máy / người khác: không đè bản mới, "Tải bản mới", thêm "Lưu thành bản sao" khi có phần chưa lưu.
