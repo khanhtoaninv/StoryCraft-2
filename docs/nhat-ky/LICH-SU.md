@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đánh giá UI/UX 9 loại tài nguyên (01/12/2026; chỉ tài liệu, chưa code)
+- Người dùng yêu cầu bỏ điểm cũ, chấm lại theo bộ tiêu chí đề xuất trong phiên. Kết quả, cách chấm, giới hạn: `docs/DANH-GIA-UX-9-LOAI.md`. Trung bình 7,9; thấp nhất PDF 6,3.
+- Chụp, thử bằng bản build ở cổng 5273 / 8987, tập lệnh tạm ngoài repo; đã xóa tệp cấu hình và dữ liệu tạm. Không chạy bộ kiểm.
+- **Tự quyết** (chờ duyệt): chỉ chấm 5 tiêu chí đo được; hai tiêu chí cần giáo viên thật để "chưa đo"; mức trừ 3 / 1,5 / 0,5.
+- 01/12/2026 `0.12.116` (không đổi) · đánh giá UX; chỉ tài liệu.
+
 ## Thảo luận chuẩn UX tài nguyên, chọn tự lưu (01/12/2026; chỉ tài liệu, chưa code)
 - **Đã bàn rồi gác:** ảnh 360° trong Map tour (nên, chưa lúc này; cần nguồn ảnh); lấy ảnh trên mạng để trình chiếu (đề xuất tìm Wikimedia Commons, người dùng chọn; người dùng "Thôi bỏ").
 - **Người dùng chọn tự lưu** ("Tôi chọn tự lưu"). Chưa code, chưa sửa đặc tả.
