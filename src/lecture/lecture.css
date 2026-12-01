@@ -2861,8 +2861,9 @@ div.lt-lesson__title {
   color: var(--lc-muted, inherit);
   font-style: italic;
 }
-.lt-edithint {
+.lq .lt-edithint {
   font-size: var(--ts-aux, 0.85em);
+  font-weight: var(--tw-body, 400);
   color: var(--lc-muted);
 }
 .lt-editempty {
@@ -2966,4 +2967,11 @@ div.lt-lesson__title {
   color: inherit;
   font: inherit;
   resize: none;
+}
+.lt-editpic[data-crop] {
+  cursor: grab;
+  touch-action: none;
+}
+.lt-editpic[data-crop]:active {
+  cursor: grabbing;
 }

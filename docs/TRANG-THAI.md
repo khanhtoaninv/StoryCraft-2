@@ -4,16 +4,16 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.19**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.127`, đạt mức 2 (mức 3 gần nhất: `0.12.121`).
+- **Phiên bản app:** `0.12.128`, chưa chạy test (mức 2 gần nhất: `.124`; mức 3: `.121`).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.127`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.128`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước** (bản phác, bản đồ mã, chỗ còn khác, chờ duyệt). `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3 (`.119`–`.121`) đạt mức 3, **chờ xem tay, duyệt**. Bước 4 đã code (`.122`–`.124`), **chờ xem tay, duyệt**. Bước 5: `KE-HOACH-BUOC-5.md` duyệt, **chờ code**. `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
+- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3 (`.119`–`.121`) đạt mức 3, **chờ xem tay, duyệt**. Bước 4 đã code (`.122`–`.124`), **chờ xem tay, duyệt**. Bước 5 đã code (`.125`–`.128`), **chờ chạy test** (nên mức 3), xem tay (cả Unikey), duyệt mẫu. `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
-- **`0.12.88`, HTML `0.12.86`:** chờ xem tay.
+- **`.88`, HTML `.86`:** chờ xem tay.
 - **Thư mục `0.12.90`** (SPEC 3.15): đạt mức 3; kế: xem tay.
 - **PDF `0.12.89`** (SPEC 3.14): chờ xem tay, đối chiếu bản phác, duyệt tự quyết.
 - **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13; `0.12.82`, `0.12.83`): đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md`); chấm tay ~10 bài.
@@ -59,4 +59,4 @@
 - Chưa so phiên 36–54.
 
 ## Git
-- Đã đẩy tới `.121`. `main` cục bộ: `.124`, **chưa đẩy**.
+- Đã đẩy tới `.121`. `main` cục bộ: `.124`.

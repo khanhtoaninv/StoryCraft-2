@@ -78,8 +78,9 @@ export function record<T>(h: History<T>, next: T, at: number): History<T> {
   // Chỉ đổi thứ tự (hai ảnh cùng chỗ đổi cho nhau) cũng là một bước riêng.
   if (!found.paths.length && !found.shape && !found.moved)
     return next === h.present ? h : { ...h, present: next };
-  // Chỗ ngắt phụ đề đổi theo chữ đang gõ; chỉ đổi chỗ ngắt (Enter, Backspace) là một thao tác riêng.
-  const typed = found.paths.filter((p) => !p.endsWith('.cc'));
+  // Chỗ ngắt phụ đề đổi theo chữ đang gõ; chỉ đổi chỗ ngắt (Enter, Backspace) là một thao tác riêng. Kiểu khung
+  // ảnh đi theo khung cắt.
+  const typed = found.paths.filter((p) => !p.endsWith('.cc') && !p.endsWith('.fit'));
   const key = found.shape || !typed.length ? null : typed.sort().join('|');
   const merge = !!key && h.last?.key === key && at - h.last.at < MERGE_MS;
   return {

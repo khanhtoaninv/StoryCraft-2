@@ -40,6 +40,8 @@ interface Props {
   locked: boolean;
   /** Màn đang nghe phím (không có "Xem thử" phủ lên, không đang rời màn). */
   listening: boolean;
+  /** "Xem thử" đang phủ lên. */
+  previewing: boolean;
   onPreviewStart: (start: PreviewStart) => void;
   /** Bấm tên trên khung: sang ô tên ở thanh đầu. */
   onName: () => void;
@@ -67,6 +69,7 @@ function Body({
   setDraft,
   locked,
   listening,
+  previewing,
   onPreviewStart,
   onName,
   theme,
@@ -129,15 +132,18 @@ function Body({
         locked={locked}
         panel={<AudioPanel work={work} cmd={cmd} />}
       >
-        <AudioStageEdit
-          work={work}
-          course={course}
-          track={track}
-          trackOf={trackOf}
-          cmd={cmd}
-          listening={listening}
-          onName={onName}
-        />
+        {/* "Xem thử" phủ lên thì bỏ khung sửa: không để hai trình chiếu cùng chạy; cách nhìn vẫn giữ. */}
+        {!previewing && (
+          <AudioStageEdit
+            work={work}
+            course={course}
+            track={track}
+            trackOf={trackOf}
+            cmd={cmd}
+            listening={listening}
+            onName={onName}
+          />
+        )}
       </EditShell>
       <input
         ref={audioInput}

@@ -1,14 +1,16 @@
 // Vùng giữa của màn sửa Audio: đúng khung "Xem thử", hiện theo dữ liệu đang có, chọn tại chỗ (SPEC §11.8).
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { CROP_ZOOM_MAX } from '../core/audioKit';
 import type { Course } from '../core/types';
 import { EditFrame } from '../lecture/frame/edit/EditFrame';
 import { QuizEdit } from '../lecture/frame/edit/QuizEdit';
 import { ScriptEdit } from '../lecture/frame/edit/ScriptEdit';
-import { cropCss } from '../lecture/ObjectView';
 import type { TrackAudio } from '../lecture/track';
 import { unit } from '../lecture/theme';
 import type { LineCommands } from './audioLines';
 import * as ops from './audioOps';
+import { zoomIn } from './cropFrame';
+import { PictureEdit, ZOOM_STEP } from './PictureEdit';
 import { QuickBar, type QuickAction } from './QuickBar';
 import type { AudioWork } from './useAudioWork';
 
@@ -55,8 +57,59 @@ export function AudioStageEdit({
   const q = quiz[sel.qi];
   const quick: QuickAction[] = [];
   let below = false;
-  if (sel.quick && !work.locked) {
-    if (sel.tab === 'sound' && sel.file)
+  const crop = ops.cropOf(draft);
+  const zoomBy = (step: number) =>
+    work.apply((d) => ops.setCrop(d, { zoom: zoomIn(ops.cropOf(d).zoom + step) }));
+  /** Thoát chế độ chỉnh ảnh. */
+  const endCrop = () => work.select({ crop: false });
+  if ((sel.quick || sel.crop) && !work.locked) {
+    if (sel.tab === 'image' && draft.image) {
+      const reset: QuickAction = {
+        id: 'reset',
+        label: 'Đặt lại',
+        icon: 'reset',
+        disabled: ops.isCentered(draft),
+        run: () => work.apply((d) => ops.setCrop(d, { x: 50, y: 50, zoom: 1 })),
+      };
+      if (sel.crop)
+        quick.push(
+          {
+            id: 'zoom-out',
+            label: 'Thu nhỏ',
+            icon: 'minus',
+            disabled: crop.zoom <= 1,
+            run: () => zoomBy(-ZOOM_STEP),
+          },
+          {
+            id: 'zoom-in',
+            label: 'Phóng to',
+            icon: 'plus',
+            disabled: crop.zoom >= CROP_ZOOM_MAX,
+            run: () => zoomBy(ZOOM_STEP),
+          },
+          reset,
+          { id: 'done', label: 'Xong', icon: 'check', run: endCrop },
+        );
+      else
+        quick.push(
+          {
+            id: 'upload',
+            label: 'Tải ảnh',
+            icon: 'upload',
+            disabled: !work.idle,
+            run: work.openImageDialog,
+          },
+          reset,
+          {
+            id: 'remove',
+            label: 'Gỡ ảnh',
+            icon: 'close',
+            danger: true,
+            disabled: !work.idle,
+            run: () => void work.removeImage(),
+          },
+        );
+    } else if (sel.tab === 'sound' && sel.file)
       quick.push({
         id: 'swap',
         label: 'Đổi tệp âm',
@@ -106,7 +159,10 @@ export function AudioStageEdit({
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const el = e.target instanceof HTMLElement ? e.target : null;
       if (el?.matches('input, textarea, select')) return;
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && sel.crop) {
+        e.preventDefault();
+        endCrop();
+      } else if (e.key === 'Escape') {
         const menu = area.current?.querySelector<HTMLElement>('.quickbar');
         if (menu && !menu.hidden) {
           e.preventDefault();
@@ -150,28 +206,18 @@ export function AudioStageEdit({
         {(slots) => (
           <>
             {slots.image && draft.imageUrl && (
-              <button
-                type="button"
-                className="lt-btn lt-editpic"
-                data-on={sel.tab === 'image' ? '1' : undefined}
-                aria-label="Ảnh: bấm để chọn"
-                style={{
-                  left: slots.image.x,
-                  top: slots.image.y,
-                  width: slots.image.w,
-                  height: slots.image.h,
-                  borderRadius: (course.theme.tokens.radius.card ?? 0) * u,
-                }}
-                onClick={() => work.pick({ part: 'image' })}
-              >
-                <img
-                  src={draft.imageUrl}
-                  alt="Ảnh của bài nghe"
-                  draggable={false}
-                  data-testid="audio-image"
-                  style={cropCss(ops.cropOf(draft))}
-                />
-              </button>
+              <PictureEdit
+                url={draft.imageUrl}
+                crop={crop}
+                rect={slots.image}
+                radius={(course.theme.tokens.radius.card ?? 0) * u}
+                selected={sel.tab === 'image'}
+                cropping={sel.crop}
+                locked={work.locked}
+                onPick={() => work.pick({ part: 'image' })}
+                onCrop={() => work.select({ tab: 'image', crop: true, quick: true })}
+                onChange={(next) => work.apply((d) => ops.setCrop(d, next))}
+              />
             )}
             {slots.script && (draft.script || work.paste !== null) && (
               <ScriptEdit

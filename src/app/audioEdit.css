@@ -117,9 +117,10 @@
   opacity: 1;
 }
 fieldset.rview__body {
-  margin: 0;
-  border: 0;
   min-width: 0;
+  margin: 0;
+  padding: var(--ui-space-3);
+  border: 0;
 }
 
 /* Quick menu: viên thuốc chỉ icon, tên hiện khi rê chuột hoặc dùng bàn phím. */
@@ -189,4 +190,22 @@ fieldset.rview__body {
 .quickbar__btn:hover::after,
 .quickbar__btn:focus-visible::after {
   display: block;
+}
+.lt-editstage .lt-editfield:focus-visible {
+  outline: none;
+}
+.lt-editstage [data-crop] {
+  outline-style: dashed;
+}
+/* Dòng gợi ý trên ảnh đang chỉnh: lớp thao tác của app (đơn vị logic của khung 1920). */
+.lt-edithintbar {
+  position: absolute;
+  padding: 8px 16px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  font-family: var(--ui-font);
+  font-size: 28px;
+  text-align: center;
+  pointer-events: none;
 }

@@ -50,7 +50,7 @@ function lineBody(html: string, theme: Theme, marked: boolean) {
       <span
         key={i}
         className="lt-mask lt-mask--still"
-        data-testid="script-mask-box"
+        data-testid="edit-mask-box"
         style={{ background: `color-mix(in srgb, ${colorOf(theme, 'ink')} 30%, transparent)` }}
       >
         <span className="lt-mask__text">{nodes}</span>
@@ -115,7 +115,7 @@ export function ScriptEdit({
   return (
     <div
       className="lt-script__body lt-editscript"
-      data-testid="script-box"
+      data-testid="edit-script"
       data-scrollbox="script"
       ref={box}
       style={{

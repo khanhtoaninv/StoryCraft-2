@@ -489,6 +489,7 @@ function Screen({
         setDraft={setDraft}
         locked={!own || leaving}
         listening={listening}
+        previewing={!!preview}
         onPreviewStart={setPreviewStart}
         onName={() => nameBox.current?.focus()}
       />

@@ -19,7 +19,7 @@ Cho phiên mới. Viết khi đóng phiên 01/12/2026, app `0.12.121`. Đặc t�
 | 2 | Audio tự lưu, "Thoát" áp dụng (bố cục cũ) | `0.12.118`, **đã duyệt** |
 | 3 | Thanh đầu; màn xem Audio; "+ Tạo", bài mới, "Dùng cho buổi", "+ Thêm tài nguyên" | `0.12.119`–`.121`, đạt mức 3, đã gộp `main`; **chờ người dùng xem tay và duyệt** |
 | 4 | Khung 1920 × 1080 cho dạy, Xem thử, Toàn màn hình | **chưa lập kế hoạch** (việc kế) |
-| 5 | Màn sửa Audio mới | chưa; xong là **cổng duyệt mẫu** |
+| 5 | Màn sửa Audio mới | `0.12.125`–`.128`, chưa chạy test; **cổng duyệt mẫu** đang chờ |
 | 6–12 | Video, Ảnh, Map tour, Reading, PDF, Link/HTML/Storyline, Bài soạn | chưa; mỗi loại: bản phác → duyệt → kế hoạch → "code" |
 | 13 | Nghiệm thu chung | chưa |
 
@@ -52,7 +52,7 @@ Start-Process docs\ban-phac\chuan-ux\khung-chung.html
 | Bản đang sửa, áp dụng, bỏ; bài mới | `server/src/v1/libDraft.ts`, `library.ts` (`notFresh`), `libItems.ts`; `sys/0020`, `sys/0021` |
 | Thanh đầu, đường dẫn | `src/app/ScreenHead.tsx`, `libPlace.ts`, `useLibPlace.ts` |
 | Màn xem | `ResourceView.tsx`, `resourceText.ts`; `src/player/Player.tsx` (`inline`) |
-| Màn sửa Audio (bố cục cũ, **bước 5 thay**) | `AudioEdit.tsx`, `AudioEditor.tsx`, `PendingBanner` |
+| Màn sửa Audio (bước 5) | `AudioEdit.tsx` (lưu, rời màn), `AudioEditor.tsx`, `useAudioWork.ts`, `AudioStageEdit.tsx`, `AudioPanel.tsx`, `audioOps.ts`; dùng chung cho loại sau: `EditShell.tsx`, `QuickBar.tsx`, `PictureEdit.tsx`, `lecture/frame/edit/` |
 | Tạo, bộ chọn, buổi | `CreateDialog.tsx`, `newItem.ts`, `ResourcePicker.tsx`, `SessionContent.tsx`, `SessionPanel.tsx`, `UseForSession.tsx` |
 | Khung Audio khi dạy (**bước 4 đụng tới**) | `src/lecture/frame/audioFrame.ts`, `FrameMenu.tsx`, `src/player/` |
 
