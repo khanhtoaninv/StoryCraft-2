@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Tự chấm bản phác khung chung (01/12/2026; chỉ tài liệu)
+- Cùng cách chấm `DANH-GIA-UX-9-LOAI.md`: A 0,5; B 8,5; C 3,5; D 6,5; E 9; trung bình **5,6**. Chưa sửa bản phác.
+- Lỗi: rời màn khi "Đang lưu…" hoặc bấm breadcrumb từ Xem thử thì không hỏi, mất thay đổi; chưa có xử lý hai nơi cùng sửa; có mạng lại không tự lưu; tên trống vẫn "Đã lưu" và không hoàn tác được; mất tiêu điểm bàn phím sau mỗi thao tác; "Xem thử" ở màn xem gần như không khác; hai nút thêm khác tên; 1024 mất cấp "Thư viện"; chưa vẽ tạo, kéo thả, panel nhiều nhóm (quiz, Reading, PDF).
+- 01/12/2026 `0.12.116` (không đổi) · tự chấm bản phác; chỉ tài liệu.
+
 ## Bản phác mẫu khung chung (01/12/2026; chỉ tài liệu, chưa code)
 - Người dùng yêu cầu đề xuất một mẫu. Vẽ `docs/ban-phac/chuan-ux/khung-chung.html` (Audio, PDF, Map tour; xem, sửa, xem thử, dạy trong buổi), **chờ duyệt**. Đã thử bằng tập lệnh ở 1366 và 1024.
 - **Tự quyết** (chờ duyệt): "Thoát" góc trái hàng đầu; "Xem thử" ngoài cùng bên phải; panel phải 320 px (280 khi hẹp); tab màn xem "Thông tin, Chia sẻ, Nơi dùng"; Xem thử ẩn panel.
