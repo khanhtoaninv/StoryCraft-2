@@ -37,13 +37,15 @@
 
 **Nốt mốc** hình quả trám (thay hình tròn), số ở giữa: thanh thời gian màn sửa (code lần 3) và thanh phát khi dạy (lần 2). Icon số câu trên video giữ tròn.
 
+**Nút tốc độ** (người dùng chốt): ghi số **0,8 · 1 · 1,2** như bản phác, thay icon rùa, người đi bộ, thỏ; tên "Chậm", "Vừa", "Nhanh" vẫn hiện khi trỏ. Chuẩn hóa luôn **Audio** (code lần 2; thanh phát dùng chung `AudioTrack.tsx`).
+
 ## 4. Trình tự code
 Sau mỗi lần app vẫn dùng được trọn vẹn.
 
 | Lần | Phiên bản | Việc | Cỡ |
 |---|---|---|---|
 | 1 | `0.12.129` | Nền: tách tự lưu, xung đột, hai thẻ, rời màn khỏi Audio thành phần chung; máy chủ nhận bản đang sửa của Video; `videoOps.ts`; hàm dời mốc theo Caption. Chưa bật cho Video | V |
-| 2 | `0.12.130` | Khung như mục 3; "Xem thử", "Toàn màn hình", "Dạy" theo màn trình chiếu chung; "Từng câu" mặc định; quiz 2–4 khi dạy | V |
+| 2 | `0.12.130` | Khung như mục 3; "Xem thử", "Toàn màn hình", "Dạy" theo màn trình chiếu chung; "Từng câu" mặc định; quiz 2–4 khi dạy; nốt mốc quả trám; nút tốc độ ghi số (cả Audio) | V |
 | 3 | `0.12.131` | **Bật cách mới:** màn xem, tạo mới, tự lưu; màn sửa như mục 2, mốc tự dời theo Caption; bỏ "Lưu"; sáng, tối, 1024 và 1366; sau đó **mức 3** | L |
 
 ## 5. Rủi ro

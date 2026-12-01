@@ -4931,3 +4931,8 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Người dùng duyệt ("Có, đưa vào"): Caption đổi thì mốc tự dời về cuối câu đang chứa nó; hai mốc cùng chỗ thì gộp câu hỏi; hoàn tác được. Hàm ở lần code 1, bật ở lần 3 (`KE-HOACH-BUOC-6.md` mục 2).
 - **Tự quyết** (chờ duyệt): (a) mốc ở khoảng lặng về cuối câu vừa xong, trước câu đầu về cuối câu đầu; (b) gộp thì giữ mốc trước, icon của câu chuyển sang về vị trí mặc định; (c) gõ tay thì dời khi rời ô dòng; (d) báo số mốc đã dời, gộp; (e) video đã lưu có mốc giữa câu chỉ được sửa khi Caption đổi, mở màn sửa không tự dời.
 - **Đề nghị sửa đặc tả:** (7) §11.7 "Mốc của Video": mốc tự dời, gộp khi Caption đổi.
+
+## Nút tốc độ ghi số (01/12/2026, app `0.12.128`; chỉ tài liệu)
+- Người dùng: màn giảng dạy giữ nút tốc độ "0.8 1 và 1.2"; khi code chuẩn hóa luôn Audio. Đưa vào `KE-HOACH-BUOC-6.md` lần 2.
+- **Tự quyết** (chờ duyệt): (a) viết dấu phẩy "0,8 · 1 · 1,2" như bản phác; (b) tên "Chậm · Vừa · Nhanh" giữ ở chú thích khi trỏ; (c) thanh phát dùng chung nên Reading và thanh phát trên slide đổi theo.
+- **Đề nghị sửa đặc tả:** (8) §11.7 "Tốc độ phát": ba nút ghi số thay cho "chỉ có icon" (rùa, người đi bộ, thỏ); sửa theo ở Video.
