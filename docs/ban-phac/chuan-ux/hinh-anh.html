@@ -185,9 +185,28 @@ dialog .row{justify-content:flex-end}
 .x-in .b{position:absolute;right:2px;top:2px;color:var(--mu)}
 .fmt{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
 .fmt .b{min-width:28px;width:auto;padding:0 6px}
-.swatches{display:flex;gap:2px;align-items:center;margin-left:auto}
-.swatch{width:24px;height:24px;border:0;background:none;display:grid;place-items:center;padding:0}
-.swatch i{width:16px;height:16px;border-radius:4px;border:1px solid var(--bds)}
+.pal{position:relative;margin-left:4px}
+.pal>.b{width:36px;padding:0}
+.pal i{display:block;width:16px;height:16px;border-radius:4px;border:1px solid var(--bds)}
+.palbox{position:absolute;right:0;top:32px;z-index:4;display:grid;grid-template-columns:repeat(3,32px);gap:2px;padding:6px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 24px #0003}
+.palbox[hidden]{display:none}
+.swatch{width:32px;height:32px;border:0;background:none;border-radius:8px;display:grid;place-items:center;padding:0}
+.swatch:hover{background:var(--alt)}
+.swatch[aria-pressed=true]{outline:2px solid var(--ac);outline-offset:-2px}
+.swatch i{width:20px;height:20px}
+.pop .mapwrap.pick .mapbox{outline:5px solid #2f7d55;outline-offset:2px}
+.note{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:20px;text-align:center;background:#fff;font-size:28px}
+.lost{position:absolute;left:14px;top:14px;background:#fff;border-radius:12px;padding:8px 14px;font-size:24px}
+.facts header{display:flex;align-items:center;gap:12px;padding:0;border:0;font-size:28px}
+.pop .facts header button{margin-left:auto;width:44px;height:44px;font-size:22px}
+.pop.map.full .facts{width:440px}
+.facts h4{font-size:20px;color:var(--mu);border-top:2px solid #e4e4e7;padding-top:10px}
+.facts dt{font-size:20px;color:var(--mu)}
+.facts ul{padding-left:1.2em;font-size:22px}
+.mini{overflow:hidden;position:relative}
+.mini .mapbox{width:100%;height:100%;cursor:default;pointer-events:none}
+.mini .mapbox .zoom{display:none}
+.mini .mapbox small{font-size:9px;right:4px;bottom:2px;padding:0 4px}
 .rich{min-height:110px;max-height:240px;overflow:auto;line-height:1.5;color:var(--tx);font-weight:400;font-size:13px}
 .rich:empty::before{content:"Content";color:var(--mu)}
 .rich h1,.pop .rt h1{font-size:1.5em;line-height:1.25}
@@ -224,6 +243,7 @@ dialog .row{justify-content:flex-end}
   <button data-m="try">Xem thử</button>
   <span class="sep"></span>
   <button data-m="nokey" aria-pressed="false">Chưa có khóa AI</button>
+  <button data-m="offline" aria-pressed="false">Mất mạng</button>
   <button data-m="blank">Ảnh chưa gắn icon</button>
   <button data-m="reset">Làm lại từ đầu</button>
 </div>
@@ -250,8 +270,9 @@ const NAME = { info: 'Info', audio: 'Audio', quiz: 'Quiz', map: 'Map' };
 const MARK = { info: 'i', audio: '♪', quiz: '?', map: '⌖' };
 const MAX_IMGS = 5;
 const COLORS = [['Chữ thường', '#18181b'], ['Màu chính', '#1d6fb8'], ['Màu phụ', '#7c3aad'], ['Màu nhấn', '#d97706'], ['Màu đỏ', '#c0392b'], ['Màu xanh lá', '#2f7d55']];
-const COUNTRIES = { '': 'Thế giới', VN: 'Việt Nam', TH: 'Thái Lan', JP: 'Nhật Bản' };
-const PLACE = { '': { lat: 15, lng: 20, z: 1 }, VN: { lat: 15.8, lng: 108, z: 4.6 }, TH: { lat: 14.5, lng: 101, z: 5 }, JP: { lat: 37, lng: 138, z: 4.8 } };
+const COUNTRIES = { VN: 'Việt Nam', TH: 'Thái Lan', JP: 'Nhật Bản' };
+const WORLD = { lat: 15, lng: 20, z: 1 };
+const PLACE = { VN: { lat: 15.8, lng: 108, z: 4.6 }, TH: { lat: 14.5, lng: 101, z: 5 }, JP: { lat: 37, lng: 138, z: 4.8 } };
 const FACTS = { VN: ['331 nghìn km²', 'khoảng 100 triệu', 'khoảng 430 tỉ USD', 'Đường bờ biển dài, nhiều đồng bằng châu thổ.'], TH: ['513 nghìn km²', 'khoảng 71 triệu', 'khoảng 515 tỉ USD', 'Du lịch và nông nghiệp phát triển.'], JP: ['378 nghìn km²', 'khoảng 124 triệu', 'khoảng 4.200 tỉ USD', 'Quần đảo, nhiều núi và núi lửa.'] };
 
 let FH = 1080, SH = 894, IW = 1341, IH = 894; // khung màn xem, màn sửa kéo hết chỗ trống; xem thử, dạy 1080
@@ -338,7 +359,8 @@ const confirmDel = (title, body, lb) => ask(title, body, [['no', 'Hủy'], ['yes
 /* ---------- bản đồ (giả lập) ---------- */
 // Bản nháp tầm nhìn đang chọn ở màn sửa; chỉ vào bài khi bấm "Dùng khung nhìn này".
 const draft = () => {
-  if (!S.draft) { const v = mapPin()?.view; S.draft = { ...(v ? structuredClone(v) : { ...PLACE.VN, pin: null, country: null }), paste: '', choice: v ? v.country || '' : 'VN' }; }
+  // Chưa có bản đồ thì mở ở khung Thế giới, như app.
+  if (!S.draft) { const v = mapPin()?.view; S.draft = { ...(v ? structuredClone(v) : { ...WORLD, pin: null, country: null }), paste: '' }; }
   return S.draft;
 };
 const spanDeg = (z) => 360 / 2 ** (z - 1);
@@ -347,13 +369,24 @@ const SHAPES = { VN: '105.4,23.3 108,21.5 106.7,20.7 105.9,19 107.5,16.8 109.3,1
 const mapHtml = (v) => {
   const w = spanDeg(v.z), h = (w * 10) / 16, f = w / 60;
   const text = (x, y, s, k = 1) => `<text x="${x}" y="${-y}" font-size="${f * k}" text-anchor="middle" fill="#334155">${s}</text>`;
+  if (S.offline) return '<div class="mapbox"><div class="note" role="status">Không tải được bản đồ. Kiểm tra mạng.</div></div>';
   return `<div class="mapbox" data-map><svg viewBox="${v.lng - w / 2} ${-v.lat - h / 2} ${w} ${h}" preserveAspectRatio="xMidYMid slice">
   ${Object.entries(SHAPES).map(([c, pts]) => `<polygon points="${pts.split(' ').map((p) => { const [x, y] = p.split(','); return `${x},${-y}`; }).join(' ')}" fill="#f1efe4" stroke="${v.country === c ? '#2f7d55' : '#94a3b8'}" stroke-width="${v.country === c ? f / 3 : f / 12}"/>`).join('')}
   ${text(106, 17.5, 'Việt Nam', 1.4)}${text(101, 15.5, 'Thái Lan')}${text(138, 36, 'Nhật Bản')}${text(112.5, 16.4, 'Quần đảo Hoàng Sa (Việt Nam)', 0.8)}${text(114, 9.8, 'Quần đảo Trường Sa (Việt Nam)', 0.8)}
   ${v.pin ? `<g transform="translate(${v.pin.lng} ${-v.pin.lat}) scale(${f / 8})"><path d="M0 0C-9 -12 -9 -22 0 -22S9 -12 0 0z" fill="#c0392b" stroke="#fff" stroke-width="1.5"/></g>` : ''}</svg>
-  <div class="zoom"><button type="button" data-act="mz" data-d="0.5" aria-label="Phóng bản đồ">+</button><button type="button" data-act="mz" data-d="-0.5" aria-label="Thu bản đồ">−</button></div><small>© OpenStreetMap · OpenFreeMap</small></div>`;
+  <div class="zoom"><button type="button" data-act="mz" data-d="0.5" aria-label="Phóng bản đồ">+</button><button type="button" data-act="mz" data-d="-0.5" aria-label="Thu bản đồ">−</button></div><small>© OpenStreetMap · OpenFreeMap</small>${v.lost ? '<span class="lost" role="status">Không tải được đường biên. Kiểm tra mạng.</span>' : ''}</div>`;
 };
 const mapNow = () => (S.screen === 'edit' ? draft() : S.play.map);
+
+// Cùng cách đọc với app: "!3d…!4d…", "@lat,lng,…z" hoặc "lat, lng"; link có mức phóng thì dùng mức đó trừ 1.
+const readPlace = (input) => {
+  let s = input.trim();
+  try { s = decodeURIComponent(s); } catch { /* giữ nguyên */ }
+  const m = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(s) ?? /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s) ?? /(?:^|[^\d.-])(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)(?![\d.])/.exec(s);
+  if (!m || Math.abs(+m[1]) > 85 || Math.abs(+m[2]) > 180) return null;
+  const z = /@[-\d.]+,[-\d.]+,(\d+(?:\.\d+)?)z/.exec(s)?.[1];
+  return { lat: +m[1], lng: +m[2], ...(z ? { zoom: Math.min(10, Math.max(1, +z - 1)) } : {}) };
+};
 
 /* ---------- khung ---------- */
 const playing = () => S.screen === 'try' || S.screen === 'full';
@@ -398,11 +431,15 @@ function cardHtml(p, edit) {
     head = `<span ${go(`name:${p.id}`)}>${text(p.name, label(p))}</span>`;
     inner = !p.file ? '<p class="mu">(Chưa có âm)</p>' : `<div class="player"><button type="button" data-act="play" aria-label="Phát">▶</button><i></i><span>0:00 / ${clock(Math.max(1, p.lines.length) * 3)}</span></div>${p.lines.map((l, i) => `<div class="sline ${!edit && pl.now === i ? 'now' : ''}" ${go(`line:${p.id}:${i}`)}>${text(l.s, 'Dòng trống')}</div>`).join('')}`;
   } else if (p.kind === 'map') {
-    const v = mapNow(), facts = !edit && pl.facts && FACTS[pl.choice];
+    const v = mapNow(), code = !edit && pl.facts, facts = code && FACTS[code];
     cls = `map ${!edit && pl.mapFull ? 'full' : ''}`;
-    head = `<span>${esc(p.name || 'Map')}</span>`;
-    if (!edit) tools = `<div class="tools"><select data-f="playc" aria-label="Quốc gia">${Object.entries(COUNTRIES).map(([k, n]) => `<option value="${k}" ${pl.choice === k ? 'selected' : ''}>${n}</option>`).join('')}</select><button type="button" data-act="play-show">Xem</button><button type="button" data-act="facts" aria-pressed="${!!facts}" ${FACTS[pl.choice] ? '' : 'disabled'}>Get Info</button><button type="button" data-act="home">Khung ban đầu</button><button type="button" data-act="mapfull" aria-label="${pl.mapFull ? 'Thu nhỏ' : 'Toàn màn hình'}">${icon('fit', 26)}</button></div>`;
-    inner = `${edit ? '<p class="mu">Khung dưới đúng là những gì hiện khi dạy. Kéo để dời, bấm lên bản đồ để đặt ghim.</p>' : ''}<div class="mapwrap">${mapHtml(v)}${facts ? `<aside class="facts"><b>${COUNTRIES[pl.choice]}</b><span>Diện tích: ${facts[0]}</span><span>Dân số: ${facts[1]}</span><span>GDP: ${facts[2]}</span><span>${facts[3]}</span><small class="mu">Số liệu mẫu của bản phác</small></aside>` : ''}</div>`;
+    head = `<span>${edit ? 'Chọn vị trí và tầm nhìn' : esc(p.name || 'Map')}</span>`;
+    if (!edit) {
+      const full = pl.mapFull ? 'Thu nhỏ' : 'Toàn màn hình';
+      tools = `<div class="tools"><select data-f="playc" aria-label="Quốc gia">${Object.entries(COUNTRIES).map(([k, n]) => `<option value="${k}" ${pl.choice === k ? 'selected' : ''}>${n}</option>`).join('')}</select><button type="button" data-act="play-show">Xem</button><button type="button" data-act="facts" aria-pressed="${!!facts}">Get Info</button><button type="button" data-act="home">Khung ban đầu</button><button type="button" data-act="mapfull" aria-label="${full}" title="${full}">${icon('fit', 26)}</button></div>`;
+    }
+    const side = !facts ? '' : `<aside class="facts" aria-label="Thông tin ${COUNTRIES[code]}"><header><b>${COUNTRIES[code]}</b><button type="button" data-act="facts-close" aria-label="Đóng thông tin">✕</button></header>${S.offline ? '<span role="status">Không tải được thông tin. Kiểm tra mạng.</span>' : `<dl><dt>Diện tích</dt><dd>${facts[0]}</dd><dt>Dân số</dt><dd>${facts[1]}</dd><dt>GDP</dt><dd>${facts[2]}</dd></dl><h4>Đặc điểm nổi bật</h4><ul><li>${facts[3]}</li></ul><small class="mu">Nguồn và năm: số liệu mẫu của bản phác</small>`}</aside>`;
+    inner = `${edit ? '<p class="mu"><b>Khung viền xanh là đúng những gì hiện khi dạy.</b> Kéo để dời, cuộn hoặc + / − để chỉnh tầm nhìn, bấm lên bản đồ để đặt ghim.</p>' : ''}<div class="mapwrap ${edit ? 'pick' : ''}">${mapHtml(v)}${side}</div>`;
   } else {
     head = `<span>${label(p)}</span>`;
     if (!edit && missing(p)) inner = '<p class="mu">(Chưa có câu hỏi)</p>';
@@ -453,7 +490,7 @@ function infoBody(p) {
   ${p.media === 'YouTube' ? '<input class="f" aria-label="Link YouTube" placeholder="https://youtu.be/…">' : p.media ? `<div class="imgrow"><span class="nm mu">${p.media === 'Ảnh' ? 'cay.jpg' : 'cay.mp4'}</span>${bare('drop-media', 'x', 'Gỡ ảnh / video', 'd', d)}<span class="grow"></span>${btn('media', `${icon('up')} Đổi tệp`, '', d)}</div>` : ''}
   ${field(`title:${p.id}`, 'Title', p.title, 'maxlength="200"')}
   <div class="part" style="gap:6px"><h3>Content</h3>
-  <div class="fmt" role="toolbar" aria-label="Định dạng Content">${f('formatBlock', 'H1', 'Tiêu đề 1', 'h1')}${f('formatBlock', 'H2', 'Tiêu đề 2', 'h2')}${f('formatBlock', 'H3', 'Tiêu đề 3', 'h3')}${f('bold', '<b>B</b>', 'Đậm')}${f('italic', '<i>I</i>', 'Nghiêng')}${f('underline', '<u>U</u>', 'Gạch chân')}<span class="swatches" role="group" aria-label="Màu chữ">${COLORS.map(([n, c]) => `<button type="button" class="swatch" data-fmt="foreColor" data-v="${c}" data-id="${p.id}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('')}</span></div>
+  <div class="fmt" role="toolbar" aria-label="Định dạng Content">${f('formatBlock', 'H1', 'Tiêu đề 1', 'h1')}${f('formatBlock', 'H2', 'Tiêu đề 2', 'h2')}${f('formatBlock', 'H3', 'Tiêu đề 3', 'h3')}${f('bold', '<b>B</b>', 'Đậm')}${f('italic', '<i>I</i>', 'Nghiêng')}${f('underline', '<u>U</u>', 'Gạch chân')}<span class="pal"><button type="button" class="b bare" data-pal aria-label="Màu chữ" title="Màu chữ" aria-haspopup="true" aria-expanded="false"><i style="background:${COLORS[0][1]}"></i></button><span class="palbox" role="group" aria-label="Chọn màu chữ" hidden>${COLORS.map(([n, c]) => `<button type="button" class="swatch" data-fmt="foreColor" data-v="${c}" data-id="${p.id}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('')}</span></span></div>
   <div class="f rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Content" data-f="content:${p.id}">${p.content}</div></div>
   <div class="two">${mini(`voice:${p.id}`, 'Giọng đọc', p.voice, [['Nữ', 'Giọng nữ'], ['Nam', 'Giọng nam']])}${btn('voice', `${icon('spark')} Gen Voice`, '', `${d} ${S.nokey || !(p.title || p.content) ? 'disabled' : ''}`)}</div>
   <div class="imgrow"><span class="${p.audio === 'stale' ? 'warn' : 'mu'}">${state}</span>${p.audio ? bare('drop-voice', 'x', 'Gỡ âm', 'd', d) : ''}</div>`;
@@ -485,15 +522,18 @@ function itemHtml(p) {
   ${open ? `${p.opts.map((o, n) => `<div class="opt"><input type="${many ? 'checkbox' : 'radio'}" name="ans-${p.id}" data-f="ans:${p.id}:${n}" ${p.ans.includes(n) ? 'checked' : ''} aria-label="Đáp án ${'ABCD'[n]} đúng"><span>${'ABCD'[n]}</span>${xin(`opt:${p.id}:${n}`, o, `Đáp án ${'ABCD'[n]}`)}${bare('del-opt', 'trash', `Xóa đáp án ${'ABCD'[n]}`, 'd', `data-id="${p.id}" data-i="${n}" ${p.opts.length <= 2 ? 'disabled' : ''}`)}</div>`).join('')}
   ${p.opts.length < 4 ? `<div>${btn('add-opt', '+ Thêm đáp án', '', `data-id="${p.id}"`)}</div>` : ''}` : ''}${missing(p) ? `<p class="warn">Chưa đủ: ${missing(p).toLowerCase()}.</p>` : ''}</section>`;
 }
+// Như màn sửa của app: đang chọn vị trí thì có ô tọa độ và các nút; xong thì còn ô xem trước và "Sửa vị trí".
 function mapTab() {
-  const v = draft(), has = mapPin();
-  return `${has ? `<div class="ih"><i class="dot map"></i><b class="grow">Map</b>${bare('del-pin', 'trash', 'Bỏ bản đồ', 'd', `data-id="${has.id}"`)}</div>${field(`name:${has.id}`, 'Tên icon', has.name, 'maxlength="60"')}` : '<p class="mu">Ảnh này chưa có bản đồ. Chọn vị trí rồi bấm "Dùng khung nhìn này": icon Map hiện trên ảnh, kéo để dời.</p>'}
-  ${S.card ? '' : btn('open-map', `${icon('pin')} Mở bản đồ`)}
-  <label>Tọa độ hoặc link Google Maps<input class="f" data-f="paste-map" value="${esc(v.paste)}" placeholder="21.0285, 105.8542"></label><div>${btn('map-go', 'Đi tới')}</div>
-  <label>Quốc gia<span class="two">${mini('choice', 'Quốc gia', v.choice, Object.entries(COUNTRIES))}${btn('map-show', 'Xem')}</span></label>
-  <div class="mu" id="mapinfo">Bề ngang tầm nhìn ≈ ${spanKm(v).toLocaleString('vi-VN')} km<br>Ghim: ${v.pin ? `${v.pin.lat}, ${v.pin.lng}` : 'không có'}</div>
+  const has = mapPin();
+  const top = has ? `<div class="ih"><i class="dot map"></i><b class="grow">Map</b>${bare('del-pin', 'trash', 'Bỏ bản đồ', 'd', `data-id="${has.id}"`)}</div>${field(`name:${has.id}`, 'Tên icon', has.name, 'maxlength="60"')}` : '';
+  if (!S.card) return `${top}<div class="part" style="gap:6px"><h3>Xem trước (đúng như khi dạy)</h3>${has ? `<div class="mini">${mapHtml(has.view)}</div><span class="mu">${has.view.pin ? `Ghim: ${has.view.pin.lat}, ${has.view.pin.lng}` : 'Không có ghim'}</span>` : '<p class="mu">Chưa chọn vị trí.</p>'}</div>
+  ${btn('open-map', `${icon('pin')} ${has ? 'Sửa vị trí, tầm nhìn' : 'Chọn vị trí'}`, 'p')}`;
+  const v = draft(), km = spanKm(v);
+  return `${top}<label>Tọa độ hoặc link Google Maps<input class="f" data-f="paste-map" value="${esc(v.paste)}" placeholder="21.0285, 105.8542"></label>
+  <div class="two">${btn('map-go', 'Đi tới', '', S.offline ? 'disabled' : '')}${btn('map-world', 'Thế giới', '', S.offline ? 'disabled' : '')}</div>
+  <div class="mu" id="mapinfo">Bề ngang tầm nhìn ≈ ${km >= 1 ? `${km.toLocaleString('vi-VN')} km` : 'dưới 1 km'}<br>Ghim: ${v.pin ? `${v.pin.lat}, ${v.pin.lng}` : 'không có'}</div>
   <div>${btn('map-nopin', 'Bỏ ghim', '', v.pin ? '' : 'disabled')}</div>
-  <div class="line"></div><div class="two">${btn('map-cancel', 'Hủy')}${btn('map-use', 'Dùng khung nhìn này', 'p')}</div>`;
+  <div class="line"></div><div class="two">${btn('map-cancel', 'Hủy')}${btn('map-use', 'Dùng khung nhìn này', 'p', S.offline ? 'disabled' : '')}</div>`;
 }
 function panelHtml() {
   if (S.min) return `<aside class="card panel" style="padding:8px 6px;align-items:center">${bare('min', 'open', 'Mở panel')}</aside>`;
@@ -548,7 +588,7 @@ const select = (id, { field = null, card = true } = {}) => {
   const p = pinOf(id);
   if (!p) return;
   if (S.img !== homeOf(p)) S.draft = null;
-  S.img = homeOf(p); S.tab = p.kind; S.pin = id; S.qm = true; S.min = false; S.field = field; S.card = card; S.adding = null; S.open.add(id);
+  S.img = homeOf(p); S.tab = p.kind; if (p.kind === 'map' && !card) S.draft = null; S.pin = id; S.qm = true; S.min = false; S.field = field; S.card = card; S.adding = null; S.open.add(id);
 };
 const owner = (key) => { const [, id] = key.split(':'); return id ? pinOf(id) : null; };
 const goImg = (i) => { S.img = i; drop(); S.pop = null; S.adding = null; S.z = 1; S.px = S.py = 0; };
@@ -667,8 +707,13 @@ const A = {
   'drop-script': async (b) => { if (await confirmDel('Xoá script?', 'Âm giữ nguyên. Hoàn tác được.', 'Xoá script')) at(b).lines = []; },
   // Bản đồ
   'open-map': (b) => { if (b.dataset.id) select(b.dataset.id); else { S.card = true; S.tab = 'map'; } S.card = true; },
-  'map-go': () => { const v = draft(), m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(v.paste) || /@(-?[\d.]+),(-?[\d.]+)/.exec(v.paste); if (!m) return toast('Không đọc được tọa độ.'); v.pin = { lat: +m[1], lng: +m[2] }; Object.assign(v, v.pin, { z: 7 }); S.card = true; },
-  'map-show': () => { const v = draft(); Object.assign(v, PLACE[v.choice], { country: v.choice || null }); S.card = true; },
+  'map-go': () => {
+    const v = draft(), at = readPlace(v.paste);
+    if (!at) return toast('Không đọc được tọa độ.');
+    v.pin = { lat: at.lat, lng: at.lng };
+    Object.assign(v, v.pin, { z: at.zoom ?? Math.max(v.z, 9) });
+  },
+  'map-world': () => { Object.assign(draft(), WORLD, { country: null }); },
   'map-nopin': () => { draft().pin = null; },
   'map-cancel': () => { S.draft = null; S.card = false; },
   'map-use': () => {
@@ -678,15 +723,17 @@ const A = {
     S.pin = p.id; S.card = false; S.draft = null; S.qm = false;
   },
   mz: (b) => { const v = mapNow(); v.z = Math.min(10, Math.max(1, v.z + +b.dataset.d)); },
-  'play-show': () => { const c = S.play.choice; Object.assign(S.play.map, PLACE[c], { country: c || null }); },
-  facts: () => { S.play.facts = !S.play.facts; if (S.play.facts) A['play-show'](); },
+  // Khi dạy (như app): "Xem" đưa tới nước đang chọn và tô đường biên; khung "Get Info" đang mở thì đổi theo.
+  'play-show': () => { const c = S.play.choice; if (S.play.facts) S.play.facts = c; if (S.offline) { S.play.map.lost = true; return; } Object.assign(S.play.map, PLACE[c], { country: c, lost: false }); },
+  facts: () => { if (S.play.facts === S.play.choice) { S.play.facts = false; return; } S.play.facts = S.play.choice; A['play-show'](); },
+  'facts-close': () => { S.play.facts = false; },
   home: () => { const p = pinOf(S.pop); S.play.map = structuredClone(p.view); S.play.choice = p.view.country || 'VN'; S.play.facts = false; },
   mapfull: () => { S.play.mapFull = !S.play.mapFull; },
   fit: () => { S.z = 1; S.px = S.py = 0; },
   names: () => { S.play.names = !S.play.names; }, reveal: () => { S.play.reveal = !S.play.reveal; },
   retry: () => { const k = S.play; S.play = Object.assign(defaults(), { names: k.names, size: k.size }); S.pop = null; },
   smaller: () => { S.play.size = Math.max(70, S.play.size - 10); }, bigger: () => { S.play.size = Math.min(200, S.play.size + 10); }, size0: () => { S.play.size = 100; },
-  shut: () => { if (S.screen === 'edit') { S.card = false; S.field = null; } else S.pop = null; },
+  shut: () => { if (S.screen === 'edit') { S.card = false; S.field = null; S.draft = null; } else S.pop = null; },
   listen: () => toast('Phát âm (giả lập).'), play: () => { if (S.screen !== 'edit') S.play.now = (S.play.now + 1) % Math.max(1, pinOf(S.pop).lines.length); else toast('Phát âm (giả lập).'); },
   pick: (b) => { const id = b.dataset.id, i = +b.dataset.i, cur = S.play.picked[id] || []; if (S.play.sent[id]) return; S.play.picked[id] = doc.qtype === 'many' ? (cur.includes(i) ? cur.filter((v) => v !== i) : [...cur, i]) : [i]; },
   submit: (b) => { S.play.sent[b.dataset.id] = true; },
@@ -704,6 +751,19 @@ function put(key, v, checked) {
   if (p?.kind === 'info' && (name === 'title' || name === 'content') && p.audio) p.audio = 'stale';
 }
 
+/* ---------- hộp màu: một nút hiện màu đang dùng, bấm để chọn màu khác ---------- */
+const hex = (c) => { const m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); return m ? '#' + m.slice(1, 4).map((v) => (+v).toString(16).padStart(2, '0')).join('') : String(c).toLowerCase(); };
+const closePal = () => { for (const el of document.querySelectorAll('.palbox:not([hidden])')) { el.hidden = true; el.previousElementSibling.setAttribute('aria-expanded', 'false'); } };
+const showColor = () => { // màu tại con trỏ
+  const dot = $('.panel [data-pal] i'), node = getSelection().anchorNode;
+  if (!dot || !node || !(node.nodeType === 1 ? node : node.parentElement).closest('.rich')) return;
+  const now = hex(document.queryCommandValue('foreColor')), known = COLORS.find((c) => c[1] === now) || COLORS[0];
+  dot.style.background = known[1];
+  dot.parentElement.title = `Màu chữ: ${known[0]}`;
+  for (const s of document.querySelectorAll('.panel .swatch')) s.setAttribute('aria-pressed', s.dataset.v === known[1]);
+};
+document.addEventListener('selectionchange', showColor);
+
 /* ---------- sự kiện ---------- */
 document.addEventListener('click', async (e) => {
   const m = e.target.closest('[data-m]');
@@ -712,16 +772,20 @@ document.addEventListener('click', async (e) => {
     if (v === 'view' || v === 'edit') { S.screen = v; S.pop = null; S.adding = null; S.card = false; }
     else if (v === 'try') { if (S.screen !== 'try') play('try'); }
     else if (v === 'nokey') { S.nokey = !S.nokey; m.setAttribute('aria-pressed', S.nokey); }
+    else if (v === 'offline') { S.offline = !S.offline; m.setAttribute('aria-pressed', S.offline); }
     else if (v === 'blank') { reset(); doc.imgs = [{ file: 'cong-vien.jpg', v: 0, pins: [] }]; S.open.clear(); last = JSON.stringify(doc); }
-    else { reset(); $('[data-m=nokey]').setAttribute('aria-pressed', false); }
+    else { reset(); for (const k of ['nokey', 'offline']) $(`[data-m=${k}]`).setAttribute('aria-pressed', false); }
     return render();
   }
+  const pal = e.target.closest('[data-pal]');
+  if (pal) { const box = pal.nextElementSibling, open = box.hidden; box.hidden = !open; return pal.setAttribute('aria-expanded', open); }
+  if (!e.target.closest('.palbox')) closePal();
   const fm = e.target.closest('[data-fmt]');
   if (fm) { // định dạng chữ đang bôi đen trong ô Content, không vẽ lại panel
     const box = $(`.panel [data-f="content:${fm.dataset.id}"]`);
     if (!box.contains(getSelection().anchorNode)) box.focus();
     document.execCommand(fm.dataset.fmt, false, fm.dataset.v || null);
-    put(box.dataset.f, box.innerHTML); commit(); return drawFrame();
+    put(box.dataset.f, box.innerHTML); commit(); showColor(); closePal(); return drawFrame();
   }
   const b = e.target.closest('[data-act]');
   if (!b || b.closest('dialog')) return;
@@ -731,7 +795,7 @@ document.addEventListener('click', async (e) => {
   commit(); render();
   if (act === 'twist') reveal();
 });
-document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });
+document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt],[data-pal]')) e.preventDefault(); });
 // Con trỏ vào một ô ở panel: khung mở đúng thẻ và tô đúng chỗ.
 document.addEventListener('focusin', (e) => {
   const key = e.target.dataset?.f, p = key && S.screen === 'edit' && owner(key);
@@ -757,10 +821,9 @@ document.addEventListener('focusout', (e) => { if (!painting && e.target.isConte
 document.addEventListener('change', async (e) => {
   const f = e.target.dataset.f, v = e.target.value;
   if (!f) return;
-  if (f === 'playc') { S.play.choice = v; S.play.facts = false; return drawFrame(); }
+  if (f === 'playc') { S.play.choice = v; return drawFrame(); }
   if (f === 'count') S.count = +v;
   else if (f === 'level') S.level = v;
-  else if (f === 'choice') draft().choice = v;
   else if (f === 'qtype') {
     if (v === 'one' && allPins().some((p) => p.kind === 'quiz' && p.ans.length > 1)) {
       if ((await ask('Đổi về "Chọn một"?', 'Câu có nhiều đáp án đúng chỉ giữ đáp án đúng đầu tiên.', [['no', 'Hủy'], ['yes', 'Đổi dạng', 'p']])) !== 'yes') return render();
@@ -852,9 +915,10 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key !== 'Escape') return;
   e.preventDefault();
+  if (S.pop && S.play.mapFull) { S.play.mapFull = false; return render(); }
   if (S.pop) { const id = S.pop; S.pop = null; render(); return $(`[data-pin="${id}"]`)?.focus(); }
   if (typing) return e.target.blur();
-  if (S.screen === 'edit' && S.card) { S.card = false; S.field = null; return render(); }
+  if (S.screen === 'edit' && S.card) { A.shut(); return render(); }
   if (S.adding) S.adding = null;
   else if (S.screen === 'edit' && S.pin && S.qm) S.qm = false;
   else return exit().then(render);
