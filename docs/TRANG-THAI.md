@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.116`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX tài nguyên** (`LICH-SU.md` "Thảo luận chuẩn UX"): `CHUAN-UX-TAI-NGUYEN.md` (**mục 0 đã chốt**), phần còn lại và `ban-phac/chuan-ux/` **chờ duyệt**; duyệt xong mới lập kế hoạch, đưa vào đặc tả. Đã chọn **tự lưu**, chưa code. Chấm 9 loại (7,9): `DANH-GIA-UX-9-LOAI.md`. Thêm lỗi: quá ~45 tệp.
+- **Chuẩn UX** (`LICH-SU.md` "Duyệt mẫu khung chung"): `CHUAN-UX-TAI-NGUYEN.md` mục 0, `khung-chung.html` **đã duyệt**; kế: chốt quiz Nháp, "Chia sẻ lại?", "Đổi tệp"; vẽ phần thiếu; lập kế hoạch. Tự lưu chưa code. Điểm: `DANH-GIA-UX-9-LOAI.md`. Thêm lỗi: quá ~45 tệp.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.

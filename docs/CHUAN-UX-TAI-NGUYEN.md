@@ -7,11 +7,11 @@
 - **Phải giống nhau, nhất quán hành động:** lệnh chung, bố cục chế độ xem, vị trí panel, cách thao tác breadcrumb, tên gọi. **Được khác:** màn thao tác của từng tài nguyên.
 - Sau khi sửa, bấm thoát thì về cùng một màn xem. Chữ dùng là **"Xem thử"**, không phải "Dạy".
 - **Duyệt:** gộp hộp "Xem" và trang "Chi tiết" thành **một màn xem**: bấm thẻ là mở; nội dung hiện đúng như khi dạy; "Sửa", "Xem thử", "Dùng cho buổi" cùng một chỗ; breadcrumb về đúng thư mục đã mở; mở từ buổi học thì thoát về buổi.
-- **Cách hiểu của Claude, chưa xác nhận riêng:** "Dạy" chỉ dùng khi dạy lớp trong buổi học, bỏ khỏi Thư viện và màn sửa; lệnh chung luôn ở hàng đầu màn.
+- **Cách hiểu của Claude, chưa xác nhận riêng:** lệnh chung luôn ở hàng đầu màn (đã vẽ trong mẫu khung chung).
 - **Duyệt (4 đề xuất sau khi chấm bản phác):** (1) mọi đường rời màn sửa qua một kiểm tra, tính cả "Đang lưu"; có mạng thì tự lưu lại; bản đã đổi nơi khác thì hỏi, không đè. (2) Màn xem dùng nút **"Toàn màn hình"** thay "Xem thử"; "Xem thử" chỉ ở màn sửa (thay dòng "Duyệt" ở trên về nút này). (3) Giữ tiêu điểm bàn phím; tên trống thì báo; đổi tên hoàn tác được. (4) Khung phải chịu được Reading và quiz của Video.
 - **Duyệt (hai nơi cùng sửa):** thẻ mở sau chỉ xem ("Đang sửa ở thẻ khác"); bản cũ không đè bản mới: "Tải bản mới", có phần chưa lưu thì thêm "Lưu thành bản sao". Không làm màn so sánh hai bản (thay phần "thì hỏi" ở dòng trên).
 - **Duyệt (thanh đầu):** một thanh đầu cho mọi màn (thư viện, thư mục, buổi học, xem, sửa); breadcrumb: cấp cha xám bấm được, cấp cuối đậm; "← Thoát" luôn ở góc trái, lùi một bước, cấp gốc mờ giữ chỗ; bên phải là lệnh của màn.
-- **Mẫu khung chung (đề xuất, chờ duyệt):** `docs/ban-phac/chuan-ux/khung-chung.html`.
+- **Duyệt (mẫu khung chung):** `docs/ban-phac/chuan-ux/khung-chung.html` ("Duyệt cả 4"); phần chưa vẽ chưa duyệt. Bốn điểm chốt: (1) có trang gốc "Thư viện" (Chung, Của tôi) và trang lớp, để đường dẫn bấm được; (2) **"Dạy" chỉ có khi mở từ buổi học**; (3) mở một bài ở hai thẻ thì thẻ mở sau chỉ xem; (4) quiz tự lưu cả câu "Nháp", không có nút Lưu riêng (cách chuyển Nháp thành dùng được: chưa chốt).
 - **Chưa kiểm:** thao tác thêm, chọn, dời, xóa mục trong từng loại có giống nhau không.
 
 ## 1. Căn cứ

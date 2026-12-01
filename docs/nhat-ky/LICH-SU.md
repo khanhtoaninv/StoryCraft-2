@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt mẫu khung chung (01/12/2026; chỉ tài liệu)
+- Người dùng: "Duyệt cả 4" cho bản phác `khung-chung.html` và 4 điểm (nội dung: `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0).
+- **Chưa chốt:** cách chuyển câu quiz "Nháp" thành dùng được khi bỏ nút Lưu; lúc hỏi "Chia sẻ lại?"; "Đổi tệp" khi tự lưu. Đã đề xuất, chờ duyệt.
+- **Chưa vẽ:** tạo mới, thêm tài nguyên vào buổi, Ảnh tương tác, HTML, Link, course, kéo thả, chế độ tối, xem PDF và ảnh trong buổi.
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.6 "Dạy" chỉ khi mở từ buổi học, thanh đầu chung, trang gốc Thư viện, thẻ mở sau chỉ xem; §11.7 bỏ nút "Lưu", quiz tự lưu cả câu Nháp.
+- 01/12/2026 `0.12.116` (không đổi) · duyệt mẫu khung chung; chỉ tài liệu.
+
 ## Bản phác khung chung: thanh đầu chung (01/12/2026; chỉ tài liệu)
 - Người dùng gửi ảnh hai màn: breadcrumb thư viện (tiêu đề trong vùng nội dung, không bấm được, không có Thoát) khác màn tài nguyên. Lần tự chấm trước bỏ sót.
 - **Duyệt** ("Đồng ý, sửa bản phác"): một thanh đầu cho mọi màn; cấp cha xám bấm được, cấp cuối đậm; "← Thoát" luôn ở góc trái, lùi một bước, cấp gốc mờ nhưng giữ chỗ; bên phải là lệnh của màn.
