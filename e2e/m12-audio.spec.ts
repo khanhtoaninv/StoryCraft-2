@@ -187,8 +187,9 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   await page.getByTestId('audio-question').nth(1).click();
   await page.getByTestId('audio-q').fill('Who?');
   for (let i = 0; i < 4; i++) await page.getByTestId('audio-opt').nth(i).fill(`Đáp án ${i}`);
-  // Gõ ở panel thì khung đổi theo.
-  await expect(page.getByTestId('edit-quiz')).toContainText('Đáp án 3');
+  // Gõ ở panel thì khung đổi theo; đáp án đang chọn là một ô gõ trên khung.
+  await expect(page.getByTestId('edit-quiz')).toContainText('Đáp án 2');
+  await expect(page.getByTestId('edit-opt-field')).toHaveValue('Đáp án 3');
   await page.getByRole('radio', { name: 'Đáp án đúng của câu 2 là A' }).check();
   await page.getByTestId('audio-question').first().click();
   await expect(page.getByTestId('audio-source')).toContainText('Line 2 here');

@@ -4885,3 +4885,11 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - **Đề nghị sửa đặc tả:** không thêm (ba điểm đã ghi ở đợt lập kế hoạch bước 5 vẫn chờ).
 - Viết kiểm: `audioOps.test.ts`; sửa và thêm ca ở `e2e/m12-audio.spec.ts`. **Chưa chạy bộ kiểm.**
 - 01/12/2026 `0.12.128` · bước 5 chuẩn UX; build, lint đạt; chưa chạy test.
+
+## Test mức 3 của 0.12.128 (01/12/2026; lệnh "Chạy test mức 3"; không đổi mã app)
+- Đơn vị: lượt chính 1004/1005. Ca đỏ trong `audioKit.test.ts` còn đòi từ chối câu 3 đáp án; sửa ca theo 2–4 đáp án, tệp đó chạy lại 8/8. (`countries.test.ts` chạy với liên kết tạm `world-atlas`, đã gỡ.)
+- Máy chủ: 212/212.
+- Trình duyệt (cổng 4173 / 8887): lượt đầu 2 luồng, 28,2 phút: 764 đạt, 28 đỏ, 3 bỏ qua, 5 chưa chạy. Chạy lại 12 tệp có ca đỏ, 1 luồng, dữ liệu mới: 54 đạt, 2 bỏ qua, 7,6 phút; gồm đủ 28 ca đỏ và 5 ca chưa chạy.
+- Ca đỏ do ca kiểm: 1 câu ở `m12-audio` (đáp án đang chọn trên khung là ô gõ, không nằm trong chữ của khung); đã sửa. Các ca còn lại đạt khi chạy lại; chưa phân tích nguyên nhân từng ca (nhiều ca hết giờ hoặc màn chưa tải xong ở lượt đầu).
+- Một lần chạy lại bị dừng giữa chừng vì lệnh lọc tên tệp lỗi (chạy cả bộ); không tính.
+- 01/12/2026 `0.12.128` · test mức 3: đạt (đơn vị 1005, máy chủ 212; trình duyệt 797 đạt, 3 bỏ qua, gồm lượt chạy lại).

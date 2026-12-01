@@ -40,7 +40,8 @@ describe('dữ liệu phần tương tác', () => {
   });
   it('từ chối câu thiếu / trùng đáp án, mã trùng, ảnh SVG, thời gian sai', () => {
     const bad = [
-      { v: 1, quiz: [q('a', { options: ['x', 'y', 'z'] })] },
+      { v: 1, quiz: [q('a', { options: ['x'] })] },
+      { v: 1, quiz: [q('a', { options: ['x', 'y', 'z', 't', 'u'] })] },
       { v: 1, quiz: [q('a', { options: ['x', 'X', 'y', 'z'] })] },
       { v: 1, quiz: [q('a', { answer: 4 })] },
       { v: 1, quiz: [q('a'), q('a')] },
@@ -51,6 +52,12 @@ describe('dữ liệu phần tương tác', () => {
     for (const x of bad) expect(checkInteractive(x).ok).toBe(false);
     expect(readInteractive('{hỏng')).toEqual({ v: 1 });
     expect(questionError(q('a', { q: ' ' }))).toBe('Thiếu câu hỏi.');
+    // Quiz Audio nhận 2–4 đáp án (SPEC §11.8).
+    for (const options of [
+      ['x', 'y'],
+      ['x', 'y', 'z'],
+    ])
+      expect(checkInteractive({ v: 1, quiz: [q('a', { options })] }).ok).toBe(true);
   });
 });
 
