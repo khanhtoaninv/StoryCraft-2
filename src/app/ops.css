@@ -3497,10 +3497,51 @@ button.vid-group__head {
   margin: 0;
   padding: 0 0 var(--ui-space-5);
 }
-.acc--bare > .acc__main > :not(.shead) {
+/* Chỉ phần nội dung của trang: hộp giữa màn, lớp xem thử phủ trọn màn. */
+.acc--bare
+  > .acc__main
+  > :is(.edit-page, .res-two, .pending-banner, .acc-card, .acc-warn, .acc-muted) {
   width: min(1180px, 100%);
   margin-inline: auto;
 }
+/* Hộp "+ Tạo": ba nhóm, mỗi loại một thẻ có dòng giải thích. */
+.create-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.create-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--ui-space-2);
+}
+.create-kind {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.create-kind:hover {
+  background: var(--ui-surfaceAlt);
+}
+.create-foot {
+  justify-content: space-between;
+  width: 100%;
+}
+/* Mở từ bộ chọn trong Trang buổi: hộp vẫn cỡ thường. */
+[data-testid='session-panel'] .ops-drawer__panel[data-testid='create-dialog'] {
+  width: min(560px, 100%);
+  height: auto;
+}
+
 /* "Dùng cho buổi": mỗi buổi một hàng chọn. */
 .use-row {
   display: flex;
@@ -3525,11 +3566,16 @@ button.vid-group__head {
 }
 
 /* Màn xem (SPEC §11.8): giữa là khung, phải là panel ba thẻ; thu thì còn dải hẹp. */
+.acc.acc--bare:has(> .acc__main > .rview) {
+  height: 100%;
+  min-height: 0;
+}
 .acc--bare > .acc__main:has(> .rview) {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--ui-gap);
-  height: calc(100vh - var(--ui-gap) * 2);
+  min-height: 0;
   padding: 0;
 }
 .acc--bare > .acc__main > .rview {

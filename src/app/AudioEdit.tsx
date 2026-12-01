@@ -9,6 +9,7 @@ import {
   type SetStateAction,
 } from 'react';
 import { questionError } from '../core/audioKit';
+import { api } from '../core/apiClient';
 import { Offline, StaleItem, type AudioDraftView, type LibApi } from '../core/serverLib';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
@@ -25,6 +26,7 @@ import { useLeaveGate } from './leaveGuard';
 import { Card } from './OpsKit';
 import { placeCrumbs } from './libPlace';
 import { ScreenHead } from './ScreenHead';
+import { dropSessionLink, readSessionLink, takeSelectName } from './newItem';
 import { useItemPlace } from './useLibPlace';
 import { guard, resourceHash } from './resourceActions';
 import { askStale } from './staleAsk';
@@ -202,6 +204,15 @@ function Screen({
     put: (s, editRev) => lib.putDraft(id, { ...bodyOf(s), editRev }),
   });
   const [preview, setPreview] = useState<Snap | null>(null);
+  /** Bài tạo từ bộ chọn của buổi: "Thoát" thì thêm vào buổi rồi về buổi. */
+  const [inSession] = useState(() => readSessionLink(id));
+  const nameBox = useRef<HTMLInputElement>(null);
+  // Bài vừa tạo: ô tên chọn sẵn (ô mở khóa khi thẻ này được quyền sửa).
+  useEffect(() => {
+    if (!own || !takeSelectName(id)) return;
+    nameBox.current?.focus();
+    nameBox.current?.select();
+  }, [id, own]);
   const [leaving, setLeaving] = useState(false);
   const edited = history.past.length + history.future.length > 0;
   const noApply = reloaded && !edited;
@@ -290,7 +301,22 @@ function Screen({
         return;
       }
       await lib.applyDraft(id, now.rev);
-      toast(APPLIED);
+      if (!view.fresh) toast(APPLIED);
+      else if (!inSession) toast('Đã tạo, đang để riêng tư.');
+      if (view.fresh && inSession) {
+        const added = await api('POST', `${inSession.base}/items`, {
+          kind: 'item',
+          ref: id,
+          title: snap.title.trim(),
+          group: 'library',
+          only: true,
+        });
+        dropSessionLink(id);
+        if (added.ok) toast('Đã tạo, lưu ở Của tôi và thêm vào buổi.');
+        else toast(`Đã tạo, lưu ở Của tôi. Chưa thêm được vào buổi: ${added.message}`, 'error');
+        // "Thoát" về buổi; bấm đường dẫn thì đi theo đường dẫn.
+        if (to === resourceHash(id)) to = inSession.back;
+      }
       out();
     } catch (e) {
       if (e instanceof Offline) await offline();
@@ -379,10 +405,18 @@ function Screen({
           backTest="edit-exit"
           back={leaving ? null : () => keys.current.exit()}
           esc={!preview}
-          crumbs={placeCrumbs(place)}
+          crumbs={
+            inSession && view.fresh
+              ? [
+                  { label: inSession.klass, href: inSession.back },
+                  { label: inSession.session, href: inSession.back },
+                ]
+              : placeCrumbs(place)
+          }
           version
           leaf={
             <input
+              ref={nameBox}
               className="shead__title"
               aria-label="Tên tài nguyên"
               aria-invalid={!title.trim()}

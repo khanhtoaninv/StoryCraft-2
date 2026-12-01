@@ -288,7 +288,8 @@ async function takeIntoLessons(c: Ctx, origins: string[]) {
   );
   const miss = origins.filter((o) => {
     const latest = rows.get(o)?.[0];
-    if (!latest) return true;
+    // Bài mới chưa áp dụng chưa vào được lesson.
+    if (!latest || latest.fresh) return true;
     const f = all.get(o);
     if (f?.reject_at || f?.submit_state === 'wait') return true;
     if (f?.system) return false;

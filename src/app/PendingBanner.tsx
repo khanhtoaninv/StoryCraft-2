@@ -13,14 +13,20 @@ export function PendingBanner({
   id,
   title,
   editRev,
+  fresh,
   onDone,
+  onRemoved,
 }: {
   lib: LibApi;
   id: string;
   title: string;
   editRev: number;
+  /** Bài mới chưa áp dụng lần nào: "Bỏ" là xóa hẳn bài. */
+  fresh?: boolean;
   /** Đọc lại sau khi áp dụng, bỏ, hoặc thấy bản đã đổi. */
   onDone: () => void;
+  /** Bài mới vừa bị bỏ (không có thì gọi `onDone`). */
+  onRemoved?: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   /** Phiên bản đã xử lý: ẩn dải trong lúc danh sách chưa đọc lại. */
@@ -61,21 +67,30 @@ export function PendingBanner({
     });
   const drop = () =>
     run(async () => {
-      const r = await confirmDialog({
-        title: `Bỏ thay đổi chưa áp dụng của "${title}"?`,
-        body: 'Phần đang sửa bị xóa, không lấy lại được. Bản đang dùng giữ nguyên.',
-        confirmLabel: 'Bỏ',
-        danger: true,
-      });
+      const r = await confirmDialog(
+        fresh
+          ? {
+              title: 'Bỏ tài nguyên mới?',
+              body: `"${title}" bị xóa, không lấy lại được.`,
+              confirmLabel: 'Bỏ tài nguyên',
+              danger: true,
+            }
+          : {
+              title: `Bỏ thay đổi chưa áp dụng của "${title}"?`,
+              body: 'Phần đang sửa bị xóa, không lấy lại được. Bản đang dùng giữ nguyên.',
+              confirmLabel: 'Bỏ',
+              danger: true,
+            },
+      );
       if (!r.ok) return;
       await lib.dropDraft(id, editRev);
       setDone(editRev);
-      toast('Đã bỏ thay đổi.');
-      onDone();
+      toast(fresh ? 'Đã bỏ tài nguyên.' : 'Đã bỏ thay đổi.');
+      (fresh ? (onRemoved ?? onDone) : onDone)();
     });
   return (
     <div className="pending-banner" data-testid="pending-banner" role="status">
-      <span>Có thay đổi chưa áp dụng</span>
+      <span>{fresh ? 'Tài nguyên mới, chưa áp dụng' : 'Có thay đổi chưa áp dụng'}</span>
       <button
         type="button"
         className="ui-btn ui-btn--soft"

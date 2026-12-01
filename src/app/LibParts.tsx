@@ -378,7 +378,8 @@ export function SetPicker({
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     const [list, set] = await Promise.all([lib.mine(), lib.setOf(item.id)]);
-    setMine(byOrigin(list));
+    // Bài mới chưa áp dụng chưa vào set được.
+    setMine(byOrigin(list.filter((x) => !x.fresh)));
     setChosen(
       mode === 'child'
         ? set.children.map((c) => c.originId)

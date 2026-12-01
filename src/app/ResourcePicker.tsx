@@ -12,6 +12,11 @@ import { libApi } from './ctx';
 import { FILE_ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import type { PickGroup } from './PickFrame';
 import { guard } from './resourceActions';
+import { usesDraft } from '../core/draftKit';
+import { go } from './accountRoutes';
+import { CreateDialog } from './CreateDialog';
+import { editHash } from './editEntry';
+import { keepSessionLink, selectNameNext, type SessionLink } from './newItem';
 
 export type PickSource = 'system' | 'library' | 'mine' | 'class';
 export interface Picked {
@@ -37,9 +42,9 @@ const SOURCE_NAME: Record<PickSource, string> = {
   class: 'Của lớp',
 };
 
-/** Mục bị từ chối hoặc đang chờ duyệt không dùng cho buổi. */
-const usable = (x: { submit?: string | null; rejected?: string | null }) =>
-  x.submit !== 'wait' && x.rejected == null;
+/** Mục bị từ chối, đang chờ duyệt hoặc mới chưa áp dụng không dùng cho buổi. */
+const usable = (x: { submit?: string | null; rejected?: string | null; fresh?: boolean }) =>
+  x.submit !== 'wait' && x.rejected == null && !x.fresh;
 
 const fromKho = (x: KhoItem): PickEntry => ({
   key: `l:${x.id}`,
@@ -87,6 +92,8 @@ export function ResourcePicker({
   onClose,
   session,
   onGroup,
+  have,
+  create,
 }: {
   title: string;
   sources: PickSource[];
@@ -97,7 +104,12 @@ export function ResourcePicker({
   session?: string;
   /** Có thì hiện cột nhóm Giáo trình / Thư viện / Sản phẩm học sinh (Chuẩn bị buổi). */
   onGroup?: (g: PickGroup) => void;
-  onPick: (list: Picked[]) => void | Promise<void>;
+  /** Con trỏ đã có sẵn ở nơi nhận (hiện "Đã có", không chọn lại). */
+  have?: string[];
+  /** Có thì hiện "+ Tạo mới": bài lưu ở Của tôi; Audio "Thoát" thì về buổi và được thêm vào buổi. */
+  create?: SessionLink;
+  /** Trả mã các mục chưa thêm được: hộp giữ nguyên lựa chọn đó. */
+  onPick: (list: Picked[]) => void | string[] | Promise<void | string[]>;
   onClose: () => void;
 }) {
   const [src, setSrc] = useState<PickSource>(sources.includes('library') ? 'library' : sources[0]);
@@ -106,8 +118,13 @@ export function ResourcePicker({
   const [busy, setBusy] = useState(false);
   // Thư mục (Của tôi, Hệ thống): lọc theo thư mục; "Thêm cả thư mục" chọn mọi mục ngay trong thư mục.
   const [folders, setFolders] = useState<Partial<Record<PickSource, FolderInfo[]>>>({});
-  const [folderSel, setFolderSel] = useState<{ src: PickSource; id: string }>({ src: 'mine', id: '' });
+  const [folderSel, setFolderSel] = useState<{ src: PickSource; id: string }>({
+    src: 'mine',
+    id: '',
+  });
   const upload = useRef<HTMLInputElement>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [failed, setFailed] = useState(0);
   const missing = !lists[src];
 
   useEffect(() => {
@@ -149,7 +166,8 @@ export function ResourcePicker({
   /** Thư mục của mục; mục con của set theo mục cha. */
   const inFolder = (e: PickEntry) =>
     e.folder ?? (e.parent ? (originFolder.get(e.parent.originId) ?? null) : null);
-  const shown = all && sel ? all.filter((e) => inFolder(e) === sel) : all;
+  const here = all && sel ? all.filter((e) => inFolder(e) === sel) : all;
+  const shown = here && here.map((e) => (have?.includes(e.ref) ? { ...e, had: true } : e));
   const addFolder = () => {
     const add = (shown ?? []).filter((e) => !e.had && !chosen.some((x) => x.entry.key === e.key));
     if (!add.length) return toast('Không còn mục nào để thêm trong thư mục này.', 'warn');
@@ -213,8 +231,9 @@ export function ResourcePicker({
     });
   const done = async () => {
     setBusy(true);
+    setFailed(0);
     try {
-      await onPick(
+      const left = await onPick(
         chosen.map(({ entry: e }) => ({
           kind: e.file ? 'file' : e.kind === 'course' ? 'lesson' : 'item',
           ref: e.ref,
@@ -222,6 +241,12 @@ export function ResourcePicker({
           ...(e.file ? {} : { itemKind: e.kind }),
         })),
       );
+      // Mất mạng hoặc máy chủ từ chối: giữ hộp và các mục chưa thêm được.
+      if (left?.length) {
+        setChosen((c) => c.filter((x) => left.includes(x.entry.ref)));
+        setFailed(left.length);
+        return;
+      }
       onClose();
     } finally {
       setBusy(false);
@@ -229,90 +254,133 @@ export function ResourcePicker({
   };
 
   return (
-    <ContentPicker
-      title={title}
-      context={session}
-      testId="resource-picker"
-      onGroup={onGroup}
-      tabs={sources.map((s) => ({ id: s, label: SOURCE_NAME[s] }))}
-      tab={src}
-      onTab={(id) => setSrc(id as PickSource)}
-      tabTest="pick-src"
-      entries={shown}
-      chosen={chosen}
-      onToggle={toggle}
-      tools={
-        (src === 'mine' || !!flist.length) && (
-          <span className="acc-row">
-            {flist.length > 0 && (
-              <>
-                <select
-                  className="ui-input"
-                  aria-label="Thư mục"
-                  value={sel}
-                  data-testid="pick-folder"
-                  onChange={(e) => setFolderSel({ src, id: e.target.value })}
-                >
-                  <option value="">Mọi thư mục</option>
-                  {flist.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {pathLabel(flist, f.id)}
-                    </option>
-                  ))}
-                </select>
-                {sel && (
+    <>
+      <ContentPicker
+        notice={
+          failed > 0 && (
+            <p className="acc-warn" role="alert" data-testid="pick-failed">
+              Chưa thêm được {failed} mục. Lựa chọn được giữ: bấm thêm lại khi có mạng.
+            </p>
+          )
+        }
+        footStart={
+          create && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="pick-create"
+              onClick={() => setCreateOpen(true)}
+            >
+              + Tạo mới
+            </button>
+          )
+        }
+        title={title}
+        context={session}
+        testId="resource-picker"
+        onGroup={onGroup}
+        tabs={sources.map((s) => ({ id: s, label: SOURCE_NAME[s] }))}
+        tab={src}
+        onTab={(id) => setSrc(id as PickSource)}
+        tabTest="pick-src"
+        entries={shown}
+        chosen={chosen}
+        onToggle={toggle}
+        tools={
+          (src === 'mine' || !!flist.length) && (
+            <span className="acc-row">
+              {flist.length > 0 && (
+                <>
+                  <select
+                    className="ui-input"
+                    aria-label="Thư mục"
+                    value={sel}
+                    data-testid="pick-folder"
+                    onChange={(e) => setFolderSel({ src, id: e.target.value })}
+                  >
+                    <option value="">Mọi thư mục</option>
+                    {flist.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {pathLabel(flist, f.id)}
+                      </option>
+                    ))}
+                  </select>
+                  {sel && (
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      data-testid="pick-folder-all"
+                      onClick={addFolder}
+                    >
+                      Chọn cả thư mục
+                    </button>
+                  )}
+                </>
+              )}
+              {src === 'mine' && (
+                <>
                   <button
                     type="button"
                     className="ui-btn ui-btn--line"
-                    data-testid="pick-folder-all"
-                    onClick={addFolder}
+                    data-testid="pick-upload"
+                    disabled={busy}
+                    onClick={() => upload.current?.click()}
                   >
-                    Chọn cả thư mục
+                    Tải lên…
                   </button>
-                )}
-              </>
-            )}
-            {src === 'mine' && (
-              <>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="pick-upload"
-                  disabled={busy}
-                  onClick={() => upload.current?.click()}
-                >
-                  Tải lên…
-                </button>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="pick-link"
-                  disabled={busy}
-                  onClick={addLink}
-                >
-                  Dán link…
-                </button>
-                <input
-                  ref={upload}
-                  type="file"
-                  hidden
-                  accept={FILE_ACCEPT}
-                  data-testid="pick-file"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void uploadMine(f);
-                    e.target.value = '';
-                  }}
-                />
-              </>
-            )}
-          </span>
-        )
-      }
-      addTest="pick-done"
-      busy={busy}
-      onAdd={() => void done()}
-      onClose={onClose}
-    />
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="pick-link"
+                    disabled={busy}
+                    onClick={addLink}
+                  >
+                    Dán link…
+                  </button>
+                  <input
+                    ref={upload}
+                    type="file"
+                    hidden
+                    accept={FILE_ACCEPT}
+                    data-testid="pick-file"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void uploadMine(f);
+                      e.target.value = '';
+                    }}
+                  />
+                </>
+              )}
+            </span>
+          )
+        }
+        addTest="pick-done"
+        busy={busy}
+        onAdd={() => void done()}
+        onClose={onClose}
+      />
+      {create && libApi() && (
+        <CreateDialog
+          lib={libApi()!}
+          open={createOpen}
+          onOpen={() => setCreateOpen(true)}
+          onClose={() => setCreateOpen(false)}
+          // Loại soạn trong app và gói HTML tạo ở Thư viện.
+          kinds={['audio', 'video', 'pdf', 'image', 'link']}
+          onKind={(k) => k === 'link' && addLink()}
+          onMade={(made, f) => {
+            if (usesDraft(made.kind)) {
+              keepSessionLink(made.id, create);
+              selectNameNext(made.id);
+              go(editHash(made.id));
+              return;
+            }
+            created(made);
+            setSrc('mine');
+            toast(`Đã tải "${f.name}" vào Của tôi.`);
+          }}
+        />
+      )}
+    </>
   );
 }

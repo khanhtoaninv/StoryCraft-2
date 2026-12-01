@@ -153,7 +153,7 @@ export const AUDIO_H: Record<string, Handler> = {
       updatedAt: row.updated_at,
       editRev: row.edit_rev ?? 0,
       // Chỉ người sửa được biết còn thay đổi chưa áp dụng.
-      ...(!editReason && usesDraft(row.kind) ? { pending: !!row.draft } : {}),
+      ...(!editReason && usesDraft(row.kind) ? { pending: !!row.draft || !!row.fresh } : {}),
     };
     if (!file)
       return {

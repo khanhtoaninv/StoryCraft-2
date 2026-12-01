@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.121: bước 3 lần 3, hộp "+ Tạo", bài mới chưa áp dụng, thêm vào buổi (01/12/2026)
+- Cùng lệnh "code cả 3 lần". Đã đọc: như đợt `0.12.119`.
+- Hộp "+ Tạo" ba nhóm (`CreateDialog.tsx`), tải tệp hủy được, lỗi thì không tạo bài; "Thư mục mới" thành nút cạnh "+ Tạo". Audio mới (`sys/0021`, cột `fresh`): vào thẳng màn sửa, ô tên chọn sẵn, ở thư mục đang mở; chưa "Thoát" / "Áp dụng" thì không vào bộ chọn, buổi, lesson, set, Kiểm duyệt, không chia sẻ, trình duyệt; "Bỏ" xóa hẳn. Trang buổi có "+ Thêm tài nguyên"; bộ chọn ghi "Đã có", giữ lựa chọn khi chưa thêm được, có "+ Tạo mới".
+- **Tự quyết** (chờ duyệt): "+ Tạo mới" trong bộ chọn chỉ có Audio, Video, PDF, Hình ảnh, Link (loại soạn trong app, HTML tạo ở Thư viện); nút "Tải lên…", "Dán link…" của "Của tôi" giữ nguyên và tạo bài thường; hủy khi đang tải thì không tạo bài nhưng lượt gửi tệp chạy nốt; đường dẫn màn sửa của bài tạo từ buổi là Lớp › giờ buổi; bấm đường dẫn khác vẫn thêm vào buổi; "Áp dụng" ở màn xem (bài đóng ngang) không tự thêm vào buổi; Esc chỉ đóng hộp trên cùng khi hai hộp chồng nhau (mọi hộp giữa màn).
+- Đối chiếu bản phác (ảnh chụp, máy chủ thử): màn xem và màn sửa ở 1024, 1366; Thư viện, hộp "+ Tạo", "Dùng cho buổi", Trang buổi, bộ chọn ở 1366; chạy thử luồng tạo Audio từ buổi tới khi về buổi. Sửa ngay: màn xem thừa 15 px chiều cao, lớp mờ của hộp không phủ trọn màn, hộp tạo mở trong Trang buổi quá to, ô tên chưa chọn sẵn, thẻ "Nơi dùng" chưa đọc lại sau khi thêm vào buổi. Còn khác: Thư viện, Trang buổi giữ thanh trên và thanh bên; hộp dùng nút "Đóng" thay dấu ×; bộ chọn giữ bố cục cũ, nút ghi "Thêm N mục"; khung 1920 × 1080 và màn sửa mới chưa làm (bước 4, 5). Chưa xem chế độ tối.
+- 01/12/2026 `0.12.121` · bước 3 lần 3: "+ Tạo", bài mới chưa áp dụng, thêm vào buổi; chưa chạy test.
+
 ## Đợt 0.12.120: bước 3 lần 2, màn xem Audio và "Dùng cho buổi" (01/12/2026)
 - Cùng lệnh "code cả 3 lần". Đã đọc: như đợt `0.12.119`.
 - Màn xem Audio (`ResourceView.tsx`) thay hộp "Xem" và trang "Chi tiết": bản đang dùng vẽ bằng khung dạy, panel Thông tin · Chia sẻ · Nơi dùng (hẹp hơn 1280 thì thu sẵn), thanh đầu ⋯ · Dùng cho buổi · Sửa · Toàn màn hình. Thẻ Audio ở Thư viện bỏ nút "Xem". "Dùng cho buổi" (mọi loại): chọn lớp, buổi, "Đã có", "Thêm vào buổi". Đổi địa chỉ link ở thẻ "Thông tin" gửi kèm số phiên bản.

@@ -60,6 +60,7 @@ export function SessionPanel({
   const [tab, setTab] = useState<string>(startTab ?? (live ? 'hoat-dong' : 'thong-tin'));
   const [rows, setRows] = useState<BookRow[] | null>(null);
   const [isExam, setExam] = useState(s.isExam);
+  const [picking, setPicking] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
   const [roster, setRoster] = useState<Person[]>([]);
   const [previous, setPrevious] = useState<PrevReport | null | undefined>(undefined);
@@ -235,7 +236,21 @@ export function SessionPanel({
           testId="panel-head"
           crumbs={[{ label: `Lớp ${className}`, onGo: onClose }]}
           leaf={whenText(s.scheduledAt)}
-        />
+        >
+          {canTeach && !cancelled && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="panel-add"
+              onClick={() => {
+                setTab('bai-giang');
+                setPicking(true);
+              }}
+            >
+              + Thêm tài nguyên
+            </button>
+          )}
+        </ScreenHead>
       }
     >
       <div className="acc-row">
@@ -344,6 +359,14 @@ export function SessionPanel({
           roster={roster}
           editable={canTeach && !cancelled}
           onChange={onChange}
+          picking={picking}
+          onPicking={setPicking}
+          link={{
+            base,
+            back: `#/truong/${sid}/lop/${cid}?buoi=${encodeURIComponent(s.id)}&tab=bai-giang`,
+            klass: `Lớp ${className}`,
+            session: whenText(s.scheduledAt),
+          }}
         />
       )}
       {tab === 'hoat-dong' &&

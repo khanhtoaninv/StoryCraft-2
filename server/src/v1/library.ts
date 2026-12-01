@@ -108,6 +108,8 @@ export interface ItemRow {
   draft?: string | null;
   /** Số phiên bản nội dung: ghi nội dung hoặc bản đang sửa thì tăng. */
   edit_rev?: number;
+  /** 1: bài mới chưa áp dụng lần nào, chưa đến ai ngoài người tạo (§11.8). */
+  fresh?: number;
   /** Tệp vừa bị thay, còn đọc được tới hạn (`draftKit.ts`), JSON. */
   prev_files?: string | null;
 }
@@ -239,6 +241,7 @@ export const itemMeta = (r: ItemRow, names: Map<string, string>) => ({
   visibility: r.visibility,
   pendingPublic: !!r.pending_public,
   ...coverOf(r),
+  ...(r.fresh ? { fresh: true } : {}),
   ...(r.deleted_at !== null ? { deletedAt: r.deleted_at } : {}),
 });
 
@@ -805,6 +808,11 @@ export async function purge(c: Ctx, row: ItemRow) {
 
 // ---------- đường dẫn: luồng duyệt, thư viện chung ----------
 
+/** Bài mới chưa áp dụng thì chưa chia sẻ, chưa trình duyệt, chưa dùng ở đâu (§11.8). */
+export function notFresh(row: { fresh?: number; title: string }) {
+  if (row.fresh) throw fail(409, 'fresh', `"${row.title}" là bài mới: bấm "Áp dụng" trước.`);
+}
+
 /** Đổi trạng thái một mục; bài app thì khóa / mở nội dung theo trạng thái mới (ghi bản chụp mới). */
 export async function moveStatus(
   c: Ctx,
@@ -909,6 +917,8 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       found.map((r) => r.owner_id),
     );
     const rows = found.filter((r) => {
+      // Bài mới chưa áp dụng chỉ người tạo thấy.
+      if (r.fresh && r.owner_id !== me(c)) return false;
       const f = all.get(r.origin_id);
       const here =
         system ||
@@ -950,6 +960,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
       libStatus: r.status,
       lessons: usedIn.get(r.origin_id) ?? 0,
       ...coverOf(r),
+      ...(r.fresh ? { fresh: true } : {}),
     }));
     const linked = await withLinks(c, rows, list);
     return system ? withFolders(c, rows, linked) : linked;
@@ -965,6 +976,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     if (!VISIBILITIES.includes(v)) throw fail(400, 'visibility', 'Chế độ hiển thị không đúng.');
     // Mục đang chờ duyệt: duyệt hoặc trả lại trước (C5).
     await notWaiting(c, row.origin_id);
+    if (v !== 'private') notFresh(row);
     // Mục cha có mục con: mọi con theo cha.
     const kids = await sys(c).first('SELECT 1 FROM library_sets WHERE parent = ?', [row.origin_id]);
     if (kids && v !== 'curriculum') {

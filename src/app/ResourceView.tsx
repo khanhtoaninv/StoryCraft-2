@@ -62,9 +62,12 @@ function LiveFrame({ lib, id, onEscape }: { lib: LibApi; id: string; onEscape: (
       </p>
     );
   if (!got) return <p className="acc-muted rview__wait">Đang mở audio…</p>;
-  return (
-    <Player course={got} mode="preview" frame="audio" inline onExit={onEscape} notes={notes} />
-  );
+  const exit = () => {
+    // Hộp hoặc menu đang mở trên màn: Esc là của chúng.
+    if (!document.querySelector('[aria-modal="true"], [role="alertdialog"], .ops-more__list'))
+      onEscape();
+  };
+  return <Player course={got} mode="preview" frame="audio" inline onExit={exit} notes={notes} />;
 }
 
 export function ResourceView({
@@ -121,6 +124,7 @@ export function ResourceView({
   const facts = [item.grade, item.topic, item.minutes ? `${item.minutes} phút` : null]
     .filter(Boolean)
     .join(' · ');
+  const fresh = !!item.fresh;
   const canUse = teacher && !waiting && item.rejected == null;
   const canMove = keeper && !item.hasParent && place.tab !== 'sys';
   const shelf = place.tab === 'system' ? 'system' : 'mine';
@@ -218,7 +222,7 @@ export function ResourceView({
         />
       )}
       {!!set?.hidden && <p className="acc-muted">{set.hidden} mục con đang khóa nên không hiện.</p>}
-      {keeper && !waiting && !item.hasParent && (
+      {keeper && !waiting && !item.hasParent && !fresh && (
         <button
           type="button"
           className="ui-btn ui-btn--line"
@@ -232,7 +236,11 @@ export function ResourceView({
   );
 
   const canSubmit = mine && author && !waiting && !item.hasParent && item.rejected == null;
-  const share = (
+  const share = fresh ? (
+    <div className="rview__block" data-testid="res-visibility">
+      <p className="acc-muted">Tài nguyên mới, chưa áp dụng: chỉ bạn thấy, chưa chia sẻ được.</p>
+    </div>
+  ) : (
     <div className="rview__block" data-testid="res-visibility">
       <h3 className="acc-h3">Đang là</h3>
       <p className="acc-row">
@@ -361,6 +369,7 @@ export function ResourceView({
                   type="button"
                   className="ui-btn ui-btn--line"
                   data-testid="res-copy"
+                  disabled={fresh}
                   onClick={() =>
                     void guard(async () => {
                       const made = await lib.copyItem(item.id);
@@ -400,6 +409,8 @@ export function ResourceView({
                 type="button"
                 className="ui-btn ui-btn--primary"
                 data-testid="kho-use"
+                disabled={fresh}
+                title={fresh ? 'Áp dụng trước' : undefined}
                 onClick={() =>
                   setUsing({ kind: 'item', ref: item.id, title: item.title, itemKind: item.kind })
                 }
@@ -439,7 +450,9 @@ export function ResourceView({
           id={item.id}
           title={item.title}
           editRev={item.editRev}
+          fresh={fresh}
           onDone={reload}
+          onRemoved={back}
         />
       )}
       <div className={slim ? 'rview rview--slim' : 'rview'} data-testid="resource-detail">
@@ -483,7 +496,17 @@ export function ResourceView({
           )}
         </aside>
       </div>
-      {using && me && <UseForSession me={me} item={using} onClose={() => setUsing(null)} />}
+      {using && me && (
+        <UseForSession
+          me={me}
+          item={using}
+          onClose={() => {
+            setUsing(null);
+            // Thẻ "Nơi dùng" thấy buổi vừa thêm.
+            reload();
+          }}
+        />
+      )}
       {adding && (
         <SetPicker
           lib={lib}

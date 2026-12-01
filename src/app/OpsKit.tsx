@@ -360,15 +360,23 @@ export function Drawer({
   /** Thanh đầu chung (§11.8) thay hàng tiêu đề và nút "Đóng". */
   head?: ReactNode;
 }) {
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // Hộp xác nhận đang chồng lên thì Esc thuộc về hộp đó.
-    const k = (e: KeyboardEvent) =>
-      e.key === 'Escape' && !document.querySelector('[role="alertdialog"]') && onClose();
+    // Hộp xác nhận hoặc hộp giữa màn khác đang chồng lên thì Esc thuộc về hộp đó.
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelector('[role="alertdialog"]')) return;
+      const all = document.querySelectorAll('.ops-drawer');
+      if (all[all.length - 1] !== box.current) return;
+      e.preventDefault();
+      onClose();
+    };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
   }, [onClose]);
   return (
     <div
+      ref={box}
       className="ops-drawer"
       role="presentation"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}

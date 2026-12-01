@@ -89,6 +89,7 @@ export function ContentPicker({
   onToggle,
   tools,
   notice,
+  footStart,
   addTest,
   busy,
   onAdd,
@@ -113,6 +114,8 @@ export function ContentPicker({
   tools?: ReactNode;
   /** Cảnh báo phía trên chân hộp. */
   notice?: ReactNode;
+  /** Nút ở đầu chân hộp ("+ Tạo mới"). */
+  footStart?: ReactNode;
   addTest: string;
   busy?: boolean;
   onAdd: () => void;
@@ -222,6 +225,7 @@ export function ContentPicker({
         <>
           {notice}
           <div className="pickc-foot">
+            {footStart}
             <div className="pickc-chosen" data-testid="pick-chosen">
               {chosen.map((c) => (
                 <button

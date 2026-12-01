@@ -7,6 +7,7 @@ import { folderPath, pathLabel, placeTargets } from '../core/folderKit';
 import {
   KIND_NAME,
   type FolderInfo,
+  type ItemInfo,
   type ItemKind,
   type KhoItem,
   type MyItem,
@@ -43,7 +44,6 @@ import {
 import { LibTabs, type LibTab } from './libTabs';
 import { DRAG_ITEMS, FolderStrip, MoveDialog } from './LibFolders';
 import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './LibParts';
-import { ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { TOUR_TEMP_NAME } from '../core/mapTourKit';
 import { usesDraft } from '../core/draftKit';
 import { MoreMenu } from './OpsKit';
@@ -56,6 +56,8 @@ import { readHtmlPack, readStorylineZip, uploadStoryline } from './storylineUplo
 import { UseForSession } from './UseForSession';
 import { forgetFolder, peekFolder, TAB_NAME } from './libPlace';
 import { ScreenHead } from './ScreenHead';
+import { CreateDialog } from './CreateDialog';
+import { selectNameNext } from './newItem';
 
 /** Đường khung tương tác theo loại mục (SPEC §11.7). */
 const FRAME_PATH: Partial<Record<ItemKind, string>> = {
@@ -168,6 +170,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const [picker, setPicker] = useState<{ mode: 'child' | 'parent'; item: LibCard } | null>(null);
   const [tagging, setTagging] = useState<LibCard | null>(null);
   const [creating, setCreating] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [addingHtml, setAddingHtml] = useState(false);
   // Thư mục (SPEC §11.6): chỉ ở "Của tôi" và Hệ thống.
   const scope = tab === 'mine' ? 'mine' : tab === 'system' ? 'system' : null;
@@ -196,7 +199,6 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     { kind: 'items'; ids: string[] } | { kind: 'folder'; f: FolderInfo } | null
   >(null);
   const zip = useRef<HTMLInputElement>(null);
-  const file = useRef<HTMLInputElement>(null);
   const json = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(() => setRev((n) => n + 1), []);
@@ -402,22 +404,28 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const shelve = async (id: string) => {
     if (systemNew) await lib.markSystem(id);
   };
-  const uploadFile = (f: File) =>
-    void guard(async () => {
-      const k = kindOfFile(f);
-      if (!k) throw new Error(FILE_MSG);
-      setBusy(`Đang tải "${f.name}"…`);
-      let id: string;
-      try {
-        id = (await uploadFileItem(lib, f, k)).id;
-        await shelve(id);
-      } finally {
-        setBusy(null);
-      }
-      added(f.name);
-      // Audio, Video, Hình ảnh: mở màn sửa, nơi thêm ảnh, script, quiz, icon (chỉ khi người dùng bấm).
-      if (k === 'audio' || k === 'video' || k === 'image') go(editHash(id));
-    });
+  /** Bài từ tệp vừa tạo xong ở hộp "+ Tạo". */
+  const madeFromFile = async (made: ItemInfo, f: File) => {
+    await shelve(made.id);
+    // Loại lưu theo bản đang sửa: nằm ở thư mục đang mở, vào thẳng màn sửa, ô tên chọn sẵn.
+    if (usesDraft(made.kind)) {
+      if (here && tab === (systemNew ? 'system' : 'mine')) await lib.moveToFolder([made.id], here);
+      selectNameNext(made.id);
+      go(editHash(made.id));
+      return;
+    }
+    added(f.name);
+    // Video, Hình ảnh: mở màn sửa, nơi thêm script, quiz, icon (chỉ khi người dùng bấm).
+    if (made.kind === 'video' || made.kind === 'image') go(editHash(made.id));
+  };
+  /** Chọn một loại không bắt đầu từ tệp. */
+  const createKind = (k: ItemKind) => {
+    if (k === 'course') setCreating(true);
+    else if (k === 'link') addLink();
+    else if (k === 'reading') addBlank('reading', 'Reading mới');
+    else if (k === 'maptour') addBlank('maptour', TOUR_TEMP_NAME);
+    else if (k === 'storyline') setAddingHtml(true);
+  };
   /** Reading bắt đầu từ chữ, Map tour từ bản đồ: không cần tệp, tạo mục trống rồi mở màn sửa. */
   const addBlank = (kind: 'reading' | 'maptour', title: string) =>
     void guard(async () => {
@@ -568,10 +576,10 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       if (author && !x.system) add('teach', 'Dạy', () => teach(x));
     }
     if (isFramed(x.kind) && author) add('teach', 'Dạy', () => teach(x));
-    if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null)
+    if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null && !x.fresh)
       add('submit', 'Trình duyệt', () => act(() => submitEntry(lib, x)));
     if (mineOnly && waiting) add('withdraw', 'Rút lại', () => act(() => withdrawEntry(lib, x)));
-    if (manager && mineOnly && !x.hasParent)
+    if (manager && mineOnly && !x.hasParent && !x.fresh)
       add('system', 'Đưa vào Hệ thống', () =>
         act(async () => {
           await lib.markSystem(x.id);
@@ -603,7 +611,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     if (movable(x))
       add('move', 'Chuyển vào thư mục…', () => setMoving({ kind: 'items', ids: [x.id] }));
     if (canTag) add('tags', 'Gắn tag', () => setTagging(x));
-    if (own && !waiting) {
+    if (own && !waiting && !x.fresh) {
       if (!x.hasParent) add('child', '+ Thêm mục con', () => setPicker({ mode: 'child', item: x }));
       if (x.hasParent) {
         add('parent', 'Đổi mục cha…', () => setPicker({ mode: 'parent', item: x }));
@@ -615,7 +623,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       } else if (!x.allChildren)
         add('parent', 'Thêm vào set…', () => setPicker({ mode: 'parent', item: x }));
     }
-    if (own && !waiting && !course)
+    if (own && !waiting && !course && !x.fresh)
       add('copy', 'Nhân bản', () => act(async () => void (await lib.copyItem(x.id))));
     // Bài app Hệ thống: bản sao luôn về "Của tôi", bản gốc không đổi (SPEC 3.1).
     if (course && author)
@@ -633,7 +641,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   };
 
   /** "Dùng cho buổi": người dạy, mục không bị vô hiệu. */
-  const usable = (x: LibCard) => teacher && x.submit !== 'wait' && x.rejected == null;
+  const usable = (x: LibCard) => teacher && x.submit !== 'wait' && x.rejected == null && !x.fresh;
 
   const card = (x: LibCard) => (
     <LibCardBox
@@ -658,7 +666,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           : undefined
       }
       path={foldersOn && searching && folderOf(x) ? pathLabel(folders, folderOf(x)) : undefined}
-      lock={<LockButton lib={lib} me={me} item={x} onChanged={refresh} />}
+      // Bài mới chưa áp dụng chưa chia sẻ được.
+      lock={!x.fresh && <LockButton lib={lib} me={me} item={x} onChanged={refresh} />}
       banner={
         x.pending && (
           <PendingBanner
@@ -666,6 +675,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
             id={x.id}
             title={x.title}
             editRev={x.editRev ?? 0}
+            fresh={x.fresh}
             onDone={refresh}
           />
         )
@@ -710,62 +720,25 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           leaf={here ? path.at(-1)?.name : rootName}
           leafTest={here ? 'lib-crumb' : 'lib-crumb-root'}
         >
+          {hasMine && foldersOn && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="lib-create-folder"
+              onClick={newFolder}
+            >
+              Thư mục mới
+            </button>
+          )}
           {hasMine && (
-            <MoreMenu label="Tạo mới" text="+ Tạo" testId="lib-create">
-              {manager && (
-                <label className="acc-check">
-                  <input
-                    type="checkbox"
-                    checked={toSystem}
-                    onChange={(e) => setToSystem(e.target.checked)}
-                    data-testid="lib-create-system"
-                  />
-                  Đưa vào Hệ thống
-                </label>
-              )}
-              {foldersOn && (
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="lib-create-folder"
-                  onClick={newFolder}
-                >
-                  Thư mục mới
-                </button>
-              )}
-              {/* Bài app, Storyline chỉ người soạn bài. */}
-              {KINDS.filter((k) => author || (k !== 'course' && k !== 'storyline')).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid={`lib-create-${k}`}
-                  onClick={() => {
-                    if (k === 'course') setCreating(true);
-                    else if (k === 'link') addLink();
-                    else if (k === 'reading') addBlank('reading', 'Reading mới');
-                    else if (k === 'maptour') addBlank('maptour', TOUR_TEMP_NAME);
-                    else if (k === 'storyline') setAddingHtml(true);
-                    else if (file.current) {
-                      file.current.accept = ACCEPT[k] ?? '';
-                      file.current.click();
-                    }
-                  }}
-                >
-                  {KIND_NAME[k]}
-                </button>
-              ))}
-              {author && (
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="lib-import"
-                  onClick={() => json.current?.click()}
-                >
-                  Nhập bài app từ tệp JSON
-                </button>
-              )}
-            </MoreMenu>
+            <button
+              type="button"
+              className="ui-btn ui-btn--primary"
+              data-testid="lib-create"
+              onClick={() => setCreateOpen(true)}
+            >
+              + Tạo
+            </button>
           )}
         </ScreenHead>
       }
@@ -793,17 +766,6 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) uploadZip(f);
-            e.target.value = '';
-          }}
-        />
-        <input
-          ref={file}
-          type="file"
-          hidden
-          data-testid="lib-file"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) uploadFile(f);
             e.target.value = '';
           }}
         />
@@ -1031,6 +993,48 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           }
           onPick={movePicked}
           onClose={() => setMoving(null)}
+        />
+      )}
+      {hasMine && (
+        <CreateDialog
+          lib={lib}
+          open={createOpen}
+          onOpen={() => setCreateOpen(true)}
+          onClose={() => setCreateOpen(false)}
+          // Bài app, Storyline chỉ người soạn bài.
+          kinds={KINDS.filter((k) => author || (k !== 'course' && k !== 'storyline'))}
+          onKind={createKind}
+          onMade={madeFromFile}
+          foot={
+            (manager || author) && (
+              <span className="acc-row create-foot">
+                {manager && (
+                  <label className="acc-check">
+                    <input
+                      type="checkbox"
+                      checked={toSystem}
+                      onChange={(e) => setToSystem(e.target.checked)}
+                      data-testid="lib-create-system"
+                    />
+                    Đưa vào Hệ thống
+                  </label>
+                )}
+                {author && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="lib-import"
+                    onClick={() => {
+                      setCreateOpen(false);
+                      json.current?.click();
+                    }}
+                  >
+                    Nhập bài app từ tệp JSON
+                  </button>
+                )}
+              </span>
+            )
+          }
         />
       )}
       {creating && <NewCourseDrawer onClose={() => setCreating(false)} />}

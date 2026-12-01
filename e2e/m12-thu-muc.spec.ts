@@ -26,7 +26,6 @@ test('tạo thư mục, chuyển mục bằng menu, mở thư mục, đường d
   await page.goto('/#/kho/cua-toi');
   await expect(card(page, a.id)).toBeVisible();
   // Tạo thư mục từ "+ Tạo mới".
-  await page.getByTestId('lib-create').click();
   await page.getByTestId('lib-create-folder').click();
   await page.getByRole('alertdialog').getByRole('textbox').fill(`Unit ${tag}`);
   await page.getByRole('alertdialog').getByRole('button', { name: 'Tạo' }).click();
@@ -36,7 +35,10 @@ test('tạo thư mục, chuyển mục bằng menu, mở thư mục, đường d
   // Chuyển bài A vào thư mục bằng menu "⋯".
   await card(page, a.id).getByTestId('more').click();
   await page.getByTestId('lib-act-move').click();
-  await page.getByTestId('folder-move-row').filter({ hasText: `Unit ${tag}` }).click();
+  await page
+    .getByTestId('folder-move-row')
+    .filter({ hasText: `Unit ${tag}` })
+    .click();
   await page.getByTestId('folder-move-ok').click();
   await expect(card(page, a.id)).toHaveCount(0);
   await expect(card(page, b.id)).toBeVisible();
@@ -81,7 +83,10 @@ test('kéo thẻ thả lên thư mục; chọn nhiều rồi chuyển; ra gốc 
   await card(page, c.id).getByTestId('lib-pick').check();
   await expect(page.getByTestId('lib-pickbar')).toContainText('Đã chọn 2 mục');
   await page.getByTestId('lib-pick-move').click();
-  await page.getByTestId('folder-move-row').filter({ hasText: `Kệ ${tag}` }).click();
+  await page
+    .getByTestId('folder-move-row')
+    .filter({ hasText: `Kệ ${tag}` })
+    .click();
   await page.getByTestId('folder-move-ok').click();
   await expect(folder).toContainText('3 mục');
   await folder.getByTestId('lib-folder-open').click();

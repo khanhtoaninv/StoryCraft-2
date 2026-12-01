@@ -17,6 +17,7 @@ import {
   sys,
   userNames,
   type ItemRow,
+  notFresh,
 } from './library';
 import {
   applyShare,
@@ -86,6 +87,8 @@ async function queue(c: Ctx) {
   const fresh: ItemRow[] = [];
   const L = await loadLinks(c);
   for (const r of rows) {
+    // Bài mới chưa áp dụng chưa vào Kiểm duyệt.
+    if (r.fresh) continue;
     const f = all.get(r.origin_id);
     if (f?.submit_state === 'wait') {
       // Mục con đi theo mục cha đang chờ.
@@ -164,7 +167,10 @@ export const LIB_REVIEW_H: Record<string, Handler> = {
     const set = setOf(L, row.origin_id);
     for (const o of set) {
       const latest = (await rowsOf(c, [o])).get(o)?.[0];
-      if (latest) needSource([latest]);
+      if (latest) {
+        notFresh(latest);
+        needSource([latest]);
+      }
       if (latest?.kind === 'course') await noOtherHolder(c, latest, str(c.body.client, 64));
       if (latest?.draft)
         throw fail(

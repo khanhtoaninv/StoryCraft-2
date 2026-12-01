@@ -12,7 +12,7 @@ import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
 import { editItem, fileViews, services, type FileInfo } from './audio';
 import { fail, str } from './http';
-import { checkedInteractive, registerAsset, sys, type ItemRow } from './library';
+import { checkedInteractive, purge, registerAsset, sys, type ItemRow } from './library';
 import { readFile } from './libItems';
 import { STALE } from './libVersion';
 
@@ -48,6 +48,9 @@ function rev(c: Ctx, row: ItemRow) {
   return row.edit_rev ?? 0;
 }
 
+/** Còn gì chờ áp dụng: bản đang sửa, hoặc bài mới chưa áp dụng lần nào. */
+const waiting = (row: ItemRow) => !!row.draft || !!row.fresh;
+
 /** Bản đang sửa đặt lên bản đang dùng: thứ người sửa đang thấy. Đổi tệp mà chưa ghi phần tương tác thì bỏ hết. */
 function merged(row: ItemRow) {
   const d = draftOf(row);
@@ -76,7 +79,8 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
       services: await services(c),
       updatedAt: row.updated_at,
       editRev: row.edit_rev ?? 0,
-      pending: !!row.draft,
+      pending: waiting(row),
+      ...(row.fresh ? { fresh: true } : {}),
       [row.kind]: view.media,
       imageUrl: view.imageUrl,
       /** Tệp của bản này: app gửi lại khi ghi nếu khác bản đang dùng. */
@@ -118,13 +122,13 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
         draft.interactive = checked.value;
       }
     }
-    const pending = Object.keys(draft).length > 0;
+    const changed = Object.keys(draft).length > 0;
     const done = await sys(c).run(
       'UPDATE library_items SET draft = ?, edit_rev = edit_rev + 1 WHERE id = ? AND edit_rev = ?',
-      [pending ? JSON.stringify(draft) : null, row.id, guard],
+      [changed ? JSON.stringify(draft) : null, row.id, guard],
     );
     if (!done) throw STALE();
-    return { ok: true, editRev: guard + 1, pending };
+    return { ok: true, editRev: guard + 1, pending: changed || !!row.fresh };
   },
 
   /**
@@ -133,7 +137,7 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
    */
   async libDraftApply(c) {
     const row = await draftItem(c);
-    if (!row.draft) return { ok: true, editRev: row.edit_rev ?? 0, applied: false };
+    if (!waiting(row)) return { ok: true, editRev: row.edit_rev ?? 0, applied: false };
     const guard = rev(c, row);
     const m = merged(row);
     const checked = await checkedInteractive(c, row, m.interactive);
@@ -150,7 +154,7 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
     const before: FileRef[] = filesOf(row.kind, row.file, row.interactive);
     const done = await sys(c).run(
       `UPDATE library_items SET title = ?, file = ?, size = ?, interactive = ?, content_mark = ?,
-       updated_at = ?, prev_files = ?, draft = NULL, edit_rev = edit_rev + 1
+       updated_at = ?, prev_files = ?, draft = NULL, fresh = 0, edit_rev = edit_rev + 1
        WHERE id = ? AND edit_rev = ?`,
       [
         m.title,
@@ -169,11 +173,15 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
     return { ok: true, editRev: guard + 1, applied: true };
   },
 
-  /** "Bỏ": xóa bản đang sửa (app hỏi trước). */
+  /** "Bỏ": xóa bản đang sửa; bài mới chưa áp dụng thì xóa hẳn bài (app hỏi trước). */
   async libDraftDrop(c) {
     const row = await draftItem(c);
-    if (!row.draft) return { ok: true, editRev: row.edit_rev ?? 0 };
+    if (!waiting(row)) return { ok: true, editRev: row.edit_rev ?? 0 };
     const guard = rev(c, row);
+    if (row.fresh) {
+      await purge(c, row);
+      return { ok: true, editRev: guard, removed: true };
+    }
     const done = await sys(c).run(
       'UPDATE library_items SET draft = NULL, edit_rev = edit_rev + 1 WHERE id = ? AND edit_rev = ?',
       [row.id, guard],

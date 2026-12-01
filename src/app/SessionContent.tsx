@@ -20,6 +20,7 @@ import { Avatar, Badge } from './OpsKit';
 import { sessionLabel, type PickGroup } from './PickFrame';
 import { ResourceLine } from './ResourceLine';
 import { ResourcePicker, type Picked } from './ResourcePicker';
+import type { SessionLink } from './newItem';
 import { removeWork, StudentWorkBox, type PrepWork } from './StudentWorkBox';
 
 /** Mở một mục của buổi: bài app → chạy bài; tài nguyên → xem; tệp của lớp, link → thẻ mới. */
@@ -30,9 +31,13 @@ export function openItem(sid: string, cid: string, it: Pick<SessionItem, 'kind' 
   window.open(`/api/v1/schools/${sid}/classes/${cid}/files/${it.ref}/raw`, '_blank', 'noopener');
 }
 
-/** Thêm đúng các mục đã tick ở hộp chọn vào buổi (nhóm Thư viện; không kéo theo set). */
+/**
+ * Thêm đúng các mục đã tick ở hộp chọn vào buổi (nhóm Thư viện; không kéo theo set). Trả mã các mục chưa thêm
+ * được.
+ */
 export async function addItems(base: string, list: Picked[]) {
   let n = 0;
+  const left: string[] = [];
   for (const p of list) {
     const r = await api('POST', `${base}/items`, {
       kind: p.kind,
@@ -41,10 +46,13 @@ export async function addItems(base: string, list: Picked[]) {
       group: 'library',
       only: true,
     });
-    if (!r.ok) toast(`${p.title}: ${r.message}`, 'error');
-    else n++;
+    if (!r.ok) {
+      toast(`${p.title}: ${r.message}`, 'error');
+      left.push(p.ref);
+    } else n++;
   }
   if (n) toast(`Đã thêm ${n} mục vào buổi.`);
+  return left;
 }
 
 /** Loại để vẽ biểu tượng; tệp của lớp chưa rõ loại thì vẽ như tài liệu. */
@@ -72,6 +80,9 @@ export function SessionContent({
   roster,
   editable,
   onChange,
+  picking,
+  onPicking: setPicking,
+  link,
 }: {
   sid: string;
   cid: string;
@@ -84,11 +95,15 @@ export function SessionContent({
   roster: Person[];
   editable: boolean;
   onChange: () => void;
+  /** Bộ chọn Thư viện đang mở (nút "+ Thêm tài nguyên" của thanh đầu cũng mở nó). */
+  picking: boolean;
+  onPicking: (open: boolean) => void;
+  /** Để "+ Tạo mới" trong bộ chọn đưa bài về đúng buổi. */
+  link: SessionLink;
 }) {
   const account = useAccount();
   // Học vụ, Admin chọn được cả tài nguyên Hệ thống (TV-10).
   const manager = isManagerMe(account.status === 'in' ? account.me : null);
-  const [picking, setPicking] = useState(false);
   const [box, setBox] = useState(false);
   const [workFor, setWorkFor] = useState<string | null>(null);
   const [cur, setCur] = useState<Curriculum[]>([]);
@@ -398,9 +413,12 @@ export function SessionContent({
           session={boxLabel}
           onGroup={toGroup}
           onClose={() => setPicking(false)}
+          have={items.map((x) => x.ref)}
+          create={link}
           onPick={async (list) => {
-            await addItems(base, list);
+            const left = await addItems(base, list);
             onChange();
+            return left;
           }}
         />
       )}

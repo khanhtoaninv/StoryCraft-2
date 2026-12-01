@@ -389,6 +389,8 @@ export function Player({
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      // Đặt trong trang: Esc mà hộp phía trên đã dùng thì thôi.
+      if (inline && e.key === 'Escape' && e.defaultPrevented) return;
       // Alt + ↑ / ↓: Task trước / sau (lựa chọn thêm bên cạnh bấm menu, SPEC §6.11).
       if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && rt.curTask()) {
         e.preventDefault();
@@ -478,6 +480,7 @@ export function Player({
     zoomFull,
     closeQuick,
     frameKind,
+    inline,
   ]);
 
   const slide = rt.slide;

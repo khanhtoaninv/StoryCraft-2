@@ -17,7 +17,7 @@ import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { disabledOf, flagOf, flags } from './libFlags';
 import { lessonItems, lessonMap, linksOf, parseLessonItemId, removedOf } from './lessonLinks';
-import { isManager, mayRead, namesOf, type ItemRow as LibRow } from './library';
+import { isManager, mayRead, namesOf, notFresh, type ItemRow as LibRow } from './library';
 import { loadLinks, seen } from './libShare';
 import {
   branchesOfClass,
@@ -121,6 +121,7 @@ async function readItem(
     .first<LibRow>();
   if (!it || !(await mayRead(c, it, { sessions: false })))
     throw fail(404, 'item', 'Không có mục này trong thư viện hoặc Của tôi.');
+  notFresh(it);
   const off = disabledOf(await flagOf(c, it.origin_id), false);
   if (off && !isManager(c))
     throw fail(

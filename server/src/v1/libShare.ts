@@ -26,6 +26,7 @@ import {
   sys,
   userNames,
   type ItemRow,
+  notFresh,
 } from './library';
 import { managersOf } from './libReview';
 
@@ -161,7 +162,7 @@ export async function withLinks<T>(c: Ctx, rows: ItemRow[], list: T[]) {
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     // Còn bản đang sửa chưa áp dụng (SPEC §11.8): chỉ người sửa được biết.
-    const waits = !!r.draft && (await owns(c, r));
+    const waits = (!!r.draft || !!r.fresh) && (await owns(c, r));
     out.push({
       ...list[i],
       ...(await cardLinks(c, L, r, used, managers)),
@@ -273,6 +274,7 @@ async function moveChild(c: Ctx, L: Links, child: ItemRow, parent: ItemRow | nul
 
 /** Kiểm luật set: cùng chủ, một cấp. */
 function checkChild(L: Links, parent: ItemRow, child: ItemRow) {
+  notFresh(child);
   if (child.origin_id === parent.origin_id)
     throw fail(400, 'set', 'Mục không làm mục con của chính nó.');
   if (child.owner_id !== parent.owner_id)
@@ -354,6 +356,7 @@ export const LIB_SHARE_H: Record<string, Handler> = {
   async libShare(c) {
     const row = await itemOf(c, c.params.iid);
     const shared = c.body.shared === true;
+    if (shared) notFresh(row);
     if (isManager(c)) {
       await notWaiting(c, row.origin_id);
       const changed = await managerShare(c, row, shared ? 'public' : 'private');

@@ -17,7 +17,7 @@ import {
   type StorylineFile,
 } from '../../../src/core/storyline';
 import type { ReadingData } from '../../../src/core/readingKit';
-import { filesOf, nextPrev } from '../../../src/core/draftKit';
+import { filesOf, nextPrev, usesDraft } from '../../../src/core/draftKit';
 import type { Asset, Template } from '../../../src/core/types';
 import { hex, randomHex } from '../secret';
 import { can } from '../can';
@@ -319,8 +319,8 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     // Mục mới của mọi vai đều khóa (C7, C8); Học vụ / Admin đánh dấu đưa vào Hệ thống ngay khi tạo (KD-7).
     await sys(c).run(
       `INSERT INTO library_items (id, origin_id, kind, rev, title, status, owner_id, updated_at, url, file,
-       entry, token, size, visibility)
-       VALUES (?, ?, ?, 1, ?, 'my', ?, ?, ?, ?, ?, ?, ?, 'private')`,
+       entry, token, size, visibility, fresh)
+       VALUES (?, ?, ?, 1, ?, 'my', ?, ?, ?, ?, ?, ?, ?, 'private', ?)`,
       [
         id,
         id,
@@ -333,6 +333,8 @@ export const LIB_ITEM_H: Record<string, Handler> = {
         base.entry!,
         base.token!,
         base.size!,
+        // App tạo để vào thẳng màn sửa: bài chưa đến ai tới khi "Thoát" (loại lưu theo bản đang sửa).
+        c.body.fresh === true && usesDraft(kind) ? 1 : 0,
       ],
     );
     if (c.body.system === true && can(c.principal!, 'library.manage'))

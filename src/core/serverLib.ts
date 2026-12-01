@@ -132,6 +132,8 @@ export type AudioDraftView = AudioView & {
   /** Tệp âm của bản này: gửi lại khi ghi. */
   file: { hash: string; size: number; name: string; mime: string };
   pending: boolean;
+  /** Bài mới chưa áp dụng lần nào. */
+  fresh?: boolean;
 };
 
 /** Phần tương tác của một mục Video: như Audio, tệp là video, ảnh là ảnh bìa tải lên. */
@@ -175,6 +177,8 @@ export type FolderScope = 'mine' | 'system';
 
 /** Tag, set và giáo trình của một dòng bài (máy chủ gắn vào mỗi mục). */
 export interface LinkInfo {
+  /** Bài mới chưa áp dụng lần nào (chỉ người tạo thấy). */
+  fresh?: boolean;
   /** Còn thay đổi chưa áp dụng (chỉ người sửa được nhận), kèm số phiên bản để "Áp dụng" / "Bỏ". */
   pending?: boolean;
   editRev?: number;
@@ -378,6 +382,8 @@ export interface NewItem {
   /** Bản 3.2 D2: Học vụ tạo mục riêng của giáo trình. */
   /** Học vụ / Admin: đưa vào Hệ thống ngay khi tạo. */
   system?: boolean;
+  /** Loại lưu theo bản đang sửa: bài chưa đến ai tới khi "Thoát" (§11.8). */
+  fresh?: boolean;
   file?: { hash: string; size: number; name: string; mime: string };
 }
 
