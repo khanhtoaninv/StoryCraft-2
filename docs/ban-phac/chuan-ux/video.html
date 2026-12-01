@@ -297,7 +297,7 @@ dialog .sf .row,dialog .sf2 .row{justify-content:flex-start;margin:0}
 .box .opt>b{width:14px;flex:none;font-weight:600}
 .xx{width:28px;height:28px;flex:none;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--dg)}
 .xx:hover:enabled{background:var(--dgs)}
-.coverfile{display:flex;align-items:center;gap:4px;font-weight:500}
+.coverfile{display:flex;flex:1;min-width:120px;align-items:center;gap:4px;font-weight:500}
 .coverfile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .coverfile .xx{color:var(--mu);font-size:18px}
 .scriptbox{flex:1;min-height:0}
@@ -527,7 +527,7 @@ function leftCol() {
 /* ---------- cột phải: Ảnh bìa, Script ---------- */
 function coverBox() {
   const name = doc.cover ? `<div class="coverfile"><span>${esc(doc.cover)}</span><button type="button" class="xx" data-act="cover-drop" aria-label="Gỡ ảnh bìa" title="Gỡ ảnh bìa">×</button></div>` : '';
-  return `<div class="box" id="coverbox"><h2>Ảnh bìa</h2>${name}<div class="row">${btn('frame', 'Frame đầu', doc.cover ? '' : 'on', `aria-pressed="${!doc.cover}"`)}${btn('cover-pick', 'Tải ảnh bìa', doc.cover ? 'on' : '', `aria-pressed="${!!doc.cover}"`)}</div></div>`;
+  return `<div class="box" id="coverbox"><h2>Ảnh bìa</h2><div class="row">${btn('frame', 'Frame đầu', doc.cover ? '' : 'on', `aria-pressed="${!doc.cover}"`)}${btn('cover-pick', 'Tải ảnh bìa', doc.cover ? 'on' : '', `aria-pressed="${!!doc.cover}"`)}${name}</div></div>`;
 }
 function scriptBox() {
   const has = doc.script.length > 0, cueMode = doc.mode === 'cue' && has;

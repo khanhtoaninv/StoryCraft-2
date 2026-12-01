@@ -16,7 +16,7 @@
 |---|---|---|
 | Thanh đầu | "← Thoát", đường dẫn, ô tên, trạng thái lưu, Hoàn tác, Làm lại, "Xem thử" | Thay khối "Thông tin", chân màn có nút "Lưu" |
 | Cột trái | Tệp video và "Đổi tệp"; video, thanh mốc, "Set Cue"; Quiz trên video · Quiz riêng; Số câu · Độ khó · Dạng · Gen Quiz; thẻ mốc chứa câu hỏi | Như app; tệp video chuyển từ khối trên cùng xuống |
-| Cột phải, phần 1 | **Ảnh bìa:** một dòng [Frame đầu] [Tải ảnh bìa]; có ảnh thì tên ảnh ở trên, nút × cuối tên để gỡ (hỏi) | Chuyển từ khối trên cùng sang |
+| Cột phải, phần 1 | **Ảnh bìa:** một dòng [Frame đầu] [Tải ảnh bìa]; có ảnh thì tên ảnh ở bên phải nút "Tải ảnh bìa", nút × cuối tên để gỡ (hỏi) | Chuyển từ khối trên cùng sang |
 | Cột phải, phần 2 | **Script · Phụ đề CC**, dòng gom theo mốc, "◆ Mốc N" kéo được, ✕, "+ Mốc" | Như app |
 
 ## 3. Khung khi Xem thử, Toàn màn hình, Dạy
