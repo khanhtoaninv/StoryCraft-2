@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Kế hoạch đợt A1 (01/12/2026; chỉ tài liệu)
+- Người dùng: "Ừ, lập kế hoạch A1". Viết `docs/KE-HOACH-A1.md` (chờ duyệt; 5 câu ở mục 6).
+- Thấy khi đọc mã: đổi tệp thì `libItemFile`, ảnh, `part/:hash` trả theo bản đang lưu, người đang mở không còn đọc được tệp cũ.
+- 01/12/2026 `0.12.116` (không đổi) · kế hoạch A1; chỉ tài liệu.
+
 ## Duyệt mục 1 và đặt khung sát trên (01/12/2026; chỉ tài liệu)
 - Người dùng: "ok" (phương án B của mục 1); "toàn bộ màn thao tác đang đặt cân giữa theo chiều dọc, hãy cho dịch lên cao để tiện mắt xem".
 - Sửa `khung-chung.html`: khung ở màn xem, màn sửa đặt sát trên; màn xem hẹp hơn 1280 thì panel thu sẵn. Thử 88 phép kiểm ở 1024, 1280, 1366, 1920: đạt, không lỗi trang.

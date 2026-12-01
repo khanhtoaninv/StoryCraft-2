@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.116`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX** (`SPEC.md` §11.8; `LICH-SU.md` "Duyệt §11.8 phổ quát"): đặc tả và mẫu Audio đã duyệt; `KE-HOACH-CHUAN-UX.md` đã duyệt; kế: kế hoạch đợt A1, chờ "code". Chưa code. Thêm lỗi: quá ~45 tệp.
+- **Chuẩn UX** (`SPEC.md` §11.8; `LICH-SU.md` "Duyệt §11.8 phổ quát"): đặc tả và mẫu Audio đã duyệt; `KE-HOACH-CHUAN-UX.md` đã duyệt; kế: duyệt `KE-HOACH-A1.md` (mục 6), chờ "code". Chưa code. Thêm lỗi: quá ~45 tệp.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
