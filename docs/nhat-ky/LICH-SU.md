@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## §11.8 viết lại theo hướng phổ quát (01/12/2026; chỉ tài liệu)
+- Người dùng: "Tôi duyệt" 7 điểm của mục dưới; "đặc tả phải mang tính phổ quát để áp dụng cho các Tài nguyên khác", không riêng Audio.
+- `SPEC.md` §11.8 viết theo phần và khối (tệp, ảnh trong khung, chữ theo dòng, chữ dài, mục đặt trên nội dung, danh sách mục, câu hỏi); quy tắc mục chưa đủ, AI, quyền sửa thành quy tắc chung; bảng "Khai báo theo loại"; phần riêng Audio chuyển về §11.7 "Audio: theo §11.8". Hết các chỗ "chờ duyệt".
+- **Tự quyết** khi khái quát hóa (chờ duyệt): (1) ba khối mới chữ dài, mục đặt trên nội dung (kéo, phím mũi tên để dời; quick menu có Xóa), danh sách mục; (2) số đo ảnh (cột 908, ảnh 860, cao tối đa 400 khi có chữ), biểu tượng loại khi chưa có gì, dấu × ở mọi ô chữ ngắn, mục chưa đủ, "tạo lại một mục không hỏi" áp cho mọi loại; (3) loại cần lệch thì ghi ở quy tắc riêng và duyệt trước.
+- Khi làm đại trà: dò số đo ảnh với ảnh của Reading (§11.7, bản 3.11) và ảnh bìa Video; chưa đọc phần chi tiết Reading của §11.7.
+- 01/12/2026 `0.12.116` (không đổi) · §11.8 phổ quát; chỉ tài liệu.
+
 ## Sửa đặc tả bản 3.18: vận hành chung của tài nguyên (01/12/2026; chỉ tài liệu)
 - Người dùng: "duyệt" (màn sửa Audio cùng 5 tự quyết đã nêu và điểm (6) của đợt trước: thẻ Âm thanh có ô sửa chữ dòng, Nghe, Che chữ, Gộp); "căn cứ vào bản phác thảo chuẩn là Audio này, hãy viết thành đặc tả để áp dụng cho các tài nguyên khác".
 - Thêm `SPEC.md` §11.8; ghi chú trỏ tới ở §11.3, §11.6, §11.7. Gộp các "Đề nghị sửa đặc tả" của loạt chuẩn UX bên dưới vào §11.8. Đã đọc: §8.7, §8.8, §9.2, §11.3, §11.5–§11.7 (cơ chế chung, Audio, Video, PDF, Ảnh, Map tour), §12.4; mã bản phác. Chưa đọc phần Reading chi tiết của §11.7.
