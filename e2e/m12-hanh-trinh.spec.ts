@@ -48,7 +48,7 @@ test('KB1a.2 thẻ buổi chưa dạy: thêm link qua bộ chọn, Lesson Plan �
   await page.getByTestId('plan-box').fill('In 10 phiếu');
   await page.getByTestId('plan-box').blur();
   await expect(page.getByText('Đã lưu Lesson Plan.')).toBeVisible();
-  await page.getByRole('button', { name: 'Đóng' }).first().click();
+  await page.getByTestId('panel-exit').click();
   const card = page.locator(`[data-testid="session-row"][data-id="${list[0].id}"]`);
   await expect(card.getByTestId('session-items')).toContainText('youtube');
   await expect(card).toContainText('In 10 phiếu');

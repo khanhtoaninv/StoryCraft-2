@@ -132,8 +132,12 @@ for (const size of SIZES) {
       await first.or(page.getByText(/Chưa có mục nào/)).waitFor();
       if (await first.count()) {
         await first.getByTestId('kho-open').click();
-        await page.getByTestId('lib-detail').click();
-        await expect(page.getByTestId('resource-detail')).toBeVisible();
+        // Loại đã chuyển sang §11.8 mở thẳng màn xem; loại khác qua hộp "Xem".
+        const detail = page.getByTestId('resource-detail');
+        const more = page.getByTestId('lib-detail');
+        await detail.or(more).first().waitFor();
+        if (await more.count()) await more.click();
+        await expect(detail).toBeVisible();
         await expectNoSideScroll(page, '2 Chi tiết tài nguyên');
       }
 

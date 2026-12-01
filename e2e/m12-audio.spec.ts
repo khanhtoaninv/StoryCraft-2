@@ -305,7 +305,7 @@ test('đổi tệp âm hỏi trước, hoàn tác được; rời màn bằng đ
   await expect(page.getByTestId('audio-image')).toBeVisible();
   await page.getByTestId('edit-redo').click();
   // Rời màn bằng đường dẫn: áp dụng như "Thoát".
-  await page.getByTestId('nav-today').click();
+  await page.getByTestId('head-tab').click();
   await expect(page).not.toHaveURL(/\/sua$/);
   await expect.poll(async () => (await api()).audio.name).toBe('moi.wav');
   await page.goto(`/#/thu-vien/${id}/sua`);

@@ -45,7 +45,7 @@ test('diễn tập rút gọn: giáo trình → lịch → dạy → sự cố �
   await page.getByTestId('panel-late').click();
   await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
   await page.getByRole('button', { name: /còn lại là có mặt/ }).click();
-  await page.getByRole('button', { name: 'Đóng' }).first().click();
+  await page.getByTestId('panel-exit').click();
   await expect(page.getByTestId('session-result').first()).toContainText('Có mặt 2/2');
   // Xem lại hồ sơ một em.
   await page.goto(`/#/truong/${s.sid}/hs/${s.students[0].id}`);

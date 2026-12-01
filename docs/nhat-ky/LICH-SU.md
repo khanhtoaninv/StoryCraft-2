@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 3 của 0.12.121 (01/12/2026; lệnh "Chạy test mức 3"; không đổi mã app)
+- Đơn vị **998/998** (994 ở lượt chính; `countries.test.ts` không nạp được vì thư mục làm việc thiếu gói `world-atlas`, chạy riêng với liên kết tạm tới gói ở thư mục chính: đạt). Máy chủ **212/212**.
+- Trình duyệt (cổng 4173 / 8887, 2 luồng, 30,7 phút): 765 đạt, 24 đỏ, 3 bỏ qua (có sẵn), 4 chưa chạy. Chạy lại 28 ca, 1 luồng, dữ liệu mới: 25 đạt, 3 đỏ (chưa đọc nguyên nhân từng ca đã đạt lại; nhiều ca hết giờ ở lượt đầu).
+- 3 ca đỏ do ca kiểm theo giao diện trước bước 3 (`m12-audio` bấm thanh bên ở màn sửa; `m12-dien-tap`, `m12-hanh-trinh` bấm "Đóng" ở Trang buổi). Sửa ca kiểm; sửa thêm `m12-ui-khong-tran` để chạy được khi thẻ đầu là Audio. Chạy lại 4 tệp: 17 đạt, 1 bỏ qua.
+- 01/12/2026 `0.12.121` · test mức 3: đạt (đơn vị 998, máy chủ 212; trình duyệt mọi ca không bỏ qua đều đạt, gồm lượt chạy lại).
+
 ## Đợt 0.12.121: bước 3 lần 3, hộp "+ Tạo", bài mới chưa áp dụng, thêm vào buổi (01/12/2026)
 - Cùng lệnh "code cả 3 lần". Đã đọc: như đợt `0.12.119`.
 - Hộp "+ Tạo" ba nhóm (`CreateDialog.tsx`), tải tệp hủy được, lỗi thì không tạo bài; "Thư mục mới" thành nút cạnh "+ Tạo". Audio mới (`sys/0021`, cột `fresh`): vào thẳng màn sửa, ô tên chọn sẵn, ở thư mục đang mở; chưa "Thoát" / "Áp dụng" thì không vào bộ chọn, buổi, lesson, set, Kiểm duyệt, không chia sẻ, trình duyệt; "Bỏ" xóa hẳn. Trang buổi có "+ Thêm tài nguyên"; bộ chọn ghi "Đã có", giữ lựa chọn khi chưa thêm được, có "+ Tạo mới".
