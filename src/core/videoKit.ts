@@ -2,6 +2,7 @@
 // CC, đánh số mốc, gắn câu gợi ý vào mốc. Hàm thuần, dùng chung cho app và máy chủ (không đụng DOM).
 import {
   asType,
+  AUDIO_MIN_OPTIONS,
   checkQuiz,
   checkScript,
   MAX_INTERACTIVE_BYTES,
@@ -427,7 +428,8 @@ export function checkVideo(v: unknown, opts: { draft?: boolean } = {}): Checked<
     }
   }
   if (cues.length) out.cues = sortCues(cues);
-  const quiz = checkQuiz(v.quiz, opts);
+  // Quiz 2–4 đáp án (SPEC §11.8 "Khối dùng chung: câu hỏi").
+  const quiz = checkQuiz(v.quiz, { ...opts, min: AUDIO_MIN_OPTIONS });
   if (!quiz.ok) return quiz;
   const qtype = v.qtype === 'one' || v.qtype === 'many' ? v.qtype : quizType(quiz.value);
   out.qtype = qtype;

@@ -1,13 +1,13 @@
-// Đường `#/au/<mục>` (Giáo trình, hộp chọn, Kiểm duyệt, menu thẻ): màn "Toàn màn hình" của bản đang dùng
-// (SPEC §11.8). "Thoát" lùi về nơi đã mở.
+// Đường `#/au/<mục>`, `#/vd/<mục>` (Giáo trình, hộp chọn, Kiểm duyệt, menu thẻ): màn "Toàn màn hình" của bản
+// đang dùng (SPEC §11.8). "Thoát" lùi về nơi đã mở.
 import { useEffect, useState } from 'react';
 import type { ItemInfo, LibApi } from '../core/serverLib';
 import { go } from './accountRoutes';
 import { useAccount } from './accountState';
-import { AudioStage } from './AudioStage';
 import { libApi } from './ctx';
 import { NeedSchool } from './KhoBai';
 import { placeCrumbs } from './libPlace';
+import { MediaStage, type MediaKind } from './MediaStage';
 import { ShowScreen } from './ShowScreen';
 import { useLibPlace } from './useLibPlace';
 import './account.css';
@@ -17,7 +17,7 @@ const back = () => {
   else go('#/kho');
 };
 
-function Show({ lib, id }: { lib: LibApi; id: string }) {
+function Show({ lib, id, kind }: { lib: LibApi; id: string; kind: MediaKind }) {
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
   const [item, setItem] = useState<ItemInfo | null>(null);
@@ -40,13 +40,13 @@ function Show({ lib, id }: { lib: LibApi; id: string }) {
       fullscreen
       onExit={back}
     >
-      <AudioStage lib={lib} id={id} onEscape={back} />
+      <MediaStage lib={lib} id={id} kind={kind} onEscape={back} />
     </ShowScreen>
   );
 }
 
-export function AudioFull({ id }: { id: string }) {
+export function MediaFull({ id, kind }: { id: string; kind: MediaKind }) {
   const lib = libApi();
-  if (!lib) return <NeedSchool title="Audio" />;
-  return <Show lib={lib} id={id} />;
+  if (!lib) return <NeedSchool title={kind === 'video' ? 'Video' : 'Audio'} />;
+  return <Show lib={lib} id={id} kind={kind} />;
 }

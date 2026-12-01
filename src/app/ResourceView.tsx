@@ -17,7 +17,7 @@ import { IconButton } from '../ui/IconButton';
 import { toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
-import { AudioStage } from './AudioStage';
+import { MediaStage } from './MediaStage';
 import { canAuthor } from './ctx';
 import { editEntry } from './editEntry';
 import { hasMineMe, isManagerMe, submitEntry, trashEntry, withdrawEntry } from './libActions';
@@ -56,6 +56,7 @@ export function ResourceView({
   reload: () => void;
 }) {
   const place = useLibPlace(lib, me, item);
+  const media = item.kind === 'video' ? 'video' : 'audio';
   const [tab, setTab] = useState<PanelTab>('thong-tin');
   const [slim, setSlim] = useState(() => window.innerWidth < WIDE);
   const [using, setUsing] = useState<Picked | null>(null);
@@ -434,10 +435,11 @@ export function ResourceView({
         <div className="rview__stage" data-testid="res-preview">
           {/* Đang toàn màn hình thì bỏ khung bên dưới: không để hai trình chiếu cùng nghe phím. */}
           {!full && (
-            <AudioStage
+            <MediaStage
               key={`${item.id}:${item.updatedAt}`}
               lib={lib}
               id={item.id}
+              kind={media}
               onEscape={back}
             />
           )}
@@ -487,7 +489,7 @@ export function ResourceView({
           fullscreen
           onExit={() => setFull(false)}
         >
-          <AudioStage lib={lib} id={item.id} onEscape={() => setFull(false)} />
+          <MediaStage lib={lib} id={item.id} kind={media} onEscape={() => setFull(false)} />
         </ShowScreen>
       )}
       {using && me && (

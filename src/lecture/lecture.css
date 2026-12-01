@@ -2033,10 +2033,22 @@ div.lt-lesson__title {
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
+  isolation: isolate;
   padding: 0;
-  border-radius: 50%;
+  border: 0;
+  background: transparent;
   font-weight: 700;
   line-height: 1;
+}
+.lt-track__cue::before {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  z-index: -1;
+  transform: rotate(45deg);
+  border: var(--cue-edge) solid var(--cue-line);
+  border-radius: 12%;
+  background: var(--cue-fill);
 }
 .lt-track__time {
   flex: 1;
@@ -2061,13 +2073,16 @@ div.lt-lesson__title {
 .lt-track__speed:last-child {
   border-radius: 0 999px 999px 0;
 }
-.lt-track__icon,
+.lt-track__rate {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
 .lt-framemenu__face {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.lt-track__icon > svg,
 .lt-framemenu__face > svg {
   width: 100%;
   height: 100%;
@@ -2114,19 +2129,19 @@ div.lt-lesson__title {
 }
 /* Quiz trong khung Audio: nội dung ở cột giữa rộng bằng một nửa khung (908 / 1840 ở khung 1920); cỡ chữ theo
    vai trò: câu hỏi Tiêu đề 3, đáp án Thân, A–D, số câu, điểm và nút theo Nhãn. */
-[data-oid='au_quiz'] :is(.lq-head, .lq-main, .lq-foot) {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz']) :is(.lq-head, .lq-main, .lq-foot) {
   /* Trừ đệm của card: chữ ở một màn rộng đúng bằng ở nửa khung (904 = nửa khung 908 trừ viền card). */
   padding-inline: max(var(--lc-pad), calc((100% - 904px) / 2 + var(--lc-pad)));
 }
-:is([data-oid='au_quiz'], .lt-pinquiz) .lq-prompt {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz'], .lt-pinquiz) .lq-prompt {
   align-items: flex-start;
 }
-:is([data-oid='au_quiz'], .lt-pinquiz) .lq-prompt__text {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz'], .lt-pinquiz) .lq-prompt__text {
   font-size: var(--ts-h3, 1.25em);
   line-height: var(--tl-h3, 1.28);
   font-weight: var(--tw-h3, 600);
 }
-:is([data-oid='au_quiz'], .lt-pinquiz) .lq-qtag {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz'], .lt-pinquiz) .lq-qtag {
   flex: none;
   font-size: var(--ts-label, 0.93em);
   font-weight: var(--tw-label, 600);
@@ -2139,18 +2154,18 @@ div.lt-lesson__title {
   color: var(--lc-fill);
   font-variant-numeric: tabular-nums;
 }
-:is([data-oid='au_quiz'], .lt-pinquiz) .lq-opt {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz'], .lt-pinquiz) .lq-opt {
   font-weight: var(--tw-body, 400);
   line-height: var(--tl-body, 1.4);
 }
-:is([data-oid='au_quiz'], .lt-pinquiz) :is(.lq-opt__key, .lq-score, .lq-btn) {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz'], .lt-pinquiz) :is(.lq-opt__key, .lq-score, .lq-btn) {
   font-weight: var(--tw-label, 600);
 }
 /* Ô A–D: tròn ở câu "Chọn một", vuông ở câu "Chọn nhiều"; đã chọn thì tô đặc. */
-:is([data-oid='au_quiz'], .lt-pinquiz) .lq-opts[role='group'] .lq-opt__key {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz'], .lt-pinquiz) .lq-opts[role='group'] .lq-opt__key {
   border-radius: 0.3em;
 }
-:is([data-oid='au_quiz'], .lt-pinquiz) .lq-opt[data-sel] .lq-opt__key {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz'], .lt-pinquiz) .lq-opt[data-sel] .lq-opt__key {
   border-color: var(--lc-accent);
   background: var(--lc-accent);
   color: var(--lc-on-accent);
@@ -2268,7 +2283,7 @@ div.lt-lesson__title {
   max-height: 100%;
   object-fit: contain;
 }
-[data-oid='au_quiz'] .lq-see {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz']) .lq-see {
   align-self: flex-start;
   margin-top: 0.4em;
   padding: 0.2em 0.9em;
@@ -2278,7 +2293,7 @@ div.lt-lesson__title {
   color: inherit;
   font-size: var(--ts-label, 0.93em);
 }
-[data-oid='au_quiz'] .lq-see[aria-pressed='true'] {
+:is([data-oid='au_quiz'], [data-oid='vd_quiz']) .lq-see[aria-pressed='true'] {
   background: color-mix(in srgb, currentColor 16%, transparent);
   font-weight: 700;
 }

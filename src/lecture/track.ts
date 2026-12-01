@@ -27,7 +27,7 @@ export interface TrackAudio extends ScriptAudio {
 
 /** Ba tốc độ của thanh phát; giữ cao độ giọng. */
 export const SPEEDS = [
-  { rate: 0.8, name: 'Chậm', label: '0,8×', icon: 'turtle' },
-  { rate: 1, name: 'Vừa', label: '1×', icon: 'walk' },
-  { rate: 1.2, name: 'Nhanh', label: '1,2×', icon: 'rabbit' },
+  { rate: 0.8, name: 'Chậm', label: '0,8×', short: '0,8' },
+  { rate: 1, name: 'Vừa', label: '1×', short: '1' },
+  { rate: 1.2, name: 'Nhanh', label: '1,2×', short: '1,2' },
 ] as const;

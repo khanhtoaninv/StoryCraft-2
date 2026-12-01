@@ -1,12 +1,11 @@
 // Đối tượng `audioBar` (thanh phát kèm tốc độ) và `script` (khối script cố định) của một tệp âm (SPEC §11.7,
 // §12.4). Cả hai dùng chung bộ phát của trình dạy (một âm một lúc) qua `ctx.track`; khi soạn chỉ vẽ tĩnh.
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import type { Obj } from '../core/types';
 import { HALF_W } from './frame/audioFrame';
 import { longPress } from './frame/holdTip';
 import { Tip } from './frame/tip';
-import { LectureIcon } from './icons';
 import { CONTROL_PX, ControlButton } from './LayerMedia';
 import { assetSrc, type ViewCtx } from './ObjectView';
 import { assetIdOf } from './script';
@@ -161,15 +160,18 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
                 title={`Mốc ${c.no} · ${clock(c.t)}`}
                 aria-pressed={!!c.on}
                 onClick={() => ctx.frameRun?.(`cue:${c.id}`)}
-                style={{
-                  left: `${Math.min(100, (c.t / total) * 100)}%`,
-                  width: 30 * u,
-                  height: 30 * u,
-                  fontSize: 18 * u,
-                  background: colorOf(theme, c.on ? 'primary' : 'card'),
-                  color: colorOf(theme, c.on ? 'onPrimary' : 'ink'),
-                  border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'primary')}`,
-                }}
+                style={
+                  {
+                    left: `${Math.min(100, (c.t / total) * 100)}%`,
+                    width: 38 * u,
+                    height: 38 * u,
+                    fontSize: 18 * u,
+                    color: colorOf(theme, c.on ? 'onPrimary' : 'ink'),
+                    '--cue-fill': colorOf(theme, c.on ? 'primary' : 'card'),
+                    '--cue-line': colorOf(theme, 'primary'),
+                    '--cue-edge': `${Math.max(1, 2 * u)}px`,
+                  } as CSSProperties
+                }
               >
                 {c.no}
               </button>
@@ -201,10 +203,10 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
               borderColor: colorOf(theme, 'line'),
             }}
           >
-            <span className="lt-track__icon" style={{ width: 28 * u, height: 28 * u }}>
-              <LectureIcon name={s.icon} />
+            <span className="lt-track__rate" style={{ fontSize: fs }}>
+              {s.short}
             </span>
-            <Tip theme={theme} u={u} text={`${s.name} (${s.label})`} />
+            <Tip theme={theme} u={u} text={s.name} />
           </button>
         ))}
       </div>

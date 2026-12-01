@@ -1,5 +1,5 @@
-// Khung tương tác của một mục Video (SPEC §11.7): "Dạy", xem trước, mở từ buổi và Giáo trình đều vào đây
-// (`#/vd/<mục>`). App dựng course tạm trong bộ nhớ (không lưu) rồi chạy bằng trình dạy.
+// Khung tương tác của một mục Video (SPEC §11.7) khi dạy trong buổi: app dựng course tạm trong bộ nhớ (không
+// lưu) rồi chạy bằng trình dạy, có ghi sự kiện học tập. Màn buổi có thanh đầu nên không có thanh công cụ dưới.
 import { videoCourse } from '../lecture/frame/videoFrame';
 import { DEFAULT_THEME } from '../lecture/theme';
 import type { LibApi } from '../core/serverLib';
@@ -7,7 +7,7 @@ import { InteractivePlay } from './InteractivePlay';
 import { systemTheme } from './systemTheme';
 
 /** Tỉ lệ rộng / cao của video đọc từ phần đầu tệp; không đọc được thì bỏ qua (khung dùng 16:9). */
-const ratioOf = (src: string) =>
+export const ratioOf = (src: string) =>
   new Promise<number | undefined>((resolve) => {
     const el = document.createElement('video');
     const done = (v?: number) => {
@@ -24,7 +24,8 @@ const ratioOf = (src: string) =>
     el.src = src;
   });
 
-async function build(lib: LibApi, id: string) {
+/** Course tạm của bản đang dùng (dạy, xem trước, màn xem). */
+export async function buildVideo(lib: LibApi, id: string) {
   const v = await lib.video(id);
   return videoCourse(
     {
@@ -40,5 +41,5 @@ async function build(lib: LibApi, id: string) {
 }
 
 export function VideoPlay(props: { id: string; embedded?: boolean; onExit?: () => void }) {
-  return <InteractivePlay {...props} frame="video" name="Video" build={build} />;
+  return <InteractivePlay {...props} frame="video" name="Video" build={buildVideo} noBar />;
 }

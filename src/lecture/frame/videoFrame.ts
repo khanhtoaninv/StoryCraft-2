@@ -25,7 +25,7 @@ import {
   ZOOM_MIN,
   ZOOM_STEP,
 } from './audioFrame';
-import type { FrameClock, FrameCommand, FrameKind, QuizRuns } from './types';
+import type { FrameClock, FrameCommand, FrameKind, FrameRect, QuizRuns } from './types';
 
 export const VIDEO_IDS = {
   video: 'vd_video',
@@ -108,7 +108,8 @@ export function videoCourse(src: VideoSource, theme: Theme): Course {
     const masks = data.script.lines.some((l) => hasMarks(l.html));
     objects.push(
       box(VIDEO_IDS.script, 'script', 'Script', {
-        config: { src: VIDEO_REF, ...(masks ? { masks } : {}) },
+        // `plain`: nằm trong khung chung với video, không tự vẽ nền.
+        config: { src: VIDEO_REF, plain: true, ...(masks ? { masks } : {}) },
       }),
     );
   }
@@ -179,7 +180,7 @@ export const VIDEO_INITIAL: VideoState = {
   quiz: false,
   split: false,
   page: 0,
-  oneByOne: false,
+  oneByOne: true,
   zoom: 100,
   reveal: false,
   mask: false,
@@ -212,19 +213,66 @@ function facts(objs: Obj[], s: VideoState, narrow: boolean) {
   return { mode, cues, cue, hasScript, hasQuiz, timed, script, quiz, split, pages, page, marks };
 }
 
-type Rect = { x: number; y: number; w: number; h: number };
+type Rect = FrameRect;
 const W = 1920;
 const H = 1080;
 const M = 40;
 const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BAR_Y - TOP - 24 };
-/** Chiều cao tối đa của video khi dưới còn chỗ cho script. */
-export const VIDEO_H = 520;
+/** Lề trong của khung chứa video. */
+const PAD = 24;
+/** Khung video khi dưới còn script: rộng bằng cột một màn (trừ lề), tỉ lệ 16:9. */
+export const VIDEO_W = HALF_W - PAD * 2;
+export const VIDEO_H = 484;
+/** Khe giữa video và script, lề dưới của script. */
+const TEXT_GAP = 16;
 
 /** Video nằm gọn trong `w` × `h`, giữ tỉ lệ. */
 const fit = (w: number, h: number, ratio: number) => {
   const width = Math.min(w, h * ratio);
   return { w: width, h: width / ratio };
 };
+
+/**
+ * Chỗ của từng phần theo bố cục (SPEC §11.8 "Vận hành: khung hiển thị"). `card`: khung chứa video và script
+ * (khung dài, hoặc nửa trái ở Chung màn). Chỉ video thì video cao hết khung; có script thì video ở trên, script
+ * dưới, trong cột rộng bằng một màn. Quiz tự là một khung.
+ */
+function places(objs: Obj[], s: VideoState, narrow: boolean) {
+  const f = facts(objs, s, narrow);
+  const ratio = Number(find(objs, VIDEO_IDS.video)?.config?.ratio) || 16 / 9;
+  const at = new Map<string, Rect>();
+  const quizPage = f.quiz && !f.split && f.page === 1;
+  at.set(VIDEO_IDS.bar, {
+    x: M,
+    y: BAR_Y,
+    w: W - M * 2 - (f.pages > 1 && !s.full ? PAGER_W + 24 : 0),
+    h: BAR_H,
+  });
+  const card: Rect = f.split ? { ...AREA, w: HALF_W } : AREA;
+  const x = card.x + (card.w - HALF_W) / 2 + PAD;
+  const size = f.script
+    ? fit(VIDEO_W, VIDEO_H, ratio)
+    : fit(card.w - PAD * 2, card.h - PAD * 2, ratio);
+  const video: Rect = {
+    x: card.x + (card.w - size.w) / 2,
+    y: f.script ? card.y + PAD : card.y + (card.h - size.h) / 2,
+    ...size,
+  };
+  if (s.full) {
+    const big = fit(W, H, ratio);
+    at.set(VIDEO_IDS.video, { x: (W - big.w) / 2, y: (H - big.h) / 2, ...big });
+  } else {
+    // Video luôn có chỗ (trang quiz thì ẩn bằng `config.off`) nên vẫn giữ vị trí phát.
+    at.set(VIDEO_IDS.video, video);
+    if (!quizPage && f.script) {
+      const y = video.y + size.h + TEXT_GAP;
+      at.set(VIDEO_IDS.script, { x, y, w: VIDEO_W, h: card.y + card.h - TEXT_GAP - y });
+    }
+    if (f.split) at.set(VIDEO_IDS.quiz, { ...AREA, x: AREA.x + HALF_W + GAP, w: HALF_W });
+    else if (quizPage) at.set(VIDEO_IDS.quiz, AREA);
+  }
+  return { f, at, quizPage, card: s.full || quizPage ? null : card };
+}
 
 /**
  * Các đối tượng với vị trí và trạng thái theo bố cục (hàm thuần). Video luôn có mặt (ẩn bằng `config.off`).
@@ -237,37 +285,7 @@ export function layoutVideo(
   runs: QuizRuns,
   keep = false,
 ): Obj[] {
-  const f = facts(objs, s, narrow);
-  const ratio = Number(find(objs, VIDEO_IDS.video)?.config?.ratio) || 16 / 9;
-  const at = new Map<string, Rect>();
-  const quizPage = f.quiz && !f.split && f.page === 1;
-  at.set(VIDEO_IDS.bar, {
-    x: M,
-    y: BAR_Y,
-    w: W - M * 2 - (f.pages > 1 && !s.full ? PAGER_W + 24 : 0),
-    h: BAR_H,
-  });
-  // Một màn: video, script, quiz rộng bằng một nửa của Chung màn, đặt giữa khung.
-  const x = f.split ? AREA.x : AREA.x + (AREA.w - HALF_W) / 2;
-  const size = fit(HALF_W, VIDEO_H, ratio);
-  // Bật hay tắt script video vẫn cùng cỡ.
-  const video: Rect = {
-    x: x + (HALF_W - size.w) / 2,
-    y: f.script ? AREA.y : AREA.y + (AREA.h - size.h) / 2,
-    ...size,
-  };
-  if (s.full) {
-    const big = fit(W, H, ratio);
-    at.set(VIDEO_IDS.video, { x: (W - big.w) / 2, y: (H - big.h) / 2, ...big });
-  } else {
-    at.set(VIDEO_IDS.video, video);
-    if (!quizPage && f.script) {
-      const y = AREA.y + size.h + 24;
-      at.set(VIDEO_IDS.script, { x, y, w: HALF_W, h: AREA.y + AREA.h - y });
-    }
-    if (f.split) at.set(VIDEO_IDS.quiz, { ...AREA, x: AREA.x + HALF_W + GAP, w: HALF_W });
-    else if (quizPage) at.set(VIDEO_IDS.quiz, { ...AREA, x, w: HALF_W });
-  }
+  const { f, at, quizPage } = places(objs, s, narrow);
   const cue = f.cue;
   const run = cue ? runs[cueCardId(cue.id)] : undefined;
   const icons = cue && s.pop === null;
@@ -434,7 +452,7 @@ function commands(layer: Layer, s: VideoState, narrow: boolean): FrameCommand[] 
       {
         id: 'seq',
         label: 'Lần lượt',
-        icon: 'pages',
+        icon: 'onePage',
         group: 'layout',
         active: !f.split,
         disabled: !f.hasQuiz,
@@ -442,19 +460,11 @@ function commands(layer: Layer, s: VideoState, narrow: boolean): FrameCommand[] 
       {
         id: 'split',
         label: 'Chung màn',
-        icon: 'split',
+        icon: 'twoPages',
         group: 'layout',
         active: f.split,
         disabled: !f.quiz || narrow,
         title: narrow ? 'Màn hẹp: chỉ xem lần lượt' : 'Chung màn',
-      },
-      {
-        id: 'all',
-        label: 'Tất cả',
-        icon: 'list',
-        group: 'qmode',
-        active: !s.oneByOne,
-        disabled: !f.hasQuiz,
       },
       {
         id: 'one',
@@ -462,6 +472,14 @@ function commands(layer: Layer, s: VideoState, narrow: boolean): FrameCommand[] 
         icon: 'single',
         group: 'qmode',
         active: s.oneByOne,
+        disabled: !f.hasQuiz,
+      },
+      {
+        id: 'all',
+        label: 'Tất cả',
+        icon: 'list',
+        group: 'qmode',
+        active: !s.oneByOne,
         disabled: !f.hasQuiz,
       },
     );
@@ -555,6 +573,10 @@ export const VIDEO_FRAME: FrameKind<VideoState> = {
   goPage: (s, page) => ({ ...s, page }),
   commands,
   run: runVideo,
+  panels: (layer, s, narrow) => {
+    const { card } = places(layer.objects, s, narrow);
+    return card ? [card] : [];
+  },
   empty: () => false,
   mask: (s) => ({ all: s.mask, opened: s.opened }),
   openMask: (s, key) => ({ ...s, opened: [...s.opened, key] }),
