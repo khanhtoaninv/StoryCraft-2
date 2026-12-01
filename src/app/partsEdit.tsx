@@ -455,7 +455,7 @@ const toggle = (marks: number[], k: number) =>
   marks.includes(k) ? marks.filter((a) => a !== k) : [...marks, k].sort((a, b) => a - b);
 
 /** Ô chữ ngắn kèm dấu × mờ ở cuối: xóa nhanh chữ trong ô, không hỏi, hoàn tác được. */
-function Clearable({
+export function Clearable({
   on,
   onClear,
   children,

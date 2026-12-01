@@ -188,3 +188,24 @@
 .img-picker__map {
   margin-block: 4px;
 }
+.img-rich__pal {
+  position: relative;
+}
+.img-rich__palbox {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  right: 0;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadowPop);
+}
+.img-rich__dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}

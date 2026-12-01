@@ -114,3 +114,76 @@
 .lt-pinpop__media > .pin-stage {
   width: 100%;
 }
+/* Thẻ Audio: thanh phát đứng yên, dòng chữ cuộn. */
+.lt-soundbar {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.lt-soundbar input {
+  flex: 1;
+  min-width: 0;
+}
+.lt-soundscript,
+.lt-soundlines {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.lt-soundscript > .lt-script__body {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+}
+.lt-soundlines {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.lt-soundlines button {
+  display: block;
+  width: 100%;
+  padding: 0.25em 0.4em;
+  border: 0;
+  border-radius: 0.4em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* Màn sửa: chỗ đang chọn trên thẻ, dấu × xóa nhanh. */
+.lt-pinpop [data-field] {
+  border-radius: 8px;
+  cursor: pointer;
+}
+.lt-pinpop [data-on],
+.lt-pinquiz [data-on] {
+  outline: 3px solid var(--pin-select, #0b8ce9);
+  outline-offset: 2px;
+}
+.lt-pinpop__wipe {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  opacity: 0.5;
+  cursor: pointer;
+}
+.lt-pinpop__wipe:hover,
+.lt-pinpop__wipe:focus-visible {
+  opacity: 1;
+}
+.lt-pinpop__block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.lt-pinpop__block > .lt-pinpop__wipe {
+  position: absolute;
+  top: 0;
+  right: 0.4em;
+}

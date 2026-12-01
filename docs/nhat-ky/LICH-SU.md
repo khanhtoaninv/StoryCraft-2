@@ -4970,3 +4970,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Sửa 3 ca kiểm đỏ của `0.12.132` (chỉ tệp kiểm): chạy lại `videoFrame.test.ts` 4/4, `m12-video` và `m12-thu-muc` 4/4. Gộp fast-forward vào `main` cục bộ.
 - 02/12/2026 `0.12.133` · bước 7 lần 1: nền Hình ảnh v:2 (dữ liệu nhiều ảnh, đổi bài cũ, lệnh sửa, máy chủ), gỡ biểu tượng ngôi sao; chưa bật cách mới; build, lint đạt; chưa chạy test.
 - 02/12/2026 `0.12.134` · bước 7 lần 2: khung dạy Hình ảnh mới (nhiều ảnh, vừa ngang khung, icon đứng yên, menu, thẻ Info phóng ảnh được, mỗi câu một icon); build, lint đạt; chưa chạy test.
+- 02/12/2026 `0.12.135` · bước 7 lần 3: thẻ Audio khi dạy; màn sửa Hình ảnh mới (khung, phần Ảnh, Info, chữ định dạng H1–H3, B I U, nút màu), chưa bật; build, lint đạt; chưa chạy test.

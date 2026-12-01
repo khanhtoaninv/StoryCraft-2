@@ -6,6 +6,7 @@
 // không lưu.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { countryBox, countryList, countryPolygons, HOME_COUNTRY } from '../../core/countries';
+import type { Framing } from '../../core/imageFraming';
 import { youtubeOf } from '../../core/imageKit';
 import { KIND_LABEL } from '../../core/imageSet';
 import type { Course } from '../../core/types';
@@ -21,6 +22,7 @@ import { colorOf, fontFamily, unit } from '../theme';
 import { AUDIO_DENSITY } from './audioFrame';
 import { CountryPanel } from './CountryPanel';
 import { BOX } from './CuePopup';
+import { SoundBody } from './SoundBody';
 import type { FramePinPopup } from './types';
 
 const PAD = 32;
@@ -30,12 +32,27 @@ const MEDIA_MAX = 0.62;
 /** Tỉ lệ rộng / cao khi chưa đọc được từ tệp (và của YouTube). */
 const WIDE = 16 / 9;
 
+/** Màn sửa dùng cùng thẻ: bấm một chỗ trên thẻ là tới ô đó ở panel. */
+export interface PinEdit {
+  /** Ô đang chọn: `name`, `title`, `content`, `media`, `line:<số>`. */
+  field: string | null;
+  onPick: (field: string) => void;
+  onClearTitle: () => void;
+  onClearContent: () => void;
+  /** Đang chỉnh khung ảnh trong thẻ (nháy đúp). */
+  cropping: boolean;
+  onCropping: (on: boolean) => void;
+  onCrop: (f: Framing) => void;
+}
+
 export function PinPopup({
   course,
   popup,
   zoom,
   onRun,
+  edit,
 }: {
+  edit?: PinEdit;
   course: Course;
   popup: FramePinPopup;
   /** Cỡ chữ giáo viên chọn (1 = 100 %). */
@@ -76,7 +93,32 @@ export function PinPopup({
   const size = (role: 'h3' | 'body' | 'label') =>
     roleSize(type, role, type.density[AUDIO_DENSITY]) * s;
   const close = useRef<HTMLButtonElement>(null);
-  useEffect(() => close.current?.focus(), [popup.id]);
+  const editing = !!edit;
+  // Màn sửa: con trỏ đang ở ô của panel, không kéo về thẻ.
+  useEffect(() => {
+    if (!editing) close.current?.focus();
+  }, [popup.id, editing]);
+  /** Phần của thẻ bấm được ở màn sửa. */
+  const spot = (field: string) =>
+    edit
+      ? {
+          'data-field': field,
+          'data-on': edit.field === field ? '1' : undefined,
+          onClick: () => edit.onPick(field),
+        }
+      : {};
+  const wipe = (label: string, run: () => void) => (
+    <button
+      type="button"
+      className="lt-pinpop__wipe"
+      aria-label={`Xoá ${label}`}
+      title={`Xoá ${label}`}
+      data-testid={`pin-wipe-${label.toLowerCase()}`}
+      onClick={run}
+    >
+      ✕
+    </button>
+  );
 
   const sound = useRef<HTMLAudioElement | null>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -159,7 +201,7 @@ export function PinPopup({
   const hasMedia = popup.kind === 'info' && media;
   /** Chỉ có ảnh / video: khung ôm theo tỉ lệ, bốn mép trùng nhau. */
   const bare = hasMedia && !text && !title;
-  const empties = popup.kind === 'info' && !media && !text && !title && !audioSrc;
+  const empties = popup.kind === 'info' && !media && !text && !title && !audioSrc && !edit;
 
   const pill: CSSProperties = {
     height: 56 * s,
@@ -227,6 +269,7 @@ export function PinPopup({
   const heading = (words: string) => (
     <h2
       data-testid="pin-title"
+      {...(popup.kind === 'info' ? spot('title') : popup.kind === 'audio' ? spot('name') : {})}
       style={{
         fontSize: size('body') * zoom,
         fontWeight: type.roles.h3.w,
@@ -234,6 +277,7 @@ export function PinPopup({
       }}
     >
       {words}
+      {edit && popup.kind === 'info' && !!title && wipe('Title', edit.onClearTitle)}
     </h2>
   );
   const headStyle: CSSProperties = {
@@ -327,8 +371,30 @@ export function PinPopup({
       <RichText content={c.content!} theme={theme} />
     </div>
   );
+  /** Màn sửa: Content bấm được, có × xoá. */
+  const content =
+    edit && words ? (
+      <div className="lt-pinpop__block" {...spot('content')}>
+        {words}
+        {wipe('Content', edit.onClearContent)}
+      </div>
+    ) : (
+      words
+    );
   let body: ReactNode;
   if (popup.kind === 'quiz') body = empty('(Chưa có câu hỏi)');
+  else if (popup.kind === 'audio')
+    body = (
+      <SoundBody
+        theme={theme}
+        u={s}
+        src={audioSrc}
+        lines={c.lines ?? []}
+        fontSize={size('body') * zoom}
+        field={edit?.field}
+        onPick={edit?.onPick}
+      />
+    );
   else if (popup.kind === 'map')
     body = c.view ? (
       <div className="lt-pinpop__maprow" style={{ gap: 18 * s }}>
@@ -380,13 +446,16 @@ export function PinPopup({
       </div>
     );
   else if (empties) body = empty('(Icon chưa có nội dung)');
-  else if (!hasMedia) body = words;
+  else if (!hasMedia) body = content;
   else
     body = (
       <>
         <div
           className="lt-pinpop__media"
           data-testid="pin-media"
+          data-field={edit ? 'media' : undefined}
+          data-on={edit?.field === 'media' ? '1' : undefined}
+          onClick={edit && !image ? () => edit.onPick('media') : undefined}
           style={{
             height: popup.mediaFull
               ? undefined
@@ -409,6 +478,11 @@ export function PinPopup({
                 colors={pinColors(theme)}
                 showNames={false}
                 pinSize={0}
+                edit={!!edit}
+                cropping={edit?.cropping}
+                onCropping={edit?.onCropping}
+                onCrop={edit?.onCrop}
+                onBlank={edit ? () => edit.onPick('media') : undefined}
                 onOpen={() => undefined}
                 onRatio={(r) => setNatural({ src: image, ratio: r })}
               />
@@ -452,7 +526,7 @@ export function PinPopup({
             {listenButton}
           </div>
         )}
-        {words}
+        {content}
       </>
     );
 
@@ -494,8 +568,12 @@ export function PinPopup({
               className={`lt-pinpop__head${popup.kind === 'map' ? ' is-tools' : ''}`}
               style={headStyle}
             >
-              {heading(popup.kind === 'info' ? title || (empties ? popup.name : '') : head)}
-              {listenButton}
+              {heading(
+                popup.kind === 'info'
+                  ? title || (empties ? popup.name : edit ? popup.name : '')
+                  : head,
+              )}
+              {popup.kind !== 'audio' && listenButton}
               {countryTools}
               {popup.kind === 'map' && (
                 <>

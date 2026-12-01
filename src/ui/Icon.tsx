@@ -263,6 +263,9 @@ const PATHS = {
   cover: <path d="M3 8h18v8H3zM7 16l8-8M12 16l7-7" />,
   splitLine: <path d="M4 5h16M4 19h16M12 9v6M9 12.5l3 3 3-3" />,
   mergeLine: <path d="M4 19h16M4 14.5h16M12 3v7M9 6l3-3 3 3" />,
+  mapPin: (
+    <path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

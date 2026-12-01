@@ -1,0 +1,118 @@
+/* Màn sửa Hình ảnh (SPEC §11.8): khung "Xem thử" kéo hết trang, panel bên phải. */
+.setedit {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.setedit .lt-editstage {
+  flex: 1;
+  min-height: 0;
+}
+.setedit__box {
+  position: absolute;
+}
+.setedit__box > .pin-stage {
+  width: 100%;
+}
+.setedit__empty {
+  width: 100%;
+  height: 100%;
+  border: 3px dashed currentColor;
+  border-radius: 24px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+}
+.setedit__hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  margin: 0;
+  padding: 6px 28px;
+  border-radius: 999px;
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.setp__images {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2) var(--ui-space-2) 0 var(--ui-space-3);
+}
+.setp__line {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--ui-border);
+}
+.setp__file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setp__item,
+.setp__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.setp__item {
+  padding-bottom: var(--ui-space-2);
+  border-bottom: 1px solid var(--ui-border);
+}
+.setp__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+.setp__twist {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  min-height: var(--ui-ctlH);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.setp__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setp__add {
+  align-self: flex-start;
+}
+.setp__content {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-1);
+}
+.setp__content > .img-rich {
+  flex: 1;
+  min-width: 0;
+}
+.setp__quiz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+.setp__map {
+  height: 170px;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+}

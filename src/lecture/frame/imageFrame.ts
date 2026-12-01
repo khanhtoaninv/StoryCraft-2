@@ -4,8 +4,8 @@
 import { AUDIO_MIN_OPTIONS, questionError, type AudioQuestion } from '../../core/audioKit';
 import { newCourse } from '../../core/courseOps';
 import type { Framing } from '../../core/imageFraming';
-import type { PinFile } from '../../core/imageKit';
-import { openSet, pinNo, readStored, type StoredImage } from '../../core/imageSet';
+import { readImage, type PinFile } from '../../core/imageKit';
+import { isSet, pinNo, upgradeImage, type StoredImage } from '../../core/imageSet';
 import type { MapBox, MapPoint } from '../../core/mapKit';
 import type { Course, Layer, Obj, ScriptLine, Theme } from '../../core/types';
 import type { QuizData } from '../card/quiz';
@@ -85,7 +85,10 @@ function pinQuiz(question: AudioQuestion): QuizData {
 
 /** Course tạm của một mục Hình ảnh: một slide, một layer nền. */
 export function imageCourse(src: ImageSource, theme: Theme): Course {
-  const data = openSet(readStored(JSON.stringify(src.data)), src.ratio ?? 4 / 3);
+  // Bài cũ đọc qua phép kiểm rồi đổi; bản `v:2` dùng thẳng (máy chủ đã kiểm, màn sửa có thể đang gõ dở).
+  const data = isSet(src.data)
+    ? src.data
+    : upgradeImage(readImage(JSON.stringify(src.data)), src.ratio ?? 4 / 3);
   const course = newCourse(src.title || 'Ảnh', '16:9', theme);
   course.id = src.id;
   const slide = course.scenes[0].slides[0];

@@ -16,7 +16,7 @@ import type { LibApi } from '../core/serverLib';
 import { TTS_DEFAULT_VOICE, TTS_MAX_CHARS, TTS_VOICES, speechFileName } from '../core/tts';
 import type { Theme } from '../core/types';
 import { toast } from '../ui/overlay';
-import { keepLocal } from './imageDraft';
+import { keepLocal } from './localFiles';
 import { uploadBlob } from './libUpload';
 import { Badge } from './OpsKit';
 import { ask, Running, type useService } from './partsEdit';

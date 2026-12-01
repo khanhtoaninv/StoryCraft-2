@@ -8,7 +8,8 @@ import {
   type ImageQuestion,
   type PinFile,
 } from '../core/imageKit';
-import { readingFileUrl, type ImageView } from '../core/serverLib';
+import type { ImageView } from '../core/serverLib';
+import { keepLocal, pinFileUrl } from './localFiles';
 
 /** Câu đang soạn: `draft` = câu AI gợi ý chưa lưu. */
 export type DraftImageQuestion = ImageQuestion & { draft?: boolean };
@@ -34,14 +35,7 @@ export const imageDraft = (v: ImageView): ImageDraft => {
   };
 };
 
-/** Tệp vừa tải lên chưa gắn vào mục: xem tạm bằng địa chỉ trong trình duyệt. */
-const local = new Map<string, string>();
-export const keepLocal = (hash: string, file: Blob) => {
-  if (!local.has(hash)) local.set(hash, URL.createObjectURL(file));
-  return local.get(hash)!;
-};
-export const pinFileUrl = (item: string, file: PinFile) =>
-  local.get(file.hash) ?? readingFileUrl(item, file.hash);
+export { keepLocal, pinFileUrl };
 
 /** Phần tương tác sẽ ghi (bỏ cờ nháp, bỏ phần trống). */
 export function imageData(d: ImageDraft): ImageInteractive {

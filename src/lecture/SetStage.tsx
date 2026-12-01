@@ -344,6 +344,7 @@ export function SetStage({
               data-kind={p.kind}
               data-done={p.done ? '1' : undefined}
               data-bad={p.bad ? '1' : undefined}
+              data-on={edit && selected === p.id ? '1' : undefined}
               aria-label={`${label}${p.name ? ` ${p.name}` : ''}${p.done ? ', đã xem' : ''}${p.bad ? ', chưa đủ' : ''}`}
               aria-pressed={edit ? selected === p.id : undefined}
               style={style}
