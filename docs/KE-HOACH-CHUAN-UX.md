@@ -30,15 +30,16 @@ Xong (mục 6).
 | N2 | Thanh đầu, đường dẫn, màn xem chung, hộp "+ Tạo", "Thêm tài nguyên", "Dùng cho buổi" | L | Mở, tạo, thêm vào buổi đúng §11.8 |
 | N3 | Nền màn sửa: tự lưu, trạng thái, một cửa rời màn, xung đột, hai thẻ, hoàn tác; khung giữa, panel thu gọn, chọn hai chiều, quick menu, bộ icon | L | Chạy được trên Audio |
 
-N1 đến N3 làm cùng Audio để thử ngay, không làm nền "mù".
+N1 đến N3 làm cùng Audio để thử ngay, không làm nền "mù": N1 ở A1a, nửa lưu của N3 (tự lưu, trạng thái, cửa rời màn, xung đột, hai thẻ, hoàn tác) ở A1b, N2 ở A2, nửa giao diện của N3 ở A4. A1 chi tiết ở `KE-HOACH-A1.md`.
 
 ### Giai đoạn 2: Audio (loại mẫu)
 | Đợt | Việc | Cỡ |
 |---|---|---|
-| A1 | N1 và lưu mới áp vào Audio (còn giao diện cũ) | V |
+| A1a | N1 ở máy chủ; vá PDF; kiểm phiên bản cho các loại khác | V |
+| A1b | Nửa lưu của N3; Audio lưu kiểu mới (còn giao diện cũ) | V |
 | A2 | N2 cho Audio: màn xem, tạo mới, thêm vào buổi | V |
 | A3 | Khung hiển thị 1920 × 1080 cho dạy và Xem thử (khung dài, một màn, hai màn, icon bố cục, "Từng câu") | V |
-| A4 | N3 và màn sửa: khối tệp, ảnh trong khung, chữ theo dòng, câu hỏi (2–4 đáp án) | L |
+| A4 | Nửa giao diện của N3 và màn sửa: khối tệp, ảnh trong khung, chữ theo dòng, câu hỏi (2–4 đáp án) | L |
 
 **Cổng duyệt mẫu:** đối chiếu bản phác, test mức 3, bạn xem tay, 2–3 giáo viên thử. Sửa chuẩn (nếu cần) ở đây rồi mới làm đại trà.
 
@@ -55,7 +56,7 @@ Mỗi loại: bản phác màn sửa → duyệt → kế hoạch → "code" →
 | 6 | Link, HTML, Storyline | tệp | không có vùng sửa | chỉ tên, thông tin, "Đổi tệp" | N (1 đợt) |
 | 7 | Bài soạn | thanh đầu, màn xem, tên gọi | không | cách lưu và "Áp dụng" của trình soạn | V |
 
-Tổng ước lượng: khoảng 12–14 đợt code.
+Tổng ước lượng: khoảng 13–15 đợt code.
 
 ### Giai đoạn 4: nghiệm thu chung
 - Dò chéo mọi loại theo một danh sách thao tác (tạo, xem, sửa, chọn, xóa, thoát, mất mạng, hai thẻ).

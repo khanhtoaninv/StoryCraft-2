@@ -1,6 +1,6 @@
 # Kế hoạch đợt A1: cách lưu mới cho Audio, vá lỗi PDF
 
-> **Chờ duyệt** (01/12/2026, app `0.12.116`). Chưa code. Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`.
+> **Đã duyệt**, cả 5 đề xuất ở mục 6 (01/12/2026, app `0.12.116`). Chưa code. Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`.
 > Đã đọc: `SPEC.md` §1, §8.8, §9, §11.3, §11.6 (đã đọc ở đợt trước), §11.7 (cơ chế chung, Audio, PDF), §11.8, §12.4; dò từ khóa "tự lưu", "khóa để sửa", "Vô hiệu", "content_mark". Chưa đọc chi tiết Reading, Video, Ảnh, Map tour cho đợt này (đọc trước khi code nếu duyệt câu 4).
 > Mã đã xem: `libItems.ts`, `audio.ts`, `library.ts` (quyền, tệp), `reading.ts` (đọc tệp), `libReview.ts`, `ResourceEdit.tsx`, `AudioEditor.tsx`, `PdfEdit.tsx` (phần lưu), `editEntry.ts`, `editHistory.ts`, `leaveGuard.ts`, `serverLib.ts`.
 
@@ -66,7 +66,7 @@ Code xong thì dừng, đề xuất ba mức test; chỉ chạy khi bạn ra l�
 - Giữa A1b và A2: Audio lưu kiểu mới trong màn cũ, khác các loại khác.
 - Hỏng mạng đúng lúc áp dụng: gọi lại không được áp hai lần (kiểm số phiên bản).
 
-## 6. Cần bạn quyết (đặc tả chưa nói)
+## 6. Quyết định (đặc tả chưa nói; đã duyệt theo cột "Đề xuất")
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
 | 1 | Tách A1a, A1b | Tách |

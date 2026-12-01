@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt kế hoạch đợt A1 (01/12/2026; chỉ tài liệu)
+- Người dùng: "Duyệt cả": cách chia A1a / A1b và 5 đề xuất ở mục 6 của `KE-HOACH-A1.md`. Chưa ra lệnh "code".
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): "Trình duyệt" bị chặn khi còn thay đổi chưa áp dụng; "Nhân bản" chép bản đang dùng; bản đang sửa đi theo mục khi mục thành Hệ thống; loại chưa chuyển được thêm kiểm phiên bản.
+- 01/12/2026 `0.12.116` (không đổi) · duyệt kế hoạch A1; chỉ tài liệu.
+
 ## Kế hoạch đợt A1 (01/12/2026; chỉ tài liệu)
 - Người dùng: "Ừ, lập kế hoạch A1". Viết `docs/KE-HOACH-A1.md` (chờ duyệt; 5 câu ở mục 6).
 - Thấy khi đọc mã: đổi tệp thì `libItemFile`, ảnh, `part/:hash` trả theo bản đang lưu, người đang mở không còn đọc được tệp cũ.
