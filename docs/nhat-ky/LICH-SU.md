@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả bản 3.19: nút mã buổi ở thanh đầu màn dạy (01/12/2026; chỉ tài liệu)
+- Người dùng: "Duyệt đề nghị" (đề nghị của đợt `0.12.124`). `SPEC.md` §11.8 "Vận hành: thanh đầu và đường dẫn": dòng "Dạy" thêm mã buổi; thêm một gạch đầu dòng về nút mã buổi và mã QR.
+- Chưa duyệt (không nằm trong đề nghị): tự quyết của `0.12.122`–`0.12.124` (gồm mã QR đóng sẵn).
+- 01/12/2026 `0.12.124` (không đổi) · đặc tả 3.19; chỉ tài liệu.
+
 ## Test mức 2 của 0.12.124 (01/12/2026; lệnh "Chạy test mức 2"; không đổi mã)
 - Đơn vị **998/998**, máy chủ **212/212**. Trình duyệt (cổng 4173 / 8887, 2 luồng, 2,8 phút) `m12-mot-loi-day`, `m12-ui-day`, `m11-hoc-sinh`, `m12-vao-buoi`, `m12-hom-nay`, `m12-audio`: **19/19**.
 - 01/12/2026 `0.12.124` · test mức 2: đạt (đơn vị 998, máy chủ 212, trình duyệt 19/19).
