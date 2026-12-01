@@ -31,6 +31,7 @@ Cho phiên mới. Viết khi đóng phiên 01/12/2026, app `0.12.121`. Đặc t�
 |---|---|---|
 | `docs/ban-phac/chuan-ux/khung-chung.html` | **Chuẩn** của §11.8, mọi bước | Một tệp HTML, mở bằng trình duyệt. Người dùng đã duyệt phần đã vẽ |
 | `docs/ban-phac/chuan-ux/video.html` | Màn sửa Video, bước 6 | Chờ duyệt (lần 2: màn sửa hai cột, "Xem thử" khung mới). Một tệp, mở bằng trình duyệt |
+| `docs/ban-phac/chuan-ux/hinh-anh.html` | Hình ảnh, bước 7 | Chờ duyệt. Một tệp, mở bằng trình duyệt; bản đồ, tải tệp, AI giả lập |
 | `docs/ban-phac/chuan-ux/pdf-chuan.html` | Chỉ tham khảo thảo luận đầu | Bản nháp, **không phải chuẩn**; ghi chép đi kèm: `CHUAN-UX-TAI-NGUYEN.md` (có bảng icon quick menu) |
 
 ```powershell
