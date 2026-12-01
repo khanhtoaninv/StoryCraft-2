@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.121`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX** (`SPEC.md` §11.8; `LICH-SU.md` "Duyệt §11.8 phổ quát"): đặc tả và mẫu Audio đã duyệt; `KE-HOACH-CHUAN-UX.md` (13 bước), `KE-HOACH-BUOC-1-2.md` đã duyệt; bước 1, 2 đã code (`sys/0020`: sao lưu trước khi lên dữ liệu thật). Đạt mức 2, **đã duyệt** (`LICH-SU.md` "Duyệt bước 1, 2"). `KE-HOACH-BUOC-3.md` đã code (`sys/0021`); đạt mức 3, chờ xem tay. Lỗi cũ: quá ~45 tệp.
+- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước** (bản phác, bản đồ mã, chỗ còn khác, chờ duyệt). `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3 đã code (`.119`–`.121`), đạt mức 3, **chờ người dùng xem tay, duyệt**. Kế: lập kế hoạch bước 4. `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
@@ -59,4 +59,4 @@
 - Chưa so phiên 36–54.
 
 ## Git
-- Đã đẩy `main` tới `0.12.116`; `main` cục bộ tới `0.12.121`, chưa đẩy.
+- Đã đẩy nhánh `claude/app-ux-optimization-resources-45780d` và `main` tới `0.12.121`.

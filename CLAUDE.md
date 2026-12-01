@@ -87,4 +87,4 @@ Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, *
 - Chỉ đẩy git khi người dùng ra lệnh "đóng phiên" hoặc "đẩy git". Gộp `main` khi có một trong hai lệnh đó, hoặc lệnh "gộp main" (chỉ gộp fast-forward vào `main` cục bộ, không đẩy). Không git tag. Không commit tệp tạm (ảnh chụp, bộ nhớ đệm).
 
 ## Trả lời
-Tiếng Việt, ngắn, nêu kết quả trước. Không dài dòng, không thuật ngữ thừa.
+Tiếng Việt, ngắn, nêu kết quả trước. Không dài dòng, không thuật ngữ thừa. Việc trong kế hoạch gọi bằng số bước thường (bước 1, 2, …), không đặt mã kiểu N1, A1a.

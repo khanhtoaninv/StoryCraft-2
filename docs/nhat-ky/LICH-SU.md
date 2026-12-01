@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bàn giao và đóng phiên (01/12/2026, app `0.12.121`)
+- Lệnh: bàn giao cho phiên mới (việc đang làm, bản phác), rồi đóng phiên. Viết `docs/BAN-GIAO-CHUAN-UX.md`; cập nhật trạng thái hai kế hoạch; ghi cách chạy `countries.test.ts` trong worktree; `CLAUDE.md` thêm quy ước gọi bước bằng số.
+- 01/12/2026 `0.12.121` · đóng phiên: bàn giao chuẩn UX, đẩy nhánh và `main` (chỉ tài liệu).
+
 ## Test mức 3 của 0.12.121 (01/12/2026; lệnh "Chạy test mức 3"; không đổi mã app)
 - Đơn vị **998/998** (994 ở lượt chính; `countries.test.ts` không nạp được vì thư mục làm việc thiếu gói `world-atlas`, chạy riêng với liên kết tạm tới gói ở thư mục chính: đạt). Máy chủ **212/212**.
 - Trình duyệt (cổng 4173 / 8887, 2 luồng, 30,7 phút): 765 đạt, 24 đỏ, 3 bỏ qua (có sẵn), 4 chưa chạy. Chạy lại 28 ca, 1 luồng, dữ liệu mới: 25 đạt, 3 đỏ (chưa đọc nguyên nhân từng ca đã đạt lại; nhiều ca hết giờ ở lượt đầu).

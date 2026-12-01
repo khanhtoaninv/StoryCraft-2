@@ -1,6 +1,6 @@
 # Kế hoạch tổng thể: đồng bộ UI/UX mọi tài nguyên (SPEC §11.8)
 
-> **Đã duyệt cả 6 câu ở mục 6** (01/12/2026, app `0.12.116`). Chưa code. Chuẩn: `SPEC.md` §11.8 (bản 3.18), bản phác `docs/ban-phac/chuan-ux/khung-chung.html`. Đặc tả thắng khi lệch.
+> **Đã duyệt cả 6 câu ở mục 6** (01/12/2026, app `0.12.116`). Đã code bước 1–3 (`0.12.121`); trạng thái và bàn giao: `BAN-GIAO-CHUAN-UX.md`. Chuẩn: `SPEC.md` §11.8 (bản 3.18), bản phác `docs/ban-phac/chuan-ux/khung-chung.html`. Đặc tả thắng khi lệch.
 > Đã đọc: §11.6, §11.7 (cơ chế chung), §11.8; `DANH-GIA-UX-9-LOAI.md`; mã: `ResourceEdit.tsx`, `editHistory.ts`, `leaveGuard.ts`, `libItems.ts` (`libItemPatch`), `audio.ts`. Chưa đọc kỹ mã màn xem, khung dạy từng loại: cỡ việc dưới đây là ước lượng.
 
 ## 1. Đích

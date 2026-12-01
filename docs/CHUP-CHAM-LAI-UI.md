@@ -15,6 +15,13 @@
 - Điểm `0.12.41` (7,7) và chỗ thiếu từng màn: `KE-HOACH-UI-MOC-12-DAT-8-5.md` mục 1.
 - Giả tượng của môi trường chụp: font Inter báo 403 trên máy chủ dev trong worktree; ô ngày hiện `mm/dd/yyyy` (nhiều khả năng do ngôn ngữ trình duyệt chạy ngầm).
 
+## Worktree thiếu `node_modules`
+Gói được tìm ở thư mục chính nên build, test chạy được; riêng `src/core/countries.test.ts` đọc đường dẫn tương đối `node_modules/world-atlas` nên không nạp được. Nối tạm (PowerShell, ở gốc worktree), chạy xong gỡ bằng `(Get-Item node_modules\world-atlas).Delete()` (chỉ gỡ liên kết):
+```powershell
+New-Item -ItemType Junction -Path node_modules\world-atlas -Target "D:\Project\Claude Code\StoryCraft-2\node_modules\world-atlas"
+```
+Đang giữ máy chủ xem tay (có `vite.tam.config.ts` trỏ 8987) thì tệp tạm của e2e đặt tên khác: `vite.e2e.tam.config.ts`.
+
 ## Ghi chú lỗi màn 9 (chưa sửa)
 `src/app/ReviewPreview.tsx` hiện `iframe` tới `#/<play>/<id>`. Trong khung, `src/player/Teach.tsx` đọc bài một lần; `storage.load` ở `src/app/ctx.ts` chỉ đọc thư viện chung khi `lib` đã được `choose()` đặt. Nguyên nhân **nhiều khả năng** là đọc trước khi có `lib` (khung chỉ gọi `GET /me`), chưa chứng minh.
 

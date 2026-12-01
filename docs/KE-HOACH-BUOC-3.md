@@ -1,6 +1,6 @@
 # Kế hoạch bước 3: thanh đầu, màn xem, tạo mới, thêm vào buổi
 
-> **Đã duyệt**, cả 8 đề xuất ở mục 7 (01/12/2026, app `0.12.118`). Chưa code. Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`.
+> **Đã duyệt**, cả 8 đề xuất ở mục 7 (01/12/2026, app `0.12.118`). Đã code `0.12.119`–`0.12.121`, đạt test mức 3; chờ xem tay, duyệt. Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`.
 > Đã đọc: `SPEC.md` §9.2, §11.3, §11.5, §11.6 (gồm Thư mục), §11.7 (cơ chế chung, Audio), §11.8, §16.1; bản phác `khung-chung.html` (đầu màn, rời màn, màn xem, hộp "+ Tạo", bộ chọn, "Dùng cho buổi").
 > Mã đã xem: `AccountShell.tsx`, `accountRoutes.ts`, `KhoBai.tsx` (menu tạo, thẻ), `LibParts.tsx` (ngăn xem), `ResourceDetail.tsx`, `UseForSession.tsx`, `ResourcePicker.tsx`, `SessionPanel.tsx`, `SessionContent.tsx`, `libUpload.ts`, `TeachShell.tsx` (đầu tệp).
 
