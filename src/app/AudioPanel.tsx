@@ -1,13 +1,13 @@
 // Panel của màn sửa Audio (SPEC §11.8 "Audio: theo §11.8"): ba thẻ Âm thanh · Ảnh · Quiz, có đủ mọi thuộc tính và
-// lệnh. Trong thẻ, từ trên xuống: nút của phần, mục đang chọn, danh sách.
+// lệnh. Trong thẻ, từ trên xuống: nút của phần, mục đang chọn, danh sách. Script: ô chữ của mọi dòng.
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import {
   audioQuestionError,
   AUDIO_MIN_OPTIONS,
   CROP_ZOOM_MAX,
   MAX_QUESTIONS,
 } from '../core/audioKit';
-import { plainText } from '../lecture/rich';
-import type { LineCommands } from './audioLines';
+import { lineCell, type LineCommands } from './audioLines';
 import * as ops from './audioOps';
 import { clock, QuestionFields, QuizSettings, Running } from './partsEdit';
 import type { AudioWork } from './useAudioWork';
@@ -66,9 +66,66 @@ function List({
   );
 }
 
+/** Ô chữ của mọi dòng: bấm dòng trên khung thì ô tương ứng sáng; Enter ngắt, Backspace ở đầu ô gộp. */
+function Cells({ work, cmd }: { work: AudioWork; cmd: LineCommands }) {
+  const { lines, sel } = work;
+  const list = useRef<HTMLOListElement>(null);
+  // Ô cao vừa nội dung.
+  useLayoutEffect(() => {
+    list.current?.querySelectorAll('textarea').forEach((el) => {
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight + 2}px`;
+    });
+  });
+  // Chọn một dòng (hay sau một lệnh): cuộn tới ô, đặt con trỏ nếu được yêu cầu.
+  useEffect(() => {
+    const caret = cmd.takeCaret();
+    const el = lineCell(caret?.line ?? sel.line);
+    if (!el) return;
+    if (caret) {
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(caret.from, caret.to);
+    }
+    if (!sel.file) el.scrollIntoView({ block: 'nearest' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [work.moves]);
+  return (
+    <ol className="aud-cells" ref={list} data-testid="audio-cells">
+      {lines.map((l, i) => (
+        <li key={i} data-on={!sel.file && i === sel.line ? '1' : undefined}>
+          <span className="aud-time">{l.t1 > l.t0 ? clock(l.t0) : '—'}</span>
+          <textarea
+            className="ui-input"
+            rows={1}
+            aria-label={`Dòng ${i + 1}`}
+            data-row={i}
+            data-testid="audio-cell"
+            value={l.html}
+            onFocus={() => {
+              if (sel.file || sel.line !== i) work.select({ line: i, file: false, quick: false });
+            }}
+            onChange={(e) => work.apply((d) => ops.setLine(d, i, e.target.value))}
+            onKeyDown={(e) => {
+              const el = e.currentTarget;
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                cmd.split(el);
+              } else if (e.key === 'Backspace' && i > 0 && !el.selectionStart && !el.selectionEnd) {
+                e.preventDefault();
+                cmd.merge(i);
+              }
+            }}
+          />
+          {!l.html.trim() && <p className="aud-error">Dòng trống: bỏ khi áp dụng.</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function SoundTab({ work, cmd }: { work: AudioWork; cmd: LineCommands }) {
-  const { lines, sel, paste } = work;
-  const line = lines[sel.line];
+  const { lines, sel, paste, draft } = work;
   return (
     <>
       <div className="aud-block" data-on={sel.file ? '1' : undefined}>
@@ -89,13 +146,24 @@ function SoundTab({ work, cmd }: { work: AudioWork; cmd: LineCommands }) {
         </p>
       ) : (
         <p className="acc-row">
-          <Button
-            tid="audio-script-auto"
-            disabled={!work.idle || !work.ready}
-            onClick={() => void work.makeScript('auto')}
-          >
-            Tạo script tự động
-          </Button>
+          {draft.script ? (
+            <Button
+              tid="audio-script-remove"
+              danger
+              disabled={!work.idle}
+              onClick={() => void work.removeScript()}
+            >
+              Xoá script
+            </Button>
+          ) : (
+            <Button
+              tid="audio-script-auto"
+              disabled={!work.idle || !work.ready}
+              onClick={() => void work.makeScript('auto')}
+            >
+              Tạo script tự động
+            </Button>
+          )}
           <Button
             tid="audio-script-paste"
             disabled={!work.idle || !work.ready}
@@ -122,73 +190,10 @@ function SoundTab({ work, cmd }: { work: AudioWork; cmd: LineCommands }) {
             Canh thời gian theo âm
           </Button>
         </>
-      ) : !line ? (
+      ) : !lines.length ? (
         <p className="acc-muted">Chưa có script.</p>
       ) : (
-        <>
-          {!sel.file && (
-            <>
-              <label className="acc-field">
-                <span>
-                  Đang chọn: dòng {sel.line + 1}
-                  {line.t1 > line.t0 ? ` · ${clock(line.t0)} đến ${clock(line.t1)}` : ''}
-                </span>
-                <textarea
-                  className="ui-input"
-                  rows={2}
-                  aria-label="Chữ của dòng"
-                  data-row={sel.line}
-                  data-testid="audio-line-text"
-                  value={line.html}
-                  onFocus={(e) => cmd.remember(e.currentTarget)}
-                  onChange={(e) => work.apply((d) => ops.setLine(d, sel.line, e.target.value))}
-                  onKeyDown={(e) => {
-                    const el = e.currentTarget;
-                    if (e.nativeEvent.isComposing) return;
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      cmd.split(el);
-                    } else if (
-                      e.key === 'Backspace' &&
-                      sel.line > 0 &&
-                      !el.selectionStart &&
-                      !el.selectionEnd
-                    ) {
-                      e.preventDefault();
-                      cmd.merge();
-                    }
-                  }}
-                />
-              </label>
-              {!line.html.trim() && <p className="aud-error">Dòng trống: bỏ khi áp dụng.</p>}
-              {/* Giữ con trỏ trong ô chữ khi bấm nút. */}
-              <p className="acc-row" onPointerDown={(e) => e.preventDefault()}>
-                <Button tid="audio-hear" disabled={!cmd.canHear} onClick={cmd.hear}>
-                  Nghe dòng này
-                </Button>
-                <Button tid="audio-cover" onClick={cmd.cover}>
-                  Che chữ
-                </Button>
-                <Button tid="audio-split" onClick={() => cmd.split()}>
-                  Ngắt dòng
-                </Button>
-                <Button tid="audio-merge" disabled={!sel.line} onClick={cmd.merge}>
-                  Gộp dòng trên
-                </Button>
-              </p>
-              <p className="acc-muted">
-                Enter ngắt dòng tại con trỏ. Bôi đen chữ rồi bấm "Che chữ"; chữ trong [ ] được che
-                khi dạy.
-              </p>
-            </>
-          )}
-          <List
-            tid="audio-line-item"
-            at={sel.file ? -1 : sel.line}
-            items={lines.map((l, i) => ({ key: String(i), text: plainText(l.html) }))}
-            onPick={(i) => work.select({ line: i, file: false, quick: false })}
-          />
-        </>
+        <Cells work={work} cmd={cmd} />
       )}
     </>
   );

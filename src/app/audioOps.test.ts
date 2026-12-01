@@ -10,6 +10,7 @@ import {
   setType,
   splitAt,
   toggleMask,
+  dropScript,
 } from './audioOps';
 
 const line = (html: string, t0: number) => ({ t0, t1: t0 + 2, html });
@@ -99,5 +100,22 @@ describe('che chữ và khung ảnh', () => {
     expect(moved.image).toMatchObject({ fit: 'wide', crop: { x: 100, y: 50, zoom: 2.5 } });
     expect(setCrop(moved, { x: 50, zoom: 1 }).image!.crop).toBeUndefined();
     expect(setCrop(d, { zoom: 1 })).toBe(d);
+  });
+});
+
+describe('xoá script', () => {
+  it('giữ câu hỏi, bỏ căn cứ; chưa có script thì không đổi gì', () => {
+    const d = {
+      file: null,
+      image: null,
+      imageUrl: null,
+      script: { lines: [{ t0: 0, t1: 1, html: 'Hi' }] },
+      qtype: 'one' as const,
+      quiz: [{ id: 'q1', q: 'A?', options: ['a', 'b'], answer: 0, line: 0 }],
+    };
+    const next = dropScript(d);
+    expect(next.script).toBeNull();
+    expect(next.quiz[0]).not.toHaveProperty('line');
+    expect(dropScript(next)).toBe(next);
   });
 });

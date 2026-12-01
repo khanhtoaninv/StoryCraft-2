@@ -22,7 +22,10 @@ export function AudioStageEdit({
   cmd,
   listening,
   onName,
+  onOpenPanel,
 }: {
+  /** Nháy đúp dòng script: mở lại panel đang thu. */
+  onOpenPanel: () => void;
   /** Màn đang nghe phím. */
   listening: boolean;
   work: AudioWork;
@@ -41,7 +44,7 @@ export function AudioStageEdit({
     const el = area.current?.querySelector('.lt-editfit');
     return el ? el.getBoundingClientRect().width / course.frame.w : 1;
   }, [course.frame.w]);
-  // Chọn trên khung (hay sau một lệnh): đưa con trỏ vào ô của mục.
+  // Chọn trên khung (hay sau một lệnh): đưa con trỏ vào ô của mục (dòng script sửa ở panel, không ở khung).
   useLayoutEffect(() => {
     if (!work.takeFocus()) return;
     const el = area.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
@@ -49,8 +52,6 @@ export function AudioStageEdit({
     );
     if (!el) return;
     el.focus({ preventScroll: true });
-    const caret = cmd.takeCaret();
-    if (caret) el.setSelectionRange(caret.from, caret.to);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [work.moves]);
 
@@ -128,7 +129,7 @@ export function AudioStageEdit({
           label: 'Gộp với dòng trên',
           icon: 'mergeLine',
           disabled: !sel.line,
-          run: cmd.merge,
+          run: () => cmd.merge(),
         },
       );
     } else if (sel.tab === 'quiz' && q && sel.opt === null) {
@@ -241,28 +242,13 @@ export function AudioStageEdit({
                         onAlign: () => void work.makeScript('paste'),
                       }
                 }
-                typing={{
-                  scale: slots.scale,
-                  locked: work.locked,
-                  onText: (i, v) => work.apply((d) => ops.setLine(d, i, v)),
-                  onField: cmd.remember,
-                  onAgain: again,
-                  onKey: (e) => {
-                    const el = e.currentTarget;
-                    if (e.nativeEvent.isComposing || work.locked) return;
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      cmd.split(el);
-                    } else if (
-                      e.key === 'Backspace' &&
-                      sel.line > 0 &&
-                      !el.selectionStart &&
-                      !el.selectionEnd
-                    ) {
-                      e.preventDefault();
-                      cmd.merge();
-                    }
-                  },
+                scale={slots.scale}
+                locked={work.locked}
+                onAgain={again}
+                onEdit={(i) => {
+                  if (work.locked) return;
+                  onOpenPanel();
+                  cmd.focus(i, work.lines[i]?.html.length ?? 0);
                 }}
               />
             )}

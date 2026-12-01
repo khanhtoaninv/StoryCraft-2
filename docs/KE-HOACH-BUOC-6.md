@@ -1,6 +1,6 @@
 # Kế hoạch bước 6: chuyển Video sang chuẩn UX (§11.8), kèm chỉnh Audio
 
-> **Nội dung đã chốt** (01/12/2026, app `0.12.128`): màn sửa Video giữ **hai cột như app**, khung dạy xếp lại. Bản phác lần 2 `docs/ban-phac/chuan-ux/video.html`; phần Audio ở mục 4 chưa có bản phác. **Chờ lệnh "code"**; chưa code. Căn cứ: `SPEC.md` §11.8 (bản 3.19); `KE-HOACH-CHUAN-UX.md`; `BAN-GIAO-CHUAN-UX.md`.
+> **Nội dung đã chốt** (01/12/2026, app `0.12.128`): màn sửa Video giữ **hai cột như app**, khung dạy xếp lại. Bản phác lần 2 `docs/ban-phac/chuan-ux/video.html`; phần Audio ở mục 4 chưa có bản phác. **Đã code** `.129`–`.132` (`LICH-SU.md` "Đợt 0.12.129–0.12.132"). Căn cứ: `SPEC.md` §11.8 (bản 3.19); `KE-HOACH-CHUAN-UX.md`; `BAN-GIAO-CHUAN-UX.md`.
 > Đã đọc: `SPEC.md` §11.7 (cơ chế chung; Audio: tạo và sửa, khi dạy, theo §11.8; Video: tạo và sửa, mốc, khi dạy), §11.8 (mọi mục), §12.4; bản phác `khung-chung.html` (`TYPES`, `content`, `work`, `panelEdit`); `KE-HOACH-BUOC-4.md` (phạm vi).
 > Mã đã xem: `VideoEditor.tsx`, `videoKit.ts`, `videoSync.ts`, `cueDrag.ts`, `draftKit.ts`, `libDraft.ts`, `videoFrame.ts`, `AudioEdit.tsx`, `AudioPanel.tsx`, `AudioStageEdit.tsx`, `ScriptEdit.tsx`, `track.ts`, một phần `VideoQuizEditor.tsx`, `VideoCueBoard.tsx`, `VideoScriptPanel.tsx`, `Player.tsx`. Chưa đọc kỹ: `VideoCaptions.tsx`, `StageVideo.tsx`, `PinPopup.tsx`, `ResourceView.tsx`: cỡ việc là ước lượng.
 > Mở bước này sau khi người dùng xem tay bước 5 và trả lời "ok rồi" (hiểu là duyệt mẫu). Chưa nghe kết quả 2–3 giáo viên thử.

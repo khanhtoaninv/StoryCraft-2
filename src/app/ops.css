@@ -3248,6 +3248,7 @@ button.vid-group__head {
   align-self: flex-start;
 }
 .vid-modes .ui-seg__btn {
+  flex: 1 0 auto;
   padding-inline: var(--ui-space-3);
 }
 .vid-panel.vid-gen {

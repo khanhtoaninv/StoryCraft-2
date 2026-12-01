@@ -20,7 +20,7 @@ Cho phiên mới. Viết khi đóng phiên 01/12/2026, app `0.12.121`. Đặc t�
 | 3 | Thanh đầu; màn xem Audio; "+ Tạo", bài mới, "Dùng cho buổi", "+ Thêm tài nguyên" | `0.12.119`–`.121`, đạt mức 3, đã gộp `main`; **chờ người dùng xem tay và duyệt** |
 | 4 | Khung 1920 × 1080 cho dạy, Xem thử, Toàn màn hình | **chưa lập kế hoạch** (việc kế) |
 | 5 | Màn sửa Audio mới | `0.12.125`–`.128`, đạt mức 3, gộp `main`; người dùng xem tay "ok rồi" (01/12/2026) |
-| 6 | Video | nội dung đã chốt (kèm chỉnh Audio), bốn lần code, **chờ lệnh "code"** |
+| 6 | Video | `.129`–`.132` (kèm chỉnh Audio), đã code; **chờ xem tay, duyệt** |
 | 7–12 | Ảnh, Map tour, Reading, PDF, Link/HTML/Storyline, Bài soạn | chưa; mỗi loại: bản phác → duyệt → kế hoạch → "code" |
 | 13 | Nghiệm thu chung | chưa |
 

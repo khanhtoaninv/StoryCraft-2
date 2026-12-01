@@ -42,6 +42,21 @@ export function setLine(d: AudioDraft, i: number, html: string): AudioDraft {
   );
 }
 
+/** "Xoá script": ảnh, câu hỏi giữ nguyên; câu mất căn cứ. */
+export function dropScript(d: AudioDraft): AudioDraft {
+  if (!d.script) return d;
+  return {
+    ...d,
+    script: null,
+    quiz: d.quiz.map((q) => {
+      if (q.line === undefined || q.line === null) return q;
+      const next = { ...q };
+      delete next.line;
+      return next;
+    }),
+  };
+}
+
 /** Ngắt dòng `i` thành hai: `before` và `after` là chữ hai bên con trỏ. */
 export function splitAt(d: AudioDraft, i: number, before: string, after: string): AudioDraft {
   const lines = linesOf(d);

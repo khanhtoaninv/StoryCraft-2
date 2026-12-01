@@ -209,3 +209,42 @@ fieldset.rview__body {
   text-align: center;
   pointer-events: none;
 }
+
+/* Ô chữ của mọi dòng script ở panel. */
+.aud-cells {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aud-cells li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0 var(--ui-space-2);
+  padding: 2px;
+  border-radius: var(--ui-radius-md);
+}
+.aud-cells li[data-on] {
+  background: var(--ui-selection);
+}
+.aud-cells .aud-time {
+  min-width: 34px;
+  padding-top: var(--ui-space-1);
+}
+.aud-cells textarea.ui-input {
+  height: auto;
+  min-height: var(--ui-ctlH);
+  padding-block: var(--ui-space-1);
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+}
+.aud-cells li[data-on] textarea.ui-input:not(:focus) {
+  border-color: var(--ui-borderStrong);
+}
+.aud-cells .aud-error {
+  grid-column: 2;
+}

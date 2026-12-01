@@ -118,8 +118,8 @@ const disabled = (page: Page, id: string) => expect(page.getByTestId(`frame-${id
 /** Mở một thẻ của panel. */
 const tab = (page: Page, name: 'Âm thanh' | 'Ảnh' | 'Quiz') =>
   page.getByRole('tab', { name }).click();
-/** Ô đang gõ của dòng script trên khung. */
-const lineField = (page: Page) => page.locator('textarea[data-testid="audio-line"]');
+/** Ô chữ của dòng script ở panel. */
+const cell = (page: Page, i: number) => page.getByTestId('audio-cell').nth(i);
 
 test('tải tệp âm là dạy được ngay: chỉ thanh phát, lệnh chưa dùng được thì mờ', async ({
   page,
@@ -194,15 +194,25 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   await page.getByTestId('audio-question').first().click();
   await expect(page.getByTestId('audio-source')).toContainText('Line 2 here');
   expect(calls).toEqual(['script', 'quiz']);
-  // Gợi ý lần nữa: hỏi rồi thay cả quiz; Hoàn tác lấy lại. Không còn nút xóa dòng, xóa script.
+  // Gợi ý lần nữa: hỏi rồi thay cả quiz; Hoàn tác lấy lại. Không có nút xóa dòng.
   await page.getByTestId('audio-suggest').click();
   await expect(page.getByRole('alertdialog')).toContainText('2 câu hỏi');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Tạo lại' }).click();
   await expect(page.getByTestId('audio-question')).toHaveCount(1);
   await page.getByTestId('edit-undo').click();
   await expect(page.getByTestId('audio-question')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: /^Xóa (dòng|script)/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Xóa dòng/ })).toHaveCount(0);
   calls.pop();
+  // "Xoá script": câu hỏi giữ nguyên; Hoàn tác lấy lại.
+  await tab(page, 'Âm thanh');
+  await page.getByTestId('audio-script-remove').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Xoá script' }).click();
+  await expect(page.getByTestId('audio-cell')).toHaveCount(0);
+  await expect(page.getByTestId('audio-script-auto')).toBeVisible();
+  await page.getByTestId('edit-undo').click();
+  await expect(page.getByTestId('audio-cell')).toHaveCount(20);
+  await tab(page, 'Quiz');
+  await expect(page.getByTestId('audio-question')).toHaveCount(2);
   // Chưa "Thoát" thì bản đang dùng chưa đổi.
   const api = () => page.request.get(`/api/v1/lib/items/${id}/interactive`).then((r) => r.json());
   expect((await api()).data).toEqual({ v: 1 });
@@ -375,17 +385,20 @@ test('Enter ngắt, Backspace gộp dòng; chữ trong ngoặc bị che; bấm d
   await page.getByRole('alertdialog').getByRole('button', { name: 'Đồng ý gửi' }).click();
   const lines = page.getByTestId('audio-line');
   await expect(lines).toHaveCount(20);
+  // Bấm dòng trên khung: ô ở panel sáng, chưa nhận con trỏ; nháy đúp thì con trỏ vào ô.
   await lines.nth(0).click();
-  await expect(lineField(page)).toBeFocused();
-  await lineField(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(5, 5));
+  await expect(cell(page, 0)).not.toBeFocused();
+  await lines.nth(0).dblclick();
+  await expect(cell(page, 0)).toBeFocused();
+  await cell(page, 0).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(5, 5));
   await page.keyboard.press('Enter');
   await expect(lines).toHaveCount(21);
-  await expect(lineField(page)).toHaveValue('0 here');
+  await expect(cell(page, 1)).toHaveValue('0 here');
+  await expect(cell(page, 1)).toBeFocused();
   await page.keyboard.press('Backspace');
   await expect(lines).toHaveCount(20);
-  await expect(lineField(page)).toHaveValue('Line 0 here');
-  await lines.nth(10).click();
-  await lineField(page).fill('Line [10] here');
+  await expect(cell(page, 0)).toHaveValue('Line 0 here');
+  await cell(page, 10).fill('Line [10] here');
   // "Xem thử" mở khung theo bản đang sửa, chưa cần áp dụng.
   // Đang ở thẻ Âm thanh: "Xem thử" mở sẵn script.
   await page.getByTestId('edit-teach').click();
@@ -495,16 +508,17 @@ test('sửa ngay trên khung: quick menu, che chữ, quiz 2 đáp án, Esc từn
   await page.getByTestId('audio-script-auto').click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Đồng ý gửi' }).click();
   await page.getByTestId('audio-line').nth(2).click();
-  await expect(lineField(page)).toBeFocused();
-  await expect(page.getByTestId('audio-line-text')).toHaveValue('Line 2 here');
-  await lineField(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(0, 4));
+  await page.getByTestId('audio-line').nth(2).dblclick();
+  await expect(cell(page, 2)).toBeFocused();
+  await expect(cell(page, 2)).toHaveValue('Line 2 here');
+  await cell(page, 2).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(0, 4));
   await page.getByTestId('quick-cover').click();
-  await expect(lineField(page)).toHaveValue('[Line] 2 here');
+  await expect(cell(page, 2)).toHaveValue('[Line] 2 here');
   await page.getByTestId('quick-cover').click();
-  await expect(lineField(page)).toHaveValue('Line 2 here');
+  await expect(cell(page, 2)).toHaveValue('Line 2 here');
   // Esc: rời ô, đóng quick menu, rồi mới "Thoát".
   await page.keyboard.press('Escape');
-  await expect(lineField(page)).not.toBeFocused();
+  await expect(cell(page, 2)).not.toBeFocused();
   await expect(page.getByTestId('quick-bar')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('quick-bar')).toHaveCount(0);

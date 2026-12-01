@@ -89,6 +89,8 @@ function Body({
   );
   const track = useMemo(() => trackOf('asset:au_sound', 'au_bar'), [trackOf]);
   const cmd = useLineCommands(work, track);
+  /** Đổi thì panel đang thu mở lại. */
+  const [openPanel, setOpenPanel] = useState(0);
   const tab = work.sel.tab;
   useEffect(() => {
     onPreviewStart(
@@ -104,6 +106,7 @@ function Body({
         tab={tab}
         onTab={work.setTab}
         locked={locked}
+        openKey={openPanel}
         panel={<AudioPanel work={work} cmd={cmd} />}
       >
         {/* "Xem thử" phủ lên thì bỏ khung sửa: không để hai trình chiếu cùng chạy; cách nhìn vẫn giữ. */}
@@ -116,6 +119,7 @@ function Body({
             cmd={cmd}
             listening={listening}
             onName={onName}
+            onOpenPanel={() => setOpenPanel((n) => n + 1)}
           />
         )}
       </EditShell>

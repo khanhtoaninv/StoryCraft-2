@@ -1,6 +1,7 @@
-// Các dòng script trên khung sửa (SPEC §11.8 "chữ theo dòng"): bấm là chọn; chữ che hiện cho người soạn kèm dấu
-// cho biết khi dạy sẽ ẩn ("Hiện chữ" ở menu khung tắt thì xem như khi dạy).
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+// Các dòng script trên khung sửa (SPEC §11.8 "chữ theo dòng"): bấm là chọn, nháy đúp là sang ô của dòng ở panel
+// để sửa chữ; chữ che hiện cho người soạn kèm dấu cho biết khi dạy sẽ ẩn ("Hiện chữ" ở menu khung tắt thì xem
+// như khi dạy).
+import { useEffect, useRef, type ReactNode } from 'react';
 import { DEFAULT_TYPE, densityK, roleSize, typeOf } from '../../../core/typeScale';
 import type { AudioScript, Theme } from '../../../core/types';
 import { runNode } from '../../RichText';
@@ -10,18 +11,7 @@ import { useTrack } from '../../AudioTrack';
 import type { TrackAudio } from '../../track';
 import { AUDIO_DENSITY } from '../audioFrame';
 import type { FrameRect } from '../types';
-import { GrowField, typingSize } from './GrowField';
-
-/** Gõ ngay trên khung. */
-export interface ScriptTyping {
-  scale: number;
-  locked: boolean;
-  onText: (i: number, value: string) => void;
-  onKey: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
-  onField: (el: HTMLTextAreaElement) => void;
-  /** Bấm lại mục đang chọn. */
-  onAgain: () => void;
-}
+import { typingSize } from './GrowField';
 
 /** Ô "Dán chữ" trên khung. */
 export interface ScriptPaste {
@@ -70,10 +60,19 @@ export function ScriptEdit({
   reveal,
   track,
   onPick,
-  typing,
+  onAgain,
+  onEdit,
+  scale,
+  locked,
   paste,
 }: {
-  typing: ScriptTyping;
+  /** Bấm lại dòng đang chọn. */
+  onAgain: () => void;
+  /** Nháy đúp (hoặc Enter ở dòng đang chọn): sửa chữ của dòng. */
+  onEdit: (i: number) => void;
+  /** Hệ số thu của khung và quyền sửa: dùng cho ô dán. */
+  scale: number;
+  locked: boolean;
   /** Đang dán chữ: ô dán thế chỗ các dòng. */
   paste: ScriptPaste | null;
   theme: Theme;
@@ -128,14 +127,14 @@ export function ScriptEdit({
       }}
     >
       {paste && (
-        <div className="lt-editpaste" style={{ fontSize: typingSize(fontSize, typing.scale) }}>
+        <div className="lt-editpaste" style={{ fontSize: typingSize(fontSize, scale) }}>
           <label htmlFor="lt-paste">Chữ của bài nghe (mỗi dòng một dòng script)</label>
           <textarea
             id="lt-paste"
             data-own-undo="1"
             data-field="1"
             data-testid="audio-paste-text"
-            readOnly={typing.locked}
+            readOnly={locked}
             value={paste.value}
             onChange={(e) => paste.onChange(e.target.value)}
           />
@@ -162,47 +161,25 @@ export function ScriptEdit({
               ? `color-mix(in srgb, ${colorOf(theme, 'accent')} 22%, transparent)`
               : undefined,
         };
-        if (selected === i)
-          return (
-            <div
-              key={i}
-              className="lt-editline"
-              data-line={i}
-              data-on="1"
-              data-now={playing === i ? '1' : undefined}
-              style={style}
-              onClick={typing.onAgain}
-            >
-              <GrowField
-                className="lt-editfield"
-                aria-label={`Dòng ${i + 1}`}
-                data-row={i}
-                data-testid="audio-line"
-                readOnly={typing.locked}
-                value={l.html}
-                style={{ fontSize: typingSize(fontSize, typing.scale) }}
-                onFocus={(e) => typing.onField(e.currentTarget)}
-                onChange={(e) => typing.onText(i, e.target.value)}
-                onKeyDown={typing.onKey}
-              />
-              {!l.html.trim() && <p className="lt-editwarn">Dòng trống: bỏ khi áp dụng.</p>}
-            </div>
-          );
         return (
           <div
             key={i}
             className="lt-editline"
             role="button"
             tabIndex={0}
+            aria-current={selected === i}
             data-line={i}
             data-testid="audio-line"
+            data-on={selected === i ? '1' : undefined}
             data-now={playing === i ? '1' : undefined}
             style={style}
-            onClick={() => onPick(i)}
+            onClick={() => (selected === i ? onAgain() : onPick(i))}
+            onDoubleClick={() => onEdit(i)}
             onKeyDown={(e) => {
               if (e.key !== 'Enter' && e.key !== ' ') return;
               e.preventDefault();
-              onPick(i);
+              if (selected === i) onEdit(i);
+              else onPick(i);
             }}
           >
             {l.html.trim() ? (

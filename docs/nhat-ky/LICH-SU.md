@@ -4942,3 +4942,13 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Bản phác `video.html`: nút "Xoá Caption" thay "Tạo lại từ video"; bỏ dòng hướng dẫn dưới danh sách Caption; bấm thử không lỗi chạy. Phần Audio chưa vẽ.
 - **Tự quyết** (chờ duyệt): (a) Audio: chữ chỉ sửa trong ô ở Panel, không sửa trên khung; nháy đúp trên khung đưa con trỏ vào ô; quick menu trên khung giữ Nghe, Che chữ, Ngắt, Gộp; (b) "Dán Caption", "Dán chữ có sẵn" vẫn dùng được khi đã có chữ; (c) xoá thì giữ mốc, câu hỏi, câu mất căn cứ; (d) bỏ dòng hướng dẫn cả ở Video; (e) không làm "gộp thẻ Mốc vào Quiz" (màn hai cột đã chung cột).
 - **Đề nghị sửa đặc tả:** (9) §12.4 (bản 3.8 "không xóa script"): Audio, Video được xóa script / Caption bằng nút thay nút tạo; (10) §11.7, §11.8 Audio: khối Script ở Panel là các ô chữ, sửa tại ô thay vì trên khung.
+
+## Đợt 0.12.129–0.12.132: bước 6 chuẩn UX, Video và gọn khối Script của Audio (01/12/2026; lệnh "code cả 4 lần")
+- `.129` phần nền: khung sửa chung `DraftEdit`, máy chủ nhận bản đang sửa của Video (video có thể đã gỡ), lệnh dời mốc, xoá Caption, gỡ video.
+- `.130` khung dạy Video mới, Toàn màn hình và Dạy theo màn chung, nốt mốc quả trám, nút tốc độ ghi số.
+- `.131` Video tự lưu, màn xem, màn sửa hai cột mới, Caption và CC, mốc tự dời.
+- `.132` Audio: chữ sửa trong ô ở panel; khung chỉ chọn, nháy đúp sang ô; "Xoá script".
+- Đối chiếu bản phác `chuan-ux/video.html` bằng ảnh chụp (1366, 1024; giả dịch vụ AI): sửa nhãn "Quiz trên video" bị cắt chữ; sửa lỗi nháy đúp dòng script bị trượt khỏi dòng (quick menu nay chờ 0,5 giây mới lùi chữ khi chuyển dòng). Phần Audio không có bản phác.
+- Giới hạn đã biết: rời ô Caption bằng Esc thì mốc dời ở lần sửa kế; Hoàn tác về tệp video chọn ở phiên trước và chưa áp dụng có thể không xem được tới khi lưu lại.
+- **Tự quyết** (chờ duyệt): (1) `#/vd` ngoài buổi học thành "Toàn màn hình", không ghi sự kiện học, như Audio; (2) menu khung dạy ghi "Caption", "CC"; (3) bỏ icon rùa, người, thỏ, giữ tên đọc của nút tốc độ; (4) câu hỏi chưa đủ nào, kể cả chưa gắn mốc, cũng chặn áp dụng; (5) không có video thì "Xem thử" mờ; Video không bắt đầu xem thử theo thẻ; (6) tạo hay dán Caption đè lên chữ đã có thì hỏi "Thay Caption?"; (7) ảnh bìa hiện làm ảnh chờ của trình phát; bấm "Frame đầu" khi có ảnh bìa thì hỏi gỡ; (8) "Tạo lại" có ở mọi câu; (9) gõ tay: dời mốc gộp vào bước hoàn tác của lần gõ; ngắt, gộp dòng dời ngay; (10) đổi dòng thì câu hỏi vẫn trỏ đúng câu căn cứ; (11) Audio: bấm một lần trên khung chỉ làm sáng ô, nháy đúp hoặc Enter ở dòng đang chọn đưa con trỏ vào ô và mở lại panel; thời gian trong ô là chữ; (12) quick menu dòng script chờ 0,5 giây mới lùi chữ.
+- 01/12/2026 `0.12.132` · code bước 6 (bốn lần); build, lint đạt; chưa chạy test.

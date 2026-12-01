@@ -135,9 +135,9 @@ export function useAudioWork({
   };
   const setTab = (tab: AudioTab) =>
     select({ tab, line: 0, qi: 0, opt: null, file: false, quick: false, crop: false });
-  /** Bấm một mục trên khung: panel mở đúng thẻ, đúng mục; quick menu hiện. */
+  /** Bấm một mục trên khung: panel mở đúng thẻ, đúng mục; quick menu hiện. Dòng script thì ô ở panel sáng. */
   const pick = (p: AudioPick) => {
-    wantFocus();
+    if (p.part !== 'line') wantFocus();
     const base = { quick: true, crop: false, file: p.part === 'file', opt: null };
     if (p.part === 'file') select({ ...base, tab: 'sound' });
     else if (p.part === 'image') select({ ...base, tab: 'image' });
@@ -223,6 +223,20 @@ export function useAudioWork({
         toast('Đã tạo script. Xem lại các dòng.');
       },
     );
+  };
+
+  const removeScript = async () => {
+    if (
+      !(await ask(
+        'Xoá script?',
+        'Script bị xóa. Ảnh và câu hỏi giữ nguyên. Hoàn tác được.',
+        'Xoá script',
+      ))
+    )
+      return;
+    setDraft(ops.dropScript);
+    setPasteText(null);
+    select({ line: 0, file: false, quick: false });
   };
 
   // ----- Quiz -----
@@ -334,6 +348,7 @@ export function useAudioWork({
     loadImage,
     removeImage,
     makeScript,
+    removeScript,
     suggest,
     setType,
     addQuestion,

@@ -12,8 +12,11 @@ export function EditShell<T extends string>({
   onTab,
   panel,
   locked,
+  openKey = 0,
   children,
 }: {
+  /** Đổi giá trị thì panel đang thu mở lại. */
+  openKey?: number;
   testId: string;
   /** Thứ tự: phần nội dung chính, các phần bổ trợ, Quiz sau cùng. */
   tabs: { id: T; label: string }[];
@@ -26,6 +29,11 @@ export function EditShell<T extends string>({
   children: ReactNode;
 }) {
   const [slim, setSlim] = useState(false);
+  const [seen, setSeen] = useState(openKey);
+  if (openKey !== seen) {
+    setSeen(openKey);
+    setSlim(false);
+  }
   return (
     <div className={slim ? 'rview rview--slim' : 'rview'} data-testid={testId}>
       <div className="rview__stage">{children}</div>
