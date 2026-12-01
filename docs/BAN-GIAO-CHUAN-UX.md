@@ -19,8 +19,9 @@ Cho phiên mới. Viết khi đóng phiên 01/12/2026, app `0.12.121`. Đặc t�
 | 2 | Audio tự lưu, "Thoát" áp dụng (bố cục cũ) | `0.12.118`, **đã duyệt** |
 | 3 | Thanh đầu; màn xem Audio; "+ Tạo", bài mới, "Dùng cho buổi", "+ Thêm tài nguyên" | `0.12.119`–`.121`, đạt mức 3, đã gộp `main`; **chờ người dùng xem tay và duyệt** |
 | 4 | Khung 1920 × 1080 cho dạy, Xem thử, Toàn màn hình | **chưa lập kế hoạch** (việc kế) |
-| 5 | Màn sửa Audio mới | `0.12.125`–`.128`, đạt mức 3; **cổng duyệt mẫu** đang chờ |
-| 6–12 | Video, Ảnh, Map tour, Reading, PDF, Link/HTML/Storyline, Bài soạn | chưa; mỗi loại: bản phác → duyệt → kế hoạch → "code" |
+| 5 | Màn sửa Audio mới | `0.12.125`–`.128`, đạt mức 3, gộp `main`; người dùng xem tay "ok rồi" (01/12/2026) |
+| 6 | Video | `KE-HOACH-BUOC-6.md` **chờ duyệt** |
+| 7–12 | Ảnh, Map tour, Reading, PDF, Link/HTML/Storyline, Bài soạn | chưa; mỗi loại: bản phác → duyệt → kế hoạch → "code" |
 | 13 | Nghiệm thu chung | chưa |
 
 **Trình tự mỗi bước:** viết `docs/KE-HOACH-BUOC-<n>.md` (đề xuất, điểm cần quyết) → người dùng duyệt → "code" → đối chiếu bản phác → đề xuất 3 mức test → chạy khi được lệnh → xem tay → duyệt.

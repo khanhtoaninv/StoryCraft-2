@@ -4894,3 +4894,8 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Một lần chạy lại bị dừng giữa chừng vì lệnh lọc tên tệp lỗi (chạy cả bộ); không tính.
 - 01/12/2026 `0.12.128` · test mức 3: đạt (đơn vị 1005, máy chủ 212; trình duyệt 797 đạt, 3 bỏ qua, gồm lượt chạy lại).
 - 01/12/2026 `0.12.128` · gộp `main` cục bộ theo lệnh "gộp main", chưa đẩy.
+
+## Kế hoạch bước 6 chuẩn UX: Video (01/12/2026, app `0.12.128`; chỉ tài liệu)
+- Người dùng xem tay bước 5, trả lời "ok rồi" (hiểu là duyệt mẫu); chưa nghe kết quả giáo viên thử. Mười điểm tự quyết của đợt `0.12.125`–`.128` chưa được nói riêng.
+- Viết `docs/KE-HOACH-BUOC-6.md`: một chặng bản phác, năm lần code, 8 điểm cần quyết. Chưa sửa mã.
+- 01/12/2026 `0.12.128` · lập kế hoạch bước 6 (Video); chờ duyệt.
