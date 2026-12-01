@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Kế hoạch bước 4 chuẩn UX (01/12/2026, app `0.12.121`; chỉ tài liệu)
+- Lệnh: "mở phiên, đọc BAN-GIAO-CHUAN-UX.md rồi lập kế hoạch bước 4". Viết `docs/KE-HOACH-BUOC-4.md` (hai lần code, 5 điểm cần quyết). Chưa sửa mã.
+- Mở phiên: doc đợt dùng thử không đọc được từ phiên này (không có quyền), chưa so `sinceRev`.
+- **Tự quyết:** không có. **Đề nghị sửa đặc tả:** chưa có, chờ duyệt kế hoạch.
+- 01/12/2026 `0.12.121` · lập kế hoạch bước 4; chưa chạy test.
+
 ## Bàn giao và đóng phiên (01/12/2026, app `0.12.121`)
 - Lệnh: bàn giao cho phiên mới (việc đang làm, bản phác), rồi đóng phiên. Viết `docs/BAN-GIAO-CHUAN-UX.md`; cập nhật trạng thái hai kế hoạch; ghi cách chạy `countries.test.ts` trong worktree; `CLAUDE.md` thêm quy ước gọi bước bằng số.
 - 01/12/2026 `0.12.121` · đóng phiên: bàn giao chuẩn UX, đẩy nhánh và `main` (chỉ tài liệu).
