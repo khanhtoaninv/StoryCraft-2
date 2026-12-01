@@ -253,6 +253,12 @@ dialog .row{justify-content:flex-end}
 .pop .block>button.wipe{position:absolute;right:6px;top:0}
 .x-in .b[hidden]{display:none}
 .x-in .rich{padding-right:34px}
+/* thẻ Quiz: số câu và câu hỏi chung hàng đầu; ‹ › sau Submit */
+.pop header .qtitle{display:flex;align-items:center;gap:20px;flex:1;min-width:0}
+.pop header .qtitle>b{flex:none;background:#18181b;color:#fff;border-radius:8px;padding:0 14px;font-size:.72em;line-height:1.7}
+.pop header .qtitle>span{flex:1;min-width:0;padding:4px 8px;overflow-wrap:anywhere}
+.pop header .qtitle>button{margin:0;display:grid;place-items:center}
+.pop .act button.nav{min-width:86px;padding:0}
 </style>
 </head>
 <body>
@@ -463,13 +469,16 @@ function cardHtml(p, edit) {
     const side = !facts ? '' : `<aside class="facts" aria-label="Thông tin ${COUNTRIES[code]}"><header><b>${COUNTRIES[code]}</b><button type="button" data-act="facts-close" aria-label="Đóng thông tin">✕</button></header>${S.offline ? '<span role="status">Không tải được thông tin. Kiểm tra mạng.</span>' : `<dl><dt>Diện tích</dt><dd>${facts[0]}</dd><dt>Dân số</dt><dd>${facts[1]}</dd><dt>GDP</dt><dd>${facts[2]}</dd></dl><h4>Đặc điểm nổi bật</h4><ul><li>${facts[3]}</li></ul><small class="mu">Nguồn và năm: số liệu mẫu của bản phác</small>`}</aside>`;
     inner = `${edit ? '<p class="mu"><b>Khung viền xanh là đúng những gì hiện khi dạy.</b> Kéo để dời, cuộn hoặc + / − để chỉnh tầm nhìn, bấm lên bản đồ để đặt ghim.</p>' : ''}<div class="mapwrap ${edit ? 'pick' : ''}">${mapHtml(v)}${side}</div>`;
   } else {
-    head = `<span>${label(p)}</span>`;
-    if (!edit && missing(p)) inner = '<p class="mu">(Chưa có câu hỏi)</p>';
+    // Mỗi câu là một icon: ‹ › đi qua các câu của ảnh đang xem (khi dạy chỉ câu đã đủ).
+    const list = ofKind('quiz', doc.imgs[homeOf(p)]).filter((v) => edit || !missing(v)), at = list.indexOf(p);
+    const empty = !edit && missing(p);
+    head = `<div class="qtitle"><b>${label(p)}</b>${empty ? '' : `<span ${go(`qt:${p.id}`)} style="font-size:${edit ? 35 : 35 * pl.size / 100}px">${text(p.t, 'Câu hỏi')}</span>`}${edit ? `<button type="button" data-act="regen" data-id="${p.id}" aria-label="Tạo lại câu này" title="Tạo lại câu này" ${S.nokey || !hasText() ? 'disabled' : ''}>${icon('spark', 26)}</button><button type="button" data-act="del-pin" data-id="${p.id}" aria-label="Xóa câu hỏi" title="Xóa câu hỏi">${icon('trash', 26)}</button>` : ''}</div>`;
+    if (empty) inner = '<p class="mu">(Chưa có câu hỏi)</p>';
     else {
       const sel = edit ? p.ans : pl.picked[p.id] || [], sent = !edit && pl.sent[p.id], show = edit || pl.reveal, dark = 'background:#18181b;color:#fff';
-      inner = `<div class="qline" style="font-weight:600;font-size:1.2em"><span ${go(`qt:${p.id}`)}>${text(p.t, 'Câu hỏi')}</span>${edit ? `<button type="button" data-act="regen" data-id="${p.id}" aria-label="Tạo lại câu này" title="Tạo lại câu này" ${S.nokey || !hasText() ? 'disabled' : ''}>${icon('spark', 26)}</button><button type="button" data-act="del-pin" data-id="${p.id}" aria-label="Xóa câu hỏi" title="Xóa câu hỏi">${icon('trash', 26)}</button>` : ''}</div>
-      ${p.opts.map((o, i) => `<div class="o ${(sent && sel.includes(i)) || show ? (p.ans.includes(i) ? 'right' : sent && sel.includes(i) ? 'wrong' : '') : ''}" ${edit ? go(`opt:${p.id}:${i}`) : `role="button" tabindex="0" data-act="pick" data-i="${i}" data-id="${p.id}" aria-pressed="${sel.includes(i)}"`}><b class="${doc.qtype === 'many' ? 'sq' : ''}" ${edit ? `role="button" tabindex="0" data-act="mark" data-id="${p.id}" data-i="${i}" title="Đánh dấu đáp án đúng"` : ''} style="${sel.includes(i) ? dark : ''}">${'ABCD'[i]}</b><span>${text(o, `Đáp án ${'ABCD'[i]}`)}</span></div>`).join('')}
-      <div class="act"><span class="grow">${sent ? (p.ans.length === sel.length && p.ans.every((i) => sel.includes(i)) ? 'Đúng' : 'Chưa đúng') : ''}</span><button type="button" class="p" data-act="submit" data-id="${p.id}" ${edit || !sel.length || sent ? 'disabled' : ''}>Submit</button></div>`;
+      const nav = (d, face, name) => `<button type="button" class="nav" data-act="qnav" data-id="${list[at + d]?.id || ''}" aria-label="${name}" ${list[at + d] ? '' : 'disabled'}>${face}</button>`;
+      inner = `${p.opts.map((o, i) => `<div class="o ${(sent && sel.includes(i)) || show ? (p.ans.includes(i) ? 'right' : sent && sel.includes(i) ? 'wrong' : '') : ''}" ${edit ? go(`opt:${p.id}:${i}`) : `role="button" tabindex="0" data-act="pick" data-i="${i}" data-id="${p.id}" aria-pressed="${sel.includes(i)}"`}><b class="${doc.qtype === 'many' ? 'sq' : ''}" ${edit ? `role="button" tabindex="0" data-act="mark" data-id="${p.id}" data-i="${i}" title="Đánh dấu đáp án đúng"` : ''} style="${sel.includes(i) ? dark : ''}">${'ABCD'[i]}</b><span>${text(o, `Đáp án ${'ABCD'[i]}`)}</span></div>`).join('')}
+      <div class="act"><span class="grow">${sent ? (p.ans.length === sel.length && p.ans.every((i) => sel.includes(i)) ? 'Đúng' : 'Chưa đúng') : ''}</span><button type="button" class="p" data-act="submit" data-id="${p.id}" ${edit || !sel.length || sent ? 'disabled' : ''}>Submit</button>${list.length > 1 ? nav(-1, '‹', 'Câu trước') + nav(1, '›', 'Câu sau') : ''}</div>`;
     }
   }
   const zoom = edit ? 1 : pl.size / 100;
@@ -775,6 +784,8 @@ const A = {
   listen: () => toast('Phát âm (giả lập).'), play: () => { if (S.screen !== 'edit') S.play.now = (S.play.now + 1) % Math.max(1, pinOf(S.pop).lines.length); else toast('Phát âm (giả lập).'); },
   pick: (b) => { const id = b.dataset.id, i = +b.dataset.i, cur = S.play.picked[id] || []; if (S.play.sent[id]) return; S.play.picked[id] = doc.qtype === 'many' ? (cur.includes(i) ? cur.filter((v) => v !== i) : [...cur, i]) : [i]; },
   submit: (b) => { S.play.sent[b.dataset.id] = true; },
+  // Sang câu khác: màn sửa thì panel theo; khi dạy thì mở thẻ của câu đó.
+  qnav: (b) => { if (S.screen !== 'edit') return openPop(b.dataset.id); select(b.dataset.id); setTimeout(reveal, 40); },
 };
 function put(key, v, checked) {
   const [name, id, n] = key.split(':'), p = pinOf(id);
