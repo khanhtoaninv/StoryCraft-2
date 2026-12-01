@@ -532,10 +532,10 @@ function coverBox() {
   return `<div class="box" id="coverbox"><h2>Ảnh bìa</h2><div class="row">${btn('frame', 'Frame đầu', doc.file && !doc.cover ? 'on' : '', `aria-pressed="${!doc.cover}" ${doc.file ? '' : 'disabled'}`)}${btn('cover-pick', 'Tải ảnh bìa', doc.cover ? 'on' : '', `aria-pressed="${!!doc.cover}" ${doc.file ? '' : 'disabled'}`)}${name}</div></div>`;
 }
 function scriptBox() {
-  if (!doc.file) return `<div class="box scriptbox"><h2>Caption</h2><div class="row">${btn('auto', 'Tạo script tự động', '', 'disabled')}${btn('paste', 'Dán script', '', 'disabled')}</div><p class="mu">Tải video lên trước.</p></div>`;
+  if (!doc.file) return `<div class="box scriptbox"><h2>Caption</h2><div class="row">${btn('auto', 'Tạo Caption', '', 'disabled')}${btn('paste', 'Dán Caption', '', 'disabled')}</div><p class="mu">Tải video lên trước.</p></div>`;
   const has = doc.script.length > 0, cueMode = doc.mode === 'cue' && has;
   const head = has ? `<div class="stabs" role="tablist" aria-label="Kiểu xem caption">${[['script', 'Caption'], ['cc', 'CC']].map(([k, n]) => `<button type="button" role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>` : '<h2>Caption</h2>';
-  const maker = `<div class="row">${btn('auto', has ? 'Tạo lại từ video' : 'Tạo script tự động')}${btn('paste', 'Dán script', S.paste !== null ? 'on' : '', `aria-expanded="${S.paste !== null}"`)}</div>`;
+  const maker = `<div class="row">${btn('auto', has ? 'Tạo lại từ video' : 'Tạo Caption')}${btn('paste', 'Dán Caption', S.paste !== null ? 'on' : '', `aria-expanded="${S.paste !== null}"`)}</div>`;
   let body = '';
   if (S.paste !== null) body = `<div class="paste"><label for="pasted">Chữ của video (mỗi dòng một dòng script)</label><textarea id="pasted">${esc(S.paste)}</textarea><div>${btn('align', 'Canh thời gian theo âm')}</div></div>`;
   else if (!has) body = '<p class="mu">Video chưa có script. Có script thì mốc tự đặt ở cuối câu.</p>';
