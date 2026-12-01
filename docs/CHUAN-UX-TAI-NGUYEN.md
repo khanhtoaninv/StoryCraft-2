@@ -12,6 +12,8 @@
 - **Duyệt (hai nơi cùng sửa):** thẻ mở sau chỉ xem ("Đang sửa ở thẻ khác"); bản cũ không đè bản mới: "Tải bản mới", có phần chưa lưu thì thêm "Lưu thành bản sao". Không làm màn so sánh hai bản (thay phần "thì hỏi" ở dòng trên).
 - **Duyệt (thanh đầu):** một thanh đầu cho mọi màn (thư viện, thư mục, buổi học, xem, sửa); breadcrumb: cấp cha xám bấm được, cấp cuối đậm; "← Thoát" luôn ở góc trái, lùi một bước, cấp gốc mờ giữ chỗ; bên phải là lệnh của màn.
 - **Duyệt (mẫu khung chung):** `docs/ban-phac/chuan-ux/khung-chung.html` ("Duyệt cả 4"); phần chưa vẽ chưa duyệt. Bốn điểm chốt: (1) có trang gốc "Thư viện" (Chung, Của tôi) và trang lớp, để đường dẫn bấm được; (2) **"Dạy" chỉ có khi mở từ buổi học**; (3) mở một bài ở hai thẻ thì thẻ mở sau chỉ xem; (4) quiz tự lưu cả câu "Nháp", không có nút Lưu riêng (cách chuyển Nháp thành dùng được: chưa chốt).
+- **Người dùng nêu (tự lưu):** tự lưu áp dụng cho tất cả, **kể cả quiz do AI tạo**.
+- **Chốt (bản đang sửa / bản đang dùng):** (1) tự lưu vào **bản đang sửa**, người dùng chưa thấy; (2) bấm **"Thoát"** thì bản đó thành bản đang dùng; (3) người đang mở dùng tiếp bản cũ, mở lại nhận bản mới; máy chủ **giữ tệp cũ 24 giờ**. Không khóa cập nhật khi có người đang dùng. Mục bị xóa hoặc Vô hiệu vẫn bị chặn như hiện nay.
 - **Chưa kiểm:** thao tác thêm, chọn, dời, xóa mục trong từng loại có giống nhau không.
 
 ## 1. Căn cứ

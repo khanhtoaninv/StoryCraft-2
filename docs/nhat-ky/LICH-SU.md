@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Chốt bản đang sửa / bản đang dùng (01/12/2026; chỉ tài liệu)
+- Người dùng: tự lưu áp dụng tất, kể cả quiz AI; hỏi cách các app tương tự, "Sao không để tự động chia sẻ lại", nêu cách hiểu "người đang dùng giữ bản cũ, mở lại nhận bản mới"; yêu cầu so với cách khóa cập nhật khi có người dùng. **"Chốt, giữ tệp 24 giờ"** (nội dung: `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0). Liên quan điểm (4) đã duyệt trước (quiz "Nháp"): cách bỏ Nháp còn chờ duyệt.
+- Đọc mã (chưa chạy thử): khung dạy nạp chữ, quiz một lần khi mở; tệp chỉ tải khi cần. Đổi tệp lúc người khác đang mở thì đường tệp âm, video trả tệp mới; ảnh, tệp của Reading, PDF, Map tour, Hình ảnh đã thay thì không đọc được. Lưu hiện ghi đè một dòng, không kiểm phiên bản.
+- Tra cứu cách lưu: Google Docs, Figma, Canva giữ trên máy khi mất mạng; WordPress tự lưu ghi đè một bản.
+- **Chờ duyệt** (đề xuất): bỏ trạng thái Nháp, câu AI dùng được khi áp dụng; không còn "Khóa lại để sửa?" và "Chia sẻ lại?"; đóng ngang thì màn xem có "Áp dụng" / "Bỏ"; "Đổi tệp" nằm trong bản đang sửa; nhịp lưu (trên máy 0,5 giây; máy chủ ngừng sửa 3 giây, cách nhau ít nhất 10 giây, sửa liên tục 30 giây); bỏ "bản trước lần sửa".
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.3, §11.6, §11.7 tự lưu vào bản đang sửa, "Thoát" mới áp dụng, giữ tệp cũ 24 giờ.
+- 01/12/2026 `0.12.116` (không đổi) · chốt mô hình lưu; chỉ tài liệu.
+
 ## Duyệt mẫu khung chung (01/12/2026; chỉ tài liệu)
 - Người dùng: "Duyệt cả 4" cho bản phác `khung-chung.html` và 4 điểm (nội dung: `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0).
 - **Chưa chốt:** cách chuyển câu quiz "Nháp" thành dùng được khi bỏ nút Lưu; lúc hỏi "Chia sẻ lại?"; "Đổi tệp" khi tự lưu. Đã đề xuất, chờ duyệt.
