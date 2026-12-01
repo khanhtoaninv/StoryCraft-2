@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác: thẻ chung cho ảnh và script, icon bố cục (01/12/2026; chỉ tài liệu)
+- Người dùng: một màn dùng thẻ dài, bên trong là khung một màn (ẩn) đặt giữa, chứa ảnh vừa ngang và script; hai màn đặt ảnh và script trong một thẻ cân với quiz; icon bố cục dùng một trang / hai trang; "Từng câu" lên trước, làm mặc định.
+- Sửa `khung-chung.html`: thẻ trắng cùng kiểu thẻ quiz (1840 hoặc 908); cột 908, lề 24, ảnh rộng 860; có script thì ảnh cao tối đa 400, script ở dưới, cuộn trong thẻ; chỉ ảnh thì ảnh 860 × 645 giữa thẻ. Thay mục "Chờ quyết (1)" ở đợt dưới.
+- Thử 982 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab); không lỗi trang.
+- **Tự quyết** (chờ duyệt): (1) bỏ lựa chọn Normal / Fit ngang, ảnh luôn vừa ngang; (2) giữ trần cao 400 khi có script (ảnh 4:3 bị cắt trên dưới, kéo dời tâm và phóng như Fit ngang cũ) để còn chỗ cho script; (3) bài chưa có gì cũng hiện thẻ, biểu tượng loa ở giữa.
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.7 "Khung ảnh" (bỏ Normal), "Lần lượt", "Chung màn", "Bề rộng" theo thẻ chung; chế độ câu hỏi mặc định "Từng câu"; icon bố cục. Làm đại trà thì xét áp cho Video (§11.8), Reading.
+- 01/12/2026 `0.12.116` (không đổi) · thẻ chung ảnh và script; chỉ tài liệu.
+
 ## Bản phác: khung Audio vẽ lại theo app thật (01/12/2026; chỉ tài liệu)
 - Người dùng: Audio có chế độ 1 màn và 2 màn (khi có quiz); xem lại cấu trúc thật để làm bản phác cho chuẩn.
 - Chạy app thật trên cổng riêng 5273 / 8987 (dữ liệu demo tạm, dịch vụ ngoài giả), chụp khung Audio ở các trạng thái; đã xóa tệp cấu hình tạm.

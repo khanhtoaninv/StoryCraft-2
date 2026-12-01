@@ -115,8 +115,7 @@ select{height:32px;border:1px solid var(--bds);border-radius:10px;background:var
 .paste textarea{width:100%;min-height:180px;border:1px solid var(--bds);border-radius:10px;background:var(--alt);padding:10px 12px;font-size:15px}
 .note{width:min(620px,100%);font-size:12px;color:var(--mu)}
 .pic{display:block;width:100%;height:100%}
-.normal{width:min(320px,100%);aspect-ratio:4/3;flex:none;border-radius:10px;overflow:hidden;border:1px solid var(--bds)}
-.crop{width:min(454px,100%);aspect-ratio:908/400;flex:none;border-radius:10px;overflow:hidden;border:1px solid var(--bds);cursor:grab;touch-action:none;user-select:none}
+.crop{width:min(454px,100%);aspect-ratio:860/400;flex:none;border-radius:10px;overflow:hidden;border:1px solid var(--bds);cursor:grab;touch-action:none;user-select:none}
 .radio{flex-direction:row;align-items:center;gap:8px;min-height:28px;font-size:13px;color:var(--tx)}
 .radio input,.opt input[type=checkbox]{width:24px;height:24px;accent-color:var(--pr);flex:none}
 input[type=range]{width:100%;height:28px;accent-color:var(--pr)}
@@ -155,10 +154,11 @@ input[type=range]{width:100%;height:28px;accent-color:var(--pr)}
 .lt-pager button{width:56px;height:56px;border-radius:50%;border:2px solid #e4e4e7;background:#fff;font-size:30px}
 .lt-pager i{width:14px;height:14px;border-radius:50%;background:#d4d4d8}
 .lt-pager i.on{background:#18181b}
-.lt-pic{border:0;padding:0;border-radius:28px;overflow:hidden;cursor:zoom-in;background:none}
-.lt-script{background:#fff;border-radius:20px;box-shadow:0 0 0 2px #e4e4e7;overflow:auto;padding:20px}
-.lt-script>div{margin:0 auto 12px;max-width:868px;padding:8px 12px;border-radius:8px;font-size:calc(28px * var(--z))}
-.lt-quiz{background:#fff;border:2px solid #e4e4e7;border-radius:23px;box-shadow:0 6px 18px rgba(24,24,27,.1);display:flex;flex-direction:column;align-items:center;padding:24px 0}
+.lt-pic{border:0;padding:0;border-radius:16px;overflow:hidden;cursor:zoom-in;background:none}
+.lt-script{overflow:auto}
+.lt-script>div{margin:0 0 12px;padding:8px 12px;border-radius:8px;font-size:calc(28px * var(--z))}
+.lt-card,.lt-quiz{background:#fff;border:2px solid #e4e4e7;border-radius:23px;box-shadow:0 6px 18px rgba(24,24,27,.1)}
+.lt-quiz{display:flex;flex-direction:column;align-items:center;padding:24px 0}
 .lq-score{width:857px;text-align:right;font-size:24px;font-weight:600;color:#52525b;flex:none}
 .lq-body{flex:1;min-height:0;overflow:auto;width:880px;padding:16px 11px 8px;font-size:calc(28px * var(--z))}
 .lq-q{display:flex;align-items:center;gap:24px;font-weight:600;font-size:1.28em;margin:8px 0 18px}
@@ -234,7 +234,7 @@ const li = (...a) => a.map((t) => ({ t }));
 const G = (key, name, one, add, kind = 'list') => ({ key, name, one, add, kind });
 const TYPES = {
   audio: { name: 'Audio', title: 'Farm talk', groups: [G('script', 'Âm thanh', 'dòng', '', 'script'), G('image', 'Ảnh', 'ảnh', '', 'image'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu', 'quiz')],
-    data: { image: [{ t: 'farm.jpg', fit: 'normal', x: 50, y: 50, zoom: 100 }], script: [{ t: 'A duck can [swim] very well.', a: 0, b: 4 }, { t: 'The cat is under the table.', a: 4, b: 8 }, { t: 'We [feed the dog] every day.', a: 8, b: 12 }], quiz: [{ ...q('What can a duck do?'), line: 0 }, { t: 'Where is the cat?', opts: ['under the table', 'on the bed', 'in the box', 'at school'], ans: 0, line: 1 }] } },
+    data: { image: [{ t: 'farm.jpg', x: 50, y: 50, zoom: 100 }], script: [{ t: 'A duck can [swim] very well.', a: 0, b: 4 }, { t: 'The cat is under the table.', a: 4, b: 8 }, { t: 'We [feed the dog] every day.', a: 8, b: 12 }], quiz: [{ ...q('What can a duck do?'), line: 0 }, { t: 'Where is the cat?', opts: ['under the table', 'on the bed', 'in the box', 'at school'], ans: 0, line: 1 }] } },
   video: { name: 'Video', title: 'Farm animals', groups: [G('script', 'Video', 'dòng', '+ Thêm dòng'), G('cue', 'Mốc', 'mốc', '+ Thêm mốc'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu hỏi', 'quiz')],
     data: { cue: li('0:05', '0:09'), quiz: [q('What can a duck do?', 0), q('Where is the cat?', 0), q('Who feeds the dog?', 1)], script: li('A duck can swim very well.', 'The cat is under the table.', 'We feed the dog every day.') } },
   reading: { name: 'Reading', title: 'Our school garden', groups: [G('text', 'Bài đọc', 'bài đọc', '', 'text'), G('audio', 'Âm', 'đoạn âm', '+ Thêm âm'), G('vocab', 'Từ mới', 'từ', '+ Thêm từ'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu hỏi', 'quiz')],
@@ -266,7 +266,7 @@ const gen = { count: 5, level: 'Vừa' };
 const au = {};
 function resetQuiz() { Object.assign(au, { qi: 0, picked: {}, res: {}, last: null }); }
 /* mặc định như app: chỉ thanh phát và ảnh, che chữ trong ngoặc, Lần lượt, tốc độ Vừa */
-function resetFrame() { Object.assign(au, { script: false, quiz: false, mask: false, split: false, one: false, reveal: false, zoom: 100, speed: 1, page: 0, big: false, opened: {} }); resetQuiz(); }
+function resetFrame() { Object.assign(au, { script: false, quiz: false, mask: false, split: false, one: true, reveal: false, zoom: 100, speed: 1, page: 0, big: false, opened: {} }); resetQuiz(); }
 resetFrame();
 /* lỗi của một câu hỏi Audio (như app thật) */
 function qError(x) {
@@ -559,9 +559,7 @@ $('sheet').addEventListener('change', (e) => {
 /* ---------- Audio: ảnh, script, quiz, AI ---------- */
 const PIC = '<svg class="pic" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh của bài nghe"><rect width="400" height="300" fill="#bfdbfe"/><circle cx="320" cy="60" r="30" fill="#fde047"/><rect y="190" width="400" height="110" fill="#86efac"/><path d="M60 190v-60l50-35 50 35v60z" fill="#b45309"/><ellipse cx="255" cy="215" rx="42" ry="26" fill="#fff"/><circle cx="292" cy="190" r="16" fill="#fff"/><path d="M306 190h18l-16 9z" fill="#f97316"/></svg>';
 const picStyle = (m) => `transform:scale(${m.zoom / 100});transform-origin:${m.x}% ${m.y}%;object-position:${m.x}% ${m.y}%`;
-const picture = (m, edit) => (m.fit === 'wide'
-  ? `<div class="crop" ${edit ? 'tabindex="0" id="crop" role="group" aria-label="Khung ảnh Fit ngang: kéo để dời tâm, phím mũi tên để chỉnh"' : ''}>${PIC.replace('class="pic"', `class="pic" style="${picStyle(m)}"`)}</div>`
-  : `<div class="normal">${PIC}</div>`);
+const picture = (m) => `<div class="crop" tabindex="0" id="crop" role="group" aria-label="Khung ảnh khi có script: kéo để dời tâm, phím mũi tên để chỉnh">${PIC.replace('class="pic"', `class="pic" style="${picStyle(m)}"`)}</div>`;
 
 function stopJob() { if (job) { clearTimeout(job.timer); job = null; } }
 function service(type, label, run) {
@@ -613,7 +611,7 @@ function setType(t) {
 function pickImage() {
   if (S.offline) return toast('Không tải được ảnh: mất mạng.');
   const old = doc[S.id].g.image[0];
-  change((d) => (d.g.image = [{ t: old ? 'farm-2.jpg' : 'farm.jpg', fit: old?.fit || 'normal', x: 50, y: 50, zoom: 100 }]));
+  change((d) => (d.g.image = [{ t: old ? 'farm-2.jpg' : 'farm.jpg', x: 50, y: 50, zoom: 100 }]));
   render(); toast(old ? 'Đã đổi ảnh.' : 'Đã thêm ảnh.');
 }
 function removeImage() {
@@ -643,7 +641,7 @@ const swapBtn = () => btn('swap', 'Đổi tệp', '', upload ? 'disabled' : '');
 const fileBlock = () => `<h3>Tệp ${SWAP[S.type].name}</h3><div class="row file">${fileName()}${swapBtn()}</div><div class="line"></div>`;
 function audioStage() {
   const g = grp(), d = doc[S.id].g;
-  if (g.key === 'image') return d.image.length ? picture(d.image[0], true) : '<div class="empty">Chưa có ảnh. Bấm "Chọn ảnh" ở bên phải. Ảnh, script, quiz đều tùy chọn.</div>';
+  if (g.key === 'image') return d.image.length ? picture(d.image[0]) : '<div class="empty">Chưa có ảnh. Bấm "Chọn ảnh" ở bên phải. Ảnh, script, quiz đều tùy chọn.</div>';
   if (g.key === 'script') {
     if (paste !== null) return `<div class="card paste"><label for="pasted">Chữ của bài nghe (mỗi dòng một dòng script)</label><textarea id="pasted">${esc(paste)}</textarea></div>`;
     return (d.script.length ? `<ol class="card lines">${d.script.map((x, i) => `<li><span class="time">${mmss(x.a)}</span><input type="text" data-line="${i}" aria-label="Dòng ${i + 1}" aria-current="${i === S.sel}" value="${esc(x.t)}"></li>`).join('')}</ol><p class="note">Enter ngắt dòng tại con trỏ, Backspace ở đầu dòng gộp với dòng trên. Chữ trong [ ] được che khi dạy.</p>` : '<div class="empty">Chưa có script. Bấm "Tạo script tự động" hoặc "Dán chữ có sẵn" ở bên phải.</div>');
@@ -662,8 +660,7 @@ function audioPanel() {
     const m = d.g.image[0];
     const acts = `<div class="row">${btn('image', m ? 'Đổi ảnh' : 'Chọn ảnh')}${m ? btn('noimage', 'Gỡ ảnh', 'd') : ''}</div>`;
     if (!m) return wrap(`${acts}<p class="mu">Chưa có ảnh. Một ảnh đại diện cho bài nghe.</p>`);
-    const radio = (v, n, hint) => `<label class="radio"><input type="radio" id="fit-${v}" name="fit" value="${v}" ${m.fit === v ? 'checked' : ''}><span><b>${n}</b> <span class="mu">(${hint})</span></span></label>`;
-    return wrap(`<h3>Đang chọn: ${esc(m.t)}</h3>${acts}<div class="line"></div><h3>Kiểu khung ảnh</h3><div role="radiogroup" aria-label="Kiểu khung ảnh">${radio('normal', 'Normal', 'cả ảnh, thu gọn')}${radio('wide', 'Fit ngang', 'rộng bằng khung script')}</div>${m.fit === 'wide' ? `<label>Phóng ${m.zoom} %<input type="range" id="zoom" min="100" max="250" step="5" value="${m.zoom}"></label>${btn('center', 'Đặt lại', '', m.x === 50 && m.y === 50 && m.zoom === 100 ? 'disabled' : '')}<p class="mu">Kéo ảnh ở giữa màn để dời tâm. Ảnh gốc giữ nguyên.</p>` : ''}`);
+    return wrap(`<h3>Đang chọn: ${esc(m.t)}</h3>${acts}<div class="line"></div><label>Phóng ${m.zoom} %<input type="range" id="zoom" min="100" max="250" step="5" value="${m.zoom}"></label>${btn('center', 'Đặt lại', '', m.x === 50 && m.y === 50 && m.zoom === 100 ? 'disabled' : '')}<p class="mu">Ảnh luôn vừa ngang khung. Khi có script, ảnh cao tối đa 400: kéo ảnh ở giữa màn để chọn phần hiện. Ảnh gốc giữ nguyên.</p>`);
   }
   const list = d.g[g.key], x = list[S.sel];
   if (g.key === 'script') {
@@ -684,7 +681,7 @@ function audioPanel() {
 }
 
 /* khung khi xem, xem thử, toàn màn hình, dạy: số đo, bố cục và lệnh chép từ app (audioFrame.ts) */
-const HALF = 908, AREA = { x: 40, y: 142, w: 1840, h: 818 }, PIC_H = 280, WIDE_H = 400, RATIO = 4 / 3;
+const HALF = 908, AREA = { x: 40, y: 142, w: 1840, h: 818 }, PAD = 24, WIDE_H = 400, RATIO = 4 / 3;
 function facts() {
   const d = data().g;
   const quiz = d.quiz.filter((x) => !qError(x)), img = d.image[0];
@@ -696,22 +693,23 @@ function facts() {
   const page = Math.min(Math.max(0, au.page), pages - 1);
   return { d, quiz, img, hasS, hasQ, marks, script, ask, listen, narrow, split, pages, page };
 }
-const contain = (r) => { const w = Math.min(r.w, r.h * RATIO), h = w / RATIO; return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }; };
-const fitWidth = (r) => ({ x: r.x + (r.w - HALF) / 2, y: r.y, w: HALF, h: Math.min(HALF / RATIO, WIDE_H) });
+/* thẻ trắng chứa ảnh và script; nội dung nằm trong cột rộng bằng một màn (908), đặt giữa thẻ */
 function layout(f) {
-  const at = {}, wide = f.img?.fit === 'wide';
+  const at = {};
   const quizPage = f.ask && (!f.listen || (!f.split && f.page === 1));
   const listen = (r) => {
-    if (f.img && f.script) {
-      const pic = wide ? fitWidth(r) : contain({ ...r, h: PIC_H });
-      const taken = (wide ? Math.round(pic.h) : PIC_H) + 24;
-      at.image = pic; at.script = { ...r, y: r.y + taken, h: r.h - taken };
-    } else if (f.img) { const pic = wide ? fitWidth(r) : contain(r); at.image = { ...pic, y: r.y + (r.h - pic.h) / 2 }; } else if (f.script) at.script = r;
+    const c = { x: r.x + (r.w - HALF) / 2 + PAD, y: r.y + PAD, w: HALF - PAD * 2, h: r.h - PAD * 2 };
+    at.card = r;
+    if (f.img) {
+      const h = Math.min(c.w / RATIO, f.script ? WIDE_H : c.h);
+      at.image = { x: c.x, y: f.script ? c.y : r.y + (r.h - h) / 2, w: c.w, h };
+    }
+    if (f.script) { const y = at.image ? at.image.y + at.image.h + 16 : c.y; at.script = { x: c.x, y, w: c.w, h: r.y + r.h - 16 - y }; }
   };
-  if (f.split) { listen({ ...AREA, w: HALF }); at.quiz = { ...AREA, x: AREA.x + HALF + 24, w: HALF }; } else if (quizPage) at.quiz = AREA; else listen(AREA);
+  if (f.split) { listen({ ...AREA, w: HALF }); at.quiz = { ...AREA, x: AREA.x + HALF + PAD, w: HALF }; } else if (quizPage) at.quiz = AREA; else listen(AREA);
   return at;
 }
-const ICON = {"script": "<path d=\"M4 6h16M4 10h16M4 14h10M4 18h7\"></path>", "quiz": "<circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M9.200 9.200a3 3 0 0 1 5.700 1c0 2-2.900 2.600-2.900 3.800M12 17.200h.01\"></path>", "mask": "<path d=\"M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>", "seq": "<path d=\"M4 7.500h12v13H4zM8 3.500h12v13\"></path>", "split": "<path d=\"M3.500 5h17v14h-17zM12 5v14\"></path>", "all": "<path d=\"M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01\"></path>", "one": "<path d=\"M4 7h16v10H4zM8 12h8\"></path>", "reveal": "<path d=\"M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z\"></path>", "retry": "<path d=\"M5 12a7 7 0 1 0 2.500-5.400M5 4.500v4h4\"></path>", "play": "<path d=\"M8 5.500v13l11-6.500z\"></path>", "start": "<path d=\"M6 5v14M18 5.500v13L9.500 12z\"></path>", "s0": "<path d=\"M4 15.500a6.500 6.500 0 0 1 13 0zM6.500 15.500V18M14.500 15.500V18M4 15.500 2.500 16.500\"></path><path d=\"M17 14h2.500a2 2 0 0 0 0-4H19a2 2 0 0 0-2 2zM19.500 12h.01\"></path>", "s1": "<circle cx=\"13\" cy=\"4.500\" r=\"1.700\"></circle><path d=\"m12.500 8-1.500 6 3 2.500 1 4.500M11 14l-2.500 6.500M12.500 8 9 10v3M12.500 8l2.500 3.500 3 1\"></path>", "s2": "<path d=\"M12.500 9C10 7 8.500 3.500 10 3s3.500 2.500 4 5.500M14.500 8.500c0-3 1.500-6 3-5.500s.5 4-1 6\"></path><path d=\"M14 9a4 4 0 0 1 4 4c0 1.500-1.200 2.500-3 2.500 0 3-2 5-5 5H5.500c0-2 1-3 2.500-3.200C6 15 6.500 11.500 10 10.500c1.500-.5 2.800-1.500 4-1.500zM15.500 12h.01\"></path>", "sound": "<path d=\"M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11\"></path>"};
+const ICON = {"script": "<path d=\"M4 6h16M4 10h16M4 14h10M4 18h7\"></path>", "quiz": "<circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M9.200 9.200a3 3 0 0 1 5.700 1c0 2-2.900 2.600-2.900 3.800M12 17.200h.01\"></path>", "mask": "<path d=\"M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>", "seq": "<path d=\"M6 3h12v18H6zM9 8h6M9 12h6M9 16h3.500\"></path>", "split": "<path d=\"M2.500 5H11v14H2.500zM13 5h8.500v14H13zM5 9h3.500M5 12.500h3.500M15.500 9H19M15.500 12.500H19\"></path>", "all": "<path d=\"M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01\"></path>", "one": "<path d=\"M4 7h16v10H4zM8 12h8\"></path>", "reveal": "<path d=\"M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z\"></path>", "retry": "<path d=\"M5 12a7 7 0 1 0 2.500-5.400M5 4.500v4h4\"></path>", "play": "<path d=\"M8 5.500v13l11-6.500z\"></path>", "start": "<path d=\"M6 5v14M18 5.500v13L9.500 12z\"></path>", "s0": "<path d=\"M4 15.500a6.500 6.500 0 0 1 13 0zM6.500 15.500V18M14.500 15.500V18M4 15.500 2.500 16.500\"></path><path d=\"M17 14h2.500a2 2 0 0 0 0-4H19a2 2 0 0 0-2 2zM19.500 12h.01\"></path>", "s1": "<circle cx=\"13\" cy=\"4.500\" r=\"1.700\"></circle><path d=\"m12.500 8-1.500 6 3 2.500 1 4.500M11 14l-2.500 6.500M12.500 8 9 10v3M12.500 8l2.500 3.500 3 1\"></path>", "s2": "<path d=\"M12.500 9C10 7 8.500 3.500 10 3s3.500 2.500 4 5.500M14.500 8.500c0-3 1.500-6 3-5.500s.5 4-1 6\"></path><path d=\"M14 9a4 4 0 0 1 4 4c0 1.500-1.200 2.500-3 2.500 0 3-2 5-5 5H5.500c0-2 1-3 2.500-3.200C6 15 6.500 11.500 10 10.500c1.500-.5 2.800-1.500 4-1.500zM15.500 12h.01\"></path>", "sound": "<path d=\"M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11\"></path>"};
 const ico = (k, n = 30) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const fb = (k, label, on, off, text) => `<button type="button" ${text ? 'class="t"' : ''} data-au="${k}" title="${label}" aria-label="${label}" ${on === null ? '' : `aria-pressed="${!!on}"`} ${off ? 'disabled' : ''}>${text || ico(k)}</button>`;
 const seg = (label, ...b) => `<div class="lt-seg" role="group" aria-label="${label}">${b.join('')}</div>`;
@@ -720,7 +718,7 @@ function menu(f) {
   return '<div class="at lt-menu" role="toolbar" aria-label="Menu khung">'
     + seg('Hiện', fb('script', f.hasS ? 'Hiện / ẩn script' : 'Mục chưa có script', f.script, !f.hasS), fb('quiz', f.hasQ ? 'Hiện / ẩn quiz' : 'Mục chưa có quiz', f.ask, !f.hasQ), fb('mask', f.marks ? 'Hiện / che chữ trong ngoặc' : 'Script không có chữ che', f.marks && au.mask, !f.marks))
     + seg('Bố cục', fb('seq', 'Lần lượt', !f.split, noQ), fb('split', f.narrow ? 'Màn hẹp: chỉ xem lần lượt' : 'Chung màn', f.split, noQ || !f.listen || f.narrow))
-    + seg('Câu hỏi', fb('all', 'Tất cả', !au.one, noQ), fb('one', 'Từng câu', au.one, noQ))
+    + seg('Câu hỏi', fb('one', 'Từng câu', au.one, noQ), fb('all', 'Tất cả', !au.one, noQ))
     + seg('Làm bài', fb('reveal', 'Hiện đáp án', au.reveal, noQ), fb('retry', 'Làm lại', null, noQ))
     + seg('Cỡ chữ', fb('smaller', 'Chữ nhỏ hơn', null, noText || au.zoom <= 70, 'A−'), fb('normal', `Cỡ chữ mặc định (đang ${au.zoom} %)`, null, noText || au.zoom === 100, 'A'), fb('bigger', 'Chữ lớn hơn', null, noText || au.zoom >= 200, 'A+'))
     + '</div>';
@@ -764,8 +762,9 @@ function bar(f) {
 }
 function audioPlay() {
   const f = facts(), at = layout(f);
-  const pic = (m) => PIC.replace('class="pic"', `class="pic" ${m.fit === 'wide' ? `style="${picStyle(m)}"` : ''}`);
-  const body = (at.image ? `<button type="button" class="at lt-pic" style="${box(at.image)}" data-au="big" aria-label="Phóng to ảnh">${pic(f.img)}</button>` : '')
+  const pic = (m) => PIC.replace('class="pic"', `class="pic" style="${picStyle(m)}"`);
+  const body = (at.card ? `<div class="at lt-card" style="${box(at.card)}" data-card="1"></div>` : '')
+    + (at.image ? `<button type="button" class="at lt-pic" style="${box(at.image)}" data-au="big" aria-label="Phóng to ảnh">${pic(f.img)}</button>` : '')
     + (at.script ? `<div class="at lt-script" style="${box(at.script)}" data-box="script">${f.d.script.map((x, i) => `<div>${hide(x.t, i)}</div>`).join('')}</div>` : '')
     + (at.quiz ? quizBox(f, at.quiz) : '')
     + (!f.img && !f.script && !f.ask ? `<div class="at lt-empty" role="img" aria-label="Bài nghe">${ico('sound', 240)}</div>` : '');
@@ -1082,7 +1081,6 @@ document.addEventListener('change', (e) => {
   if (el.id === 'pasted') return;
   if (el.id === 'title') change((d) => (d.title = el.value));
   else if (el.id === 'zoom') setImage({ zoom: +el.value });
-  else if (el.name === 'fit') setImage({ fit: el.value });
   else if (el.dataset.line !== undefined) change((d) => (d.g.script[+el.dataset.line].t = el.value));
   else if (el.dataset.ans !== undefined && el.type === 'checkbox') change((d) => { const x = d.g.quiz[S.sel], k = +el.dataset.ans, m = [x.ans].flat(); x.ans = el.checked ? [...m, k].sort() : m.filter((a) => a !== k); });
   else if (el.id === 'val') { const key = grp().key, i = grp().kind === 'text' ? 0 : S.sel; change((d) => { d.g[key][i] = { ...d.g[key][i], t: el.value }; }); }
