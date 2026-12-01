@@ -4913,3 +4913,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - **Tự quyết** (chờ duyệt cùng bản phác): (a) "Tệp video · Đổi tệp" ở đầu khối video; (b) cột phải đứng yên, cao bằng cửa sổ; (c) video 860 × 484 khi có script và trong khung đôi; (d) trang quiz của "Lần lượt" cũng nằm trong khung trắng dài; (e) bấm "Frame đầu" khi đang có ảnh bìa thì hỏi gỡ; (f) theo §11.8: tự lưu, hoàn tác ở thanh đầu, 2–4 đáp án, "Tạo lại" cho mọi câu, bỏ nhãn Nháp.
 - 01/12/2026 `0.12.128` · bản phác Video lần 2, chờ duyệt.
 - 01/12/2026 `0.12.128` · góp ý bản phác Video: tên ảnh bìa đứng bên phải nút "Tải ảnh bìa" (cùng hàng; thay "tên ở trên" ở đề nghị sửa đặc tả (3)).
+- 01/12/2026 `0.12.128` · góp ý bản phác Video: nút × sau tên tệp video để gỡ video, mọi nội dung theo video mất. **Đề nghị sửa đặc tả** (4): §11.7 "Video: tạo và sửa" thêm "gỡ video" (hỏi; hoàn tác được). Tự quyết chờ duyệt: gỡ xong thì chưa áp dụng được, "Thoát" hỏi ở lại hay rời màn; bản đang dùng giữ nguyên.

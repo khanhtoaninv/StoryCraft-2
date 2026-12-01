@@ -297,6 +297,8 @@ dialog .sf .row,dialog .sf2 .row{justify-content:flex-start;margin:0}
 .box .opt>b{width:14px;flex:none;font-weight:600}
 .xx{width:28px;height:28px;flex:none;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--dg)}
 .xx:hover:enabled{background:var(--dgs)}
+.filename{display:flex;align-items:center;gap:4px;overflow:hidden}.filename b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.filename .xx{color:var(--mu);font-size:18px}
+.stagebox.novideo{display:grid;place-items:center;border:1px dashed var(--bds)}
 .coverfile{display:flex;flex:1;min-width:120px;align-items:center;gap:4px;font-weight:500}
 .coverfile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .coverfile .xx{color:var(--mu);font-size:18px}
@@ -491,12 +493,13 @@ const SCENE = '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" r
 
 /* ---------- cột trái ---------- */
 function playerBox() {
+  if (!doc.file) return `<div class="box"><p>Tệp video: <span class="mu">chưa có</span></p><div class="stagebox novideo">${btn('video-pick', 'Tải video lên', 'p')}</div></div>`;
   const cueMode = doc.mode === 'cue';
   const chosen = cueMode && S.sel && cueOf(S.sel) ? inCue(S.sel) : [];
   const icons = chosen.length > 1 ? chosen.map((i, k) => { const p = doc.quiz[i].pos ?? defaultPos(k, chosen.length); return `<button type="button" class="icon" data-num="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="Icon câu ${k + 1}: kéo hoặc dùng phím mũi tên">${k + 1}</button>`; }).join('') : '';
   const marks = cueMode ? sortedCues().map((c, n) => `<span class="markbox" style="left:${c.t / DUR * 100}%" ${S.sel === c.id ? 'data-on' : ''}><button type="button" class="mark" data-cue="${c.id}" aria-pressed="${S.sel === c.id}" aria-label="Mốc ${n + 1} (${mmss(c.t)}): kéo hoặc dùng phím mũi tên để dời">${n + 1}</button><button type="button" class="markx" data-act="delcue" data-id="${c.id}" aria-label="Xóa mốc ${n + 1} trên thanh thời gian" title="Xóa mốc ${n + 1}">✕</button></span>`).join('') : '';
   const frame = doc.cover && S.t === 0 ? `<div class="coverimg">Ảnh bìa: ${esc(doc.cover)}</div>` : SCENE;
-  return `<div class="box player"><div class="row"><span class="grow">Tệp video: <b>${esc(doc.file)}</b></span>${btn('swap', 'Đổi tệp')}</div><div class="stagebox" id="stagebox">${frame}${icons}</div><div class="bar">${btn('play', 'Phát')}<div class="time" id="time"><input type="range" id="seek" min="0" max="${DUR}" step="0.1" value="${S.t}" aria-label="Thời gian video">${ends().map((t) => `<i class="tick" style="left:${t / DUR * 100}%"></i>`).join('')}${marks}</div><span class="clock" id="clock">${mmss(S.t)} / ${mmss(DUR)}</span></div>${cueMode ? `<div class="row"><span class="mu grow">${doc.script.length ? 'Mốc luôn nằm ở cuối câu.' : 'Chưa có script có thời gian: mốc đặt tại chỗ đang dừng.'}</span>${btn('setcue', 'Set Cue', 'p')}</div>` : ''}</div>`;
+  return `<div class="box player"><div class="row"><span class="grow filename">Tệp video: <b>${esc(doc.file)}</b><button type="button" class="xx" data-act="video-drop" aria-label="Gỡ video" title="Gỡ video">×</button></span>${btn('swap', 'Đổi tệp')}</div><div class="stagebox" id="stagebox">${frame}${icons}</div><div class="bar">${btn('play', 'Phát')}<div class="time" id="time"><input type="range" id="seek" min="0" max="${DUR}" step="0.1" value="${S.t}" aria-label="Thời gian video">${ends().map((t) => `<i class="tick" style="left:${t / DUR * 100}%"></i>`).join('')}${marks}</div><span class="clock" id="clock">${mmss(S.t)} / ${mmss(DUR)}</span></div>${cueMode ? `<div class="row"><span class="mu grow">${doc.script.length ? 'Mốc luôn nằm ở cuối câu.' : 'Chưa có script có thời gian: mốc đặt tại chỗ đang dừng.'}</span>${btn('setcue', 'Set Cue', 'p')}</div>` : ''}</div>`;
 }
 function question(i, no, loose) {
   const q = doc.quiz[i], many = doc.qtype === 'many', src = q.line !== null && doc.script[q.line];
@@ -521,15 +524,17 @@ function leftCol() {
   const modes = [['cue', 'Quiz trên video', 'Video tự dừng ở mốc, câu hỏi hiện ngay trên video.'], ['separate', 'Quiz riêng', 'Xem video rồi làm quiz ở trang riêng hoặc chung màn.']];
   const sel = (id, label, opts, now) => `<label>${label}<select id="${id}">${opts.map(([v, n]) => `<option value="${v}" ${String(v) === String(now) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
   const list = doc.mode === 'cue' ? cueCards() : `<div class="box">${doc.quiz.length ? `<ol class="quiz">${doc.quiz.map((q, i) => question(i, i + 1)).join('')}</ol>` : ''}<div>${btn('addq', '+ Thêm câu', '', doc.quiz.length >= 50 ? 'disabled' : '')}</div></div>`;
+  if (!doc.file) return `<div class="col">${playerBox()}</div>`;
   return `<div class="col">${playerBox()}<div class="switch" role="radiogroup" aria-label="Kiểu quiz">${modes.map(([k, n, h]) => `<button type="button" role="radio" data-act="mode" data-k="${k}" title="${h}" aria-checked="${doc.mode === k}">${n}</button>`).join('')}</div><div class="box gen">${sel('count', 'Số câu', [[3, 3], [5, 5], [8, 8]], count)}${sel('level', 'Độ khó', [['Dễ', 'Dễ'], ['Vừa', 'Vừa'], ['Khó', 'Khó']], level)}${sel('qtype', 'Dạng', [['one', 'Chọn một'], ['many', 'Chọn nhiều']], doc.qtype)}${btn('gen', 'Gen Quiz', 'p', doc.script.length ? '' : 'disabled title="Cần có script"')}</div>${list}</div>`;
 }
 
 /* ---------- cột phải: Ảnh bìa, Script ---------- */
 function coverBox() {
   const name = doc.cover ? `<div class="coverfile"><span>${esc(doc.cover)}</span><button type="button" class="xx" data-act="cover-drop" aria-label="Gỡ ảnh bìa" title="Gỡ ảnh bìa">×</button></div>` : '';
-  return `<div class="box" id="coverbox"><h2>Ảnh bìa</h2><div class="row">${btn('frame', 'Frame đầu', doc.cover ? '' : 'on', `aria-pressed="${!doc.cover}"`)}${btn('cover-pick', 'Tải ảnh bìa', doc.cover ? 'on' : '', `aria-pressed="${!!doc.cover}"`)}${name}</div></div>`;
+  return `<div class="box" id="coverbox"><h2>Ảnh bìa</h2><div class="row">${btn('frame', 'Frame đầu', doc.file && !doc.cover ? 'on' : '', `aria-pressed="${!doc.cover}" ${doc.file ? '' : 'disabled'}`)}${btn('cover-pick', 'Tải ảnh bìa', doc.cover ? 'on' : '', `aria-pressed="${!!doc.cover}" ${doc.file ? '' : 'disabled'}`)}${name}</div></div>`;
 }
 function scriptBox() {
+  if (!doc.file) return `<div class="box scriptbox"><h2>Script</h2><div class="row">${btn('auto', 'Tạo script tự động', '', 'disabled')}${btn('paste', 'Dán script', '', 'disabled')}</div><p class="mu">Tải video lên trước.</p></div>`;
   const has = doc.script.length > 0, cueMode = doc.mode === 'cue' && has;
   const head = has ? `<div class="stabs" role="tablist" aria-label="Kiểu xem script">${[['script', 'Script'], ['cc', 'Phụ đề CC']].map(([k, n]) => `<button type="button" role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>` : '<h2>Script</h2>';
   const maker = `<div class="row">${btn('auto', has ? 'Tạo lại từ video' : 'Tạo script tự động')}${btn('paste', 'Dán script', S.paste !== null ? 'on' : '', `aria-expanded="${S.paste !== null}"`)}</div>`;
@@ -631,7 +636,7 @@ function render() {
   const crumbs = '<button type="button" data-act="exit">Thư viện</button><span class="mu">›</span><button type="button" data-act="exit">Của tôi</button><span class="mu">›</span>';
   const head = V
     ? `<header class="head card">${btn('v-exit', '← Thoát', '', 'title="Thoát (Esc)"')}<span class="sep"></span><nav class="crumb" aria-label="Đường dẫn">${crumbs}<b>${esc(doc.title)}</b></nav><span class="tag">Đang xem thử</span></header>`
-    : `<header class="head card">${btn('exit', '← Thoát')}<span class="sep"></span><nav class="crumb" aria-label="Đường dẫn">${crumbs}<input id="title" data-b="title" value="${esc(doc.title)}" aria-label="Tên tài nguyên"></nav><span class="state" id="state" role="status">${dirty ? 'Đã tự lưu · Thoát để áp dụng' : 'Đã tự lưu'}</span>${btn('undo', ico('M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', 16), 'i', `aria-label="Hoàn tác" title="Hoàn tác (Ctrl+Z)" ${past.length ? '' : 'disabled'}`)}${btn('redo', ico('m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3', 16), 'i', `aria-label="Làm lại" title="Làm lại (Ctrl+Y)" ${future.length ? '' : 'disabled'}`)}${btn('try', 'Xem thử', 'p')}</header>`;
+    : `<header class="head card">${btn('exit', '← Thoát')}<span class="sep"></span><nav class="crumb" aria-label="Đường dẫn">${crumbs}<input id="title" data-b="title" value="${esc(doc.title)}" aria-label="Tên tài nguyên"></nav><span class="state" id="state" role="status">${dirty ? 'Đã tự lưu · Thoát để áp dụng' : 'Đã tự lưu'}</span>${btn('undo', ico('M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', 16), 'i', `aria-label="Hoàn tác" title="Hoàn tác (Ctrl+Z)" ${past.length ? '' : 'disabled'}`)}${btn('redo', ico('m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3', 16), 'i', `aria-label="Làm lại" title="Làm lại (Ctrl+Y)" ${future.length ? '' : 'disabled'}`)}${btn('try', 'Xem thử', 'p', doc.file ? '' : 'disabled title="Chưa có video"')}</header>`;
   $('app').innerHTML = head + (V ? `<div class="show"><div class="fit">${stage()}</div></div>` : `<div class="scroll"><div class="cols">${leftCol()}<div class="col right">${coverBox()}${scriptBox()}</div></div></div>`);
   if (V) fit();
   /* cột phải đứng yên, cao bằng phần cửa sổ bên dưới thanh đầu */
@@ -644,7 +649,9 @@ $('mock').innerHTML = '<span class="grow">Bản phác Video, bản 2 (bước 6)
 function act(a, el) {
   const i = Number(el.dataset.i), o = Number(el.dataset.o), k = el.dataset.k, id = el.dataset.id;
   const map = {
-    undo: () => step(true), redo: () => step(false), exit: () => toast('"Thoát" áp dụng bản đang sửa rồi về màn xem (không vẽ ở đây).'),
+    undo: () => step(true), redo: () => step(false), exit: () => (doc.file ? toast('"Thoát" áp dụng bản đang sửa rồi về màn xem (không vẽ ở đây).') : ask('Chưa có video, chưa áp dụng được', 'Bấm "Thôi" để ở lại sửa, hoặc rời màn và giữ bản đang dùng.', 'Rời màn, chưa áp dụng', () => toast('Rời màn, chưa áp dụng (không vẽ ở đây).'))),
+    'video-drop': () => ask('Gỡ video?', `Ảnh bìa, script, phụ đề CC, ${doc.cues.length} mốc và ${doc.quiz.length} câu hỏi đều bị xóa theo video. Hoàn tác được.`, 'Gỡ video và xóa', () => change(() => { const t = doc.title; doc = BARE(); doc.title = t; doc.file = ''; S = { t: 0, sel: null, tab: 'script', paste: null }; })),
+    'video-pick': () => change(() => { doc.file = 'video-moi.mp4'; }),
     try: () => { settle(); V = { t: 0, script: false, cc: false, stop: true, mask: false, quiz: false, split: false, one: true, page: 0, q: 0, zoom: 100, reveal: false, picked: {}, cue: null, pop: null, big: false }; render(); },
     'v-exit': () => { V = null; render(); }, swap: () => ask('Đổi tệp video?', 'Ảnh bìa tải lên, script, phụ đề, mốc và quiz đi theo tệp cũ sẽ bị bỏ. Hoàn tác được.', 'Đổi tệp và xóa', () => change(() => { const t = doc.title; doc = BARE(); doc.title = t; doc.file = 'video-moi.mp4'; S.sel = null; })),
     play: () => toast('Phát video: giả lập.'), setcue: setCue, cue: () => selectCue(id), delcue: () => dropCue(id), linecue: () => addCue(doc.script[i].b),
