@@ -8,6 +8,7 @@ import {
   usesDraft,
   type FileRef,
 } from '../../../src/core/draftKit';
+import type { AudioImage } from '../../../src/core/audioKit';
 import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
 import { editItem, fileViews, services, type FileInfo } from './audio';
@@ -16,7 +17,7 @@ import { checkedInteractive, purge, registerAsset, sys, type ItemRow } from './l
 import { readFile } from './libItems';
 import { STALE } from './libVersion';
 
-/** Nội dung cột `draft`: chỉ ghi phần đã khác bản đang dùng. `file: null` = đã gỡ tệp chính (Video). */
+/** Nội dung cột `draft`: chỉ ghi phần đã khác bản đang dùng. `file: null` = đã gỡ tệp chính (Video, Hình ảnh). */
 interface Draft {
   title?: string;
   file?: FileInfo | null;
@@ -27,12 +28,15 @@ const draftOf = (row: ItemRow): Draft | null =>
   row.draft ? (JSON.parse(row.draft) as Draft) : null;
 const hashOf = (f: FileInfo | null) => f?.hash ?? null;
 const liveFile = (row: ItemRow) => (row.file ? (JSON.parse(row.file) as FileInfo) : null);
-const parsed = (raw: string | null | undefined) => (raw ? (JSON.parse(raw) as unknown) : { v: 1 });
+/** Phần tương tác của mục chưa soạn gì. */
+const blank = (kind: string): unknown => (kind === 'image' ? { v: 1, pins: [] } : { v: 1 });
+const parsed = (kind: string, raw: string | null | undefined) =>
+  raw ? (JSON.parse(raw) as unknown) : blank(kind);
 
 /** Phần tương tác ở dạng chuẩn để so hai bản (rỗng hoặc hỏng thì coi như chưa có gì). */
 function canon(kind: string, v: unknown) {
   const checked = checkDraftData(kind, v);
-  return JSON.stringify(checked.ok ? checked.value : { v: 1 });
+  return JSON.stringify(checked.ok ? checked.value : blank(kind));
 }
 
 async function draftItem(c: Ctx): Promise<ItemRow> {
@@ -58,7 +62,11 @@ function merged(row: ItemRow) {
   const file = d?.file === undefined ? live : d.file;
   const swapped = hashOf(file) !== hashOf(live);
   const interactive =
-    d?.interactive !== undefined ? d.interactive : swapped ? { v: 1 } : parsed(row.interactive);
+    d?.interactive !== undefined
+      ? d.interactive
+      : swapped
+        ? blank(row.kind)
+        : parsed(row.kind, row.interactive);
   return { title: d?.title ?? row.title, file, swapped, interactive };
 }
 
@@ -68,8 +76,11 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
     const row = await draftItem(c);
     const m = merged(row);
     const checked = checkDraftData(row.kind, m.interactive);
-    const data = checked.ok ? checked.value : { v: 1 as const };
-    const image = 'cover' in data ? data.cover : 'image' in data ? data.image : null;
+    const data = (checked.ok ? checked.value : blank(row.kind)) as object;
+    const image =
+      (data as { cover?: AudioImage; image?: AudioImage }).cover ??
+      (data as { image?: AudioImage }).image ??
+      null;
     const view = m.file ? fileViews(c, m.file, image) : { media: null, imageUrl: null };
     return {
       id: row.id,
@@ -105,8 +116,8 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
       if (title !== row.title) draft.title = title;
     }
     let file: FileInfo | null = live;
-    if (c.body.file === null && row.kind === 'video') {
-      // Gỡ video: bản đang sửa không có tệp, chưa áp dụng được.
+    if (c.body.file === null && (row.kind === 'video' || row.kind === 'image')) {
+      // Gỡ video, gỡ ảnh duy nhất: bản đang sửa không có tệp, chưa áp dụng được.
       file = null;
       draft.file = null;
     } else if (c.body.file !== undefined && c.body.file !== null) {
@@ -117,11 +128,14 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
       }
     }
     if (c.body.data !== undefined) {
-      const checked = checkDraftData(row.kind, c.body.data ?? { v: 1 });
+      const checked = checkDraftData(row.kind, c.body.data ?? blank(row.kind));
       if (!checked.ok) throw fail(422, 'invalid', checked.error);
       const swapped = hashOf(file) !== hashOf(live);
-      const before = swapped ? null : canon(row.kind, parsed(row.interactive));
-      if (JSON.stringify(checked.value) !== (before ?? canon(row.kind, { v: 1 })) || swapped) {
+      const before = swapped ? null : canon(row.kind, parsed(row.kind, row.interactive));
+      if (
+        JSON.stringify(checked.value) !== (before ?? canon(row.kind, blank(row.kind))) ||
+        swapped
+      ) {
         for (const f of filesOf(row.kind, null, JSON.stringify(checked.value)))
           if (!(await c.env.R2.head(`assets/${f.hash}`)))
             throw fail(422, 'blob', 'Tệp chưa tải lên xong. Thử lại.');
@@ -146,9 +160,17 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
     if (!waiting(row)) return { ok: true, editRev: row.edit_rev ?? 0, applied: false };
     const guard = rev(c, row);
     const m = merged(row);
-    if (!m.file) throw fail(422, 'invalid', 'Chưa có video: tải video lên rồi mới áp dụng được.');
+    if (!m.file)
+      throw fail(
+        422,
+        'invalid',
+        row.kind === 'image'
+          ? 'Ảnh 1 chưa có tệp ảnh: tải ảnh lên rồi mới áp dụng được.'
+          : 'Chưa có video: tải video lên rồi mới áp dụng được.',
+      );
     const checked = await checkedInteractive(c, row, m.interactive);
-    const same = !m.swapped && canon(row.kind, parsed(row.interactive)) === JSON.stringify(checked);
+    const same =
+      !m.swapped && canon(row.kind, parsed(row.kind, row.interactive)) === JSON.stringify(checked);
     const interactive = same ? (row.interactive ?? null) : JSON.stringify(checked);
     const file = m.swapped ? JSON.stringify(m.file) : row.file!;
     const { hash, name, size, mime } = m.file;

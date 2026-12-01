@@ -1,5 +1,6 @@
 // Khung tương tác của một mục Hình ảnh (SPEC §11.7 "Ảnh tương tác"): "Dạy", xem trước, mở từ buổi và Giáo trình
 // đều vào đây (`#/im/<mục>`). App dựng course tạm trong bộ nhớ (không lưu) rồi chạy bằng trình dạy.
+import type { ImageInteractive } from '../core/imageKit';
 import { readingFileUrl, type LibApi } from '../core/serverLib';
 import { imageCourse } from '../lecture/frame/imageFrame';
 import { DEFAULT_THEME } from '../lecture/theme';
@@ -22,7 +23,7 @@ async function build(lib: LibApi, id: string) {
       ratio,
       fileUrl: (f) => readingFileUrl(v.id, f.hash),
       mapUrl,
-      data: v.data,
+      data: v.data as ImageInteractive,
     },
     theme ?? DEFAULT_THEME,
   );

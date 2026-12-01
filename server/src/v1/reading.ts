@@ -42,7 +42,7 @@ import {
   textMark,
   type GradeAsk,
 } from '../../../src/core/readingGrade';
-import { imageFiles, readImage } from '../../../src/core/imageKit';
+import { readStored, storedFiles } from '../../../src/core/imageSet';
 import { readTour, tourFiles } from '../../../src/core/mapTourKit';
 import { pdfFiles, readPdf } from '../../../src/core/pdfKit';
 import {
@@ -234,7 +234,7 @@ export const READING_H: Record<string, Handler> = {
       row.kind === 'pdf'
         ? pdfFiles(readPdf(row.interactive))
         : row.kind === 'image'
-          ? imageFiles(readImage(row.interactive))
+          ? storedFiles(readStored(row.interactive))
           : row.kind === 'maptour'
             ? tourFiles(readTour(row.interactive))
             : readingFiles(readReading(row.interactive));

@@ -131,13 +131,22 @@ export function youtubeOf(url: string): string | null {
   return m ? m[1] : null;
 }
 
-/** Content chỉ giữ đậm, nghiêng và màu token; bỏ mọi định dạng khác. */
-export function cleanContent(s: string): string {
+/** Cỡ chữ của H1, H2, H3 trong Content của Hình ảnh (so với chữ thường). */
+export const HEADING_SIZES = [1.6, 1.35, 1.17] as const;
+
+/** Content chỉ giữ đậm, nghiêng và màu token; `full` (Hình ảnh) giữ thêm gạch chân và cỡ tiêu đề. */
+export function cleanContent(s: string, full = false): string {
   return serializeRuns(
     parseRich(s).map((r) => ({
       text: r.text,
       b: r.b,
       i: r.i,
+      ...(full
+        ? {
+            u: r.u,
+            size: (HEADING_SIZES as readonly number[]).includes(r.size ?? 1) ? r.size : undefined,
+          }
+        : {}),
       color: (TEXT_COLORS as readonly string[]).includes(r.color ?? '') ? r.color : undefined,
     })),
   );
@@ -159,18 +168,18 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const bad = (error: string): { ok: false; error: string } => ({ ok: false, error });
 
-function readFile(v: unknown, mime: (m: string) => boolean): PinFile | null {
+export function readFile(v: unknown, mime: (m: string) => boolean): PinFile | null {
   if (!isObj(v) || typeof v.hash !== 'string' || !HASH.test(v.hash)) return null;
   if (typeof v.mime !== 'string' || !mime(v.mime)) return null;
   const size = typeof v.size === 'number' && v.size >= 0 ? v.size : 0;
   return { hash: v.hash, name: text(v.name, 200) || 'tep', mime: v.mime.slice(0, 100), size };
 }
 
-export function checkInfo(v: unknown, at: string): Checked<PinInfo> {
+export function checkInfo(v: unknown, at: string, full = false): Checked<PinInfo> {
   const x = isObj(v) ? v : {};
   const raw = typeof x.content === 'string' ? x.content : '';
   if (raw.length > CONTENT_MAX * 6) return bad(`${at}: Content quá dài.`);
-  const content = cleanContent(raw);
+  const content = cleanContent(raw, full);
   if (plainText(content).length > CONTENT_MAX)
     return bad(`${at}: Content quá ${CONTENT_MAX} ký tự.`);
   const info: PinInfo = { title: text(x.title, TITLE_MAX), content };

@@ -13,13 +13,8 @@ import {
 import { stripMarks } from '../../../src/core/scriptMask';
 import { STT_MAX_BYTES } from '../../../src/core/stt';
 import { readPdf } from '../../../src/core/pdfKit';
-import {
-  CONTENT_MAX,
-  imageQuizPrompt,
-  MAX_PINS,
-  readImage,
-  TITLE_MAX,
-} from '../../../src/core/imageKit';
+import { CONTENT_MAX, imageQuizPrompt, TITLE_MAX } from '../../../src/core/imageKit';
+import { MAX_IMAGE_PINS, MAX_IMAGES, readStored } from '../../../src/core/imageSet';
 import { readTour, tourQuizPrompt } from '../../../src/core/mapTourKit';
 import { readVideo } from '../../../src/core/videoKit';
 import { readReading, type ReadingData } from '../../../src/core/readingKit';
@@ -62,7 +57,7 @@ async function fileItem(c: Ctx): Promise<{ row: ItemRow; file: FileInfo }> {
 function partsOf(row: ItemRow) {
   if (row.kind === 'pdf') return { data: readPdf(row.interactive), image: null };
   // Hình ảnh: ảnh chính là tệp của mục; tệp của icon đọc qua `/part/:hash`.
-  if (row.kind === 'image') return { data: readImage(row.interactive), image: null };
+  if (row.kind === 'image') return { data: readStored(row.interactive), image: null };
   if (row.kind === 'video') {
     const data = readVideo(row.interactive);
     return { data, image: data.cover ?? null };
@@ -226,7 +221,11 @@ export const AUDIO_H: Record<string, Handler> = {
     await editItem(c);
     // Video: trình duyệt tách tiếng rồi gửi từng đoạn (`libTranscribe`).
     const got = await fileItem(c);
-    if (got.row.kind !== 'audio') throw fail(400, 'kind', 'Mục này không phải Audio.');
+    // Hình ảnh: script của một icon Audio, app luôn gửi tệp âm của icon.
+    const pinSound = got.row.kind === 'image';
+    if (got.row.kind !== 'audio' && !pinSound)
+      throw fail(400, 'kind', 'Mục này không phải Audio hay Hình ảnh.');
+    if (pinSound && !c.body.file) throw fail(400, 'file', 'Chưa có tệp âm.');
     const file = c.body.file ? await readFile(c, 'audio', c.body.file) : got.file;
     const mode = str(c.body.mode, 10);
     if (mode !== 'auto' && mode !== 'paste') throw fail(400, 'mode', 'Cách tạo script không có.');
@@ -267,7 +266,7 @@ export const AUDIO_H: Record<string, Handler> = {
     const row = await editItem(c);
     if (row.kind !== 'image') throw fail(400, 'kind', 'Mục này không phải Hình ảnh.');
     const texts = (Array.isArray(c.body.texts) ? c.body.texts : [])
-      .slice(0, MAX_PINS)
+      .slice(0, MAX_IMAGES * MAX_IMAGE_PINS)
       .map((x: unknown) => str(x, TITLE_MAX + CONTENT_MAX + 10).trim())
       .filter(Boolean);
     if (!texts.length) throw fail(400, 'text', 'Chưa có chữ ở icon Thông tin để gợi ý câu hỏi.');

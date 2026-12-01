@@ -134,22 +134,13 @@ export function AudioStageEdit({
       );
     } else if (sel.tab === 'quiz' && q && sel.opt === null) {
       below = true;
-      quick.push(
-        {
-          id: 'regen',
-          label: 'Tạo lại câu này',
-          icon: 'sparkle',
-          disabled: !work.idle || !work.ready || !draft.script,
-          run: () => void work.suggest(q),
-        },
-        {
-          id: 'delete',
-          label: 'Xóa câu hỏi',
-          icon: 'trash',
-          danger: true,
-          run: () => void work.removeQuestion(sel.qi),
-        },
-      );
+      quick.push({
+        id: 'delete',
+        label: 'Xóa câu hỏi',
+        icon: 'trash',
+        danger: true,
+        run: () => void work.removeQuestion(sel.qi),
+      });
     }
   }
 

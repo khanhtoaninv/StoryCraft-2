@@ -23,13 +23,16 @@ export interface ImageDraft {
   quiz: DraftImageQuestion[];
 }
 
-export const imageDraft = (v: ImageView): ImageDraft => ({
-  file: null,
-  url: v.image.url,
-  qtype: v.data.qtype ?? 'one',
-  pins: v.data.pins,
-  quiz: v.data.quiz ?? [],
-});
+export const imageDraft = (v: ImageView): ImageDraft => {
+  const data = v.data as ImageInteractive;
+  return {
+    file: null,
+    url: v.image.url,
+    qtype: data.qtype ?? 'one',
+    pins: data.pins,
+    quiz: data.quiz ?? [],
+  };
+};
 
 /** Tệp vừa tải lên chưa gắn vào mục: xem tạm bằng địa chỉ trong trình duyệt. */
 const local = new Map<string, string>();

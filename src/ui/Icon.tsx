@@ -263,9 +263,6 @@ const PATHS = {
   cover: <path d="M3 8h18v8H3zM7 16l8-8M12 16l7-7" />,
   splitLine: <path d="M4 5h16M4 19h16M12 9v6M9 12.5l3 3 3-3" />,
   mergeLine: <path d="M4 19h16M4 14.5h16M12 3v7M9 6l3-3 3 3" />,
-  sparkle: (
-    <path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" />
-  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

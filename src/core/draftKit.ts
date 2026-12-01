@@ -1,7 +1,7 @@
 // Bản đang sửa và bản đang dùng của tài nguyên (SPEC §11.8). Hàm thuần dùng chung cho app và máy chủ: loại đã
 // chuyển sang cách lưu mới, kiểm bản đang sửa (nhận mục chưa đủ), danh sách tệp của một bản, tệp cũ giữ 24 giờ.
 import { checkInteractive, readInteractive, type AudioInteractive, type Checked } from './audioKit';
-import { imageFiles, readImage } from './imageKit';
+import { checkStored, readStored, storedFiles, type StoredImage } from './imageSet';
 import { readTour, tourFiles } from './mapTourKit';
 import { pdfFiles, readPdf } from './pdfKit';
 import { readReading, readingFiles } from './readingKit';
@@ -15,8 +15,9 @@ export const usesDraft = (kind: string) => DRAFT_KINDS.has(kind);
 export function checkDraftData(
   kind: string,
   v: unknown,
-): Checked<AudioInteractive | VideoInteractive> {
+): Checked<AudioInteractive | VideoInteractive | StoredImage> {
   if (!usesDraft(kind)) return { ok: false, error: 'Loại này chưa lưu theo bản đang sửa.' };
+  if (kind === 'image') return checkStored(v, { draft: true });
   return kind === 'video' ? checkVideo(v, { draft: true }) : checkInteractive(v, { draft: true });
 }
 
@@ -63,7 +64,7 @@ export function filesOf(
     const draft = checkVideo(parse(interactive), { draft: true });
     add(draft.ok ? draft.value.cover : readVideo(interactive).cover);
   } else if (kind === 'pdf') pdfFiles(readPdf(interactive)).forEach(add);
-  else if (kind === 'image') imageFiles(readImage(interactive)).forEach(add);
+  else if (kind === 'image') storedFiles(readStored(interactive)).forEach(add);
   else if (kind === 'maptour') tourFiles(readTour(interactive)).forEach(add);
   else if (kind === 'reading') readingFiles(readReading(interactive)).forEach(add);
   return out;

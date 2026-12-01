@@ -15,12 +15,8 @@ import { assetBytes } from '../../../src/core/assetHash';
 import { checkInteractive, readInteractive, type AudioImage } from '../../../src/core/audioKit';
 import { checkVideo, readVideo } from '../../../src/core/videoKit';
 import { checkPdf, pdfFiles } from '../../../src/core/pdfKit';
-import {
-  checkImage,
-  imageFiles,
-  PIN_VIDEO_MAX,
-  type ImageInteractive,
-} from '../../../src/core/imageKit';
+import { PIN_VIDEO_MAX } from '../../../src/core/imageKit';
+import { checkStored, storedFiles, type StoredImage } from '../../../src/core/imageSet';
 import { checkTour, tourFiles, type MapTour } from '../../../src/core/mapTourKit';
 import { checkReading, readingFiles } from '../../../src/core/readingKit';
 import { allLessons, normalizeData } from '../../../src/core/curriculumData';
@@ -419,11 +415,11 @@ export async function checkedInteractive(c: Ctx, row: ItemRow, input: unknown) {
   }
   if (row.kind === 'image' || row.kind === 'maptour') {
     // Ảnh tương tác và Map tour giữ tệp của icon / điểm theo cùng dạng.
-    const checked = row.kind === 'image' ? checkImage(input) : checkTour(input);
+    const checked = row.kind === 'image' ? checkStored(input) : checkTour(input);
     if (!checked.ok) throw fail(422, 'invalid', checked.error);
     const files =
       row.kind === 'image'
-        ? imageFiles(checked.value as ImageInteractive)
+        ? storedFiles(checked.value as StoredImage)
         : tourFiles(checked.value as MapTour);
     for (const f of files) {
       const head = await c.env.R2.head(`assets/${f.hash}`);

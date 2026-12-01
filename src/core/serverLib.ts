@@ -6,6 +6,7 @@ import type { VideoInteractive } from './videoKit';
 import type { PdfData } from './pdfKit';
 import type { AudioInteractive, AudioQuestion, QuestionType, SuggestLevel } from './audioKit';
 import type { ImageInteractive } from './imageKit';
+import type { StoredImage } from './imageSet';
 import type { MapTour } from './mapTourKit';
 import type { NoteKey, NoteStorage, TemplateStorage } from './storage';
 import type { CMilestone, CUnit } from './curriculumData';
@@ -158,7 +159,7 @@ export type PdfView = Omit<AudioView, 'audio' | 'data' | 'imageUrl'> & {
 /** Phần tương tác của một mục Hình ảnh: tệp là ảnh, dữ liệu là các icon và quiz (SPEC §11.7). */
 export type ImageView = Omit<AudioView, 'audio' | 'data' | 'imageUrl'> & {
   image: AudioView['audio'];
-  data: ImageInteractive;
+  data: StoredImage;
 };
 
 /** Phần tương tác của một mục Map tour: không có tệp chính (SPEC §11.7 "Map tour"). */
