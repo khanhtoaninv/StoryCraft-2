@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác đợt 1: tạo mới, thêm vào buổi (01/12/2026; chỉ tài liệu)
+- Người dùng: đồng ý đợt 1; đợt 2 chọn một loại làm mẫu trước khi đại trà; đợt sau Claude tự xếp.
+- Sửa `khung-chung.html`: "+ Tạo" (menu 3 nhóm; Reading, Map tour vào thẳng màn sửa; Audio, Video, PDF chọn tệp, tải rồi vào màn sửa); "+ Thêm tài nguyên" (bộ chọn: nguồn, tìm, lọc loại, "Đã có", xem trước, mục đã chọn ghim đáy, "+ Tạo mới"); "Dùng cho buổi" (chọn buổi).
+- Thử 796 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab); không lỗi trang. Cảnh báo đè nhau khi mở hộp là do phần tử nằm sau hộp. Hộp chọn tệp, tải lên, mất mạng chỉ giả lập. Chưa chấm lại điểm.
+- **Tự quyết** (chờ duyệt): (1) bài mới chưa đến ai đến khi "Thoát"; sau đó ở màn xem, riêng tư, tại thư mục đang mở; (2) bài không có tệp mà chưa thêm gì thì Thoát hỏi bỏ; bài từ tệp được giữ; (3) tải tệp lỗi hoặc hủy thì không tạo bài; (4) bài mới đóng ngang: "Áp dụng" / "Bỏ" (bỏ là xóa), chưa áp dụng thì chưa dùng cho buổi được; (5) tạo từ buổi: lưu Của tôi, Thoát về buổi, đã thêm; (6) "Dùng cho buổi" chọn một buổi, ở lại màn xem; (7) bộ chọn mới vẽ tìm theo tên, lọc loại (chưa vẽ #tag, tác giả, lọc tag, sắp xếp, set); (8) loại mẫu: **Audio** (có tệp, đổi tệp, script, quiz, AI, dạy; đường lưu dùng chung với Video, PDF, Hình ảnh).
+- 01/12/2026 `0.12.116` (không đổi) · bản phác đợt 1; chỉ tài liệu.
+
 ## Duyệt 5 điểm tự quyết của bản phác (01/12/2026; chỉ tài liệu)
 - Người dùng: "Duyệt cả 5" (nội dung: `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0). Hết mục "Tự quyết" chờ duyệt ở đợt dưới.
 - **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.6, §11.7 gồm 5 điểm này.

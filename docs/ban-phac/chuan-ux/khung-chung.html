@@ -109,6 +109,29 @@ dialog{border:0;border-radius:16px;padding:20px;width:min(440px,92vw);margin:aut
 dialog::backdrop{background:#0006}
 dialog h2{font-size:16px;margin-bottom:8px}
 dialog .row{justify-content:flex-end;margin-top:16px}
+#sheet{width:min(640px,94vw);max-height:min(640px,92vh);padding:0;overflow:hidden}
+#sheet[open]{display:flex;flex-direction:column}
+.sh{display:flex;align-items:center;gap:8px;padding:14px 20px 10px}
+.sh h2{flex:1;margin:0;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb{flex:1;min-height:0;overflow:auto;padding:4px 20px 16px;display:flex;flex-direction:column;gap:8px}
+.sb>*{flex:none}
+.sb.stage{align-items:center;padding-top:16px;min-height:300px}
+.sf,.sf2{padding:12px 20px;display:flex;flex-direction:column;gap:10px}
+.sf{border-top:1px solid var(--bd);align-items:stretch}
+.sf>.b{align-self:flex-start}
+.sf2{padding-top:0}
+dialog .sf .row,dialog .sf2 .row{justify-content:flex-start;margin:0}
+.sf2 input{flex:1;min-width:0}
+.sf2 input,.sf2 select{height:32px;border:1px solid var(--bds);border-radius:10px;background:var(--alt);padding:0 10px;font:inherit}
+#found{height:260px;flex:0 1 260px}
+.pr{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:10px;padding:4px 10px;min-height:44px}
+.pr label{flex:1;flex-direction:row;align-items:center;gap:10px;min-width:0;font-size:13px;color:var(--tx);min-height:32px}
+.pr input{width:24px;height:24px;accent-color:var(--pr);flex:none}
+.chosen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:32px;max-height:76px;overflow:auto}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.kind{text-align:left;border:1px solid var(--bd);background:var(--sf);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.kind:hover:enabled{background:var(--alt)}
+.err{color:var(--dg);font-weight:600}
 .toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:var(--pr);color:#fff;border-radius:999px;padding:8px 16px}
 @media (max-width:1100px){.body{grid-template-columns:minmax(0,1fr) 300px}.crumb input{flex-basis:160px;width:160px}}
 </style>
@@ -117,6 +140,7 @@ dialog .row{justify-content:flex-end;margin-top:16px}
 <div class="mock row" id="mock"></div>
 <div id="app"></div>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p class="mu" id="dm"></p><div class="row" id="da"></div></dialog>
+<dialog id="sheet" aria-labelledby="st"></dialog>
 <script>
 'use strict';
 const svg = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -137,7 +161,7 @@ const TYPES = {
   map: { name: 'Map tour', title: 'Văn Miếu', groups: [G('stop', 'Điểm', 'điểm', '+ Thêm điểm'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu hỏi', 'quiz')],
     data: { stop: li('Cổng chính', 'Khuê Văn Các', 'Giếng Thiên Quang'), quiz: [q('What is this?')] } },
 };
-const S = { type: 'audio', screen: 'lib', from: 'lib', back: 'view', sel: 0, grp: 0, tab: 'info', showQuiz: false, offline: false, elsewhere: false, other: false, depth: 2 };
+const S = { id: 'audio', type: 'audio', screen: 'lib', from: 'lib', back: 'view', sel: 0, grp: 0, tab: 'info', showQuiz: false, offline: false, elsewhere: false, other: false, depth: 2 };
 /* đường dẫn của hai nơi mở tài nguyên; cấp cuối là nơi chứa tài nguyên */
 const PATH = { lib: ['Thư viện', 'Của tôi', 'Unit 3'], session: ['Lớp 3A', 'Buổi 12'] };
 const browsing = () => S.screen === 'lib' || S.screen === 'session';
@@ -149,22 +173,31 @@ const FILES = { audio: 'farm-talk.mp3', video: 'farm-animals.mp4', pdf: 'phieu-a
 /* phần đi theo tệp cũ, bị bỏ khi đổi tệp */
 const SWAP = { audio: { name: 'âm', lost: 'Script và quiz', drop: ['script', 'quiz'] }, video: { name: 'video', lost: 'Script, mốc và quiz', drop: ['script', 'cue', 'quiz'] }, pdf: { name: 'PDF', lost: 'Ô đáp án, vùng nhìn và media', drop: ['ans', 'view', 'media'] } };
 const doc = {}, live = {}, hist = {}, save = {}, timers = {}, lastTitle = {}, foreign = {};
+/* loại, thư mục (cấp trong "Thư viện"), bài mới chưa áp dụng lần nào, bài tạo từ trong buổi */
+const kind = {}, folder = {}, fresh = {}, fromSession = {};
+const sessions = { 'Buổi 12': ['audio', 'reading'], 'Buổi 13': [] };
 let upload = null;
 for (const k in TYPES) {
   doc[k] = { title: TYPES[k].title, file: FILES[k], g: structuredClone(TYPES[k].data) }; hist[k] = { past: [], future: [] }; save[k] = 'ok'; lastTitle[k] = TYPES[k].title;
-  live[k] = structuredClone(doc[k]);
+  live[k] = structuredClone(doc[k]); kind[k] = k; folder[k] = 2;
 }
-const pending = (k = S.type) => JSON.stringify(doc[k]) !== JSON.stringify(live[k]);
+const pending = (k = S.id) => !!fresh[k] || JSON.stringify(doc[k]) !== JSON.stringify(live[k]);
 const drafting = () => S.screen === 'edit' || (S.screen === 'full' && S.back === 'edit');
-const data = () => (drafting() ? doc : live)[S.type];
-function apply(k) { live[k] = structuredClone(doc[k]); hist[k] = { past: [], future: [] }; }
+const data = () => (drafting() || fresh[S.id] ? doc : live)[S.id];
+function apply(k) {
+  live[k] = structuredClone(doc[k]); hist[k] = { past: [], future: [] }; fresh[k] = false;
+  if (fromSession[k]) { sessions['Buổi 12'].push(k); delete fromSession[k]; }
+}
+function forget(k) { clearTimeout(timers[k]); [doc, live, hist, save, timers, lastTitle, foreign, kind, folder, fresh, fromSession].forEach((m) => delete m[k]); if (S.id === k) S.id = S.type = 'audio'; }
+/* bài mới chưa có gì: loại có tệp thì tệp đã là nội dung */
+const blank = (k) => fresh[k] && !SWAP[kind[k]] && JSON.stringify(doc[k]) === JSON.stringify(live[k]);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const btn = (act, label, cls = '', extra = '') => `<button type="button" class="b ${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const T = () => TYPES[S.type];
 const LABEL = { quiz: 'Câu hỏi', script: 'Câu nói', cue: 'Thời điểm', ans: 'Đáp án', view: 'Tên vùng', media: 'Tên tệp', page: 'Tên trang', stop: 'Tên điểm', vocab: 'Từ', audio: 'Tên đoạn âm' };
 const grp = () => T().groups[S.grp];
-const items = (key = grp().key) => doc[S.type].g[key];
+const items = (key = grp().key) => doc[S.id].g[key];
 
 /* ---------- hộp thoại, thông báo ---------- */
 function ask(title, body, stay, actions) {
@@ -203,7 +236,7 @@ function dirty(k) {
 setInterval(() => { for (const k in save) if (save[k] === 'bad' && !S.offline) { attempt(k); if (save[k] === 'ok') toast('Đã lưu lại được.'); } }, 1500);
 function paintState() {
   const el = $('state'); if (!el) return;
-  let s = save[S.type];
+  let s = save[S.id];
   if (locked()) s = 'lock';
   else if (s === 'ok' && S.elsewhere && S.screen === 'edit') s = 'newer';
   if (s === 'ok' && S.screen === 'edit' && pending()) s = 'todo';
@@ -215,10 +248,10 @@ function paintState() {
   if (focused) $('app').querySelector('[data-act=exit]').focus();
 }
 function takeNew(k) {
-  record(k); foreign[k] = true; doc[k].title = TYPES[k].title + ' (bản ở nơi khác)'; lastTitle[k] = doc[k].title; S.elsewhere = false; save[k] = 'ok';
+  record(k); foreign[k] = true; doc[k].title = TYPES[kind[k]].title + ' (bản ở nơi khác)'; lastTitle[k] = doc[k].title; S.elsewhere = false; save[k] = 'ok';
 }
 function solve(then) {
-  const k = S.type, done = (msg) => { render(); toast(msg); then?.(); };
+  const k = S.id, done = (msg) => { render(); toast(msg); then?.(); };
   ask('Bài đã được sửa ở nơi khác', 'Phần bạn vừa sửa chưa lưu, vì app không đè lên bản mới hơn. "Tải bản mới" sẽ bỏ phần đó.', then ? 'Ở lại' : 'Thôi', [
     ['Tải bản mới', () => { takeNew(k); done('Đã tải bản mới. Hoàn tác để lấy lại phần của bạn.'); }, 'd'],
     ['Lưu thành bản sao', () => { const mine = doc[k].title; takeNew(k); hist[k] = { past: [], future: [] }; done(`Đã lưu "${mine} (bản sao)" vào Của tôi.`); }],
@@ -227,10 +260,10 @@ function solve(then) {
 
 /* ---------- lịch sử ---------- */
 function record(k) { hist[k].past.push(structuredClone(doc[k])); hist[k].future = []; }
-function change(fn) { record(S.type); foreign[S.type] = false; fn(doc[S.type]); dirty(S.type); }
+function change(fn) { record(S.type); foreign[S.id] = false; fn(doc[S.id]); dirty(S.type); }
 function step(back) {
   if (locked()) return;
-  const k = S.type, h = hist[k], from = back ? h.past : h.future, to = back ? h.future : h.past;
+  const k = S.id, h = hist[k], from = back ? h.past : h.future, to = back ? h.future : h.past;
   if (!from.length) return;
   to.push(structuredClone(doc[k])); doc[k] = from.pop(); foreign[k] = false;
   S.sel = Math.max(0, Math.min(S.sel, items().length - 1)); dirty(k); render();
@@ -240,20 +273,22 @@ function step(back) {
 function leave(go) {
   const editing = drafting();
   const done = () => {
-    const k = S.type, mine = editing && !S.other;
+    const k = S.id, mine = editing && !S.other, created = fresh[k];
     const stopped = mine && upload;
     if (stopped) { clearTimeout(upload); upload = null; }
     /* chỉ áp dụng khi máy chủ đã nhận và bản đang sửa là của mình */
     const send = mine && save[k] === 'ok' && !foreign[k] && pending(k);
     if (send) apply(k);
     go(); S.showQuiz = false; render();
-    const note = [stopped ? 'Đã dừng tải tệp mới.' : '', send ? 'Đã áp dụng. Người đang mở nhận bản mới khi mở lại.' : ''].filter(Boolean).join(' ');
+    const said = !send ? '' : !created ? 'Đã áp dụng. Người đang mở nhận bản mới khi mở lại.' : S.screen === 'session' ? 'Đã tạo, lưu ở Của tôi và thêm vào Buổi 12.' : 'Đã tạo, đang để riêng tư.';
+    const note = [stopped ? 'Đã dừng tải tệp mới.' : '', said].filter(Boolean).join(' ');
     if (note) toast(note);
   };
   if (!editing || S.other) return done();
   const a = document.activeElement;
   if (a && a.matches('#app input, #app textarea')) a.blur();
-  const k = S.type;
+  const k = S.id;
+  if (blank(k)) return ask('Bỏ tài nguyên trống?', `"${doc[k].title}" chưa có nội dung.`, 'Ở lại', [['Bỏ', () => { go(); if (!browsing() && S.id === k) { S.screen = 'lib'; S.depth = folder[k]; } forget(k); render(); toast('Đã bỏ tài nguyên trống.'); }, 'x']]);
   const s = save[k] === 'wait' ? attempt(k) : save[k];
   if (s === 'ok') return done();
   if (s === 'invalid') return ask('Tên đang trống', 'Bài cần có tên mới lưu được.', 'Ở lại', [[`Dùng lại "${lastTitle[k]}" và rời`, () => { change((d) => (d.title = lastTitle[k])); attempt(k); leave(go); }]]);
@@ -270,13 +305,13 @@ function exit() {
   if (S.screen === 'full') { S.screen = S.back; S.showQuiz = false; return render(); }
   if (browsing()) { if (S.depth) { S.depth--; render(); } return; }
   leave(() => {
-    if (S.screen === 'edit') S.screen = 'view';
-    else { S.screen = S.screen === 'teach' ? 'session' : S.from; S.depth = deepest(S.screen); }
+    if (S.screen === 'edit' && S.from === 'lib') S.screen = 'view';
+    else { S.screen = S.screen === 'lib' || S.screen === 'view' ? S.from : 'session'; S.depth = S.screen === 'lib' ? folder[S.id] : deepest(S.screen); }
   });
 }
 function remove() {
   const g = grp(), i = S.sel, name = items()[i].t;
-  const kids = g.key === 'cue' ? doc[S.type].g.quiz.filter((x) => x.cue === i).length : 0;
+  const kids = g.key === 'cue' ? doc[S.id].g.quiz.filter((x) => x.cue === i).length : 0;
   ask(`Xóa ${g.one} "${name}"?`, (kids ? `${kids} câu hỏi của mốc bị xóa theo. ` : '') + 'Có thể lấy lại bằng Hoàn tác (Ctrl+Z).', 'Thôi', [['Xóa', () => {
     change((d) => {
       d.g[g.key].splice(i, 1);
@@ -288,49 +323,150 @@ function remove() {
 
 /* ---------- bản đang sửa chưa áp dụng ---------- */
 function applyNow() {
-  const k = S.type;
+  const k = S.id;
   if (!doc[k].title.trim()) return toast('Tên đang trống. Bấm "Sửa" để đặt tên.');
   if (S.offline || save[k] !== 'ok') return toast('Chưa áp dụng được: thay đổi chưa lên máy chủ.');
   apply(k); foreign[k] = false; render(); document.querySelector('[data-act=edit]').focus(); toast('Đã áp dụng. Người đang mở nhận bản mới khi mở lại.');
 }
 function drop() {
-  const k = S.type;
+  const k = S.id;
+  if (fresh[k]) return ask('Bỏ tài nguyên mới?', `"${doc[k].title}" bị xóa, không lấy lại được.`, 'Thôi', [['Bỏ tài nguyên', () => { S.screen = 'lib'; S.depth = folder[k]; forget(k); render(); document.querySelector('.page button')?.focus(); toast('Đã bỏ tài nguyên.'); }, 'x']]);
   ask('Bỏ thay đổi chưa áp dụng?', 'Bản đang dùng giữ nguyên. Phần đã sửa bị xóa, không lấy lại được.', 'Thôi', [['Bỏ thay đổi', () => {
     clearTimeout(timers[k]); doc[k] = structuredClone(live[k]); lastTitle[k] = doc[k].title; hist[k] = { past: [], future: [] }; save[k] = 'ok'; foreign[k] = false;
     render(); document.querySelector('[data-act=edit]').focus(); toast('Đã bỏ thay đổi.');
   }, 'x']]);
 }
 function swapFile() {
-  const k = S.type, w = SWAP[k];
+  const k = S.id, w = SWAP[S.type];
   ask(`Đổi tệp ${w.name}?`, `${w.lost} đi theo tệp cũ sẽ bị bỏ. Hoàn tác được khi còn ở màn sửa. Người đang dùng bài vẫn dùng tệp cũ; sau khi áp dụng, tệp cũ được giữ 24 giờ.`, 'Thôi', [['Chọn tệp mới', () => {
     upload = setTimeout(() => {
       upload = null;
       if (S.offline) { render(); return toast('Không tải được tệp mới. Tệp cũ giữ nguyên.'); }
-      change((d) => { d.file = d.file.replace(/(-moi)?\./, '-moi.'); w.drop.forEach((g) => (d.g[g] = [])); if (k === 'pdf') d.g.page = d.g.page.slice(0, 1); });
+      change((d) => { d.file = d.file.replace(/(-moi)?\./, '-moi.'); w.drop.forEach((g) => (d.g[g] = [])); if (S.type === 'pdf') d.g.page = d.g.page.slice(0, 1); });
       S.sel = 0; render(); toast('Đã đổi tệp. Bấm Hoàn tác để lấy lại.');
     }, 1200);
     render(); $('app').querySelector('[data-act=exit]').focus();
   }]]);
 }
 
+/* ---------- tạo mới, thêm vào buổi ---------- */
+const GROUPS = [
+  ['Soạn trong app', [['', 'Bài soạn', 'Slide, hoạt động, trò chơi'], ['reading', 'Reading', 'Bài đọc, từ mới, câu hỏi'], ['map', 'Map tour', 'Tham quan trên bản đồ']]],
+  ['Từ tệp', [['audio', 'Audio', 'Bài nghe, script, câu hỏi'], ['video', 'Video', 'Video có mốc dừng và câu hỏi'], ['pdf', 'PDF', 'Phiếu bài tập có ô đáp án'], ['', 'Hình ảnh', 'Ảnh có điểm bấm']]],
+  ['Từ link, gói', [['', 'Link', 'Trang web ngoài'], ['', 'HTML', 'Gói bài làm sẵn']]],
+];
+const SAMPLE = { audio: ['farm-song.mp3', 'Farm song'], video: ['school-tour.mp4', 'School tour'], pdf: ['phieu-colors.pdf', 'Phiếu Colors'] };
+let after = null, making = null, newCount = 0;
+const sheet = () => $('sheet');
+function show(html, back) {
+  if (!sheet().open) { after = back ?? describe(document.activeElement); sheet().innerHTML = html; sheet().showModal(); } else sheet().innerHTML = html;
+}
+function shut() { clearTimeout(making); making = null; if (sheet().open) sheet().close(); }
+const sbtn = (act, label, cls = '', extra = '') => `<button type="button" class="b ${cls}" data-s="${act}" ${extra}>${label}</button>`;
+const top_ = (title) => `<div class="sh"><h2 id="st">${title}</h2>${sbtn('close', svg('M18 6 6 18M6 6l12 12'), 'i', 'aria-label="Đóng"')}</div>`;
+let forSession = false;
+function createMenu(inSession = false) {
+  forSession = inSession;
+  show(top_('Tạo tài nguyên') + `<div class="sb">${GROUPS.map(([g, list]) => `<h3>${g}</h3><div class="kinds">${list.map(([k, name, note]) => `<button type="button" class="kind" data-s="new" data-k="${k}" ${k ? '' : 'disabled'}><b>${name}</b><span class="mu">${note}${k ? '' : ' · chưa vẽ'}</span></button>`).join('')}</div>`).join('')}</div>`);
+  sheet().querySelector('.kind:enabled').focus();
+}
+function chooseFile(k, failed) {
+  show(top_(`Chọn tệp ${SWAP[k].name}`) + `<div class="sb">${failed ? '<p class="err" role="alert">Không tải được tệp lên. Chưa tạo tài nguyên nào.</p>' : ''}<div class="empty"><p>Trong app, đây là hộp chọn tệp của máy.</p><p>${sbtn('file', `Chọn "${SAMPLE[k][0]}"`, 'p', `data-k="${k}"`)}</p></div></div><div class="sf">${sbtn('menu', '← Loại khác')}</div>`);
+  sheet().querySelector('[data-s=file]').focus();
+}
+function upload_(k) {
+  show(top_(`Đang tải "${SAMPLE[k][0]}"`) + `<div class="sb"><p role="status">Đang tải lên…</p></div><div class="sf">${sbtn('close', 'Hủy')}</div>`);
+  sheet().querySelector('.sf button').focus();
+  making = setTimeout(() => { making = null; if (S.offline) return chooseFile(k, true); make(k, SAMPLE[k][1], SAMPLE[k][0]); }, 1200);
+}
+function make(k, title, file) {
+  const id = `new${++newCount}`, g = Object.fromEntries(Object.keys(TYPES[k].data).map((x) => [x, x === 'page' ? li('Trang 1') : []]));
+  after = null; shut();
+  doc[id] = { title: title ?? `${TYPES[k].name} mới`, file, g }; live[id] = structuredClone(doc[id]); hist[id] = { past: [], future: [] };
+  save[id] = 'ok'; lastTitle[id] = doc[id].title; kind[id] = k; fresh[id] = true;
+  fromSession[id] = forSession; folder[id] = forSession ? 1 : S.depth;
+  S.from = forSession ? 'session' : 'lib'; open(id); S.screen = 'edit';
+  if (S.offline) save[id] = 'bad';
+  render(); $('title').focus(); $('title').select();
+}
+/* bộ chọn: chỉ bài đã áp dụng */
+const pick = { chosen: [], q: '', type: '', tab: 'Của tôi', preview: null };
+const plain = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+function picker() { Object.assign(pick, { chosen: [], q: '', type: '', tab: 'Của tôi', preview: null }); show(''); drawPicker(); $('find').focus(); }
+function rows() {
+  if (pick.tab !== 'Của tôi') return `<div class="empty">Nguồn "${pick.tab}" chưa vẽ trong bản phác.</div>`;
+  const found = Object.keys(live).filter((k) => !fresh[k] && (!pick.type || kind[k] === pick.type) && plain(live[k].title).includes(plain(pick.q)));
+  return found.map((k) => {
+    const had = sessions['Buổi 12'].includes(k), title = esc(live[k].title);
+    return `<div class="pr"><label><input type="checkbox" data-s="tick" data-k="${k}" ${had ? 'disabled checked' : pick.chosen.includes(k) ? 'checked' : ''}><span class="tag">${TYPES[kind[k]].name}</span><b>${title}</b></label>${had ? '<span class="mu">Đã có</span>' : ''}${sbtn('peek', 'Xem', '', `data-k="${k}" aria-label="Xem ${title}"`)}</div>`;
+  }).join('') || '<div class="empty">Không thấy tài nguyên nào. Thử từ khác, hoặc "+ Tạo mới".</div>';
+}
+function chosenBar() {
+  return `<div class="chosen">${pick.chosen.map((k) => sbtn('untick', `${esc(live[k].title)} ✕`, '', `data-k="${k}" aria-label="Bỏ chọn ${esc(live[k].title)}"`)).join('') || '<span class="mu">Chưa chọn tài nguyên nào.</span>'}</div><div class="row">${sbtn('mk', '+ Tạo mới')}<span class="grow"></span>${sbtn('close', 'Thôi')}${sbtn('add', `Thêm vào buổi${pick.chosen.length ? ` (${pick.chosen.length})` : ''}`, 'p', pick.chosen.length ? '' : 'disabled')}</div>`;
+}
+function drawPicker() {
+  if (pick.preview) {
+    const keep = [S.id, S.type, S.screen]; open(pick.preview); S.screen = 'view'; S.showQuiz = false;
+    const body = content(false), title = esc(live[pick.preview].title); [S.id, S.type, S.screen] = keep;
+    show(top_(title) + `<div class="sb stage">${body}</div><div class="sf">${sbtn('list', '← Danh sách')}</div>`);
+    return sheet().querySelector('[data-s=list]').focus();
+  }
+  show(top_('Thêm vào Buổi 12') + `<div class="sf2"><div class="row" role="group" aria-label="Nguồn">${['Chung', 'Của tôi', 'Của lớp'].map((t) => sbtn('src', t, pick.tab === t ? 'on' : '', `data-k="${t}" aria-pressed="${pick.tab === t}"`)).join('')}</div><div class="row"><input id="find" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên" value="${esc(pick.q)}"><select id="ftype" aria-label="Lọc theo loại"><option value="">Mọi loại</option>${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${pick.type === k ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div></div><div class="sb" id="found">${rows()}</div><div class="sf" id="bar">${chosenBar()}</div>`);
+}
+function useFor() {
+  const free = (n) => !sessions[n].includes(S.id);
+  show(top_(`Dùng "${esc(live[S.id].title)}" cho buổi`) + `<div class="sb">${Object.keys(sessions).map((n) => `<div class="pr"><label><input type="radio" name="ses" value="${n}" ${free(n) ? '' : 'disabled'}><b>Lớp 3A · ${n}</b></label>${free(n) ? '' : '<span class="mu">Đã có</span>'}</div>`).join('')}</div><div class="sf"><div class="row"><span class="grow"></span>${sbtn('close', 'Thôi')}${sbtn('put', 'Thêm vào buổi', 'p', 'disabled')}</div></div>`);
+  (sheet().querySelector('input:enabled') || sheet().querySelector('.sf button')).focus();
+}
+function sheetClick(e) {
+  const b = e.target.closest('[data-s]'); if (!b || b.tagName !== 'BUTTON') return;
+  const { s: a, k } = b.dataset;
+  if (a === 'close') { shut(); }
+  else if (a === 'menu') createMenu(forSession);
+  else if (a === 'new') SWAP[k] ? chooseFile(k) : make(k);
+  else if (a === 'file') upload_(k);
+  else if (a === 'src') { pick.tab = k; drawPicker(); sheet().querySelector(`[data-k="${k}"]`).focus(); }
+  else if (a === 'peek') { pick.preview = k; drawPicker(); }
+  else if (a === 'list') { const was = pick.preview; pick.preview = null; drawPicker(); sheet().querySelector(`[data-s=peek][data-k="${was}"]`)?.focus(); }
+  else if (a === 'untick') { pick.chosen = pick.chosen.filter((x) => x !== k); $('found').innerHTML = rows(); $('bar').innerHTML = chosenBar(); $('find').focus(); }
+  else if (a === 'mk') createMenu(true);
+  else if (a === 'add') {
+    if (S.offline) return void ($('bar').querySelector('.chosen').innerHTML = '<span class="err" role="alert">Mất mạng, chưa thêm được. Thử lại khi có mạng.</span>');
+    const ids = [...pick.chosen]; sessions['Buổi 12'].push(...ids); after = `[data-open="${ids[0]}"]`; shut(); render(); toast(`Đã thêm ${ids.length} tài nguyên vào Buổi 12.`);
+  } else if (a === 'put') {
+    const n = sheet().querySelector('input:checked').value;
+    if (S.offline) return toast('Mất mạng, chưa thêm được.');
+    sessions[n].push(S.id); shut(); render(); toast(`Đã thêm vào Lớp 3A · ${n}.`);
+  }
+}
+$('sheet').addEventListener('click', sheetClick);
+$('sheet').addEventListener('close', () => { clearTimeout(making); making = null; setTimeout(() => refocus(after), 0); });
+$('sheet').addEventListener('input', (e) => { if (e.target.id === 'find') { pick.q = e.target.value; $('found').innerHTML = rows(); } });
+$('sheet').addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.id === 'ftype') { pick.type = el.value; $('found').innerHTML = rows(); }
+  else if (el.name === 'ses') sheet().querySelector('[data-s=put]').disabled = false;
+  else if (el.dataset.s === 'tick') { const k = el.dataset.k; pick.chosen = el.checked ? [...pick.chosen, k] : pick.chosen.filter((x) => x !== k); $('bar').innerHTML = chosenBar(); }
+});
+
 /* ---------- vẽ ---------- */
 const words = (t) => (t || '').split(/\s+/).filter(Boolean).length;
 function head() {
   const t = T(), s = S.screen, d = data();
   const list = browsing(), area = list ? s : S.from;
-  const parents = list ? PATH[area].slice(0, S.depth) : PATH[area];
+  const parents = PATH[area].slice(0, list ? S.depth : (area === 'lib' ? folder[S.id] : deepest(area)) + 1);
   const root = parents.map((n, i) => `<button type="button" data-act="crumb" data-i="${i}">${n}</button><span class="mu">›</span>`).join('');
   const leaf = s === 'edit'
     ? `<input id="title" value="${esc(d.title)}" aria-label="Tên tài nguyên">`
-    : `<b aria-current="page">${list ? PATH[area][S.depth] : esc(d.title.trim() || lastTitle[S.type])}</b>`;
+    : `<b aria-current="page">${list ? PATH[area][S.depth] : esc(d.title.trim() || lastTitle[S.id])}</b>`;
   const state = '<span class="state" id="state" role="status"></span>';
-  const showState = s === 'edit' || (s === 'view' && save[S.type] !== 'ok');
+  const showState = s === 'edit' || (s === 'view' && save[S.id] !== 'ok');
   let right = '';
-  if (s === 'lib' && S.depth > 0) right = btn('own', '+ Tạo', 'p');
-  if (s === 'session' && S.depth === deepest(s)) right = btn('own', '+ Thêm tài nguyên', 'p');
-  if (s === 'view') right = btn('more', '⋯', 'i', 'aria-label="Thao tác khác"') + btn('use', 'Dùng cho buổi', 'p') + btn('edit', 'Sửa') + btn('full', 'Toàn màn hình');
+  if (s === 'lib' && S.depth > 0) right = btn('create', '+ Tạo', 'p');
+  if (s === 'session' && S.depth === deepest(s)) right = btn('pick', '+ Thêm tài nguyên', 'p');
+  if (s === 'view') right = btn('more', '⋯', 'i', 'aria-label="Thao tác khác"') + btn('use', 'Dùng cho buổi', 'p', fresh[S.id] ? 'disabled title="Áp dụng trước"' : '') + btn('edit', 'Sửa') + btn('full', 'Toàn màn hình');
   if (s === 'edit') {
-    const h = hist[S.type];
+    const h = hist[S.id];
     right = btn('undo', UNDO, 'i', `aria-label="Hoàn tác" title="Hoàn tác (Ctrl+Z)" ${h.past.length ? '' : 'disabled'}`) + btn('redo', REDO, 'i', `aria-label="Làm lại" title="Làm lại (Ctrl+Y)" ${h.future.length ? '' : 'disabled'}`) + btn('try', 'Xem thử', 'p');
   }
   if (s === 'full') right = `<span class="tag">${S.back === 'edit' ? 'Đang xem thử' : 'Toàn màn hình'}</span>`;
@@ -355,7 +491,7 @@ function content(edit) {
   if (k === 'audio') return asked ? quiz() : script();
   if (k === 'video') {
     if (asked && !edit) return quiz();
-    const frame = '<div class="video">Farm animals</div>';
+    const frame = `<div class="video">${esc(data().title)}</div>`;
     if (!edit || g.key === 'cue') return frame + (d.cue.length ? '' : empty('mốc', '+ Thêm mốc'));
     if (g.key === 'script') return frame + script();
     const at = d.quiz[S.sel]?.cue;
@@ -371,9 +507,10 @@ function content(edit) {
   if (k === 'pdf') {
     const other = edit && g.key !== 'ans';
     if (other) return d[g.key].length ? `<div class="card script">${d[g.key].map((x, i) => pick(g.key, i, esc(x.t))).join('')}</div>` : empty(g.one, g.add);
-    return `<div class="sheet"><h2>Unit 3 - Animals</h2>${d.ans.map((x, i) => `<p>${i + 1}. A duck can ${pick('ans', i, edit ? esc(x.t) : '&nbsp;', 'obj ans')} very well.</p>`).join('') || empty('ô đáp án', '+ Thêm ô đáp án')}</div>`;
+    return `<div class="sheet"><h2>${esc(data().title)}</h2>${d.ans.map((x, i) => `<p>${i + 1}. A duck can ${pick('ans', i, edit ? esc(x.t) : '&nbsp;', 'obj ans')} very well.</p>`).join('') || empty('ô đáp án', '+ Thêm ô đáp án')}</div>`;
   }
   if (asked) return quiz();
+  if (!d.stop.length) return empty('điểm', '+ Thêm điểm');
   return `<div class="map">${d.stop.map((x, i) => pick('stop', i, i + 1, 'pin', `style="left:${12 + (i * 23) % 76}%;top:${28 + (i * 31) % 52}%;display:grid;place-items:center" title="${esc(x.t)}"`)).join('')}</div>`;
 }
 function work(edit) {
@@ -402,7 +539,7 @@ function panelView() {
   const body = {
     info: `<h3>Loại</h3><p>${T().name}</p><h3>Mô tả</h3><p>Ôn từ vựng Unit 3.</p><h3>Tag</h3><p><span class="tag">animals</span></p><h3>Người tạo</h3><p>Cô Lan · 1/12/2026</p>`,
     share: `<h3>Đang là</h3><p><b>Riêng tư</b></p><p class="mu">Chỉ bạn thấy, dùng cho lớp mình dạy.</p>${btn('own', 'Chia sẻ')}${btn('own', 'Trình duyệt')}`,
-    use: '<div class="empty">Chưa lớp nào dùng. Bấm "Dùng cho buổi".</div>',
+    use: Object.entries(sessions).filter(([, v]) => v.includes(S.id)).map(([n]) => `<p>Lớp 3A · ${n}</p>`).join('') || '<div class="empty">Chưa lớp nào dùng. Bấm "Dùng cho buổi".</div>',
   }[S.tab];
   return `<aside class="panel card">${tablist('Về tài nguyên', [['info', 'Thông tin'], ['share', 'Chia sẻ'], ['use', 'Nơi dùng']], S.tab)}${body}</aside>`;
 }
@@ -412,7 +549,7 @@ function panelEdit() {
   if (g.kind === 'text') return `<aside class="panel card">${tabs}<h3>Đang chọn: bài đọc</h3><p>${words(x?.t)} từ</p><p class="mu">Bấm vào bài ở giữa màn để sửa chữ.</p></aside>`;
   let props = `<h3>Chưa có ${g.one} nào</h3>`;
   if (x) {
-    const cues = doc[S.type].g.cue;
+    const cues = doc[S.id].g.cue;
     props = `<h3>Đang chọn: ${g.one} ${S.sel + 1}</h3><label>${LABEL[g.key] || 'Nội dung'}<input id="val" value="${esc(x.t)}"></label>`;
     if (g.kind === 'quiz') props += '<h3>Đáp án (chọn ô tròn là đáp án đúng)</h3>' + x.opts.map((o, k) => `<div class="opt"><input type="radio" name="ans" data-ans="${k}" aria-label="${'ABCD'[k]} là đáp án đúng" ${x.ans === k ? 'checked' : ''}><input type="text" data-opt="${k}" aria-label="Đáp án ${'ABCD'[k]}" value="${esc(o)}"></div>`).join('');
     if (g.kind === 'quiz' && x.cue !== undefined && cues) props += `<h3>Thuộc mốc</h3><div class="row" role="group" aria-label="Thuộc mốc">${cues.map((c, i) => btn('move', `Mốc ${i + 1}`, x.cue === i ? 'on' : '', `data-to="${i}" aria-pressed="${x.cue === i}"`)).join('')}</div>`;
@@ -420,7 +557,7 @@ function panelEdit() {
   }
   const row = (v, i) => `<li><button type="button" class="it" data-sel="${i}" aria-current="${i === S.sel}">${i + 1}. ${esc(v.t)}</button></li>`;
   const rows = S.type === 'video' && g.kind === 'quiz'
-    ? doc.video.g.cue.map((c, m) => `<li class="head2">Mốc ${m + 1} · ${esc(c.t)}</li>` + list.map((v, i) => (v.cue === m ? row(v, i) : '')).join('')).join('')
+    ? doc[S.id].g.cue.map((c, m) => `<li class="head2">Mốc ${m + 1} · ${esc(c.t)}</li>` + list.map((v, i) => (v.cue === m ? row(v, i) : '')).join('')).join('')
     : list.map(row).join('');
   return `<aside class="panel card">${tabs}${props}<div class="line"></div><h3>Danh sách (${list.length})</h3><ul class="list">${rows}</ul></aside>`;
 }
@@ -449,15 +586,16 @@ function render() {
   const s = S.screen;
   let html;
   if (browsing()) {
-    const tile = (attr, kind, name, note) => `<button type="button" class="card tile" ${attr}><i>${kind}</i><b>${name}</b><span class="mu">${note}</span></button>`;
-    const folder = (name, drawn = true) => tile(drawn ? `data-folder="${name}"` : 'data-act="own"', 'Thư mục', name, 'Bấm để mở');
-    const cards = S.depth === deepest(s)
-      ? Object.entries(TYPES).map(([k, t]) => tile(`data-open="${k}"`, t.name, esc(live[k].title), s !== 'lib' ? 'Bấm để dạy' : save[k] !== 'ok' ? 'Chưa lưu lên máy chủ' : pending(k) ? 'Có thay đổi chưa áp dụng' : 'Bấm để xem')).join('')
-      : (s === 'lib' && !S.depth ? folder('Chung', false) : '') + folder(PATH[s][S.depth + 1]);
+    const tile = (attr, label, name, note) => `<button type="button" class="card tile" ${attr}><i>${label}</i><b>${name}</b><span class="mu">${note}</span></button>`;
+    const dir = (name, drawn = true) => tile(drawn ? `data-folder="${name}"` : 'data-act="own"', 'Thư mục', name, 'Bấm để mở');
+    const item = (k) => tile(`data-open="${k}"`, TYPES[kind[k]].name, esc((fresh[k] ? doc : live)[k].title), s !== 'lib' ? 'Bấm để dạy' : save[k] !== 'ok' ? 'Chưa lưu lên máy chủ' : fresh[k] ? 'Mới, chưa áp dụng' : pending(k) ? 'Có thay đổi chưa áp dụng' : 'Bấm để xem');
+    const sub = S.depth < deepest(s) ? (s === 'lib' && !S.depth ? dir('Chung', false) : '') + dir(PATH[s][S.depth + 1]) : '';
+    const ids = s === 'lib' ? Object.keys(doc).filter((k) => folder[k] === S.depth) : S.depth === deepest(s) ? sessions['Buổi 12'] : [];
+    const cards = sub + ids.map(item).join('') || '<div class="empty">Chưa có tài nguyên.</div>';
     html = head() + `<div class="card page"><div class="cards">${cards}</div></div>`;
   } else {
     const alone = s === 'full' || s === 'teach';
-    const banner = s === 'view' && pending() ? `<div class="card banner" role="status"><b>Có thay đổi chưa áp dụng.</b><span class="grow">Đang hiện bản người dùng thấy.</span>${btn('drop', 'Bỏ', 'd')}${btn('apply', 'Áp dụng')}</div>` : '';
+    const banner = s === 'view' && pending() ? `<div class="card banner" role="status"><b>${fresh[S.id] ? 'Tài nguyên mới, chưa áp dụng.' : 'Có thay đổi chưa áp dụng.'}</b><span class="grow">${fresh[S.id] ? 'Chỉ bạn thấy.' : 'Đang hiện bản người dùng thấy.'}</span>${btn('drop', 'Bỏ', 'd')}${btn('apply', 'Áp dụng')}</div>` : '';
     html = head() + banner + `<div class="body ${alone ? 'one' : ''}">${work(s === 'edit')}${alone ? '' : s === 'edit' ? panelEdit() : panelView()}</div>`;
   }
   $('app').innerHTML = html;
@@ -472,10 +610,10 @@ function render() {
   $('mock').innerHTML = `<b>Bản phác</b><span>Mở từ:</span>${mb('data-start="lib"', 'Thư viện', S.from === 'lib')}${mb('data-start="session"', 'Buổi học', S.from === 'session')}<span>Loại:</span>${Object.entries(TYPES).map(([k, t]) => mb(`data-kind="${k}"`, t.name, S.type === k)).join('')}${mb('data-mock="net"', 'Giả mất mạng', S.offline)}${mb('data-mock="else"', 'Giả nơi khác vừa sửa', S.elsewhere)}${mb('data-mock="tab"', 'Giả đang sửa ở thẻ khác', S.other)}${mb('data-mock="close"', 'Giả đóng ngang', false)}<span class="grow">Thanh vàng này không có trong app.</span>`;
   refocus(key);
 }
-function open(k) { S.type = k; S.sel = 0; S.grp = 0; S.tab = 'info'; S.showQuiz = false; }
+function open(k) { S.id = k; S.type = kind[k]; S.sel = 0; S.grp = 0; S.tab = 'info'; S.showQuiz = false; }
 
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b || b.closest('dialog')) return;
+  const b = e.target.closest?.('button'); if (!b || b.closest('dialog') || b.dataset.s) return;
   const d = b.dataset;
   if (d.start) { return leave(() => { S.from = S.screen = d.start; S.depth = deepest(d.start); }); }
   if (d.kind) { return leave(() => { open(d.kind); if (S.screen === 'edit' || S.screen === 'full') S.screen = 'view'; }); }
@@ -487,12 +625,12 @@ document.addEventListener('click', (e) => {
   }
   else if (d.mock === 'close') {
     if (!drafting() || S.other) return toast('Vào màn sửa, sửa một chỗ rồi bấm nút này.');
-    if (save[S.type] === 'wait') attempt(S.type);
-    clearTimeout(upload); upload = null; hist[S.type] = { past: [], future: [] }; S.screen = 'view'; S.showQuiz = false;
+    if (save[S.id] === 'wait') attempt(S.id);
+    clearTimeout(upload); upload = null; hist[S.id] = { past: [], future: [] }; S.screen = 'view'; S.from = 'lib'; S.showQuiz = false;
     toast('Đã đóng ngang rồi mở lại bài.');
   }
   else if (d.folder) { S.depth++; }
-  else if (d.open) { open(d.open); S.screen = S.from === 'session' ? 'teach' : 'view'; }
+  else if (d.open) { open(d.open); S.screen = S.from === 'session' ? 'teach' : 'view'; S.tab = 'info'; }
   else if (d.sel !== undefined) {
     S.sel = +d.sel; render();
     /* bấm ở vùng giữa thì con trỏ vào đúng ô sửa; bấm ở danh sách thì tiêu điểm ở lại danh sách */
@@ -515,25 +653,29 @@ document.addEventListener('click', (e) => {
     else if (a === 'quiz') S.showQuiz = !S.showQuiz;
     else if (a === 'add') {
       const g = grp(), cue = S.type === 'video' && g.kind === 'quiz' ? items()[S.sel]?.cue ?? 0 : undefined;
-      if (cue !== undefined && !doc.video.g.cue.length) return toast('Thêm mốc trước.');
+      if (cue !== undefined && !doc[S.id].g.cue.length) return toast('Thêm mốc trước.');
       change((dd) => dd.g[g.key].push(g.kind === 'quiz' ? { t: 'Câu hỏi mới', opts: ['', '', '', ''], ans: 0, ...(cue === undefined ? {} : { cue }) } : { t: g.key === 'cue' ? '0:11' : g.one[0].toUpperCase() + g.one.slice(1) + ' mới' }));
       S.sel = items().length - 1; render(); const v = $('val'); v.focus(); v.select(); return;
     }
     else if (a === 'move') change((dd) => (dd.g.quiz[S.sel].cue = +d.to));
     else if (a === 'del') return remove();
     else if (a === 'swap') return swapFile();
+    else if (a === 'create') return createMenu();
+    else if (a === 'pick') return picker();
+    else if (a === 'use') return useFor();
     else if (a === 'apply') return applyNow();
     else if (a === 'drop') return drop();
     else if (a === 'undo' || a === 'redo') return step(a === 'undo');
-    else if (a === 'retry') { if (attempt(S.type) === 'bad') toast('Vẫn chưa có mạng. App sẽ tự thử lại.'); return; }
+    else if (a === 'retry') { if (attempt(S.id) === 'bad') toast('Vẫn chưa có mạng. App sẽ tự thử lại.'); return; }
     else if (a === 'solve') return solve();
-    else if (a === 'reload') { takeNew(S.type); hist[S.type] = { past: [], future: [] }; render(); $('app').querySelector('[data-act=exit]').focus(); return toast('Đã tải bản mới.'); }
+    else if (a === 'reload') { takeNew(S.id); hist[S.id] = { past: [], future: [] }; render(); $('app').querySelector('[data-act=exit]').focus(); return toast('Đã tải bản mới.'); }
     else return toast('Bản phác: nút này chưa vẽ tiếp.');
   }
   render();
 });
 document.addEventListener('change', (e) => {
   const el = e.target;
+  if (el.closest('dialog')) return;
   if (el.id === 'title') change((d) => (d.title = el.value));
   else if (el.id === 'val') { const key = grp().key, i = grp().kind === 'text' ? 0 : S.sel; change((d) => { d.g[key][i] = { ...d.g[key][i], t: el.value }; }); }
   else if (el.dataset.opt !== undefined) change((d) => (d.g.quiz[S.sel].opts[+el.dataset.opt] = el.value));
@@ -543,10 +685,10 @@ document.addEventListener('change', (e) => {
 });
 document.addEventListener('input', (e) => {
   if (e.target.id !== 'title') return;
-  if (!e.target.value.trim()) { clearTimeout(timers[S.type]); save[S.type] = 'invalid'; paintState(); }
+  if (!e.target.value.trim()) { clearTimeout(timers[S.id]); save[S.id] = 'invalid'; paintState(); }
 });
 document.addEventListener('keydown', (e) => {
-  if ($('dlg').open) return;
+  if ($('dlg').open || $('sheet').open) return;
   const tab = e.target.closest?.('[role=tab]');
   if (tab && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     e.preventDefault();
@@ -558,7 +700,7 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (e.key === 'Escape') { e.preventDefault(); return typing ? e.target.blur() : exit(); }
   if (S.screen !== 'edit') return;
-  if (e.ctrlKey && k === 's') { e.preventDefault(); if (typing) e.target.blur(); if (save[S.type] !== 'ok') attempt(S.type); }
+  if (e.ctrlKey && k === 's') { e.preventDefault(); if (typing) e.target.blur(); if (save[S.id] !== 'ok') attempt(S.id); }
   else if (!typing && e.ctrlKey && (k === 'z' || k === 'y')) { e.preventDefault(); step(k === 'z' && !e.shiftKey); }
   else if (!typing && e.key === 'Delete' && !locked() && grp().kind !== 'text' && items().length) { e.preventDefault(); remove(); }
 });
