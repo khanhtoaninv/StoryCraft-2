@@ -260,13 +260,10 @@ dialog .row{justify-content:flex-end}
 .pop header .qtitle>span{flex:1;min-width:0;padding:4px 8px;overflow-wrap:anywhere}
 .pop header .qtitle>button{margin:0;display:grid;place-items:center}
 .pop .act button.nav{min-width:86px;padding:0}
-/* ảnh: Mặc định / Fit ngang; nháy đúp để phóng và dời tâm */
+/* ảnh luôn vừa ngang khung; nháy đúp để phóng và dời tâm */
 .stage.fixed{cursor:default}
 .stage.cropping{border-color:#0b8ce9;box-shadow:0 0 0 4px #0b8ce9;cursor:move}
 .stage.cropping .pin{opacity:.55}
-.two{display:flex;gap:4px}
-.two .b{flex:1}
-.two .b.on,.two .b.on:hover{background:#18181b;color:#fff;border-color:#18181b}
 </style>
 </head>
 <body>
@@ -309,8 +306,8 @@ const WORLD = { lat: 15, lng: 20, z: 1 };
 const PLACE = { VN: { lat: 15.8, lng: 108, z: 4.6 }, TH: { lat: 14.5, lng: 101, z: 5 }, JP: { lat: 37, lng: 138, z: 4.8 } };
 const FACTS = { VN: ['331 nghìn km²', 'khoảng 100 triệu', 'khoảng 430 tỉ USD', 'Đường bờ biển dài, nhiều đồng bằng châu thổ.'], TH: ['513 nghìn km²', 'khoảng 71 triệu', 'khoảng 515 tỉ USD', 'Du lịch và nông nghiệp phát triển.'], JP: ['378 nghìn km²', 'khoảng 124 triệu', 'khoảng 4.200 tỉ USD', 'Quần đảo, nhiều núi và núi lửa.'] };
 
-let FH = 1080, SH = 894, IW = 1341, IH = 894; // khung màn xem, màn sửa kéo hết chỗ trống; xem thử, dạy 1080
-const sizeFrame = (h) => { FH = h; SH = h - 186; IH = Math.min(SH, 1224); IW = IH * 1.5; };
+let FH = 1080, SH = 894; // khung màn xem, màn sửa kéo hết chỗ trống; xem thử, dạy 1080
+const sizeFrame = (h) => { FH = h; SH = h - 186; };
 const park = (v) => `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="600" height="400" fill="${['#cfeafc', '#fbe6c8', '#dbe4ff', '#e3f4e1', '#f6dfe8'][v % 5]}"/><circle cx="${505 - (v % 5) * 60}" cy="70" r="34" fill="#f6c945"/><path d="M0 230Q150 170 300 225T600 210V400H0z" fill="#8fcf79"/><path d="M0 300Q200 250 380 300T600 285V400H0z" fill="#74b862"/><ellipse cx="415" cy="320" rx="120" ry="42" fill="#7cc0e4"/><rect x="112" y="165" width="24" height="95" fill="#8a5a35"/><circle cx="124" cy="140" r="58" fill="#4e9a4a"/><ellipse cx="400" cy="306" rx="30" ry="19" fill="#fff"/><circle cx="426" cy="287" r="13" fill="#fff"/><path d="M437 286l18 4-18 6z" fill="#ef8f2f"/><rect x="235" y="220" width="80" height="48" fill="#e9d6b4"/><path d="M225 224l50-42 50 42z" fill="#b5523f"/></svg>`;
 const split = (text) => (text.match(/[^.!?]+[.!?]?/g) || []).map((s, i) => ({ t: i * 3, s: s.trim() })).filter((l) => l.s);
 const clock = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -591,7 +588,7 @@ function panelHtml() {
   }
   const k = S.tab, list = ofKind(k);
   const part1 = `<div class="part"><div class="imgs" role="group" aria-label="Chọn ảnh">${doc.imgs.map((m, i) => btn('img', `Ảnh ${i + 1}${!m.file || m.pins.some(pinBad) ? ' !' : ''}`, S.img === i ? 'on' : '', `data-i="${i}" aria-pressed="${S.img === i}"`)).join('')}${ib('add-img', 'plus', 'Thêm ảnh (tối đa 5)', '', doc.imgs.length >= MAX_IMGS ? 'disabled' : '')}<span class="grow"></span>${bare('min', 'close', 'Thu gọn panel')}</div>
-  <h2 class="sec">Ảnh</h2><div class="imgrow">${img().file ? `<span class="nm">${esc(img().file)}</span>${bare('del-img', 'x', 'Gỡ ảnh này', 'd')}` : '<span class="mu">Chưa có ảnh</span>'}<span class="grow"></span>${btn('load-img', `${icon('up')} Tải ảnh lên`)}</div>${img().file ? frameOpts() : ''}</div><div class="line"></div>`;
+  <h2 class="sec">Ảnh</h2><div class="imgrow">${img().file ? `<span class="nm">${esc(img().file)}</span>${bare('del-img', 'x', 'Gỡ ảnh này', 'd')}` : '<span class="mu">Chưa có ảnh</span>'}<span class="grow"></span>${btn('load-img', `${icon('up')} Tải ảnh lên`)}</div></div><div class="line"></div>`;
   if (!img().file) return `<aside class="card panel" aria-label="Panel">${part1}<h2 class="sec">Tương tác</h2><p class="empty">Tải ảnh lên để thêm Info, Audio, Quiz, Map.</p></aside>`;
   const quizTop = k !== 'quiz' ? '' : `<div class="three">${mini('count', 'Số câu', S.count, [[3, '3 câu'], [5, '5 câu'], [8, '8 câu']])}${mini('level', 'Độ khó', S.level, [['Dễ', 'Dễ'], ['Vừa', 'Vừa'], ['Khó', 'Khó']])}${mini('qtype', 'Dạng câu (cả bài)', doc.qtype, [['one', 'Chọn một'], ['many', 'Chọn nhiều']])}</div>
   <div>${btn('gen-q', `Gen Quiz`, 'p', S.nokey || !hasText() ? 'disabled' : '')}</div>${S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ.</p>' : hasText() ? '' : '<p class="mu">Gen Quiz cần chữ ở một icon Info.</p>'}`;
@@ -599,9 +596,6 @@ function panelHtml() {
   <button type="button" class="b add ${S.adding === k ? 'on' : ''}" data-act="add" data-k="${k}" aria-pressed="${S.adding === k}" ${img().pins.length >= 30 ? 'disabled' : ''}>+ ${k === 'quiz' ? 'Question' : NAME[k]}</button>`;
   return `<aside class="card panel" aria-label="Panel">${part1}<h2 class="sec">Tương tác</h2><div class="kinds" role="tablist" aria-label="Tương tác">${KINDS.map((t) => `<button type="button" role="tab" data-act="tab" data-id="${t}" aria-selected="${k === t}">${NAME[t]}</button>`).join('')}</div>${body}</aside>`;
 }
-// Như khung ảnh của Audio: chọn kiểu, phóng 100–250 %, dời tâm, Đặt lại; lưu theo từng ảnh.
-const frameOpts = () => `<h3>Khung ảnh</h3><div class="two" role="group" aria-label="Khung ảnh">${[['', 'Mặc định'], ['wide', 'Fit ngang']].map(([v, n]) => btn('frame', n, (img().fit || '') === v ? 'on' : '', `data-v="${v}" aria-pressed="${(img().fit || '') === v}"`)).join('')}</div>
-  <div class="imgrow"><span class="mu">Phóng ${Math.round(saved().z * 100)} %</span><span class="grow"></span>${btn('crop-reset', 'Đặt lại', '', isSaved() ? 'disabled' : '')}</div><span class="mu">Nháy đúp ảnh trên khung để phóng và dời tâm.</span>`;
 function headHtml() {
   const back = `<button type="button" class="b" data-act="exit">${icon('back')} Thoát</button>`;
   const crumb = `<nav class="crumb" aria-label="Đường dẫn"><span>Thư viện</span>›<span>Của tôi</span>›${S.screen === 'edit' ? `<input data-f="doctitle" value="${esc(doc.title)}" aria-label="Tên bài" aria-invalid="${!doc.title.trim()}">` : `<b>${esc(doc.title)}</b>`}</nav>`;
@@ -686,8 +680,8 @@ const saved = () => img().crop || CENTER;
 const view = () => (playing() && S.tmp) || saved();
 const isSaved = () => !img().crop;
 const isCentered = () => (playing() ? !S.tmp : isSaved());
-// Cỡ ảnh ở 100 %: Mặc định thấy cả ảnh; Fit ngang rộng bằng khung.
-const base = () => (img().fit === 'wide' ? [1836, 1224] : [IW, IH]);
+// Cỡ ảnh ở 100 %: rộng bằng khung; không thu nhỏ hơn mức này.
+const base = () => [1836, 1224];
 const geom = () => {
   const [bw, bh] = base(), v = view(), w = bw * v.z, h = bh * v.z;
   const lim = (p, m) => Math.min(m, Math.max(-m, p));
@@ -738,7 +732,7 @@ const A = {
   'del-img': async () => {
     const m = img(), n = ofKind('quiz').length;
     if (!(await confirmDel(`Gỡ Ảnh ${S.img + 1}?`, `Mất theo ${m.pins.length} icon, trong đó ${n} câu hỏi. Hoàn tác được.`, 'Gỡ ảnh'))) return;
-    if (doc.imgs.length > 1) doc.imgs.splice(S.img, 1); else { m.file = ''; m.pins = []; delete m.crop; delete m.fit; }
+    if (doc.imgs.length > 1) doc.imgs.splice(S.img, 1); else { m.file = ''; m.pins = []; delete m.crop; }
     goImg(Math.min(S.img, doc.imgs.length - 1));
   },
   twist: (b) => { const id = b.dataset.id; if (S.open.has(id)) { S.open.delete(id); if (id === S.pin) { S.card = false; S.field = null; } return; } select(id); },
@@ -810,8 +804,6 @@ const A = {
   home: () => { const p = pinOf(S.pop); S.play.map = structuredClone(p.view); S.play.choice = p.view.country || 'VN'; S.play.facts = false; },
   mapfull: () => { S.play.mapFull = !S.play.mapFull; },
   fit: () => { if (playing()) S.tmp = null; else delete img().crop; },
-  'crop-reset': () => { delete img().crop; },
-  frame: (b) => { const m = img(); if ((m.fit || '') === b.dataset.v) return; if (b.dataset.v) m.fit = b.dataset.v; else delete m.fit; delete m.crop; },
   names: () => { S.play.names = !S.play.names; }, reveal: () => { S.play.reveal = !S.play.reveal; },
   retry: () => { const k = S.play; S.play = Object.assign(defaults(), { names: k.names, size: k.size }); S.pop = null; },
   smaller: () => { S.play.size = Math.max(70, S.play.size - 10); }, bigger: () => { S.play.size = Math.min(200, S.play.size + 10); }, size0: () => { S.play.size = 100; },
