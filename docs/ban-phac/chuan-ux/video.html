@@ -537,7 +537,7 @@ function scriptBox() {
   if (!doc.file) return `<div class="box scriptbox"><h2>Caption</h2><div class="row">${btn('auto', 'Tạo Caption', '', 'disabled')}${btn('paste', 'Dán Caption', '', 'disabled')}</div><p class="mu">Tải video lên trước.</p></div>`;
   const has = doc.script.length > 0, cueMode = doc.mode === 'cue' && has;
   const head = has ? `<div class="stabs" role="tablist" aria-label="Kiểu xem Caption">${[['script', 'Caption'], ['cc', 'CC']].map(([k, n]) => `<button type="button" role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>` : '<h2>Caption</h2>';
-  const maker = `<div class="row">${btn('auto', has ? 'Tạo lại từ video' : 'Tạo Caption')}${btn('paste', 'Dán Caption', S.paste !== null ? 'on' : '', `aria-expanded="${S.paste !== null}"`)}</div>`;
+  const maker = `<div class="row">${has ? btn('delscript', 'Xoá Caption', '', 'style="color:var(--dg)"') : btn('auto', 'Tạo Caption')}${btn('paste', 'Dán Caption', S.paste !== null ? 'on' : '', `aria-expanded="${S.paste !== null}"`)}</div>`;
   let body = '';
   if (S.paste !== null) body = `<div class="paste"><label for="pasted">Chữ của video (mỗi dòng một dòng Caption)</label><textarea id="pasted">${esc(S.paste)}</textarea><div>${btn('align', 'Canh thời gian theo âm')}</div></div>`;
   else if (!has) body = '<p class="mu">Video chưa có Caption. Có Caption thì mốc tự đặt ở cuối câu.</p>';
@@ -556,7 +556,7 @@ function scriptBox() {
       const rows = (k) => doc.script.map((l, i) => (of[i] === k ? row(l, i) : '')).join('');
       list = cues.map((c, k) => `<section class="group" data-group="${c.id}" ${S.sel === c.id ? 'data-on' : ''}><button type="button" class="ghead" data-act="cue" data-id="${c.id}"><span>Mốc ${k + 1}</span><span>${inCue(c.id).length} câu hỏi · dừng ở ${mmss(c.t)}</span></button>${rows(k)}</section>`).join('') + (rows(-1) ? `<section class="group free"><p class="ghead">${cues.length ? 'Sau mốc cuối' : 'Chưa có mốc'}</p>${rows(-1)}</section>` : '');
     } else list = doc.script.map(row).join('');
-    body = `${broken() ? `<div class="banner2"><span>${broken()} dòng đang ngắt giữa câu.</span>${btn('sentences', 'Ghép thành câu')}</div>` : ''}<div class="lines" id="lines">${list}</div><p class="mu">${S.tab === 'script' ? 'Enter ngắt câu tại con trỏ, Backspace ở đầu câu gộp với câu trên. Chữ trong [ ] được che khi dạy.' : 'Mỗi ô là một cụm phụ đề. Enter ngắt cụm, Backspace ở đầu ô nối với cụm trước trong cùng câu.'}</p>`;
+    body = `${broken() ? `<div class="banner2"><span>${broken()} dòng đang ngắt giữa câu.</span>${btn('sentences', 'Ghép thành câu')}</div>` : ''}<div class="lines" id="lines">${list}</div>`;
   }
   return `<div class="box scriptbox">${head}${maker}${body}</div>`;
 }
@@ -667,6 +667,7 @@ function act(a, el) {
     tab: () => { settle(); S.tab = k; render(); }, auto: makeScript,
     paste: () => { settle(); S.paste = S.paste === null ? '' : null; render(); $('pasted')?.focus(); },
     align: () => { const t = (S.paste ?? '').split('\n').map((x) => x.trim()).filter(Boolean); if (!t.length) return toast('Dán chữ vào ô trước.'); change(() => { doc.script = t.map((x, n) => L(x, n * DUR / t.length, (n + 1) * DUR / t.length)); S.paste = null; }); },
+    delscript: () => ask('Xoá Caption?', 'Caption và CC bị xóa. Mốc và câu hỏi giữ nguyên. Hoàn tác được.', 'Xoá Caption', () => change(() => { doc.script = []; doc.quiz.forEach((q) => { q.line = null; }); S.tab = 'script'; S.paste = null; })),
     sentences: () => change(() => { for (let n = doc.script.length - 2; n >= 0; n--) if (!/[.!?…]\]?$/.test(doc.script[n].t)) { const x = doc.script[n], y = doc.script[n + 1]; doc.script.splice(n, 2, L(`${x.t} ${y.t}`, x.a, y.b)); } }),
     goline: () => { const l = doc.script[i]; S.t = l.a + 0.01; if (doc.mode === 'cue') S.sel = sortedCues().find((c) => c.t > l.a + 0.05)?.id ?? null; render(); if (S.sel) reveal(`[data-card="${S.sel}"]`); },
     /* Xem thử */

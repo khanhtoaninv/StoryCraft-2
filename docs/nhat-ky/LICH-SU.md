@@ -4936,3 +4936,9 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Người dùng: màn giảng dạy giữ nút tốc độ "0.8 1 và 1.2"; khi code chuẩn hóa luôn Audio. Đưa vào `KE-HOACH-BUOC-6.md` lần 2.
 - **Tự quyết** (chờ duyệt): (a) viết dấu phẩy "0,8 · 1 · 1,2" như bản phác; (b) tên "Chậm · Vừa · Nhanh" giữ ở chú thích khi trỏ; (c) thanh phát dùng chung nên Reading và thanh phát trên slide đổi theo.
 - **Đề nghị sửa đặc tả:** (8) §11.7 "Tốc độ phát": ba nút ghi số thay cho "chỉ có icon" (rùa, người đi bộ, thỏ); sửa theo ở Video.
+
+## Chốt nội dung code bước 6, kèm Audio (01/12/2026, app `0.12.128`; chỉ tài liệu)
+- Người dùng chốt qua hỏi đáp: (1) **đưa vào** việc gọn khối Script của Audio; (2) Audio **giữ chữ "Script"**; (3) **"Xoá Caption / Xoá script" cho cả hai**. `KE-HOACH-BUOC-6.md` viết lại: thêm mục Audio, thành bốn lần code (`.129`–`.132`), mức 3 sau lần 4.
+- Bản phác `video.html`: nút "Xoá Caption" thay "Tạo lại từ video"; bỏ dòng hướng dẫn dưới danh sách Caption; bấm thử không lỗi chạy. Phần Audio chưa vẽ.
+- **Tự quyết** (chờ duyệt): (a) Audio: chữ chỉ sửa trong ô ở Panel, không sửa trên khung; nháy đúp trên khung đưa con trỏ vào ô; quick menu trên khung giữ Nghe, Che chữ, Ngắt, Gộp; (b) "Dán Caption", "Dán chữ có sẵn" vẫn dùng được khi đã có chữ; (c) xoá thì giữ mốc, câu hỏi, câu mất căn cứ; (d) bỏ dòng hướng dẫn cả ở Video; (e) không làm "gộp thẻ Mốc vào Quiz" (màn hai cột đã chung cột).
+- **Đề nghị sửa đặc tả:** (9) §12.4 (bản 3.8 "không xóa script"): Audio, Video được xóa script / Caption bằng nút thay nút tạo; (10) §11.7, §11.8 Audio: khối Script ở Panel là các ô chữ, sửa tại ô thay vì trên khung.
