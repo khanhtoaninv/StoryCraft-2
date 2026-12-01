@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác: màn sửa Audio trên khung trình chiếu (01/12/2026; chỉ tài liệu)
+- Người dùng duyệt thẻ chung ảnh và script cùng 3 tự quyết của đợt dưới. Yêu cầu: màn sửa hiện đủ như Xem thử, liên kết hai chiều với panel, sửa được qua quick menu và panel; "Vẽ cả 5 quy tắc".
+- Sửa `khung-chung.html`: vùng giữa dùng cùng sân khấu 16:9; chọn ảnh, dòng script, câu hỏi, đáp án, tệp âm thì panel mở đúng thẻ, đúng mục; chọn ở panel thì khung bật phần đó, chuyển trang, cuộn, tô viền; gõ ở một bên thì bên kia đổi theo; quick menu theo mục; ô trống có nút tạo; panel thu gọn.
+- Thử 1026 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab); không lỗi trang. Phát âm, tải ảnh, AI chỉ giả lập. Loại khác chưa vẽ. Chưa chấm lại điểm.
+- **Tự quyết** (chờ duyệt): (1) mở màn sửa thì bật script, quiz, Chung màn, hiện chữ che; rời màn sửa khung về mặc định; từ "Xem thử" về giữ nguyên cách nhìn; (2) câu hỏi chưa đủ vẫn hiện, kèm cảnh báo; (3) quick menu của chữ nằm ngay dưới mục chọn và đẩy phần dưới xuống để không che; ảnh, thanh phát thì nổi phía trên; chọn từ panel chỉ tô viền; Esc đóng quick menu trước; (4) bấm đường chạy của thanh phát là chọn tệp, nút Phát vẫn phát; (5) nút thu gọn panel có ở cả màn xem lẫn màn sửa của mọi loại; (6) thẻ Âm thanh ở panel thêm ô sửa chữ của dòng và nút Nghe, Che chữ, Gộp.
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.7 màn sửa Audio dùng khung trình chiếu, liên kết hai chiều, quick menu, thu gọn panel; bỏ khung xem trước ảnh riêng ở màn sửa.
+- 01/12/2026 `0.12.116` (không đổi) · bản phác màn sửa trên khung; chỉ tài liệu.
+
 ## Bản phác: thẻ chung cho ảnh và script, icon bố cục (01/12/2026; chỉ tài liệu)
 - Người dùng: một màn dùng thẻ dài, bên trong là khung một màn (ẩn) đặt giữa, chứa ảnh vừa ngang và script; hai màn đặt ảnh và script trong một thẻ cân với quiz; icon bố cục dùng một trang / hai trang; "Từng câu" lên trước, làm mặc định.
 - Sửa `khung-chung.html`: thẻ trắng cùng kiểu thẻ quiz (1840 hoặc 908); cột 908, lề 24, ảnh rộng 860; có script thì ảnh cao tối đa 400, script ở dưới, cuộn trong thẻ; chỉ ảnh thì ảnh 860 × 645 giữa thẻ. Thay mục "Chờ quyết (1)" ở đợt dưới.
