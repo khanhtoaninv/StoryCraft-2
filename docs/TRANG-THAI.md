@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.121`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước** (bản phác, bản đồ mã, chỗ còn khác, chờ duyệt). `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3 đã code (`.119`–`.121`), đạt mức 3, **chờ xem tay, duyệt**. Bước 4: `KE-HOACH-BUOC-4.md` **chờ duyệt** (5 điểm). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
+- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước** (bản phác, bản đồ mã, chỗ còn khác, chờ duyệt). `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3 đã code (`.119`–`.121`), đạt mức 3, **chờ xem tay, duyệt**. Bước 4: `KE-HOACH-BUOC-4.md` đã chốt, **chờ lệnh code**. `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
@@ -56,7 +56,7 @@
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Chưa so phiên 36–55.
+- Chưa so phiên 36–54.
 
 ## Git
 - Đã đẩy nhánh `claude/app-ux-optimization-resources-45780d` và `main` tới `0.12.121`.

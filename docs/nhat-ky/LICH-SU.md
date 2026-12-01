@@ -5,8 +5,14 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 ## Kế hoạch bước 4 chuẩn UX (01/12/2026, app `0.12.121`; chỉ tài liệu)
 - Lệnh: "mở phiên, đọc BAN-GIAO-CHUAN-UX.md rồi lập kế hoạch bước 4". Viết `docs/KE-HOACH-BUOC-4.md` (hai lần code, 5 điểm cần quyết). Chưa sửa mã.
 - Mở phiên: doc đợt dùng thử không đọc được từ phiên này (không có quyền), chưa so `sinceRev`.
-- **Tự quyết:** không có. **Đề nghị sửa đặc tả:** chưa có, chờ duyệt kế hoạch.
-- 01/12/2026 `0.12.121` · lập kế hoạch bước 4; chưa chạy test.
+- **Tự quyết** (người dùng: "Tự quyết đi"; hỏi lại khi duyệt mốc):
+  1. Áp quy tắc ảnh trong khung của §11.8 ngay ở bước 4, màn sửa cũ bỏ "Normal / Fit ngang" (lý do: đặc tả đã chốt, khung dạy đúng chuẩn trước cổng duyệt mẫu; dữ liệu và tệp gốc giữ nguyên).
+  2. "Toàn màn hình" ở màn xem không ghi sự kiện học tập (xem, không phải dạy).
+  3. Thư viện: mục "Dạy" trong ⋯ của thẻ Audio đổi thành "Toàn màn hình" (§11.8: "Dạy" chỉ từ buổi).
+  4. Dạy trong buổi: Audio bỏ thanh dưới của trình dạy (chưa có công cụ đăng ký), giữ "Thanh buổi"; thanh đầu chỉ thêm cho Audio.
+  5. Đường `#/au/…` cũ giữ, hiện màn "Toàn màn hình"; "Thoát" về nơi đã mở.
+- **Đề nghị sửa đặc tả:** không có.
+- 01/12/2026 `0.12.121` · lập kế hoạch bước 4, chốt 5 điểm; chưa chạy test.
 
 ## Bàn giao và đóng phiên (01/12/2026, app `0.12.121`)
 - Lệnh: bàn giao cho phiên mới (việc đang làm, bản phác), rồi đóng phiên. Viết `docs/BAN-GIAO-CHUAN-UX.md`; cập nhật trạng thái hai kế hoạch; ghi cách chạy `countries.test.ts` trong worktree; `CLAUDE.md` thêm quy ước gọi bước bằng số.
