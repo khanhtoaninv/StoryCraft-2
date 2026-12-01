@@ -40,6 +40,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .crumb b,.crumb input{font-size:14px;font-weight:600;padding:4px 6px;overflow:hidden;text-overflow:ellipsis}
 .crumb input{border:1px solid var(--bd);border-radius:10px;background:var(--alt);width:220px;min-width:80px;flex:0 1 220px}
 .crumb input[aria-invalid=true]{border-color:var(--dg);background:var(--dgs)}
+.banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;padding:8px 10px;border-color:#ea580c}
+.banner .b.d{color:var(--dg)}
 .state{font-size:12px;color:var(--mu);white-space:nowrap;display:flex;align-items:center;gap:6px}
 .state.bad{color:var(--dg);font-weight:600}
 .state.lock,.state.newer{color:var(--tx);font-weight:600}
@@ -142,10 +144,20 @@ const browsing = () => S.screen === 'lib' || S.screen === 'session';
 const deepest = (area) => PATH[area].length - 1;
 /* thẻ mở sau: cùng bố cục màn sửa, chỉ xem */
 const locked = () => S.screen === 'edit' && S.other;
-const doc = {}, hist = {}, save = {}, timers = {}, lastTitle = {};
+/* doc: bản đang sửa; live: bản đang dùng (người dùng chỉ thấy bản này) */
+const FILES = { audio: 'farm-talk.mp3', video: 'farm-animals.mp4', pdf: 'phieu-animals.pdf' };
+/* phần đi theo tệp cũ, bị bỏ khi đổi tệp */
+const SWAP = { audio: { name: 'âm', lost: 'Script và quiz', drop: ['script', 'quiz'] }, video: { name: 'video', lost: 'Script, mốc và quiz', drop: ['script', 'cue', 'quiz'] }, pdf: { name: 'PDF', lost: 'Ô đáp án, vùng nhìn và media', drop: ['ans', 'view', 'media'] } };
+const doc = {}, live = {}, hist = {}, save = {}, timers = {}, lastTitle = {}, foreign = {};
+let upload = null;
 for (const k in TYPES) {
-  doc[k] = { title: TYPES[k].title, g: structuredClone(TYPES[k].data) }; hist[k] = { past: [], future: [] }; save[k] = 'ok'; lastTitle[k] = TYPES[k].title;
+  doc[k] = { title: TYPES[k].title, file: FILES[k], g: structuredClone(TYPES[k].data) }; hist[k] = { past: [], future: [] }; save[k] = 'ok'; lastTitle[k] = TYPES[k].title;
+  live[k] = structuredClone(doc[k]);
 }
+const pending = (k = S.type) => JSON.stringify(doc[k]) !== JSON.stringify(live[k]);
+const drafting = () => S.screen === 'edit' || (S.screen === 'full' && S.back === 'edit');
+const data = () => (drafting() ? doc : live)[S.type];
+function apply(k) { live[k] = structuredClone(doc[k]); hist[k] = { past: [], future: [] }; }
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const btn = (act, label, cls = '', extra = '') => `<button type="button" class="b ${cls}" data-act="${act}" ${extra}>${label}</button>`;
@@ -194,15 +206,16 @@ function paintState() {
   let s = save[S.type];
   if (locked()) s = 'lock';
   else if (s === 'ok' && S.elsewhere && S.screen === 'edit') s = 'newer';
+  if (s === 'ok' && S.screen === 'edit' && pending()) s = 'todo';
   if (el.dataset.s === s) return;
   const focused = el.contains(document.activeElement);
-  el.dataset.s = s; el.className = 'state ' + (['ok', 'wait'].includes(s) ? '' : ['lock', 'newer'].includes(s) ? s : 'bad');
-  el.innerHTML = { ok: 'Đã tự lưu', wait: 'Đang lưu…', invalid: 'Chưa lưu: tên đang trống', bad: '<span title="Đã giữ trên máy này, sẽ tự lưu khi có mạng">Mất mạng · đã giữ trên máy</span>' + btn('retry', 'Thử lại'), conflict: '<span title="Bài đã được sửa ở nơi khác, phần bạn vừa sửa chưa lưu">Chưa lưu: đã sửa ở nơi khác</span>' + btn('solve', 'Xử lý'), newer: 'Đã sửa ở nơi khác ' + btn('reload', 'Tải bản mới'), lock: 'Đang sửa ở thẻ khác · chỉ xem' }[s];
+  el.dataset.s = s; el.className = 'state ' + (['ok', 'wait', 'todo'].includes(s) ? '' : ['lock', 'newer'].includes(s) ? s : 'bad');
+  el.innerHTML = { ok: 'Đã tự lưu', todo: '<span title="Người dùng chỉ thấy thay đổi sau khi bạn bấm Thoát">Đã tự lưu · Thoát để áp dụng</span>', wait: 'Đang lưu…', invalid: 'Chưa lưu: tên đang trống', bad: '<span title="Đã giữ trên máy này, sẽ tự lưu khi có mạng">Mất mạng · đã giữ trên máy</span>' + btn('retry', 'Thử lại'), conflict: '<span title="Bài đã được sửa ở nơi khác, phần bạn vừa sửa chưa lưu">Chưa lưu: đã sửa ở nơi khác</span>' + btn('solve', 'Xử lý'), newer: 'Đã sửa ở nơi khác ' + btn('reload', 'Tải bản mới'), lock: 'Đang sửa ở thẻ khác · chỉ xem' }[s];
   const t = $('title'); if (t) t.setAttribute('aria-invalid', s === 'invalid');
   if (focused) $('app').querySelector('[data-act=exit]').focus();
 }
 function takeNew(k) {
-  record(k); doc[k].title = TYPES[k].title + ' (bản ở nơi khác)'; lastTitle[k] = doc[k].title; S.elsewhere = false; save[k] = 'ok';
+  record(k); foreign[k] = true; doc[k].title = TYPES[k].title + ' (bản ở nơi khác)'; lastTitle[k] = doc[k].title; S.elsewhere = false; save[k] = 'ok';
 }
 function solve(then) {
   const k = S.type, done = (msg) => { render(); toast(msg); then?.(); };
@@ -214,19 +227,29 @@ function solve(then) {
 
 /* ---------- lịch sử ---------- */
 function record(k) { hist[k].past.push(structuredClone(doc[k])); hist[k].future = []; }
-function change(fn) { record(S.type); fn(doc[S.type]); dirty(S.type); }
+function change(fn) { record(S.type); foreign[S.type] = false; fn(doc[S.type]); dirty(S.type); }
 function step(back) {
   if (locked()) return;
   const k = S.type, h = hist[k], from = back ? h.past : h.future, to = back ? h.future : h.past;
   if (!from.length) return;
-  to.push(structuredClone(doc[k])); doc[k] = from.pop();
+  to.push(structuredClone(doc[k])); doc[k] = from.pop(); foreign[k] = false;
   S.sel = Math.max(0, Math.min(S.sel, items().length - 1)); dirty(k); render();
 }
 
 /* ---------- một cửa rời màn: Thoát, Esc, breadcrumb đều đi qua đây ---------- */
 function leave(go) {
-  const editing = S.screen === 'edit' || (S.screen === 'full' && S.back === 'edit');
-  const done = () => { go(); S.showQuiz = false; render(); };
+  const editing = drafting();
+  const done = () => {
+    const k = S.type, mine = editing && !S.other;
+    const stopped = mine && upload;
+    if (stopped) { clearTimeout(upload); upload = null; }
+    /* chỉ áp dụng khi máy chủ đã nhận và bản đang sửa là của mình */
+    const send = mine && save[k] === 'ok' && !foreign[k] && pending(k);
+    if (send) apply(k);
+    go(); S.showQuiz = false; render();
+    const note = [stopped ? 'Đã dừng tải tệp mới.' : '', send ? 'Đã áp dụng. Người đang mở nhận bản mới khi mở lại.' : ''].filter(Boolean).join(' ');
+    if (note) toast(note);
+  };
   if (!editing || S.other) return done();
   const a = document.activeElement;
   if (a && a.matches('#app input, #app textarea')) a.blur();
@@ -235,7 +258,7 @@ function leave(go) {
   if (s === 'ok') return done();
   if (s === 'invalid') return ask('Tên đang trống', 'Bài cần có tên mới lưu được.', 'Ở lại', [[`Dùng lại "${lastTitle[k]}" và rời`, () => { change((d) => (d.title = lastTitle[k])); attempt(k); leave(go); }]]);
   if (s === 'conflict') return solve(() => leave(go));
-  ask('Chưa lưu lên máy chủ được', 'Thay đổi đã giữ trên máy này và sẽ tự lưu khi có mạng.', 'Ở lại', [['Rời màn', done]]);
+  ask('Chưa áp dụng được: mất mạng', 'Thay đổi đã giữ trên máy này và sẽ tự lưu khi có mạng. Sau đó bấm "Áp dụng" ở màn xem.', 'Ở lại', [['Rời màn', done]]);
 }
 function fullScreen(on) {
   if (on) document.documentElement.requestFullscreen?.().catch(() => {});
@@ -263,10 +286,37 @@ function remove() {
   }, 'x']]);
 }
 
+/* ---------- bản đang sửa chưa áp dụng ---------- */
+function applyNow() {
+  const k = S.type;
+  if (!doc[k].title.trim()) return toast('Tên đang trống. Bấm "Sửa" để đặt tên.');
+  if (S.offline || save[k] !== 'ok') return toast('Chưa áp dụng được: thay đổi chưa lên máy chủ.');
+  apply(k); foreign[k] = false; render(); document.querySelector('[data-act=edit]').focus(); toast('Đã áp dụng. Người đang mở nhận bản mới khi mở lại.');
+}
+function drop() {
+  const k = S.type;
+  ask('Bỏ thay đổi chưa áp dụng?', 'Bản đang dùng giữ nguyên. Phần đã sửa bị xóa, không lấy lại được.', 'Thôi', [['Bỏ thay đổi', () => {
+    clearTimeout(timers[k]); doc[k] = structuredClone(live[k]); lastTitle[k] = doc[k].title; hist[k] = { past: [], future: [] }; save[k] = 'ok'; foreign[k] = false;
+    render(); document.querySelector('[data-act=edit]').focus(); toast('Đã bỏ thay đổi.');
+  }, 'x']]);
+}
+function swapFile() {
+  const k = S.type, w = SWAP[k];
+  ask(`Đổi tệp ${w.name}?`, `${w.lost} đi theo tệp cũ sẽ bị bỏ. Hoàn tác được khi còn ở màn sửa. Người đang dùng bài vẫn dùng tệp cũ; sau khi áp dụng, tệp cũ được giữ 24 giờ.`, 'Thôi', [['Chọn tệp mới', () => {
+    upload = setTimeout(() => {
+      upload = null;
+      if (S.offline) { render(); return toast('Không tải được tệp mới. Tệp cũ giữ nguyên.'); }
+      change((d) => { d.file = d.file.replace(/(-moi)?\./, '-moi.'); w.drop.forEach((g) => (d.g[g] = [])); if (k === 'pdf') d.g.page = d.g.page.slice(0, 1); });
+      S.sel = 0; render(); toast('Đã đổi tệp. Bấm Hoàn tác để lấy lại.');
+    }, 1200);
+    render(); $('app').querySelector('[data-act=exit]').focus();
+  }]]);
+}
+
 /* ---------- vẽ ---------- */
 const words = (t) => (t || '').split(/\s+/).filter(Boolean).length;
 function head() {
-  const t = T(), s = S.screen, d = doc[S.type];
+  const t = T(), s = S.screen, d = data();
   const list = browsing(), area = list ? s : S.from;
   const parents = list ? PATH[area].slice(0, S.depth) : PATH[area];
   const root = parents.map((n, i) => `<button type="button" data-act="crumb" data-i="${i}">${n}</button><span class="mu">›</span>`).join('');
@@ -274,7 +324,7 @@ function head() {
     ? `<input id="title" value="${esc(d.title)}" aria-label="Tên tài nguyên">`
     : `<b aria-current="page">${list ? PATH[area][S.depth] : esc(d.title.trim() || lastTitle[S.type])}</b>`;
   const state = '<span class="state" id="state" role="status"></span>';
-  const showState = s === 'edit' || (!list && save[S.type] !== 'ok');
+  const showState = s === 'edit' || (s === 'view' && save[S.type] !== 'ok');
   let right = '';
   if (s === 'lib' && S.depth > 0) right = btn('own', '+ Tạo', 'p');
   if (s === 'session' && S.depth === deepest(s)) right = btn('own', '+ Thêm tài nguyên', 'p');
@@ -293,7 +343,7 @@ function quizCard(x, i, edit) {
   return `<div class="card q">${part('qt', `Q${i + 1}. ${esc(x.t)}`, 'val')}${x.opts.map((o, k) => part('o', `${'ABCD'[k]}. ${esc(o)}`, k)).join('')}</div>`;
 }
 function content(edit) {
-  const k = S.type, d = doc[k].g, g = edit ? grp() : null;
+  const k = S.type, d = data().g, g = edit ? grp() : null;
   const cur = (key, i) => (edit && g.key === key && i === S.sel ? 'true' : 'false');
   const empty = (n, add) => `<div class="empty">Chưa có ${n}.${edit ? ` Bấm "${add}".` : ''}</div>`;
   const pick = (key, i, label, cls = 'obj', extra = '') => edit && g.key === key
@@ -327,13 +377,14 @@ function content(edit) {
   return `<div class="map">${d.stop.map((x, i) => pick('stop', i, i + 1, 'pin', `style="left:${12 + (i * 23) % 76}%;top:${28 + (i * 31) % 52}%;display:grid;place-items:center" title="${esc(x.t)}"`)).join('')}</div>`;
 }
 function work(edit) {
-  const k = S.type, d = doc[k].g;
+  const k = S.type, d = data().g;
   const on = S.showQuiz ? 'on' : '';
   const own = { audio: ['quiz'], video: ['quiz'], reading: ['quiz'], pdf: ['Trang đôi', 'Bút', 'Hiện hết'], map: ['quiz', 'Tự tham quan'] }[k];
   let tools;
   if (edit) {
     const g = grp();
     tools = (g.add ? btn('add', g.add) : '<span class="mu">Bấm vào bài để sửa</span>') + (k === 'pdf' && g.key === 'ans' ? btn('own', 'Tìm chỗ trống') : '') + (g.key === 'script' ? btn('own', 'Dán script') : '') + (k === 'map' && g.key === 'stop' ? btn('own', 'Đặt làm Toàn cảnh') : '');
+    if (SWAP[k]) tools += `<span class="grow"></span><span class="mu file" ${upload ? 'role="status"' : ''}>${upload ? 'Đang tải tệp mới…' : esc(data().file)}</span>` + btn('swap', 'Đổi tệp', '', upload ? 'disabled' : '');
   } else tools = own.map((x) => (x === 'quiz' ? btn('quiz', 'Quiz', on, `aria-pressed="${S.showQuiz}"`) : btn('own', x))).join('');
   let foot;
   if (k === 'audio') foot = btn('own', '▶', 'i', 'aria-label="Phát"') + '<span class="track"></span><span class="mu">0:00 / 0:12</span>';
@@ -401,23 +452,24 @@ function render() {
     const tile = (attr, kind, name, note) => `<button type="button" class="card tile" ${attr}><i>${kind}</i><b>${name}</b><span class="mu">${note}</span></button>`;
     const folder = (name, drawn = true) => tile(drawn ? `data-folder="${name}"` : 'data-act="own"', 'Thư mục', name, 'Bấm để mở');
     const cards = S.depth === deepest(s)
-      ? Object.entries(TYPES).map(([k, t]) => tile(`data-open="${k}"`, t.name, esc(doc[k].title), save[k] !== 'ok' ? 'Chưa lưu lên máy chủ' : s === 'lib' ? 'Bấm để xem' : 'Bấm để dạy')).join('')
+      ? Object.entries(TYPES).map(([k, t]) => tile(`data-open="${k}"`, t.name, esc(live[k].title), s !== 'lib' ? 'Bấm để dạy' : save[k] !== 'ok' ? 'Chưa lưu lên máy chủ' : pending(k) ? 'Có thay đổi chưa áp dụng' : 'Bấm để xem')).join('')
       : (s === 'lib' && !S.depth ? folder('Chung', false) : '') + folder(PATH[s][S.depth + 1]);
     html = head() + `<div class="card page"><div class="cards">${cards}</div></div>`;
   } else {
     const alone = s === 'full' || s === 'teach';
-    html = head() + `<div class="body ${alone ? 'one' : ''}">${work(s === 'edit')}${alone ? '' : s === 'edit' ? panelEdit() : panelView()}</div>`;
+    const banner = s === 'view' && pending() ? `<div class="card banner" role="status"><b>Có thay đổi chưa áp dụng.</b><span class="grow">Đang hiện bản người dùng thấy.</span>${btn('drop', 'Bỏ', 'd')}${btn('apply', 'Áp dụng')}</div>` : '';
+    html = head() + banner + `<div class="body ${alone ? 'one' : ''}">${work(s === 'edit')}${alone ? '' : s === 'edit' ? panelEdit() : panelView()}</div>`;
   }
   $('app').innerHTML = html;
   if (locked()) {
-    document.querySelectorAll('#title, .panel input, [data-act=add], [data-act=del], [data-act=move], [data-act=undo], [data-act=redo], .tools [data-act=own]').forEach((el) => (el.disabled = true));
+    document.querySelectorAll('#title, .panel input, [data-act=add], [data-act=del], [data-act=move], [data-act=undo], [data-act=redo], .tools [data-act=own], [data-act=swap]').forEach((el) => (el.disabled = true));
     document.querySelectorAll('textarea').forEach((el) => (el.readOnly = true));
-    document.querySelector('.tools .mu')?.remove();
+    document.querySelector('.tools .mu:not(.file)')?.remove();
     document.querySelector('.tools').insertAdjacentHTML('beforeend', '<span class="mu">Đóng thẻ kia để sửa ở đây.</span>');
   }
   paintState();
   const mb = (a, label, on) => `<button type="button" ${a} aria-pressed="${on}">${label}</button>`;
-  $('mock').innerHTML = `<b>Bản phác</b><span>Mở từ:</span>${mb('data-start="lib"', 'Thư viện', S.from === 'lib')}${mb('data-start="session"', 'Buổi học', S.from === 'session')}<span>Loại:</span>${Object.entries(TYPES).map(([k, t]) => mb(`data-kind="${k}"`, t.name, S.type === k)).join('')}${mb('data-mock="net"', 'Giả mất mạng', S.offline)}${mb('data-mock="else"', 'Giả nơi khác vừa sửa', S.elsewhere)}${mb('data-mock="tab"', 'Giả đang sửa ở thẻ khác', S.other)}<span class="grow">Thanh vàng này không có trong app.</span>`;
+  $('mock').innerHTML = `<b>Bản phác</b><span>Mở từ:</span>${mb('data-start="lib"', 'Thư viện', S.from === 'lib')}${mb('data-start="session"', 'Buổi học', S.from === 'session')}<span>Loại:</span>${Object.entries(TYPES).map(([k, t]) => mb(`data-kind="${k}"`, t.name, S.type === k)).join('')}${mb('data-mock="net"', 'Giả mất mạng', S.offline)}${mb('data-mock="else"', 'Giả nơi khác vừa sửa', S.elsewhere)}${mb('data-mock="tab"', 'Giả đang sửa ở thẻ khác', S.other)}${mb('data-mock="close"', 'Giả đóng ngang', false)}<span class="grow">Thanh vàng này không có trong app.</span>`;
   refocus(key);
 }
 function open(k) { S.type = k; S.sel = 0; S.grp = 0; S.tab = 'info'; S.showQuiz = false; }
@@ -432,6 +484,12 @@ document.addEventListener('click', (e) => {
   else if (d.mock === 'tab') {
     if (!S.other && Object.values(save).some((v) => v !== 'ok')) return toast('Thẻ này sửa trước và còn phần chưa lưu, nên thẻ kia mới là thẻ chỉ xem.');
     S.other = !S.other; if (!S.other) toast('Thẻ kia đã đóng. Thẻ này sửa được.');
+  }
+  else if (d.mock === 'close') {
+    if (!drafting() || S.other) return toast('Vào màn sửa, sửa một chỗ rồi bấm nút này.');
+    if (save[S.type] === 'wait') attempt(S.type);
+    clearTimeout(upload); upload = null; hist[S.type] = { past: [], future: [] }; S.screen = 'view'; S.showQuiz = false;
+    toast('Đã đóng ngang rồi mở lại bài.');
   }
   else if (d.folder) { S.depth++; }
   else if (d.open) { open(d.open); S.screen = S.from === 'session' ? 'teach' : 'view'; }
@@ -463,6 +521,9 @@ document.addEventListener('click', (e) => {
     }
     else if (a === 'move') change((dd) => (dd.g.quiz[S.sel].cue = +d.to));
     else if (a === 'del') return remove();
+    else if (a === 'swap') return swapFile();
+    else if (a === 'apply') return applyNow();
+    else if (a === 'drop') return drop();
     else if (a === 'undo' || a === 'redo') return step(a === 'undo');
     else if (a === 'retry') { if (attempt(S.type) === 'bad') toast('Vẫn chưa có mạng. App sẽ tự thử lại.'); return; }
     else if (a === 'solve') return solve();

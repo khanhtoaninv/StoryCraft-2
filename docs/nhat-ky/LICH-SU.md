@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác khung chung theo cách lưu mới (01/12/2026; chỉ tài liệu)
+- Người dùng: "Cập nhật bản phác". Sửa `khung-chung.html`: bản đang sửa / đang dùng; màn sửa ghi "Đã tự lưu · Thoát để áp dụng"; màn xem có dải "Có thay đổi chưa áp dụng" với "Bỏ", "Áp dụng"; "Đổi tệp" (Audio, Video, PDF) hỏi trước, tải xong mới thay, hoàn tác được; nút giả lập "Giả đóng ngang".
+- Thử 692 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab); không lỗi trang. Chưa chấm lại điểm; mạng, tải tệp, 24 giờ chỉ giả lập.
+- **Tự quyết** (chờ duyệt): (1) rời màn sửa bằng đường dẫn cũng áp dụng như "Thoát"; (2) mất mạng lúc Thoát thì không tự áp dụng khi có mạng lại, người dùng bấm "Áp dụng"; (3) màn xem hiện bản đang dùng; chủ mục thấy ghi chú ở thẻ thư viện; (4) rời màn khi đang tải tệp mới thì dừng tải; (5) bản mới từ nơi khác mà tab này chỉ tải về thì không tự áp dụng.
+- 01/12/2026 `0.12.116` (không đổi) · sửa bản phác; chỉ tài liệu.
+
 ## Duyệt 6 điểm đi kèm mô hình lưu (01/12/2026; chỉ tài liệu)
 - Người dùng: "Duyệt cả 6" (nội dung: `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0). Hết các điểm "Chờ duyệt" ở mục dưới.
 - **Chưa vẽ** trong `khung-chung.html`: bản đang sửa, "Áp dụng" / "Bỏ" ở màn xem, "Đổi tệp".
