@@ -395,6 +395,14 @@ function Screen({
                   ? 'Đã tự lưu · Thoát để áp dụng'
                   : 'Đã tự lưu';
 
+  const crumbs =
+    inSession && view.fresh
+      ? [
+          { label: inSession.klass, href: inSession.back },
+          { label: inSession.session, href: inSession.back },
+        ]
+      : placeCrumbs(place);
+
   return (
     <Shell
       title={`Sửa: ${view.liveTitle}`}
@@ -405,14 +413,7 @@ function Screen({
           backTest="edit-exit"
           back={leaving ? null : () => keys.current.exit()}
           esc={!preview}
-          crumbs={
-            inSession && view.fresh
-              ? [
-                  { label: inSession.klass, href: inSession.back },
-                  { label: inSession.session, href: inSession.back },
-                ]
-              : placeCrumbs(place)
-          }
+          crumbs={crumbs}
           version
           leaf={
             <input
@@ -486,6 +487,7 @@ function Screen({
           id={id}
           title={preview.title.trim() || view.title}
           draft={preview.d}
+          crumbs={crumbs}
           onExit={() => setPreview(null)}
         />
       )}

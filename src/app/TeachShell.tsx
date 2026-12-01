@@ -11,6 +11,7 @@ import { themed } from './systemTheme';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { AudioPlay } from './AudioPlay';
+import { whenText } from './ClassSchedule';
 import { ImagePlay } from './ImagePlay';
 import { MapTourPlay } from './MapTourPlay';
 import { isFramed } from './KhoBai';
@@ -21,6 +22,8 @@ import { sessionHash } from './sessionLinks';
 import { eventSink, libApi, notes, storage } from './ctx';
 import type { Journey, JourneySession } from './journeyTypes';
 import { Qr } from './QrCode';
+import { ScreenHead } from './ScreenHead';
+import { enterFullscreen, leaveFullscreen } from './ShowScreen';
 import './ops.css';
 import './account.css';
 
@@ -61,6 +64,19 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   const [bar, setBar] = useState(true);
   const [codeOpen, setCodeOpen] = useState(true);
   const [info, setInfo] = useState<ItemInfo | null>(null);
+  const [klass, setKlass] = useState('');
+  const [full, setFull] = useState(() => !!document.fullscreenElement);
+  useEffect(() => {
+    const onChange = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+  // Tên lớp cho đường dẫn của thanh đầu.
+  useEffect(() => {
+    void api<{ className: string }>('GET', `/schools/${sid}/classes/${cid}/students`).then(
+      (r) => r.ok && setKlass(r.data.className),
+    );
+  }, [sid, cid]);
   useEffect(() => {
     void api<Journey>('GET', `/schools/${sid}/classes/${cid}/journey`).then((r) => {
       if (!r.ok) return setErr(r.message);
@@ -146,8 +162,41 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
             : framed?.kind === 'maptour'
               ? MapTourPlay
               : AudioPlay;
+  // Loại đã chuyển sang §11.8 (Audio): thanh đầu "Đang dạy"; loại khác làm đúng lượt.
+  const headed = framed?.kind === 'audio' ? framed : null;
+  const sessionPage = sessionHash(sid, cid, seid);
+  /** Rời màn dạy; buổi vẫn đang dạy. */
+  const leave = () => {
+    leaveFullscreen();
+    go(sessionPage);
+  };
   return (
-    <div className="teach-shell" data-testid="teach-shell">
+    <div
+      className={headed ? 'teach-shell teach-shell--headed' : 'teach-shell'}
+      data-testid="teach-shell"
+    >
+      {headed && (
+        <ScreenHead
+          testId="teach-head"
+          backTest="teach-exit"
+          back={leave}
+          crumbs={[
+            { label: klass ? `Lớp ${klass}` : 'Lớp', href: `#/truong/${sid}/lop/${cid}` },
+            { label: whenText(s.scheduledAt), href: sessionPage },
+          ]}
+          leaf={headed.title}
+        >
+          <span className="shead__tag">Đang dạy</span>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            data-testid="teach-full"
+            onClick={full ? leaveFullscreen : enterFullscreen}
+          >
+            {full ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+          </button>
+        </ScreenHead>
+      )}
       <div className="teach-shell__stage">
         {!item && (
           <div className="teach-shell--msg">

@@ -791,6 +791,13 @@ a.acc-sumcard:hover {
   position: absolute;
   z-index: 0;
 }
+/* Màn buổi có thanh đầu: ô mã buổi lùi xuống dưới thanh. */
+.teach-shell--headed > .shead {
+  margin: var(--ui-gap) var(--ui-gap) 0;
+}
+.teach-shell--headed .teach-shell__code {
+  top: calc(var(--ui-space-2) + 64px);
+}
 .teach-shell__frame {
   width: 100%;
   height: 100%;
@@ -3484,6 +3491,34 @@ button.vid-group__head {
   color: var(--ui-textMuted);
   font-size: var(--ui-size-sm);
   white-space: nowrap;
+}
+.shead__tag {
+  padding: 2px var(--ui-space-3);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surfaceAlt);
+  font-size: var(--ui-size-sm);
+  white-space: nowrap;
+}
+/* Màn trình chiếu ("Xem thử", "Toàn màn hình"): thanh đầu, khung giữa. */
+.show-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+  padding: var(--ui-gap);
+  background: var(--ui-bg);
+  color: var(--ui-text);
+}
+.show-screen:focus {
+  outline: none;
+}
+.show-screen__stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 .shead__acts {
   display: flex;

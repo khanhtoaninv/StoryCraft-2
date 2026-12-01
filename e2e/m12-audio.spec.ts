@@ -438,3 +438,28 @@ test('khung 1920 × 1080 đúng vị trí ở ba cỡ cửa sổ', async ({ page
       .toEqual({ panel: [40, 142, 1840, 818], image: [530, 229, 860, 645] });
   }
 });
+
+test('"Xem thử", "Toàn màn hình": thanh đầu có nhãn, không thanh dưới; thoát về màn trước', async ({
+  page,
+}) => {
+  const s = await freshSchool();
+  await fakeServices(page);
+  const { id } = await upload(page, s.teacher.email);
+  await page.getByTestId('edit-teach').click();
+  await expect(page.getByTestId('show-label')).toHaveText('Đang xem thử');
+  await expect(page.getByTestId('play-bar')).toHaveCount(0);
+  await expect(page.getByTestId('track-bar')).toBeVisible();
+  // Esc về màn sửa.
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('show-screen')).toHaveCount(0);
+  await expect(page.getByTestId('audio-editor')).toBeVisible();
+  await leave(page);
+  await page.getByTestId('res-teach').click();
+  await expect(page.getByTestId('show-label')).toHaveText('Toàn màn hình');
+  // Một trình chiếu duy nhất, địa chỉ không đổi.
+  await expect(page.getByTestId('player')).toHaveCount(1);
+  await expect(page).toHaveURL(new RegExp(`#/thu-vien/${id}$`));
+  await page.getByTestId('show-exit').click();
+  await expect(page.getByTestId('show-screen')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+});

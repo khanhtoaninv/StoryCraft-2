@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.123: bước 4 lần 2, "Xem thử", "Toàn màn hình", "Đang dạy" (01/12/2026)
+- Cùng lệnh "Code tất cả các đợt đi". Đã đọc: như đợt `0.12.122`.
+- Màn trình chiếu chung (`ShowScreen.tsx`): thanh đầu, khung giữa, không thanh dưới. "Xem thử" mở bản đang sửa; "Toàn màn hình" ở màn xem mở tại chỗ, bật toàn màn hình trình duyệt, không ghi sự kiện; `#/au/…` dùng cùng màn. Dạy trong buổi (Audio): thanh đầu "Lớp › giờ buổi › tên", "Đang dạy", "Toàn màn hình"; "Thoát" về buổi, buổi vẫn đang dạy; vẫn ghi sự kiện. Menu thẻ Audio ở Thư viện: "Toàn màn hình".
+- **Tự quyết** (chờ duyệt): bấm đường dẫn trong "Xem thử" là rời màn sửa như "Thoát"; thoát "Toàn màn hình" thì khung ở màn xem về mặc định; khi đang toàn màn hình, nút ở màn dạy ghi "Thoát toàn màn hình"; ô mã buổi lùi xuống dưới thanh đầu.
+- Đối chiếu bản phác (ảnh 1280, máy chủ thử, tệp chụp tạm đã xóa): khung chỉ ảnh, ảnh + script, Chung màn, quiz "Tất cả", khung trống, màn sửa, "Xem thử", "Toàn màn hình", dạy. Sửa ngay: bo góc khung ảnh lệch khung quiz. Còn khác: **ô mã buổi (QR) che một phần menu khung khi dạy** (đã có từ trước, bản phác không vẽ ô này; "Thu nhỏ" vẫn che ít hơn nhưng chưa đo); chân quiz không có đường kẻ khi "Từng câu". Chưa xem 1440, 1920 bằng mắt, chế độ tối, máy chiếu.
+- Giới hạn: trình duyệt toàn màn hình giữ phím Esc, một lần Esc rời toàn màn hình kể cả khi đang phóng ảnh.
+- 01/12/2026 `0.12.123` · bước 4 lần 2: ba màn quanh khung; build, lint đạt; chưa chạy test.
+
 ## Đợt 0.12.122: bước 4 lần 1, khung Audio 1920 × 1080 (01/12/2026)
 - Lệnh: "Code tất cả các đợt đi" (hai lần của `KE-HOACH-BUOC-4.md`). Đã đọc: `SPEC.md` §11.8 (thanh đầu, màn xem, mục chưa đủ, màn sửa, khung hiển thị, ảnh trong khung); bản phác `khung-chung.html`.
 - Khung dài 1840 và khung đôi 908 cùng kiểu khung quiz (`FramePanels.tsx`); ảnh rộng 860, khung 4:3, có script thì cao 400; script không còn nền riêng; "Từng câu" đứng trước, là mặc định; icon một trang, hai trang. Màn sửa bỏ "Normal / Fit ngang". Chỉ Audio đổi.

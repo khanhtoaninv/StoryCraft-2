@@ -103,6 +103,7 @@ export function Player({
   log,
   frame: frameType,
   inline,
+  noBar,
 }: {
   course: Course;
   startSlideId?: string | null;
@@ -118,6 +119,8 @@ export function Player({
   frame?: FrameType;
   /** Đặt trong trang (màn xem, §11.8): không phủ màn, không thanh công cụ. */
   inline?: boolean;
+  /** Không có thanh công cụ dưới: màn chứa đã có thanh đầu (§11.8 "Dạy"). */
+  noBar?: boolean;
 }) {
   const { rt, sound, links, events } = useMemo(() => {
     const sound = new Sound();
@@ -1089,7 +1092,7 @@ export function Player({
       data-testid="player"
       data-mode={mode}
       data-slide={st.slideId}
-      role={inline ? 'region' : 'dialog'}
+      role={inline || noBar ? 'region' : 'dialog'}
       aria-label={inline ? 'Nội dung' : mode === 'preview' ? 'Xem trước' : 'Dạy'}
     >
       <div className="pl__stage" ref={fitRef}>
@@ -1340,7 +1343,7 @@ export function Player({
           </div>
         </div>
       </div>
-      {!inline && (
+      {!inline && !noBar && (
         <div
           className="pl__bar"
           data-testid="play-bar"

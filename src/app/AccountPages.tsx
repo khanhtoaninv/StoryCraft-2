@@ -18,7 +18,7 @@ import { ResourceDetail } from './ResourceDetail';
 import { KhoBai } from './KhoBai';
 import { CurriculaPage } from './CurriculaPage';
 import { KiemDuyet } from './KiemDuyet';
-import { AudioPlay } from './AudioPlay';
+import { AudioFull } from './AudioFull';
 import { ReadingPlay } from './ReadingPlay';
 import { ReadingPrint } from './ReadingPrint';
 import { VideoPlay } from './VideoPlay';
@@ -86,7 +86,7 @@ export function AccountPages({ route }: { route: AccountRoute }) {
     case 'resourceEdit':
       return <ResourceEdit key={route.id} id={route.id} />;
     case 'audio':
-      return <AudioPlay key={route.id} id={route.id} />;
+      return <AudioFull key={route.id} id={route.id} />;
     case 'video':
       return <VideoPlay key={route.id} id={route.id} />;
     case 'image':

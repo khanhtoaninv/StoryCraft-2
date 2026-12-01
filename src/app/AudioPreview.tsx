@@ -1,5 +1,5 @@
 // "Xem thử" của màn sửa Audio (SPEC §11.8): dựng course tạm từ bản đang sửa, chạy trình dạy ở chế độ xem trước
-// phủ màn. Câu chưa đủ không hiện. Mở lại thì làm từ đầu.
+// trong màn trình chiếu (mặc định khi dạy). Câu chưa đủ không hiện. Mở lại thì làm từ đầu.
 import { useEffect, useState } from 'react';
 import { questionError } from '../core/audioKit';
 import type { Course } from '../core/types';
@@ -8,17 +8,22 @@ import { DEFAULT_THEME } from '../lecture/theme';
 import { Player } from '../player/Player';
 import { draftData, type AudioDraft } from './AudioEditor';
 import { notes } from './ctx';
+import type { Crumb } from './ScreenHead';
+import { ShowScreen } from './ShowScreen';
 import { systemTheme } from './systemTheme';
 
 export function AudioPreview({
   id,
   title,
   draft,
+  crumbs,
   onExit,
 }: {
   id: string;
   title: string;
   draft: AudioDraft;
+  /** Đường dẫn của màn sửa (bấm là rời màn sửa như "Thoát"). */
+  crumbs: Crumb[];
   onExit: () => void;
 }) {
   const [course, setCourse] = useState<Course | null>(null);
@@ -49,6 +54,13 @@ export function AudioPreview({
       stale = true;
     };
   }, [id, start]);
-  if (!course) return <div className="loading">Đang mở audio…</div>;
-  return <Player course={course} mode="preview" frame="audio" onExit={onExit} notes={notes} />;
+  return (
+    <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang xem thử" onExit={onExit}>
+      {course ? (
+        <Player course={course} mode="preview" frame="audio" inline onExit={onExit} notes={notes} />
+      ) : (
+        <div className="loading">Đang mở audio…</div>
+      )}
+    </ShowScreen>
+  );
 }

@@ -16,6 +16,7 @@ export function InteractivePlay({
   name,
   build,
   embedded,
+  noBar,
   onExit,
 }: {
   id: string;
@@ -26,6 +27,8 @@ export function InteractivePlay({
   build: (lib: LibApi, id: string) => Promise<Course>;
   /** Nhúng trong màn buổi. */
   embedded?: boolean;
+  /** Bỏ thanh công cụ dưới của trình dạy. */
+  noBar?: boolean;
   onExit?: () => void;
 }) {
   const lib = libApi();
@@ -75,6 +78,7 @@ export function InteractivePlay({
       onExit={exit}
       embedded={embedded}
       frame={frame}
+      noBar={noBar}
     />
   );
 }

@@ -1,6 +1,6 @@
 # Kế hoạch bước 4: khung hiển thị 1920 × 1080 cho dạy, Xem thử, Toàn màn hình
 
-> **Đã chốt** (lập 01/12/2026, app `0.12.121`; người dùng giao tự quyết 5 điểm ở mục 6; chờ lệnh code). Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`; `BAN-GIAO-CHUAN-UX.md`.
+> **Đã chốt** (lập 01/12/2026, app `0.12.121`; người dùng giao tự quyết 5 điểm ở mục 6; đã code `0.12.122`, `0.12.123`, chưa chạy test). Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`; `BAN-GIAO-CHUAN-UX.md`.
 > Đã đọc: `SPEC.md` §11.7 (cơ chế chung, Audio: tạo và sửa, khi dạy, theo §11.8), §11.8; bản phác `khung-chung.html` (`facts`, `layout`, `menu`, `bar`, `quizBox`, `audioPlay`, `fitFrames`, `frameClick`, `head`, `exit`, `render`).
 > Mã đã xem: `audioFrame.ts`, `frame/types.ts`, `FrameMenu.tsx`, `Player.tsx` (một phần), `Teach.tsx`, `InteractivePlay.tsx`, `ResourceView.tsx`, `AudioPreview.tsx`, `ScreenHead.tsx`, `TeachShell.tsx` (một phần). Chưa đọc kỹ: `QuizView.tsx`, `AudioPicture.tsx`.
 > Chưa làm việc bước 3 còn chờ xem tay, duyệt; bước 4 không phụ thuộc kết quả đó trừ khi bạn yêu cầu sửa màn xem.

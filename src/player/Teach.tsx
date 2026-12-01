@@ -16,6 +16,7 @@ export function Teach({
   onExit,
   embedded,
   frame,
+  noBar,
 }: {
   id: string;
   /** Nơi đọc course: kho bài, hoặc course tạm của tài nguyên tương tác (SPEC §11.7). */
@@ -24,6 +25,8 @@ export function Teach({
   prepare?: (course: Course) => Promise<Course>;
   /** Khung tương tác của tài nguyên. */
   frame?: FrameType;
+  /** Bỏ thanh công cụ dưới (màn chứa đã có thanh đầu). */
+  noBar?: boolean;
   notes: NoteBox;
   /** Nơi ghi sự kiện học tập (mốc 8). Không truyền thì buổi dạy không ghi sự kiện. */
   events?: EventSink;
@@ -117,6 +120,7 @@ export function Teach({
       notes={notes}
       log={log ?? undefined}
       frame={frame}
+      noBar={noBar}
     />
   );
 }

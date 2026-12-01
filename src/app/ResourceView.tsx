@@ -13,16 +13,13 @@ import {
   type SetInfo,
   type Visibility,
 } from '../core/serverLib';
-import type { Course } from '../core/types';
-import { Player } from '../player/Player';
 import { IconButton } from '../ui/IconButton';
 import { toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
-import { buildAudio } from './AudioPlay';
-import { canAuthor, notes } from './ctx';
+import { AudioStage } from './AudioStage';
+import { canAuthor } from './ctx';
 import { editEntry } from './editEntry';
-import { teach } from './KhoBai';
 import { hasMineMe, isManagerMe, submitEntry, trashEntry, withdrawEntry } from './libActions';
 import { goPlace, placeCrumbs, TAB_NAME } from './libPlace';
 import { LockButton, SetPicker, SetTree } from './LibParts';
@@ -34,6 +31,7 @@ import { editItemInfo, guard, resourceHash } from './resourceActions';
 import { ResourceInfoForm } from './ResourceInfo';
 import type { Picked } from './ResourcePicker';
 import { ScreenHead } from './ScreenHead';
+import { enterFullscreen, ShowScreen } from './ShowScreen';
 import { UseForSession } from './UseForSession';
 import { useLibPlace } from './useLibPlace';
 import { day, size, VISIBILITY_HINT, type LessonPlace } from './resourceText';
@@ -41,34 +39,6 @@ import './ops.css';
 
 type PanelTab = 'thong-tin' | 'chia-se' | 'noi-dung';
 const WIDE = 1280;
-
-/** Bản đang dùng, vẽ bằng khung dạy (không có thanh công cụ dạy). */
-function LiveFrame({ lib, id, onEscape }: { lib: LibApi; id: string; onEscape: () => void }) {
-  const [got, setGot] = useState<Course | string | null>(null);
-  useEffect(() => {
-    let off = false;
-    void buildAudio(lib, id).then(
-      (c) => !off && setGot(c),
-      (e: Error) => !off && setGot(e.message),
-    );
-    return () => {
-      off = true;
-    };
-  }, [lib, id]);
-  if (typeof got === 'string')
-    return (
-      <p className="acc-warn" role="alert">
-        Không mở được: {got}
-      </p>
-    );
-  if (!got) return <p className="acc-muted rview__wait">Đang mở audio…</p>;
-  const exit = () => {
-    // Hộp hoặc menu đang mở trên màn: Esc là của chúng.
-    if (!document.querySelector('[aria-modal="true"], [role="alertdialog"], .ops-more__list'))
-      onEscape();
-  };
-  return <Player course={got} mode="preview" frame="audio" inline onExit={exit} notes={notes} />;
-}
 
 export function ResourceView({
   lib,
@@ -89,6 +59,8 @@ export function ResourceView({
   const [tab, setTab] = useState<PanelTab>('thong-tin');
   const [slim, setSlim] = useState(() => window.innerWidth < WIDE);
   const [using, setUsing] = useState<Picked | null>(null);
+  /** Đang xem "Toàn màn hình" (tại chỗ, không đổi địa chỉ, không ghi sự kiện học tập). */
+  const [full, setFull] = useState(false);
   const [pickVis, setPickVis] = useState<Visibility | ''>('');
   /** Danh sách thư mục khi đang mở hộp "Chuyển vào thư mục". */
   const [moving, setMoving] = useState<FolderInfo[] | null>(null);
@@ -436,7 +408,10 @@ export function ResourceView({
               type="button"
               className="ui-btn ui-btn--line"
               data-testid="res-teach"
-              onClick={() => teach(item)}
+              onClick={() => {
+                enterFullscreen();
+                setFull(true);
+              }}
             >
               Toàn màn hình
             </button>
@@ -457,7 +432,15 @@ export function ResourceView({
       )}
       <div className={slim ? 'rview rview--slim' : 'rview'} data-testid="resource-detail">
         <div className="rview__stage" data-testid="res-preview">
-          <LiveFrame key={`${item.id}:${item.updatedAt}`} lib={lib} id={item.id} onEscape={back} />
+          {/* Đang toàn màn hình thì bỏ khung bên dưới: không để hai trình chiếu cùng nghe phím. */}
+          {!full && (
+            <AudioStage
+              key={`${item.id}:${item.updatedAt}`}
+              lib={lib}
+              id={item.id}
+              onEscape={back}
+            />
+          )}
         </div>
         <aside className="rview__panel" aria-label="Về tài nguyên">
           {slim ? (
@@ -496,6 +479,17 @@ export function ResourceView({
           )}
         </aside>
       </div>
+      {full && (
+        <ShowScreen
+          crumbs={placeCrumbs(place)}
+          leaf={item.title}
+          label="Toàn màn hình"
+          fullscreen
+          onExit={() => setFull(false)}
+        >
+          <AudioStage lib={lib} id={item.id} onEscape={() => setFull(false)} />
+        </ShowScreen>
+      )}
       {using && me && (
         <UseForSession
           me={me}

@@ -575,7 +575,9 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         );
       if (author && !x.system) add('teach', 'Dạy', () => teach(x));
     }
-    if (isFramed(x.kind) && author) add('teach', 'Dạy', () => teach(x));
+    // Loại đã chuyển sang §11.8: "Dạy" chỉ từ buổi học; ở Thư viện là "Toàn màn hình".
+    if (isFramed(x.kind) && author)
+      add('teach', usesDraft(x.kind) ? 'Toàn màn hình' : 'Dạy', () => teach(x));
     if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null && !x.fresh)
       add('submit', 'Trình duyệt', () => act(() => submitEntry(lib, x)));
     if (mineOnly && waiting) add('withdraw', 'Rút lại', () => act(() => withdrawEntry(lib, x)));

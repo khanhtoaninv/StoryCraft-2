@@ -1,5 +1,5 @@
-// Khung tương tác của một mục Audio (SPEC §11.7): "Dạy", xem trước, mở từ buổi và Giáo trình đều vào đây
-// (`#/au/<mục>`). App dựng course tạm trong bộ nhớ (không lưu) rồi chạy bằng trình dạy.
+// Khung tương tác của một mục Audio (SPEC §11.7) khi dạy trong buổi: app dựng course tạm trong bộ nhớ (không lưu)
+// rồi chạy bằng trình dạy, có ghi sự kiện học tập. Màn buổi có thanh đầu nên không có thanh công cụ dưới.
 import type { LibApi } from '../core/serverLib';
 import { audioCourse } from '../lecture/frame/audioFrame';
 import { DEFAULT_THEME } from '../lecture/theme';
@@ -22,5 +22,5 @@ export async function buildAudio(lib: LibApi, id: string) {
 }
 
 export function AudioPlay(props: { id: string; embedded?: boolean; onExit?: () => void }) {
-  return <InteractivePlay {...props} frame="audio" name="Audio" build={buildAudio} />;
+  return <InteractivePlay {...props} frame="audio" name="Audio" build={buildAudio} noBar />;
 }
