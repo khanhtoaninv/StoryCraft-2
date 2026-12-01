@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa bản phác khung chung theo 4 đề xuất (01/12/2026; chỉ tài liệu)
+- Người dùng: "đồng ý với 4 đề xuất" (ghi ở `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0). Sửa `khung-chung.html`: một cửa rời màn, tự lưu lại, hộp bản đã đổi nơi khác, "Toàn màn hình" ở màn xem, giữ tiêu điểm, tên trống, hoàn tác tên, thêm Video và Reading, panel theo nhóm.
+- Thử bằng tập lệnh ở 1366 và 1024: 266 phép kiểm, 1 phép sai do kỳ vọng sai (Tab bỏ qua ô tròn chưa chọn là hành vi sẵn của trình duyệt).
+- Chấm lại: A 8,5; B 8; C 7; D 9,5; E 9; trung bình **8,4** (trước 5,6).
+- **Tự quyết** (chờ duyệt): thay đổi chưa lưu "giữ trên máy" (app cần lưu thật trên máy); hộp xung đột có "Để sau", "Lấy bản mới", "Lưu bản của tôi thành bản sao"; nhóm mục thành tab trong panel; bỏ nút "+ Thêm" trong panel.
+- **Đề nghị sửa đặc tả:** như mục "Chốt khung chung", thêm: màn xem dùng "Toàn màn hình".
+- 01/12/2026 `0.12.116` (không đổi) · sửa bản phác; chỉ tài liệu.
+
 ## Tự chấm bản phác khung chung (01/12/2026; chỉ tài liệu)
 - Cùng cách chấm `DANH-GIA-UX-9-LOAI.md`: A 0,5; B 8,5; C 3,5; D 6,5; E 9; trung bình **5,6**. Chưa sửa bản phác.
 - Lỗi: rời màn khi "Đang lưu…" hoặc bấm breadcrumb từ Xem thử thì không hỏi, mất thay đổi; chưa có xử lý hai nơi cùng sửa; có mạng lại không tự lưu; tên trống vẫn "Đã lưu" và không hoàn tác được; mất tiêu điểm bàn phím sau mỗi thao tác; "Xem thử" ở màn xem gần như không khác; hai nút thêm khác tên; 1024 mất cấp "Thư viện"; chưa vẽ tạo, kéo thả, panel nhiều nhóm (quiz, Reading, PDF).

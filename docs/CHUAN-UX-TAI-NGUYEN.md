@@ -8,6 +8,7 @@
 - Sau khi sửa, bấm thoát thì về cùng một màn xem. Chữ dùng là **"Xem thử"**, không phải "Dạy".
 - **Duyệt:** gộp hộp "Xem" và trang "Chi tiết" thành **một màn xem**: bấm thẻ là mở; nội dung hiện đúng như khi dạy; "Sửa", "Xem thử", "Dùng cho buổi" cùng một chỗ; breadcrumb về đúng thư mục đã mở; mở từ buổi học thì thoát về buổi.
 - **Cách hiểu của Claude, chưa xác nhận riêng:** "Dạy" chỉ dùng khi dạy lớp trong buổi học, bỏ khỏi Thư viện và màn sửa; lệnh chung luôn ở hàng đầu màn.
+- **Duyệt (4 đề xuất sau khi chấm bản phác):** (1) mọi đường rời màn sửa qua một kiểm tra, tính cả "Đang lưu"; có mạng thì tự lưu lại; bản đã đổi nơi khác thì hỏi, không đè. (2) Màn xem dùng nút **"Toàn màn hình"** thay "Xem thử"; "Xem thử" chỉ ở màn sửa (thay dòng "Duyệt" ở trên về nút này). (3) Giữ tiêu điểm bàn phím; tên trống thì báo; đổi tên hoàn tác được. (4) Khung phải chịu được Reading và quiz của Video.
 - **Mẫu khung chung (đề xuất, chờ duyệt):** `docs/ban-phac/chuan-ux/khung-chung.html`.
 - **Chưa kiểm:** thao tác thêm, chọn, dời, xóa mục trong từng loại có giống nhau không.
 
