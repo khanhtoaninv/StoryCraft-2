@@ -7,6 +7,11 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Thấy khi đọc mã: ngắt / gộp dòng script không dời dòng căn cứ của câu hỏi (đưa vào lần 1).
 - 01/12/2026 `0.12.124` · lập kế hoạch bước 5; chưa duyệt.
 
+## Duyệt kế hoạch bước 5 (01/12/2026, app `0.12.124`; chỉ tài liệu)
+- Người dùng: "duyệt" (cả 5 đề xuất ở `KE-HOACH-BUOC-5.md` mục 7): thành phần soạn riêng trên khung; bốn lần code; dòng xóa trắng giữ trên màn kèm cảnh báo; phím Delete xóa câu đang chọn có hỏi; cảm ứng khi chỉnh ảnh kéo một ngón và nút − / +.
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`, §11.8): "Khối dùng chung: chữ theo dòng" dòng bị xóa trắng giữ trên màn kèm cảnh báo, bỏ khi áp dụng; "Vận hành: chọn, quick menu, xóa" phím Delete xóa mục đang chọn khi không gõ, có hỏi; "Khối dùng chung: ảnh trong khung" cảm ứng kéo một ngón và nút − / +.
+- 01/12/2026 `0.12.124` · duyệt kế hoạch bước 5; chờ lệnh code.
+
 ## Sửa đặc tả bản 3.19: nút mã buổi ở thanh đầu màn dạy (01/12/2026; chỉ tài liệu)
 - Người dùng: "Duyệt đề nghị" (đề nghị của đợt `0.12.124`). `SPEC.md` §11.8 "Vận hành: thanh đầu và đường dẫn": dòng "Dạy" thêm mã buổi; thêm một gạch đầu dòng về nút mã buổi và mã QR.
 - Chưa duyệt (không nằm trong đề nghị): tự quyết của `0.12.122`–`0.12.124` (gồm mã QR đóng sẵn).

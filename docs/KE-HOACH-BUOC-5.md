@@ -1,6 +1,6 @@
 # Kế hoạch bước 5: màn sửa Audio mới (sửa ngay trên khung)
 
-> **Đề xuất, chờ duyệt** (lập 01/12/2026, app `0.12.124`). Căn cứ: `SPEC.md` §11.8 (bản 3.19); `KE-HOACH-CHUAN-UX.md`; `BAN-GIAO-CHUAN-UX.md`. Chưa sửa mã.
+> **Đã duyệt**, cả 5 đề xuất ở mục 7 (lập và duyệt 01/12/2026, app `0.12.124`); chờ lệnh code. Căn cứ: `SPEC.md` §11.8 (bản 3.19); `KE-HOACH-CHUAN-UX.md`; `BAN-GIAO-CHUAN-UX.md`. Chưa sửa mã.
 > Đã đọc: `SPEC.md` §8.8, §9.2, §11.7 (cơ chế chung; Audio: tạo và sửa, khi dạy, theo §11.8), §11.8 (mọi mục), §12.4; bản phác `khung-chung.html` (`audioPanel`, `scriptEdit`, `quizEdit`, `quick`, `placeQuick`, `select`, `follow`, `cover`, `autoShow`, xử lý bấm, gõ, phím, kéo, lăn).
 > Mã đã xem: `AudioEdit.tsx`, `AudioEditor.tsx`, `partsEdit.tsx` (script, câu hỏi), `AudioPicture.tsx`, `cropFrame.ts`, `editHistory.ts`, `audioKit.ts`, `script.ts` (ngắt, gộp), `audioFrame.ts`, `libDraft.ts`, `audio.ts` (tạo script, gợi ý). Chưa đọc kỹ: `QuizView.tsx`, `draftSync.ts`.
 > Bước 3, 4 còn chờ xem tay, duyệt; bước 5 không phụ thuộc, trừ khi bạn yêu cầu sửa khung. Xong bước 5 là **cổng duyệt mẫu**.
@@ -69,7 +69,7 @@ Sau mỗi lần app vẫn dùng được trọn vẹn.
 
 **Cổng duyệt mẫu:** chụp từng màn đối chiếu bản phác (1024, 1366, sáng, tối), test mức 3, bạn xem tay, 2–3 giáo viên thử. Sửa chuẩn (nếu cần) ở đây rồi mới sang Video.
 
-## 7. Điểm cần quyết
+## 7. Quyết định (đã duyệt theo cột "Đề xuất")
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
 | 1 | Sửa trên khung bằng thành phần soạn riêng, hay thêm chế độ sửa vào Quiz Card và script đang dùng khi dạy? | Thành phần riêng (mục 3): không đụng bài app, ít rủi ro; đổi lại phải giữ hai bản vẽ khớp nhau |
