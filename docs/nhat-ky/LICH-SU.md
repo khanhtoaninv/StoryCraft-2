@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.124: mã buổi lên thanh đầu khi dạy Audio (01/12/2026)
+- Lệnh: "Sửa đi" (theo đề xuất: ô mã buổi che menu khung). Đã đọc: `SPEC.md` §11.8 (thanh đầu, khung hiển thị).
+- Màn dạy có thanh đầu (Audio): nút "Mã buổi 123456" trên thanh, bấm hiện mã QR lớn, Esc đóng QR trước rồi mới "Thoát" (`TeachCode.tsx`). Loại khác giữ ô nổi cũ. Ảnh chụp 1280 trên máy chủ thử: menu khung không còn bị che.
+- **Tự quyết** (chờ duyệt): mã QR đóng sẵn (trước đây mở sẵn); đóng bằng chính nút đó hoặc Esc, bấm ra ngoài không đóng; "Đã vào" nằm trong khung QR và ở "Thanh buổi".
+- **Đề nghị sửa đặc tả:** §11.8 bảng lệnh của màn "Dạy" thêm nút mã buổi.
+- 01/12/2026 `0.12.124` · mã buổi lên thanh đầu khi dạy Audio; build, lint đạt; chưa chạy test.
+
 ## Test mức 2 của 0.12.123 (01/12/2026; lệnh "Test mức 2, xử lý lỗi"; không đổi mã app)
 - Đơn vị **998/998** (`countries.test.ts` chạy cùng lượt nhờ liên kết tạm tới gói `world-atlas`, đã gỡ). Máy chủ **212/212**.
 - Trình duyệt (cổng 4173 / 8887, 2 luồng, 4,2 phút), 11 tệp: `m12-audio`, `script-khi-day`, `m12-video`, `m12-video-khung`, `m12-reading`, `m12-anh`, `m12-map-tour`, `m12-thu-vien`, `m12-mot-loi-day`, `m12-ui-day`, `m8-su-kien`: 46 đạt, 1 đỏ.

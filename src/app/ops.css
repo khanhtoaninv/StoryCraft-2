@@ -791,12 +791,31 @@ a.acc-sumcard:hover {
   position: absolute;
   z-index: 0;
 }
-/* Màn buổi có thanh đầu: ô mã buổi lùi xuống dưới thanh. */
 .teach-shell--headed > .shead {
   margin: var(--ui-gap) var(--ui-gap) 0;
 }
-.teach-shell--headed .teach-shell__code {
-  top: calc(var(--ui-space-2) + 64px);
+/* Mã buổi trên thanh đầu; mã QR mở ra dưới nút. */
+.teach-code {
+  position: relative;
+}
+.teach-code__pop {
+  position: absolute;
+  top: calc(100% + var(--ui-space-2));
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  align-items: center;
+  padding: var(--ui-space-4);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadowPop);
+  color: var(--ui-textMuted);
+}
+.teach-code__pop > b {
+  color: var(--ui-text);
+  font-size: calc(var(--ui-size-sm) * 2);
 }
 .teach-shell__frame {
   width: 100%;

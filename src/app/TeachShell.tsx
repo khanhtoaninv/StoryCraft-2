@@ -22,6 +22,7 @@ import { sessionHash } from './sessionLinks';
 import { eventSink, libApi, notes, storage } from './ctx';
 import type { Journey, JourneySession } from './journeyTypes';
 import { Qr } from './QrCode';
+import { TeachCode } from './TeachCode';
 import { ScreenHead } from './ScreenHead';
 import { enterFullscreen, leaveFullscreen } from './ShowScreen';
 import './ops.css';
@@ -186,6 +187,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
           ]}
           leaf={headed.title}
         >
+          {code && <TeachCode code={code} joined={joined} />}
           <span className="shead__tag">Đang dạy</span>
           <button
             type="button"
@@ -223,7 +225,8 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
           <div className="loading">Đang mở…</div>
         )}
       </div>
-      {code && (
+      {/* Màn có thanh đầu thì mã buổi nằm trên thanh. */}
+      {code && !headed && (
         <div
           className={codeOpen ? 'teach-shell__code' : 'teach-shell__code teach-shell__code--min'}
           data-testid="shell-code"
