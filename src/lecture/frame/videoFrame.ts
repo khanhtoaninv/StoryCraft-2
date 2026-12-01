@@ -403,19 +403,19 @@ function commands(layer: Layer, s: VideoState, narrow: boolean): FrameCommand[] 
   const list: FrameCommand[] = [
     show({
       id: 'script',
-      label: 'Script',
+      label: 'Caption',
       icon: 'script',
       active: f.script,
       disabled: !f.hasScript,
-      title: f.hasScript ? 'Hiện / ẩn script' : 'Video chưa có script',
+      title: f.hasScript ? 'Hiện / ẩn Caption' : 'Video chưa có Caption',
     }),
     show({
       id: 'cc',
-      label: 'Phụ đề CC',
+      label: 'CC',
       icon: 'cc',
       active: f.timed && s.cc,
       disabled: !f.timed,
-      title: f.timed ? 'Hiện / ẩn phụ đề' : 'Cần script có thời gian',
+      title: f.timed ? 'Hiện / ẩn CC' : 'Cần Caption có thời gian',
     }),
   ];
   if (f.mode === 'cue')
@@ -436,7 +436,7 @@ function commands(layer: Layer, s: VideoState, narrow: boolean): FrameCommand[] 
       icon: 'eye',
       active: f.marks && s.mask,
       disabled: !f.marks,
-      title: f.marks ? 'Hiện / che chữ trong ngoặc' : 'Script không có chữ che',
+      title: f.marks ? 'Hiện / che chữ trong ngoặc' : 'Caption không có chữ che',
     }),
   );
   if (f.mode === 'separate')

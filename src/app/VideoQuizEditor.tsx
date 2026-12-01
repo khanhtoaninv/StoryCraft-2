@@ -1,10 +1,17 @@
-// Cột trái của màn sửa Video (SPEC §11.7): khối video, kiểu quiz, dạng câu chung, "Gen Quiz", rồi các câu hỏi
-// (ở Quiz trên video là thẻ mốc).
+// Cột trái của màn sửa Video (SPEC §11.7, §11.8): khối video, kiểu quiz, dạng câu chung, "Gen Quiz", rồi các câu
+// hỏi (ở Quiz trên video là thẻ mốc); mỗi câu 2–4 đáp án.
 import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
-import { asType, MAX_QUESTIONS, type QuestionType, type SuggestLevel } from '../core/audioKit';
+import {
+  asType,
+  AUDIO_MIN_OPTIONS,
+  audioQuestionError,
+  MAX_QUESTIONS,
+  type QuestionType,
+  type SuggestLevel,
+} from '../core/audioKit';
 import { newId } from '../core/ids';
 import type { LibApi } from '../core/serverLib';
-import { placeQuestions, type QuizMode } from '../core/videoKit';
+import { placeQuestions, type QuizMode, type VideoQuestion } from '../core/videoKit';
 import { toast } from '../ui/overlay';
 import {
   ask,
@@ -15,7 +22,8 @@ import {
   Running,
 } from './partsEdit';
 import { VideoCueCards, VideoPlayerBox } from './VideoCueBoard';
-import type { DraftVideoQuestion, VideoDraft } from './VideoEditor';
+import * as ops from './audioOps';
+import type { VideoDraft } from './videoDraft';
 import type { VideoPlay } from './videoSync';
 
 const MODES: [QuizMode, string, string][] = [
@@ -33,7 +41,13 @@ export function VideoQuizEditor({
   ready,
   service,
   play,
+  onPick,
+  onRemove,
 }: {
+  /** Chọn tệp video (tải lên, đổi tệp). */
+  onPick: () => void;
+  /** Gỡ video. */
+  onRemove: () => void;
   lib: LibApi;
   id: string;
   videoRef: RefObject<HTMLVideoElement | null>;
@@ -58,14 +72,19 @@ export function VideoQuizEditor({
   /** Câu vừa thêm tay: cuộn tới. */
   const added = useRef<string | null>(null);
 
-  const change = (qid: string, p: Partial<DraftVideoQuestion>) =>
+  const change = (qid: string, p: Partial<VideoQuestion>) =>
     setDraft((d) => ({ ...d, quiz: d.quiz.map((q) => (q.id === qid ? { ...q, ...p } : q)) }));
-  const drop = async (q: DraftVideoQuestion, no: number) => {
+  const drop = async (q: VideoQuestion, no: number) => {
     if (!(await ask(`Xóa câu ${no}?`, q.q || 'Câu chưa có nội dung.'))) return;
     setDraft((d) => ({ ...d, quiz: d.quiz.filter((x) => x.id !== q.id) }));
   };
+  const dropOption = async (q: VideoQuestion, k: number) => {
+    const letter = 'ABCD'[k];
+    if (!(await ask(`Xóa đáp án ${letter}?`, 'Các đáp án sau dồn lên. Có thể hoàn tác.'))) return;
+    setDraft((d) => ops.dropOption(d, q.id, k));
+  };
   const add = (cue?: string) => {
-    const q: DraftVideoQuestion = { ...blankQuestion(qtype), ...(cue ? { cue } : {}) };
+    const q: VideoQuestion = { ...blankQuestion(qtype), ...(cue ? { cue } : {}) };
     added.current = q.id;
     setDraft((d) => (d.quiz.length >= MAX_QUESTIONS ? d : { ...d, quiz: [...d.quiz, q] }));
   };
@@ -79,7 +98,7 @@ export function VideoQuizEditor({
   };
 
   /** Không có `replace`: tạo lại cả quiz, câu và mốc cũ chỉ bị thay khi câu mới đã về. */
-  const suggest = async (replace?: DraftVideoQuestion) => {
+  const suggest = async (replace?: VideoQuestion) => {
     if (!script) return;
     if (
       !replace &&
@@ -106,7 +125,7 @@ export function VideoQuizEditor({
           signal,
         ),
       (r) => {
-        const made: DraftVideoQuestion[] = r.questions.map((q) => ({ ...q, draft: true }));
+        const made: VideoQuestion[] = r.questions;
         // Đọc bản nháp mới nhất: người dùng có thể đã sửa trong lúc chờ.
         setDraft((d) => {
           if (replace)
@@ -129,13 +148,13 @@ export function VideoQuizEditor({
           );
           return { ...d, cues: placed.cues, quiz: placed.questions };
         });
-        toast('Câu gợi ý là bản nháp: xem lại rồi bấm "Lưu".');
+        toast('Đã tạo câu hỏi. Xem lại trước khi thoát.');
       },
     );
   };
 
   /** Một câu trong thẻ mốc hoặc trong danh sách. */
-  const card = (q: DraftVideoQuestion, no: number, loose?: boolean) => (
+  const card = (q: VideoQuestion, no: number, loose?: boolean) => (
     <li
       key={q.id}
       data-testid="video-question"
@@ -153,11 +172,15 @@ export function VideoQuizEditor({
         q={q}
         no={no}
         type={qtype}
-        draft={q.draft}
         lines={lines}
+        error={audioQuestionError(q)}
+        clearable
+        minOptions={AUDIO_MIN_OPTIONS}
+        onAddOption={() => setDraft((d) => ops.addOption(d, q.id))}
+        onDropOption={(k) => void dropOption(q, k)}
         onChange={(p) => change(q.id, p)}
         onDrop={() => void drop(q, no)}
-        onRegen={script && ready && q.draft ? () => void suggest(q) : undefined}
+        onRegen={script && ready ? () => void suggest(q) : undefined}
         regenOff={!idle}
         extra={
           quizMode === 'cue' && (
@@ -193,64 +216,72 @@ export function VideoQuizEditor({
         draft={draft}
         setDraft={setDraft}
         play={play}
+        loading={busy === 'file'}
+        idle={idle}
+        onPick={onPick}
+        onRemove={onRemove}
       />
-      <div className="ui-seg vid-modes" role="radiogroup" aria-label="Kiểu quiz">
-        {MODES.map(([k, name, hint]) => (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            className="ui-seg__btn"
-            title={hint}
-            aria-checked={quizMode === k}
-            data-testid={`video-mode-${k}`}
-            onClick={() => setDraft((d) => ({ ...d, quizMode: k }))}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <div className="vid-panel acc-row aud-suggest vid-gen">
-        <QuizSettings
-          tid="video"
-          typeName="Dạng"
-          count={count}
-          setCount={setCount}
-          level={level}
-          setLevel={setLevel}
-          type={qtype}
-          onType={(t) => void setType(t)}
-        />
-        <button
-          type="button"
-          className="ui-btn ui-btn--primary"
-          disabled={!idle || !script || !ready}
-          title={script ? 'Gợi ý câu hỏi từ script' : 'Cần có script'}
-          data-testid="video-suggest"
-          onClick={() => void suggest()}
-        >
-          Gen Quiz
-        </button>
-        {busy === 'quiz' && <Running tid="video" text="Đang tạo câu hỏi…" onCancel={cancel} />}
-      </div>
-
-      {quizMode === 'cue' ? (
-        <VideoCueCards draft={draft} play={play} question={card} onAdd={add} />
-      ) : (
-        <div className="vid-panel">
-          <ol className="aud-quiz">{quiz.map((q, i) => card(q, i + 1))}</ol>
-          <p className="acc-row">
+      {videoUrl && (
+        <>
+          <div className="ui-seg vid-modes" role="radiogroup" aria-label="Kiểu quiz">
+            {MODES.map(([k, name, hint]) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                className="ui-seg__btn"
+                title={hint}
+                aria-checked={quizMode === k}
+                data-testid={`video-mode-${k}`}
+                onClick={() => setDraft((d) => ({ ...d, quizMode: k }))}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="vid-panel acc-row aud-suggest vid-gen">
+            <QuizSettings
+              tid="video"
+              typeName="Dạng"
+              count={count}
+              setCount={setCount}
+              level={level}
+              setLevel={setLevel}
+              type={qtype}
+              onType={(t) => void setType(t)}
+            />
             <button
               type="button"
-              className="ui-btn ui-btn--line"
-              disabled={quiz.length >= MAX_QUESTIONS}
-              data-testid="video-add-question"
-              onClick={() => add()}
+              className="ui-btn ui-btn--primary"
+              disabled={!idle || !script || !ready}
+              title={script ? 'Gợi ý câu hỏi từ Caption' : 'Cần có Caption'}
+              data-testid="video-suggest"
+              onClick={() => void suggest()}
             >
-              + Thêm câu
+              Gen Quiz
             </button>
-          </p>
-        </div>
+            {busy === 'quiz' && <Running tid="video" text="Đang tạo câu hỏi…" onCancel={cancel} />}
+          </div>
+
+          {quizMode === 'cue' ? (
+            <VideoCueCards draft={draft} play={play} question={card} onAdd={add} />
+          ) : (
+            <div className="vid-panel">
+              <ol className="aud-quiz">{quiz.map((q, i) => card(q, i + 1))}</ol>
+              <p className="acc-row">
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  disabled={quiz.length >= MAX_QUESTIONS}
+                  data-testid="video-add-question"
+                  onClick={() => add()}
+                >
+                  + Thêm câu
+                </button>
+              </p>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

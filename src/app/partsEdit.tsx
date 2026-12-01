@@ -120,8 +120,11 @@ export function ScriptMaker({
   onMake,
   running,
   pasteLabel = 'Chữ của bài nghe (mỗi dòng một dòng script)',
+  onRemove,
 }: {
   pasteLabel?: string;
+  /** Đã có script: nút "tạo tự động" thành nút xoá. */
+  onRemove?: { label: string; disabled: boolean; run: () => void };
   tid: string;
   /** Chữ trên hai nút. */
   names?: [string, string];
@@ -135,15 +138,27 @@ export function ScriptMaker({
   return (
     <>
       <p className="acc-row">
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          disabled={disabled}
-          data-testid={`${tid}-script-auto`}
-          onClick={() => onMake('auto')}
-        >
-          {names[0]}
-        </button>
+        {onRemove ? (
+          <button
+            type="button"
+            className="ui-btn ui-btn--danger-line"
+            disabled={onRemove.disabled}
+            data-testid={`${tid}-script-remove`}
+            onClick={onRemove.run}
+          >
+            {onRemove.label}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            disabled={disabled}
+            data-testid={`${tid}-script-auto`}
+            onClick={() => onMake('auto')}
+          >
+            {names[0]}
+          </button>
+        )}
         <button
           type="button"
           className="ui-btn ui-btn--line"
@@ -204,6 +219,7 @@ export function ScriptLinesEdit<L extends ScriptLine>({
   merge,
   onSplit,
   onMerge,
+  onStructure,
   edit,
   multiline,
   body,
@@ -237,6 +253,8 @@ export function ScriptLinesEdit<L extends ScriptLine>({
   /** Thay cho `split` / `merge`: nơi gọi tự ghi (còn phải dời thứ gắn với dòng, ví dụ câu căn cứ). */
   onSplit?: (i: number, before: string, after: string) => void;
   onMerge?: (i: number) => void;
+  /** Danh sách dòng sau khi ngắt / gộp, khi cần xử lý khác với gõ chữ; không có thì `onChange`. */
+  onStructure?: (next: L[]) => void;
   /** Sửa chữ một dòng. */
   edit: (line: L, html: string) => L;
 }) {
@@ -266,14 +284,18 @@ export function ScriptLinesEdit<L extends ScriptLine>({
       if (onSplit) onSplit(i, before, after);
       else {
         const [a, b] = split!(lines[i], before, after);
-        onChange([...lines.slice(0, i), a, b, ...lines.slice(i + 1)]);
+        (onStructure ?? onChange)([...lines.slice(0, i), a, b, ...lines.slice(i + 1)]);
       }
       setCaret({ i: i + 1, at: 0 });
     } else if (e.key === 'Backspace' && i > 0 && from === 0 && to === 0) {
       e.preventDefault();
       if (onMerge) onMerge(i);
       else
-        onChange([...lines.slice(0, i - 1), merge!(lines[i - 1], lines[i]), ...lines.slice(i + 1)]);
+        (onStructure ?? onChange)([
+          ...lines.slice(0, i - 1),
+          merge!(lines[i - 1], lines[i]),
+          ...lines.slice(i + 1),
+        ]);
       setCaret({ i: i - 1, at: lines[i - 1].html.length });
     }
   };

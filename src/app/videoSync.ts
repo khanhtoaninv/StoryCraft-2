@@ -15,7 +15,7 @@ import {
 } from '../core/videoKit';
 import { toast } from '../ui/overlay';
 import { ask } from './partsEdit';
-import type { VideoDraft } from './VideoEditor';
+import type { VideoDraft } from './videoDraft';
 
 const round = (t: number) => Math.round(t * 10) / 10;
 const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v));

@@ -128,7 +128,7 @@ export function checkScript(v: unknown): Checked<AudioScript | null> {
 }
 
 /** Chỉ số dòng trước → sau khi bỏ dòng trống; không bỏ dòng nào thì null (giữ nguyên căn cứ). */
-function lineMap(script: unknown): Map<number, number> | null {
+export function lineMap(script: unknown): Map<number, number> | null {
   if (!isObj(script) || !Array.isArray(script.lines)) return null;
   const at = new Map<number, number>();
   script.lines.forEach((l, i) => {

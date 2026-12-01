@@ -8,6 +8,7 @@ import {
   imageFraming,
   MAX_QUESTIONS,
   OPTION_COUNT,
+  type AudioQuestion,
   type ImageCrop,
   type QuestionType,
 } from '../core/audioKit';
@@ -100,9 +101,19 @@ export function toggleMask(
 
 // ---------- Quiz ----------
 
-const mapQuestion = (d: AudioDraft, id: string, f: (q: DraftQuestion) => DraftQuestion) => {
+/** Phần quiz của một bài (Audio, Video dùng chung lệnh). */
+interface QuizDoc {
+  qtype: QuestionType;
+  quiz: AudioQuestion[];
+}
+
+const mapQuestion = <D extends QuizDoc>(
+  d: D,
+  id: string,
+  f: (q: D['quiz'][number]) => D['quiz'][number],
+): D => {
   let changed = false;
-  const quiz = d.quiz.map((q) => {
+  const quiz = (d.quiz as D['quiz'][number][]).map((q) => {
     if (q.id !== id) return q;
     const next = f(q);
     if (next !== q) changed = true;
@@ -111,23 +122,23 @@ const mapQuestion = (d: AudioDraft, id: string, f: (q: DraftQuestion) => DraftQu
   return changed ? { ...d, quiz } : d;
 };
 
-export const setStem = (d: AudioDraft, id: string, text: string) =>
+export const setStem = <D extends QuizDoc>(d: D, id: string, text: string) =>
   mapQuestion(d, id, (q) => (q.q === text ? q : { ...q, q: text }));
 
-export const setOption = (d: AudioDraft, id: string, k: number, text: string) =>
+export const setOption = <D extends QuizDoc>(d: D, id: string, k: number, text: string) =>
   mapQuestion(d, id, (q) =>
     q.options[k] === undefined || q.options[k] === text
       ? q
       : { ...q, options: q.options.map((o, j) => (j === k ? text : o)) },
   );
 
-export const addOption = (d: AudioDraft, id: string) =>
+export const addOption = <D extends QuizDoc>(d: D, id: string) =>
   mapQuestion(d, id, (q) =>
     q.options.length >= OPTION_COUNT ? q : { ...q, options: [...q.options, ''] },
   );
 
 /** Xóa đáp án `k`: các đáp án sau dồn lên, dấu đúng đi theo. Còn `AUDIO_MIN_OPTIONS` đáp án thì thôi. */
-export const dropOption = (d: AudioDraft, id: string, k: number) =>
+export const dropOption = <D extends QuizDoc>(d: D, id: string, k: number) =>
   mapQuestion(d, id, (q) => {
     if (q.options.length <= AUDIO_MIN_OPTIONS || q.options[k] === undefined) return q;
     const marks = [q.answer]
@@ -143,7 +154,7 @@ export const dropOption = (d: AudioDraft, id: string, k: number) =>
   });
 
 /** Đánh dấu đáp án đúng: "Chọn một" thì thay, "Chọn nhiều" thì bật / tắt. */
-export const markAnswer = (d: AudioDraft, id: string, k: number) =>
+export const markAnswer = <D extends QuizDoc>(d: D, id: string, k: number) =>
   mapQuestion(d, id, (q) => {
     const marks = [q.answer].flat();
     if (d.qtype === 'one') return marks.length === 1 && marks[0] === k ? q : { ...q, answer: k };

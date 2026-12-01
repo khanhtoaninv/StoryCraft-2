@@ -1,5 +1,5 @@
-// Màn sửa một tài nguyên (SPEC §11.6, §11.7). Audio đã lưu theo bản đang sửa (§11.8, `AudioEdit`). Loại còn lại:
-// Video: tên, tệp, ảnh bìa, script, quiz; Reading: tên và bốn bước soạn; Map tour: điểm tham quan trên bản đồ.
+// Màn sửa một tài nguyên (SPEC §11.6, §11.7). Audio, Video đã lưu theo bản đang sửa (§11.8, `AudioEdit`,
+// `VideoEdit`). Loại còn lại: Reading: tên và bốn bước soạn; Map tour: điểm tham quan trên bản đồ.
 // PDF, ảnh, HTML, link: tên, mô tả, tag, địa chỉ link, "Đổi tệp". Storyline: tên, mô tả, tag. Một nút "Lưu"; chưa
 // bấm thì chưa đổi gì; rời màn khi còn thay đổi thì hỏi. Bài app sửa trong trình soạn.
 import {
@@ -19,7 +19,6 @@ import {
   type LibApi,
   type MapTourView,
   type ReadingView,
-  type VideoView,
 } from '../core/serverLib';
 import { readingData, readingDraft, type ReadingDraft } from './readingDraft';
 import { MATERIAL_TOTAL, materialsLength } from '../core/readingKit';
@@ -48,7 +47,7 @@ import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
 import { Card } from './OpsKit';
 import { editCourse, guard, resourceHash } from './resourceActions';
 import { MediaFrame, ReviewPreview } from './ReviewPreview';
-import { VideoEditor, videoData, videoDraft, type VideoDraft } from './VideoEditor';
+import { VideoEdit } from './VideoEdit';
 import './ops.css';
 
 const tagList = (t: string) =>
@@ -70,7 +69,6 @@ const stamp = () => Date.now();
 /** Bản nháp của cả màn sửa: một bước Hoàn tác lấy lại cả ba phần. */
 interface Snap {
   form: ReturnType<typeof formOf>;
-  video: VideoDraft | null;
   reading: ReadingDraft | null;
   image: ImageDraft | null;
   tour: TourDraft | null;
@@ -78,8 +76,6 @@ interface Snap {
 
 interface Loaded {
   item: ItemInfo;
-  /** Phần tương tác (mục Video). */
-  video: VideoView | null;
   /** Phần tương tác (mục Reading). */
   reading: ReadingView | null;
   /** Phần tương tác (mục Hình ảnh). */
@@ -113,6 +109,7 @@ export function ResourceEdit({ id }: { id: string }) {
       </Shell>
     );
   if (got.kind === 'audio') return <AudioEdit key={id} lib={lib} id={id} />;
+  if (got.kind === 'video') return <VideoEdit key={id} lib={lib} id={id} />;
   return <OtherEdit key={id} id={id} />;
 }
 
@@ -123,29 +120,27 @@ function OtherEdit({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
   const [history, setHistory] = useState<History<Snap> | null>(null);
-  /** Đường tệp âm / video đang lưu. */
+  /** Đường tệp ảnh đang lưu. */
   const media = useRef<string | null>(null);
   const load = useCallback(async () => {
     if (!lib) return null;
     try {
       const item = await lib.item(id);
-      const video = item.kind === 'video' ? await lib.video(id) : null;
       const reading = item.kind === 'reading' ? await lib.reading(id) : null;
       const image = item.kind === 'image' ? await lib.image(id) : null;
       const tour = item.kind === 'maptour' ? await lib.mapTour(id) : null;
-      const url = video?.video.url ?? image?.image.url ?? null;
+      const url = image?.image.url ?? null;
       // Đã lưu tệp khác thì bước cũ (đi theo tệp trước) không lấy lại được.
       const keep = url === media.current;
       media.current = url;
       const saved: Snap = {
         form: formOf(item),
-        video: video ? videoDraft(video) : null,
         reading: reading ? readingDraft(reading) : null,
         image: image ? imageDraft(image) : null,
         tour: tour ? tourDraft(tour.data) : null,
       };
       setHistory((h) => rebase(h, saved, keep));
-      setData({ item, video, reading, image, tour, seq: ++seq.current });
+      setData({ item, reading, image, tour, seq: ++seq.current });
       setError(null);
       return item;
     } catch (e) {
@@ -196,13 +191,13 @@ function Form({
   history: History<Snap>;
   setHistory: (f: (h: History<Snap>) => History<Snap>) => void;
 }) {
-  const { item, video, reading, image, tour } = data;
-  /** Mục có phần tương tác (Video, Reading, Hình ảnh, Map tour). */
-  const media = video ?? reading ?? image ?? tour;
+  const { item, reading, image, tour } = data;
+  /** Mục có phần tương tác (Reading, Hình ảnh, Map tour). */
+  const media = reading ?? image ?? tour;
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
   const place = useLibPlace(lib, me, item);
-  const { form, video: vdraft, reading: rdraft, image: idraft, tour: tdraft } = history.present;
+  const { form, reading: rdraft, image: idraft, tour: tdraft } = history.present;
   const [preview, setPreview] = useState(false);
   /** Mọi thay đổi trên màn đi qua đây để Hoàn tác lấy lại được. */
   const change = (f: (s: Snap) => Snap) => {
@@ -210,12 +205,6 @@ function Form({
     setHistory((h) => record(h, f(h.present), at));
   };
   const setForm = (next: Snap['form']) => change((s) => ({ ...s, form: next }));
-  const setVdraft: Dispatch<SetStateAction<VideoDraft>> = (v) =>
-    change((s) => {
-      if (!s.video) return s;
-      const next = typeof v === 'function' ? v(s.video) : v;
-      return next === s.video ? s : { ...s, video: next };
-    });
   const setRdraft: Dispatch<SetStateAction<ReadingDraft>> = (v) =>
     change((s) => {
       if (!s.reading) return s;
@@ -242,11 +231,6 @@ function Form({
   const start = formOf(item);
   const changed = (k: keyof typeof start) => form[k].trim() !== start[k].trim();
   const partsChanged =
-    (!!video &&
-      !!vdraft &&
-      (!!vdraft.file ||
-        JSON.stringify(videoData(vdraft)) !== JSON.stringify(videoData(videoDraft(video))) ||
-        vdraft.quiz.some((q) => q.draft))) ||
     (!!image &&
       !!idraft &&
       (!!idraft.file ||
@@ -309,7 +293,7 @@ function Form({
     [auto],
   );
   const saving = busy === 'save';
-  /** Màn sửa Audio, Video, Reading có Hoàn tác. */
+  /** Màn sửa Reading, Hình ảnh, Map tour có Hoàn tác. */
   const undoable = !!media;
   const step = (back: boolean) => {
     // Ô cụm phụ đề đang gõ giữ chữ riêng: rời ô trước để hiện đúng bản lấy lại.
@@ -344,7 +328,7 @@ function Form({
   const waiting = item.submit === 'wait';
   // Mục có phần tương tác: máy chủ cho biết có sửa được không; loại khác theo trạng thái mục.
   const open = media ? media.canEdit : item.system || isDraft(item);
-  const badQuiz = (vdraft ?? rdraft)?.quiz.some((q) => questionError(q)) ?? false;
+  const badQuiz = rdraft?.quiz.some((q) => questionError(q)) ?? false;
   // Tư liệu của Reading quá giới hạn thì chưa lưu được.
   const tooLong = !!rdraft && materialsLength(rdraft.materials) > MATERIAL_TOTAL;
   /** Lý do ảnh tương tác chưa lưu được. */
@@ -425,11 +409,7 @@ function Form({
         const patch: Parameters<LibApi['patchItem']>[1] = {};
         if (changed('title')) patch.title = form.title.trim();
         if (kind === 'link' && changed('url')) patch.url = form.url.trim();
-        if (vdraft) {
-          // Một lần lưu: tên, tệp, ảnh bìa, script, quiz.
-          if (vdraft.file) patch.file = vdraft.file;
-          if (partsChanged) patch.interactive = videoData(vdraft);
-        } else if (idraft) {
+        if (idraft) {
           if (idraft.file) patch.file = idraft.file;
           if (partsChanged) patch.interactive = imageData(idraft);
         } else if (tdraft) {
@@ -675,7 +655,7 @@ function Form({
   return (
     <Shell title={`Sửa: ${item.title}`} bare head={head(form.title || item.title)}>
       <div
-        className={video || image ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
+        className={image ? 'res-main edit-page edit-page--wide' : 'res-main edit-page'}
         data-testid="resource-edit"
       >
         <fieldset className="edit-lock" disabled={busy === 'save'} data-testid="edit-fields">
@@ -702,99 +682,94 @@ function Form({
               </div>
             </Card>
           )}
-          {vdraft && video ? (
-            <VideoEditor lib={lib} id={item.id} view={video} draft={vdraft} setDraft={setVdraft} />
-          ) : (
-            kind !== 'link' &&
-            kind !== 'storyline' && (
-              <>
-                {kind === 'pdf' && (
-                  <Card title="Phiếu tương tác" testId="edit-pdf-card">
-                    <p className="acc-muted">
-                      Xem phiếu đúng như khi dạy. Sửa file để đặt ô đáp án, vùng nhìn, audio, video
-                      trên từng trang.
-                    </p>
-                    <MediaFrame
-                      kind="pdf"
-                      title={item.title}
-                      frame={`${location.pathname}#/pf/${encodeURIComponent(item.id)}`}
+          {kind !== 'link' && kind !== 'storyline' && (
+            <>
+              {kind === 'pdf' && (
+                <Card title="Phiếu tương tác" testId="edit-pdf-card">
+                  <p className="acc-muted">
+                    Xem phiếu đúng như khi dạy. Sửa file để đặt ô đáp án, vùng nhìn, audio, video
+                    trên từng trang.
+                  </p>
+                  <MediaFrame
+                    kind="pdf"
+                    title={item.title}
+                    frame={`${location.pathname}#/pf/${encodeURIComponent(item.id)}`}
+                  />
+                  <p className="acc-row">
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      data-testid="edit-pdf-preview"
+                      onClick={() => teach(item)}
+                    >
+                      Xem trước toàn màn hình
+                    </button>
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--primary"
+                      data-testid="edit-pdf-open"
+                      onClick={() => go(`#/thu-vien/${encodeURIComponent(item.id)}/phieu`)}
+                    >
+                      Sửa file
+                    </button>
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      disabled={busy !== null}
+                      data-testid="edit-replace"
+                      onClick={() => picker.current?.click()}
+                    >
+                      {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
+                    </button>
+                    <input
+                      ref={picker}
+                      type="file"
+                      hidden
+                      accept={ACCEPT[kind]}
+                      data-testid="edit-replace-file"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        if (f) replace(f);
+                      }}
                     />
-                    <p className="acc-row">
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--line"
-                        data-testid="edit-pdf-preview"
-                        onClick={() => teach(item)}
-                      >
-                        Xem trước toàn màn hình
-                      </button>
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--primary"
-                        data-testid="edit-pdf-open"
-                        onClick={() => go(`#/thu-vien/${encodeURIComponent(item.id)}/phieu`)}
-                      >
-                        Sửa file
-                      </button>
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--line"
-                        disabled={busy !== null}
-                        data-testid="edit-replace"
-                        onClick={() => picker.current?.click()}
-                      >
-                        {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
-                      </button>
-                      <input
-                        ref={picker}
-                        type="file"
-                        hidden
-                        accept={ACCEPT[kind]}
-                        data-testid="edit-replace-file"
-                        onChange={(e) => {
-                          const f = e.target.files?.[0];
-                          e.target.value = '';
-                          if (f) replace(f);
-                        }}
-                      />
-                    </p>
-                  </Card>
-                )}
-                {kind !== 'pdf' && (
-                  <Card title="Tệp" testId="edit-file-card">
-                    <ReviewPreview item={item} bare />
-                    <p className="acc-row">
-                      {file && (
-                        <span>
-                          Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--line"
-                        disabled={busy !== null}
-                        data-testid="edit-replace"
-                        onClick={() => picker.current?.click()}
-                      >
-                        {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
-                      </button>
-                      <input
-                        ref={picker}
-                        type="file"
-                        hidden
-                        accept={ACCEPT[kind]}
-                        data-testid="edit-replace-file"
-                        onChange={(e) => {
-                          const f = e.target.files?.[0];
-                          e.target.value = '';
-                          if (f) replace(f);
-                        }}
-                      />
-                    </p>
-                  </Card>
-                )}
-              </>
-            )
+                  </p>
+                </Card>
+              )}
+              {kind !== 'pdf' && (
+                <Card title="Tệp" testId="edit-file-card">
+                  <ReviewPreview item={item} bare />
+                  <p className="acc-row">
+                    {file && (
+                      <span>
+                        Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      disabled={busy !== null}
+                      data-testid="edit-replace"
+                      onClick={() => picker.current?.click()}
+                    >
+                      {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
+                    </button>
+                    <input
+                      ref={picker}
+                      type="file"
+                      hidden
+                      accept={ACCEPT[kind]}
+                      data-testid="edit-replace-file"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        if (f) replace(f);
+                      }}
+                    />
+                  </p>
+                </Card>
+              )}
+            </>
           )}
         </fieldset>
         {kind === 'storyline' && (

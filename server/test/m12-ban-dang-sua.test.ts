@@ -192,3 +192,28 @@ describe('bài mới chưa áp dụng', () => {
     expect(trash.some((x: { id: string }) => x.id === id)).toBe(false);
   });
 });
+
+describe('bản đang sửa của Video', () => {
+  it('gỡ video: tự lưu được, chưa áp dụng được; tải lại tệp thì áp dụng; nhận quiz 2 đáp án', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const file = await fileOf(gv, `video ${++n}`, 'a.webm', 'video/webm');
+    const r = await gv.post('/lib/items', { kind: 'video', title: `Xem ${n}`, file });
+    expect(r.status).toBe(200);
+    const id = r.data.id as string;
+    const none = { v: 1, quizMode: 'cue', qtype: 'one' };
+    expect((await put(gv, id, { editRev: 0, file: null, data: none })).data.pending).toBe(true);
+    const seen = (await draft(gv, id)).data;
+    expect(seen).toMatchObject({ video: null, file: null });
+    expect((await apply(gv, id, 1)).status).toBe(422);
+    expect((await live(gv, id)).data.video.name).toBe('a.webm');
+    const next = await fileOf(gv, `video mới ${id}`, 'b.webm', 'video/webm');
+    const quiz = [{ id: 'q_1', q: 'Ai?', options: ['a', 'b'], answer: 1 }];
+    expect((await put(gv, id, { editRev: 1, file: next, data: { ...none, quiz } })).status).toBe(
+      200,
+    );
+    expect((await apply(gv, id, 2)).status).toBe(200);
+    const now = (await live(gv, id)).data;
+    expect(now.video.name).toBe('b.webm');
+    expect(now.data.quiz).toHaveLength(1);
+  });
+});

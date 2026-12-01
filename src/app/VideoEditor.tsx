@@ -1,250 +1,221 @@
-// Phần soạn của mục Video ở màn sửa (SPEC §11.7, §12.4): tệp video, ảnh bìa, script, phụ đề CC và quiz; đều tùy
-// chọn, chỉ tải / tạo khi người dùng bấm. Mọi thay đổi nằm trong bản nháp của màn sửa, một nút "Lưu" ghi tất cả.
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import type { AudioImage } from '../core/audioKit';
-import type { LibApi, VideoView } from '../core/serverLib';
-import {
-  emptyVideo,
-  type VideoInteractive,
-  type VideoQuestion,
-  type VideoScript,
-} from '../core/videoKit';
+// Vùng sửa của mục Video (SPEC §11.7, §11.8): hai cột. Trái: tệp video, thanh mốc, kiểu quiz, câu hỏi. Phải: ảnh
+// bìa, Caption và CC. Mọi phần đều tùy chọn, chỉ tải / tạo khi người dùng bấm; thay đổi nằm trong bản đang sửa.
+import { useEffect, useRef, useState } from 'react';
+import type { VideoDraftView } from '../core/serverLib';
+import { IconButton } from '../ui/IconButton';
 import { useAccount } from './accountState';
+import type { DraftEditorProps } from './DraftEdit';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
-import { Card } from './OpsKit';
 import { ask, useService } from './partsEdit';
 import { guard } from './resourceActions';
+import { VideoCaptionBox } from './VideoCaptionBox';
+import { draftFileUrl, type VideoDraft } from './videoDraft';
+import { clearVideo, hasVideoParts } from './videoOps';
 import { VideoQuizEditor } from './VideoQuizEditor';
-import { VideoScriptPanel } from './VideoScriptPanel';
 import { useVideoSync } from './videoSync';
 
-/** Câu đang soạn: `draft` = câu AI gợi ý chưa lưu. */
-export type DraftVideoQuestion = VideoQuestion & { draft?: boolean };
-type FileInfo = Awaited<ReturnType<typeof uploadBlob>>;
-/** Bản nháp của màn sửa. `file`: video mới đã tải lên, chưa gắn vào mục; `source` là tệp đó trên máy. */
-export type VideoDraft = Omit<VideoInteractive, 'v' | 'cover' | 'script' | 'cues' | 'quiz'> & {
-  file: FileInfo | null;
-  source: File | null;
-  cover: AudioImage | null;
-  /** Ảnh bìa để xem trước (đường của máy chủ, hoặc ảnh vừa chọn). */
-  coverUrl: string | null;
-  script: VideoScript | null;
-  cues: NonNullable<VideoInteractive['cues']>;
-  quiz: DraftVideoQuestion[];
-};
+type Props = DraftEditorProps<VideoDraftView, VideoDraft>;
+export type VideoService = ReturnType<typeof useService<'file' | 'cover' | 'script' | 'quiz'>>;
 
-export const videoDraft = (v: VideoView): VideoDraft => ({
-  file: null,
-  source: null,
-  cover: v.data.cover ?? null,
-  coverUrl: v.imageUrl,
-  script: v.data.script ?? null,
-  quizMode: v.data.quizMode,
-  qtype: v.data.qtype,
-  cues: v.data.cues ?? [],
-  quiz: v.data.quiz ?? [],
-});
-
-/** Phần tương tác sẽ ghi (bỏ cờ nháp, bỏ phần trống). */
-export function videoData(d: VideoDraft): VideoInteractive {
-  const out: VideoInteractive = { ...emptyVideo(), quizMode: d.quizMode, qtype: d.qtype };
-  if (d.cover) out.cover = d.cover;
-  if (d.script?.lines.some((l) => l.html.trim())) out.script = d.script;
-  if (d.cues.length) out.cues = d.cues;
-  if (d.quiz.length)
-    out.quiz = d.quiz.map((q) => {
-      const x: DraftVideoQuestion = { ...q };
-      delete x.draft;
-      return x;
-    });
-  return out;
-}
-
-/** Khối soạn: trái là video và quiz, phải là Script / Phụ đề CC; chung một vị trí phát và mốc đang chọn. */
-function Workspace(props: Omit<Parameters<typeof VideoScriptPanel>[0], 'play'>) {
+/** Hai cột dùng chung một vị trí phát và mốc đang chọn. */
+function Columns(
+  props: Props & {
+    ready: boolean;
+    service: VideoService;
+    videoUrl: string | null;
+    /** Tệp video đang soạn, còn trên máy (vừa chọn ở lần mở này). */
+    local: File | null;
+    onPick: () => void;
+    onRemove: () => void;
+    cover: React.ReactNode;
+  },
+) {
   const [video, play] = useVideoSync(props.draft, props.setDraft);
   return (
     <div className="vid-cols">
       <VideoQuizEditor {...props} videoRef={video} play={play} />
-      <VideoScriptPanel {...props} play={play} />
+      <div className="vid-right">
+        {props.cover}
+        <VideoCaptionBox {...props} play={play} />
+      </div>
     </div>
   );
 }
 
-export function VideoEditor({
-  lib,
-  id,
-  view,
-  draft,
-  setDraft,
-}: {
-  lib: LibApi;
-  id: string;
-  /** Bản đã lưu. */
-  view: VideoView;
-  draft: VideoDraft;
-  setDraft: Dispatch<SetStateAction<VideoDraft>>;
-}) {
+export function VideoEditor(props: Props) {
+  const { lib, id, view, draft, setDraft, locked, listening } = props;
   const account = useAccount();
   const user = account.status === 'in' ? account.me.user.id : '';
   const service = useService<'file' | 'cover' | 'script' | 'quiz'>(user);
   const { busy, setBusy } = service;
   const videoInput = useRef<HTMLInputElement>(null);
   const coverInput = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLFieldSetElement>(null);
 
-  // Video xem trước: tệp vừa chọn (trên máy) hoặc tệp đã lưu.
-  const [local, setLocal] = useState<string | null>(null);
+  // Video xem trước: tệp đã chọn ở lần mở này (còn trên máy, kể cả khi Hoàn tác quay lại) hoặc tệp của bản
+  // đang sửa trên máy chủ.
+  const [picked, setPicked] = useState<ReadonlyMap<string, { file: File; url: string }>>(
+    () => new Map(),
+  );
+  const urls = useRef<string[]>([]);
   useEffect(() => {
-    if (!draft.source) return;
-    const url = URL.createObjectURL(draft.source);
-    // Địa chỉ tạm sống cùng tệp đang chọn.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLocal(url);
-    return () => URL.revokeObjectURL(url);
-  }, [draft.source]);
-  const videoUrl = draft.source ? local : view.video.url;
+    const made = urls.current;
+    return () => made.forEach((u) => URL.revokeObjectURL(u));
+  }, []);
+  const hash = draft.file?.hash ?? null;
+  const mine = hash ? picked.get(hash) : undefined;
+  const videoUrl = !hash ? null : (mine?.url ?? draftFileUrl(id, hash));
+  // "Xem thử" mở hoặc đang rời màn: dừng video.
+  useEffect(() => {
+    if (!listening) root.current?.querySelector('video')?.pause();
+  }, [listening]);
 
   const ready = !!view.services?.ready;
   const idle = busy === null;
-  const patch = (p: Partial<VideoDraft>) => setDraft((d) => ({ ...d, ...p }));
 
   // ----- Tệp video, ảnh bìa -----
-  const replaceVideo = (f: File) =>
+  const loadVideo = (f: File) =>
     void guard(async () => {
       if (kindOfFile(f) !== 'video') throw new Error('Chọn tệp video (MP4, WebM, MOV).');
       if (
-        (draft.cover || draft.script || draft.quiz.length || draft.cues.length) &&
+        hasVideoParts(draft) &&
         !(await ask(
           'Đổi tệp video?',
-          'Ảnh bìa tải lên, script, phụ đề, mốc và quiz đi theo tệp cũ sẽ bị xóa hết khi bấm "Lưu".',
-          'Đổi tệp và xóa',
+          'Ảnh bìa, Caption, CC, mốc và quiz đi theo tệp cũ bị bỏ khỏi bản đang sửa. Có thể hoàn tác.',
+          'Đổi tệp',
         ))
       )
         return;
       setBusy('file');
       try {
         const file = await uploadBlob(lib, f);
-        setDraft((d) => ({
-          file,
-          source: f,
-          cover: null,
-          coverUrl: null,
-          script: null,
-          quizMode: d.quizMode,
-          qtype: 'one',
-          cues: [],
-          quiz: [],
-        }));
+        const url = URL.createObjectURL(f);
+        urls.current.push(url);
+        setPicked((m) => new Map(m).set(file.hash, { file: f, url }));
+        setDraft((d) => ({ ...clearVideo(d), file, qtype: 'one' }));
       } finally {
         setBusy(null);
       }
     });
+  const removeVideo = async () => {
+    if (
+      !(await ask(
+        'Gỡ video?',
+        'Video, ảnh bìa, Caption, CC, mốc và quiz bị bỏ khỏi bản đang sửa. Có thể hoàn tác.',
+        'Gỡ video',
+      ))
+    )
+      return;
+    setDraft((d) => ({ ...clearVideo(d), file: null, qtype: 'one' }));
+  };
   const pickCover = (f: File) =>
     void guard(async () => {
       if (kindOfFile(f) !== 'image') throw new Error('Chỉ nhận ảnh PNG, JPG, GIF, WebP.');
       setBusy('cover');
       try {
         const cover = await uploadBlob(lib, f);
-        patch({ cover, coverUrl: URL.createObjectURL(f) });
+        const coverUrl = URL.createObjectURL(f);
+        setDraft((d) => ({ ...d, cover, coverUrl }));
       } finally {
         setBusy(null);
       }
     });
-  const firstFrame = async () => {
+  const removeCover = async () => {
     if (!draft.cover) return;
-    if (await ask('Bỏ ảnh bìa tải lên?', 'Ảnh bìa về khung hình đầu của video.', 'Bỏ ảnh'))
-      patch({ cover: null, coverUrl: null });
+    if (
+      await ask(
+        'Gỡ ảnh bìa?',
+        'Ảnh bìa về khung hình đầu của video. Có thể hoàn tác.',
+        'Gỡ ảnh bìa',
+      )
+    )
+      setDraft((d) => ({ ...d, cover: null, coverUrl: null }));
   };
 
-  return (
-    <div className="vid-editor" data-testid="video-editor">
-      <Card title="Video, ảnh bìa" className="aud-editor">
-        <p className="acc-muted">
-          Ảnh bìa, script, quiz đều tùy chọn. Khi dạy, giáo viên bật script, phụ đề, quiz ở menu của
-          khung.
-        </p>
-        <p className="acc-row">
-          <span>
-            Tệp video: <b data-testid="video-file-name">{draft.file?.name ?? view.video.name}</b>
+  const cover = (
+    <section className="vid-panel" aria-label="Ảnh bìa">
+      <h3 className="acc-h3">Ảnh bìa</h3>
+      <div className="acc-row">
+        <button
+          type="button"
+          className="ui-btn ui-btn--line vid-choice"
+          aria-pressed={!!draft.file && !draft.cover}
+          disabled={!idle || !draft.file}
+          data-testid="video-cover-first"
+          onClick={() => void removeCover()}
+        >
+          Frame đầu
+        </button>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line vid-choice"
+          aria-pressed={!!draft.cover}
+          disabled={!idle || !draft.file}
+          data-testid="video-cover-pick"
+          onClick={() => coverInput.current?.click()}
+        >
+          {busy === 'cover' ? 'Đang tải…' : 'Tải ảnh bìa'}
+        </button>
+        {draft.cover && (
+          <span className="vid-coverfile">
+            <span data-testid="video-cover-name">{draft.cover.name}</span>
+            <IconButton
+              icon="close"
+              label="Gỡ ảnh bìa"
+              className="vid-del"
+              data-testid="video-cover-remove"
+              onClick={() => void removeCover()}
+            />
           </span>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={!idle}
-            data-testid="video-replace"
-            onClick={() => videoInput.current?.click()}
-          >
-            {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
-          </button>
-          <input
-            ref={videoInput}
-            type="file"
-            hidden
-            accept={ACCEPT.video}
-            data-testid="video-replace-file"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (f) replaceVideo(f);
-            }}
-          />
-        </p>
-
-        <h3 className="acc-h3">Ảnh bìa</h3>
-        <div className="acc-row">
-          <label>
-            <input
-              type="radio"
-              name="video-cover"
-              checked={!draft.cover}
-              disabled={!idle}
-              data-testid="video-cover-first"
-              onChange={() => void firstFrame()}
-            />{' '}
-            Khung hình đầu
-          </label>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={!idle}
-            data-testid="video-cover-pick"
-            onClick={() => coverInput.current?.click()}
-          >
-            {busy === 'cover' ? 'Đang tải…' : draft.cover ? 'Đổi ảnh bìa…' : 'Tải ảnh lên…'}
-          </button>
-          <input
-            ref={coverInput}
-            type="file"
-            hidden
-            accept={ACCEPT.image}
-            data-testid="video-cover-file"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (f) pickCover(f);
-            }}
-          />
-        </div>
-        {draft.cover && draft.coverUrl && (
-          <img
-            className="aud-image"
-            src={draft.coverUrl}
-            alt="Ảnh bìa"
-            data-testid="video-cover-image"
-          />
         )}
-      </Card>
-      <Workspace
-        // Đổi tệp thì mốc đang chọn, video xem trước làm lại từ đầu.
-        key={draft.file?.hash ?? 'saved'}
-        lib={lib}
-        id={id}
-        view={view}
-        videoUrl={videoUrl}
-        draft={draft}
-        setDraft={setDraft}
-        ready={ready}
-        service={service}
+      </div>
+    </section>
+  );
+
+  return (
+    <div className="vid-edit" data-testid="video-editor">
+      <fieldset
+        ref={root}
+        className="edit-lock vid-lock"
+        disabled={locked}
+        data-testid="edit-fields"
+      >
+        <Columns
+          // Đổi tệp thì mốc đang chọn, video xem trước làm lại từ đầu.
+          key={hash ?? 'none'}
+          {...props}
+          ready={ready}
+          service={service}
+          videoUrl={videoUrl}
+          local={mine?.file ?? null}
+          onPick={() => videoInput.current?.click()}
+          onRemove={() => void removeVideo()}
+          cover={cover}
+        />
+      </fieldset>
+      <input
+        ref={videoInput}
+        type="file"
+        hidden
+        accept={ACCEPT.video}
+        data-testid="video-replace-file"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) loadVideo(f);
+        }}
+      />
+      <input
+        ref={coverInput}
+        type="file"
+        hidden
+        accept={ACCEPT.image}
+        data-testid="video-cover-file"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) pickCover(f);
+        }}
       />
     </div>
   );

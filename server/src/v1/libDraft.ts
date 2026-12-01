@@ -5,7 +5,7 @@ import {
   checkDraftData,
   filesOf,
   nextPrev,
-  takesDraft,
+  usesDraft,
   type FileRef,
 } from '../../../src/core/draftKit';
 import { randomHex } from '../secret';
@@ -37,7 +37,7 @@ function canon(kind: string, v: unknown) {
 
 async function draftItem(c: Ctx): Promise<ItemRow> {
   const row = await editItem(c);
-  if (!takesDraft(row.kind) || !row.file)
+  if (!usesDraft(row.kind) || !row.file)
     throw fail(400, 'kind', 'Loại này chưa lưu theo bản đang sửa.');
   return row;
 }

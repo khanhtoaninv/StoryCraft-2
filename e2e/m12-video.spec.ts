@@ -1,6 +1,6 @@
-// Video tương tác (SPEC §11.7, §12.4; mốc 12): tải video là dạy được ngay, không gọi dịch vụ trước khi bấm; tạo
-// script từ tiếng của video; Phụ đề CC; Set Cue, thẻ mốc; Quiz trên video và Quiz riêng; một nút Lưu. Dịch vụ
-// ngoài được giả ở trình duyệt, máy chủ thật.
+// Video tương tác (SPEC §11.7, §11.8, §12.4; mốc 12): tải video là dạy được ngay, không gọi dịch vụ trước khi
+// bấm; tạo, xoá Caption từ tiếng của video; CC; Set Cue, thẻ mốc, mốc tự về cuối câu; Quiz trên video và Quiz
+// riêng; tự lưu, "Thoát" áp dụng; gỡ video. Dịch vụ ngoài được giả ở trình duyệt, máy chủ thật.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { freshSchool, loginPage } from './m11Kit';
@@ -16,7 +16,7 @@ const SCRIPT = {
 /** Giả dịch vụ của máy chủ: ghi lại lời gọi và cỡ phần tiếng gửi đi. */
 async function fakeServices(page: Page) {
   const calls: string[] = [];
-  await page.route(/\/lib\/items\/[^/]+\/interactive$/, async (route) => {
+  await page.route(/\/lib\/items\/[^/]+\/draft$/, async (route) => {
     if (route.request().method() !== 'GET') return route.continue();
     const res = await route.fetch().catch(() => null);
     if (!res) return;
@@ -55,10 +55,10 @@ async function upload(page: Page, email: string) {
   await expect(page.getByTestId('video-editor')).toBeVisible();
   return /#\/thu-vien\/([\w-]+)\/sua$/.exec(page.url())![1];
 }
-async function save(page: Page) {
-  await page.getByTestId('edit-save').click();
-  await expect(page.getByTestId('edit-save')).toHaveText('Lưu');
-  await expect(page.getByTestId('edit-save')).toBeDisabled();
+/** "Thoát": áp dụng bản đang sửa, về màn xem. */
+async function leave(page: Page) {
+  await page.getByTestId('edit-exit').click();
+  await expect(page.getByTestId('resource-detail')).toBeVisible();
 }
 const consent = (page: Page) => page.getByRole('button', { name: 'Đồng ý gửi' }).click();
 const fill = async (page: Page, card: string, q: string) => {
@@ -81,9 +81,9 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await consent(page);
   await expect(page.getByTestId('video-line')).toHaveCount(2);
   expect(calls).toEqual(['transcribe RIFF']);
-  await page.getByRole('tab', { name: 'Phụ đề CC' }).click();
+  await page.getByRole('tab', { name: 'CC', exact: true }).click();
   await expect(page.getByTestId('video-chunk').first()).toHaveValue('one two three four five');
-  await page.getByRole('tab', { name: 'Script', exact: true }).click();
+  await page.getByRole('tab', { name: 'Caption', exact: true }).click();
   await expect(page.getByTestId('video-line')).toHaveCount(2);
 
   // Mốc: Gen Quiz gắn mốc cuối câu căn cứ; Set Cue, mốc gần dưới 1 giây thì chọn mốc cũ; thêm câu trong thẻ.
@@ -148,17 +148,35 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await page.getByTestId('video-loose').getByTestId('video-q-cue').selectOption({ label: 'Mốc 1' });
   await expect(page.getByTestId('video-loose')).toHaveCount(0);
 
-  // Gen Quiz lần nữa: hỏi rồi thay hết; Hoàn tác lấy lại. Không còn nút xóa dòng, xóa script.
+  // Gen Quiz lần nữa: hỏi rồi thay hết; Hoàn tác lấy lại. Không có nút xóa dòng.
   await page.getByTestId('video-suggest').click();
   await expect(page.getByRole('alertdialog')).toContainText('3 câu hỏi');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Tạo lại' }).click();
   await expect(page.getByTestId('video-question')).toHaveCount(1);
   await page.getByTestId('edit-undo').click();
   await expect(page.getByTestId('video-question')).toHaveCount(3);
-  await expect(page.getByRole('button', { name: /^Xóa (dòng|script)/ })).toHaveCount(0);
-  await save(page);
-  // Hoàn tác còn dùng được sau khi Lưu.
-  await expect(page.getByTestId('edit-undo')).toBeEnabled();
+  await expect(page.getByRole('button', { name: /^Xóa dòng/ })).toHaveCount(0);
+
+  // Xoá Caption: mốc, câu hỏi giữ; Hoàn tác lấy lại.
+  await page.getByTestId('video-script-remove').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Xoá Caption' }).click();
+  await expect(page.getByTestId('video-line')).toHaveCount(0);
+  await expect(page.getByTestId('video-question')).toHaveCount(3);
+  await expect(page.getByTestId('video-suggest')).toBeDisabled();
+  // Chưa có Caption: mốc đặt tự do; tạo lại thì mốc tự về cuối câu.
+  await page.getByTestId('video-seek').fill('5');
+  await page.getByTestId('video-set-cue').click();
+  await expect(page.getByTestId('video-card-2')).toContainText('0:05');
+  await page.getByTestId('video-script-auto').click();
+  await expect(page.getByText('Đã dời 1 mốc về cuối câu.')).toBeVisible();
+  await expect(page.getByTestId('video-card-2')).toContainText('0:07');
+  // Một bước hoàn tác cho cả Caption và mốc.
+  await page.getByTestId('edit-undo').click();
+  await expect(page.getByTestId('video-line')).toHaveCount(0);
+  await expect(page.getByTestId('video-card-2')).toContainText('0:05');
+  await page.getByTestId('edit-undo').click();
+  await page.getByTestId('edit-undo').click();
+  await expect(page.getByTestId('video-line')).toHaveCount(2);
 
   // Cửa sổ thấp: khối video cuộn theo trang. Đủ cao: đứng yên mà không che hàng Gen Quiz và ô câu hỏi.
   const place = () =>
@@ -170,8 +188,8 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await page.getByTestId('video-q').last().click({ trial: true });
   await page.setViewportSize({ width: 1280, height: 720 });
 
-  await page.getByTestId('edit-teach').click();
-  await expect(page).toHaveURL(new RegExp(`#/vd/${id}$`));
+  await leave(page);
+  await page.goto(`/#/vd/${id}`);
   await expect(page.getByTestId('stage-video')).toBeVisible();
   await expect(page.getByTestId('script-box')).toHaveCount(0);
   await expect(page.getByTestId('video-cc')).toHaveCount(0);
@@ -191,10 +209,20 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
 
   // Đổi sang Quiz riêng: giữ câu hỏi; hai bố cục cùng cỡ video khi ở một màn.
   await page.goto(`/#/thu-vien/${id}/sua`);
-  await page.getByTestId('video-mode-separate').check();
+  await page.getByTestId('video-mode-separate').click();
   await expect(page.getByTestId('video-question')).toHaveCount(3);
-  await save(page);
+  // Gỡ video: mọi phần đi theo tệp bị bỏ, chưa xem thử được; Hoàn tác lấy lại.
+  await page.getByTestId('video-remove').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Gỡ video' }).click();
+  await expect(page.getByTestId('video-upload')).toBeVisible();
+  await expect(page.getByTestId('edit-teach')).toBeDisabled();
+  await page.getByTestId('edit-undo').click();
+  await expect(page.getByTestId('video-question')).toHaveCount(3);
   await page.getByTestId('edit-teach').click();
+  await expect(page.getByTestId('show-screen')).toBeVisible();
+  await page.getByTestId('show-exit').click();
+  await leave(page);
+  await page.goto(`/#/vd/${id}`);
   await expect(page.getByTestId('stage-video')).toBeVisible();
   await page.getByTestId('frame-script').click();
   expect(Math.round((await stage.boundingBox())!.width)).toBe(Math.round(narrow.width));

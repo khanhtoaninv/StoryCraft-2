@@ -5,6 +5,7 @@ import {
   AUDIO_MIN_OPTIONS,
   checkQuiz,
   checkScript,
+  lineMap,
   MAX_INTERACTIVE_BYTES,
   quizType,
   type AudioImage,
@@ -433,6 +434,15 @@ export function checkVideo(v: unknown, opts: { draft?: boolean } = {}): Checked<
   if (!quiz.ok) return quiz;
   const qtype = v.qtype === 'one' || v.qtype === 'many' ? v.qtype : quizType(quiz.value);
   out.qtype = qtype;
+  // Dòng trống bị bỏ khi ghi: dời "dòng căn cứ" theo; chính dòng căn cứ bị bỏ thì bỏ căn cứ.
+  const at = lineMap(v.script);
+  if (at)
+    for (const q of quiz.value) {
+      if (q.line == null) continue;
+      const to = at.get(q.line);
+      if (to === undefined) delete q.line;
+      else q.line = to;
+    }
   if (quiz.value.length) {
     if (qtype === 'one' && quiz.value.some((q) => [q.answer].flat().length > 1))
       return bad('Quiz "Chọn một" không nhận câu có nhiều đáp án đúng.');

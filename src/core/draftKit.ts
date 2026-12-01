@@ -8,18 +8,15 @@ import { readReading, readingFiles } from './readingKit';
 import { checkVideo, readVideo, type VideoInteractive } from './videoKit';
 
 /** Loại tài nguyên đã lưu theo bản đang sửa (chuyển từng loại một). */
-export const DRAFT_KINDS: ReadonlySet<string> = new Set(['audio']);
+export const DRAFT_KINDS: ReadonlySet<string> = new Set(['audio', 'video']);
 export const usesDraft = (kind: string) => DRAFT_KINDS.has(kind);
-
-/** Loại máy chủ nhận bản đang sửa; Video chưa bật ở app (`DRAFT_KINDS`). */
-export const takesDraft = (kind: string) => kind === 'audio' || kind === 'video';
 
 /** Kiểm bản đang sửa của một loại: đúng dạng, đúng cỡ; mục chưa đủ (câu hỏi thiếu đáp án) vẫn nhận. */
 export function checkDraftData(
   kind: string,
   v: unknown,
 ): Checked<AudioInteractive | VideoInteractive> {
-  if (!takesDraft(kind)) return { ok: false, error: 'Loại này chưa lưu theo bản đang sửa.' };
+  if (!usesDraft(kind)) return { ok: false, error: 'Loại này chưa lưu theo bản đang sửa.' };
   return kind === 'video' ? checkVideo(v, { draft: true }) : checkInteractive(v, { draft: true });
 }
 

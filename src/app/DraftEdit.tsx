@@ -59,6 +59,8 @@ export interface DraftEditorProps<V, D> {
   title: string;
   draft: D;
   setDraft: Dispatch<SetStateAction<D>>;
+  /** Sửa tiếp vào bước hoàn tác vừa rồi (phần tự chỉnh đi theo thao tác đó). */
+  amend: (f: (d: D) => D) => void;
   /** Không được sửa (thẻ mở sau, đang rời màn). */
   locked: boolean;
   /** Màn đang nghe phím (không có "Xem thử" phủ lên, không đang rời màn). */
@@ -303,6 +305,12 @@ function Screen<V extends DraftBase, D>({
     change((s) => {
       const d = typeof v === 'function' ? (v as (d: D) => D)(s.d) : v;
       return d === s.d ? s : { ...s, d };
+    });
+
+  const amend = (f: (d: D) => D) =>
+    setHistory((h) => {
+      const d = f(h.present.d);
+      return d === h.present.d ? h : { ...h, present: { ...h.present, d }, future: [], last: null };
     });
 
   /** Đổi địa chỉ khi còn gì chờ: đi qua cửa rời màn. */
@@ -571,6 +579,7 @@ function Screen<V extends DraftBase, D>({
         title={title}
         draft={draft}
         setDraft={setDraft}
+        amend={amend}
         locked={!own || leaving}
         listening={listening}
         previewing={!!preview}

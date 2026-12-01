@@ -11,10 +11,10 @@ import {
   type SetStateAction,
   type Dispatch,
 } from 'react';
-import { defaultPos, lineText, type CuePos } from '../core/videoKit';
+import { defaultPos, lineText, type CuePos, type VideoQuestion } from '../core/videoKit';
 import { IconButton } from '../ui/IconButton';
 import { clock } from './partsEdit';
-import type { DraftVideoQuestion, VideoDraft } from './VideoEditor';
+import type { VideoDraft } from './videoDraft';
 import type { VideoPlay } from './videoSync';
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -29,7 +29,17 @@ export function VideoPlayerBox({
   draft,
   setDraft,
   play,
+  loading,
+  idle,
+  onPick,
+  onRemove,
 }: {
+  /** Đang tải tệp video lên. */
+  loading: boolean;
+  /** Không có việc nào đang chạy. */
+  idle: boolean;
+  onPick: () => void;
+  onRemove: () => void;
   videoRef: RefObject<HTMLVideoElement | null>;
   videoUrl: string | null;
   draft: VideoDraft;
@@ -99,30 +109,73 @@ export function VideoPlayerBox({
     place(qid, { x: pos.x + d[0], y: pos.y + d[1] });
   };
 
+  if (!videoUrl)
+    return (
+      <div className="vid-panel" data-testid="video-player">
+        <p>
+          Tệp video: <span className="acc-muted">chưa có</span>
+        </p>
+        <div className="vid-stage vid-stage--empty">
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            disabled={!idle}
+            data-testid="video-upload"
+            onClick={onPick}
+          >
+            {loading ? 'Đang tải…' : 'Tải video lên'}
+          </button>
+        </div>
+      </div>
+    );
+
   return (
     <div className="vid-panel vid-player" data-testid="video-player">
+      <div className="acc-row">
+        <span className="vid-filename aud-grow">
+          <span>
+            Tệp video: <b data-testid="video-file-name">{draft.file?.name}</b>
+          </span>
+          <IconButton
+            icon="close"
+            label="Gỡ video"
+            className="vid-del"
+            disabled={!idle}
+            data-testid="video-remove"
+            onClick={onRemove}
+          />
+        </span>
+        <button
+          type="button"
+          className="ui-btn ui-btn--line"
+          disabled={!idle}
+          data-testid="video-replace"
+          onClick={onPick}
+        >
+          {loading ? 'Đang tải…' : 'Đổi tệp'}
+        </button>
+      </div>
       <div
         className="vid-stage"
         ref={stage}
         style={{ aspectRatio: String(ratio), '--vid-ratio': ratio } as CSSProperties}
       >
-        {videoUrl && (
-          <video
-            ref={videoRef}
-            src={videoUrl}
-            preload="metadata"
-            playsInline
-            data-testid="video-preview"
-            onLoadedMetadata={(e) => {
-              const el = e.currentTarget;
-              if (Number.isFinite(el.duration)) play.setDur(el.duration);
-              if (el.videoHeight) setRatio(el.videoWidth / el.videoHeight);
-            }}
-            onTimeUpdate={(e) => play.tick(e.currentTarget.currentTime, !e.currentTarget.paused)}
-            onPlay={() => play.setPlaying(true)}
-            onPause={() => play.setPlaying(false)}
-          />
-        )}
+        <video
+          ref={videoRef}
+          src={videoUrl}
+          poster={draft.cover ? (draft.coverUrl ?? undefined) : undefined}
+          preload="metadata"
+          playsInline
+          data-testid="video-preview"
+          onLoadedMetadata={(e) => {
+            const el = e.currentTarget;
+            if (Number.isFinite(el.duration)) play.setDur(el.duration);
+            if (el.videoHeight) setRatio(el.videoWidth / el.videoHeight);
+          }}
+          onTimeUpdate={(e) => play.tick(e.currentTarget.currentTime, !e.currentTarget.paused)}
+          onPlay={() => play.setPlaying(true)}
+          onPause={() => play.setPlaying(false)}
+        />
         {chosen &&
           chosen.questions.length > 1 &&
           chosen.questions.map((q, k) => {
@@ -148,7 +201,6 @@ export function VideoPlayerBox({
         <button
           type="button"
           className="ui-btn ui-btn--line"
-          disabled={!videoUrl}
           data-testid="video-play"
           onClick={() => {
             const el = videoRef.current;
@@ -213,7 +265,7 @@ export function VideoPlayerBox({
                   data-testid={`video-mark-x-${g.no}`}
                   onClick={() => void play.removeCue(g.cue.id, g.no, g.questions.length)}
                 >
-                  ✕
+                  ×
                 </button>
               </span>
             ))}
@@ -227,13 +279,13 @@ export function VideoPlayerBox({
           <span className="acc-muted">
             {play.snapped
               ? 'Mốc luôn nằm ở cuối câu.'
-              : 'Chưa có script có thời gian: mốc đặt tại chỗ đang dừng.'}
+              : 'Chưa có Caption có thời gian: mốc đặt tại chỗ đang dừng.'}
           </span>
           <span className="aud-grow" />
           <button
             type="button"
             className="ui-btn ui-btn--primary"
-            disabled={!videoUrl || play.full}
+            disabled={play.full}
             data-testid="video-set-cue"
             onClick={play.setCue}
           >
@@ -254,7 +306,7 @@ export function VideoCueCards({
   draft: VideoDraft;
   play: VideoPlay;
   /** `loose`: câu chưa có mốc. */
-  question: (q: DraftVideoQuestion, no: number, loose?: boolean) => ReactNode;
+  question: (q: VideoQuestion, no: number, loose?: boolean) => ReactNode;
   onAdd: (cue: string) => void;
 }) {
   const { groups, sel, snapped } = play;
@@ -322,6 +374,7 @@ export function VideoCueCards({
               {move(1, snapped ? 'Câu sau ›' : '+1s', 'next')}
               <IconButton
                 icon="trash"
+                className="vid-del"
                 label={`Xóa mốc ${g.no}`}
                 data-testid={`video-mark-del-${g.no}`}
                 onClick={() => void play.removeCue(g.cue.id, g.no, g.questions.length)}
