@@ -1,7 +1,7 @@
-// Màn sửa một tài nguyên (SPEC §11.6, §11.7). Audio: tên, tệp âm, ảnh, script, quiz; Video: tên, tệp, ảnh bìa,
-// script, quiz; Reading: tên và bốn bước soạn; Map tour: điểm tham quan trên bản đồ. PDF, ảnh, HTML, link:
-// tên, mô tả, tag, địa chỉ link, "Đổi tệp". Storyline: tên, mô tả, tag. Một nút "Lưu"; chưa bấm thì chưa đổi gì;
-// rời màn khi còn thay đổi thì hỏi. Bài app sửa trong trình soạn.
+// Màn sửa một tài nguyên (SPEC §11.6, §11.7). Audio đã lưu theo bản đang sửa (§11.8, `AudioEdit`). Loại còn lại:
+// Video: tên, tệp, ảnh bìa, script, quiz; Reading: tên và bốn bước soạn; Map tour: điểm tham quan trên bản đồ.
+// PDF, ảnh, HTML, link: tên, mô tả, tag, địa chỉ link, "Đổi tệp". Storyline: tên, mô tả, tag. Một nút "Lưu"; chưa
+// bấm thì chưa đổi gì; rời màn khi còn thay đổi thì hỏi. Bài app sửa trong trình soạn.
 import {
   useCallback,
   useEffect,
@@ -13,7 +13,6 @@ import {
 import { questionError } from '../core/audioKit';
 import {
   KIND_NAME,
-  type AudioView,
   type ImageView,
   type ItemInfo,
   type LibApi,
@@ -29,7 +28,7 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go, printHash } from './accountRoutes';
-import { AudioEditor, audioDraft, draftData, type AudioDraft } from './AudioEditor';
+import { AudioEdit } from './AudioEdit';
 import { ImageEditor } from './ImageEditor';
 import { ImagePreview } from './ImagePreview';
 import { imageData, imageDraft, imageProblem, type ImageDraft } from './imageDraft';
@@ -67,7 +66,6 @@ const stamp = () => Date.now();
 /** Bản nháp của cả màn sửa: một bước Hoàn tác lấy lại cả ba phần. */
 interface Snap {
   form: ReturnType<typeof formOf>;
-  audio: AudioDraft | null;
   video: VideoDraft | null;
   reading: ReadingDraft | null;
   image: ImageDraft | null;
@@ -76,8 +74,6 @@ interface Snap {
 
 interface Loaded {
   item: ItemInfo;
-  /** Phần tương tác (mục Audio). */
-  audio: AudioView | null;
   /** Phần tương tác (mục Video). */
   video: VideoView | null;
   /** Phần tương tác (mục Reading). */
@@ -92,6 +88,33 @@ interface Loaded {
 
 export function ResourceEdit({ id }: { id: string }) {
   const lib = libApi();
+  /** Loại của mục (null: không đọc được, màn chung báo lỗi). */
+  const [got, setGot] = useState<{ id: string; kind: string | null } | null>(null);
+  useEffect(() => {
+    if (!lib) return;
+    let off = false;
+    void lib.item(id).then(
+      (it) => !off && setGot({ id, kind: it.kind }),
+      () => !off && setGot({ id, kind: null }),
+    );
+    return () => {
+      off = true;
+    };
+  }, [lib, id]);
+  if (!lib) return <NeedSchool title="Sửa tài nguyên" />;
+  if (got?.id !== id)
+    return (
+      <Shell title="Sửa tài nguyên">
+        <p className="acc-muted">Đang tải…</p>
+      </Shell>
+    );
+  if (got.kind === 'audio') return <AudioEdit key={id} lib={lib} id={id} />;
+  return <OtherEdit key={id} id={id} />;
+}
+
+/** Màn sửa của loại còn lưu bằng nút "Lưu". */
+function OtherEdit({ id }: { id: string }) {
+  const lib = libApi();
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
@@ -102,25 +125,23 @@ export function ResourceEdit({ id }: { id: string }) {
     if (!lib) return null;
     try {
       const item = await lib.item(id);
-      const audio = item.kind === 'audio' ? await lib.audio(id) : null;
       const video = item.kind === 'video' ? await lib.video(id) : null;
       const reading = item.kind === 'reading' ? await lib.reading(id) : null;
       const image = item.kind === 'image' ? await lib.image(id) : null;
       const tour = item.kind === 'maptour' ? await lib.mapTour(id) : null;
-      const url = audio?.audio.url ?? video?.video.url ?? image?.image.url ?? null;
+      const url = video?.video.url ?? image?.image.url ?? null;
       // Đã lưu tệp khác thì bước cũ (đi theo tệp trước) không lấy lại được.
       const keep = url === media.current;
       media.current = url;
       const saved: Snap = {
         form: formOf(item),
-        audio: audio ? audioDraft(audio) : null,
         video: video ? videoDraft(video) : null,
         reading: reading ? readingDraft(reading) : null,
         image: image ? imageDraft(image) : null,
         tour: tour ? tourDraft(tour.data) : null,
       };
       setHistory((h) => rebase(h, saved, keep));
-      setData({ item, audio, video, reading, image, tour, seq: ++seq.current });
+      setData({ item, video, reading, image, tour, seq: ++seq.current });
       setError(null);
       return item;
     } catch (e) {
@@ -171,19 +192,12 @@ function Form({
   history: History<Snap>;
   setHistory: (f: (h: History<Snap>) => History<Snap>) => void;
 }) {
-  const { item, audio, video, reading, image, tour } = data;
-  /** Mục có phần tương tác (Audio, Video, Reading, Hình ảnh, Map tour). */
-  const media = audio ?? video ?? reading ?? image ?? tour;
+  const { item, video, reading, image, tour } = data;
+  /** Mục có phần tương tác (Video, Reading, Hình ảnh, Map tour). */
+  const media = video ?? reading ?? image ?? tour;
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
-  const {
-    form,
-    audio: draft,
-    video: vdraft,
-    reading: rdraft,
-    image: idraft,
-    tour: tdraft,
-  } = history.present;
+  const { form, video: vdraft, reading: rdraft, image: idraft, tour: tdraft } = history.present;
   const [preview, setPreview] = useState(false);
   /** Mọi thay đổi trên màn đi qua đây để Hoàn tác lấy lại được. */
   const change = (f: (s: Snap) => Snap) => {
@@ -191,12 +205,6 @@ function Form({
     setHistory((h) => record(h, f(h.present), at));
   };
   const setForm = (next: Snap['form']) => change((s) => ({ ...s, form: next }));
-  const setDraft: Dispatch<SetStateAction<AudioDraft>> = (v) =>
-    change((s) => {
-      if (!s.audio) return s;
-      const next = typeof v === 'function' ? v(s.audio) : v;
-      return next === s.audio ? s : { ...s, audio: next };
-    });
   const setVdraft: Dispatch<SetStateAction<VideoDraft>> = (v) =>
     change((s) => {
       if (!s.video) return s;
@@ -221,7 +229,7 @@ function Form({
       const next = f(s.tour);
       return next === s.tour ? s : { ...s, tour: next };
     });
-  /** Tệp mới của mục không phải Audio (đã tải lên, chưa gắn). */
+  /** Tệp mới của mục không có phần soạn riêng (đã tải lên, chưa gắn). */
   const [file, setFile] = useState<Awaited<ReturnType<typeof uploadBlob>> | null>(null);
   const [busy, setBusy] = useState<'file' | 'save' | null>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -229,11 +237,6 @@ function Form({
   const start = formOf(item);
   const changed = (k: keyof typeof start) => form[k].trim() !== start[k].trim();
   const partsChanged =
-    (!!audio &&
-      !!draft &&
-      (!!draft.file ||
-        JSON.stringify(draftData(draft)) !== JSON.stringify(draftData(audioDraft(audio))) ||
-        draft.quiz.some((q) => q.draft))) ||
     (!!video &&
       !!vdraft &&
       (!!vdraft.file ||
@@ -334,9 +337,9 @@ function Form({
   const manager = !!me && (me.user.academic || me.user.sysAdmin);
   const keeper = item.system ? manager : item.ownerId === me?.user.id;
   const waiting = item.submit === 'wait';
-  // Audio, Video: máy chủ cho biết có sửa được không; loại khác theo trạng thái mục.
+  // Mục có phần tương tác: máy chủ cho biết có sửa được không; loại khác theo trạng thái mục.
   const open = media ? media.canEdit : item.system || isDraft(item);
-  const badQuiz = (draft ?? vdraft ?? rdraft)?.quiz.some((q) => questionError(q)) ?? false;
+  const badQuiz = (vdraft ?? rdraft)?.quiz.some((q) => questionError(q)) ?? false;
   // Tư liệu của Reading quá giới hạn thì chưa lưu được.
   const tooLong = !!rdraft && materialsLength(rdraft.materials) > MATERIAL_TOTAL;
   /** Lý do ảnh tương tác chưa lưu được. */
@@ -405,11 +408,10 @@ function Form({
         const patch: Parameters<LibApi['patchItem']>[1] = {};
         if (changed('title')) patch.title = form.title.trim();
         if (kind === 'link' && changed('url')) patch.url = form.url.trim();
-        const parts = draft ?? vdraft;
-        if (parts) {
-          // Một lần lưu: tên, tệp, ảnh, script, quiz.
-          if (parts.file) patch.file = parts.file;
-          if (partsChanged) patch.interactive = draft ? draftData(draft) : videoData(vdraft!);
+        if (vdraft) {
+          // Một lần lưu: tên, tệp, ảnh bìa, script, quiz.
+          if (vdraft.file) patch.file = vdraft.file;
+          if (partsChanged) patch.interactive = videoData(vdraft);
         } else if (idraft) {
           if (idraft.file) patch.file = idraft.file;
           if (partsChanged) patch.interactive = imageData(idraft);
@@ -711,9 +713,7 @@ function Form({
               </div>
             </Card>
           )}
-          {draft && audio ? (
-            <AudioEditor lib={lib} id={item.id} view={audio} draft={draft} setDraft={setDraft} />
-          ) : vdraft && video ? (
+          {vdraft && video ? (
             <VideoEditor lib={lib} id={item.id} view={video} draft={vdraft} setDraft={setVdraft} />
           ) : (
             kind !== 'link' &&

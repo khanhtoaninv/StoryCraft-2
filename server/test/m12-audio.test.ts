@@ -143,14 +143,14 @@ describe('lưu và quyền', () => {
     );
   });
 
-  it('đang chia sẻ: người khác đọc được, không ai sửa; khóa lại thì chủ mục sửa tiếp', async () => {
+  it('đang chia sẻ: người khác đọc được; ghi thẳng bản đang dùng phải khóa lại', async () => {
     const gv = await login(srv, A.users.teacher);
     const other = await login(srv, B.users.teacher);
     const { id } = await audio(gv);
     expect((await gv.post(`/lib/items/${id}/share`, { shared: true })).status).toBe(200);
     const mine = (await read(gv, id)).data;
-    expect(mine.canEdit).toBe(false);
-    expect(mine.editReason).toContain('khóa lại');
+    // Chủ mục sửa qua bản đang sửa (§11.8), không cần khóa.
+    expect(mine).toMatchObject({ canEdit: true, editReason: null, pending: false });
     expect((await save(gv, id, { v: 1, quiz: QUIZ })).status).toBe(409);
     const theirs = (await read(other, id)).data;
     expect(theirs).toMatchObject({ canEdit: false, editReason: null, services: null });

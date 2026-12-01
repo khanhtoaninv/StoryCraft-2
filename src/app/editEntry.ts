@@ -1,6 +1,8 @@
 // "Sửa" một mục thư viện (SPEC §11.6): bài app mở trình soạn, mục khác mở màn sửa. Mục đang chia sẻ thì hỏi
-// "Khóa lại để sửa?"; lưu xong hoặc rời màn sửa / trình soạn thì hỏi "Chia sẻ lại?".
+// "Khóa lại để sửa?"; lưu xong hoặc rời màn sửa / trình soạn thì hỏi "Chia sẻ lại?". Loại đã lưu theo bản đang sửa
+// (§11.8) mở thẳng: không khóa, không đổi trạng thái chia sẻ.
 import type { Me } from '../core/apiClient';
+import { usesDraft } from '../core/draftKit';
 import { NeedSource, type ItemInfo, type LibApi } from '../core/serverLib';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
@@ -106,7 +108,7 @@ export async function editEntry(lib: LibApi, me: Me | null, id: string) {
     else go(editHash(it.id));
     return true;
   };
-  if (isDraft(it) || (it.system && !course)) return open();
+  if (isDraft(it) || (it.system && !course) || usesDraft(it.kind)) return open();
   // Bài app Hệ thống đang dùng: sửa trên bản mới, lớp vẫn dùng bản cũ.
   if (course && it.system) {
     await newRevision(it);

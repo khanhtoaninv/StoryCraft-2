@@ -7,7 +7,7 @@ import { InteractivePlay } from './InteractivePlay';
 import { systemTheme } from './systemTheme';
 
 /** Tỉ lệ rộng / cao của ảnh; không đọc được thì bỏ qua (khung dùng 4:3). */
-const ratioOf = (src: string) =>
+export const ratioOf = (src: string) =>
   new Promise<number | undefined>((resolve) => {
     const img = new Image();
     img.onload = () =>

@@ -125,6 +125,15 @@ export interface AudioView {
   updatedAt: number;
 }
 
+/** Bản người sửa đang thấy của mục Audio (bản đang sửa, chưa có thì bản đang dùng). */
+export type AudioDraftView = AudioView & {
+  /** Tên của bản đang dùng. */
+  liveTitle: string;
+  /** Tệp âm của bản này: gửi lại khi ghi. */
+  file: { hash: string; size: number; name: string; mime: string };
+  pending: boolean;
+};
+
 /** Phần tương tác của một mục Video: như Audio, tệp là video, ảnh là ảnh bìa tải lên. */
 export type VideoView = Omit<AudioView, 'audio' | 'data'> & {
   video: AudioView['audio'];
@@ -166,6 +175,9 @@ export type FolderScope = 'mine' | 'system';
 
 /** Tag, set và giáo trình của một dòng bài (máy chủ gắn vào mỗi mục). */
 export interface LinkInfo {
+  /** Còn thay đổi chưa áp dụng (chỉ người sửa được nhận), kèm số phiên bản để "Áp dụng" / "Bỏ". */
+  pending?: boolean;
+  editRev?: number;
   /** Thư mục chứa mục (null = gốc); chỉ có ở "Của tôi" và Hệ thống. Mục con của set theo mục cha. */
   folder?: string | null;
   tags?: string[];
@@ -726,6 +738,35 @@ export class LibApi {
   }
   async saveAudio(id: string, data: AudioInteractive) {
     must(await this.call('PUT', `/lib/items/${enc(id)}/interactive`, { data }));
+  }
+  // ----- Bản đang sửa (SPEC §11.8); ghi kèm số phiên bản, bản đã đổi nơi khác thì `StaleItem` -----
+  async draft(id: string): Promise<AudioDraftView> {
+    return must(await this.call<AudioDraftView>('GET', `/lib/items/${enc(id)}/draft`));
+  }
+  async putDraft(
+    id: string,
+    v: {
+      editRev: number;
+      title?: string;
+      file?: { hash: string; size: number; name: string; mime: string } | null;
+      data?: AudioInteractive;
+    },
+  ) {
+    return must(
+      await this.call<{ editRev: number; pending: boolean }>(
+        'PUT',
+        `/lib/items/${enc(id)}/draft`,
+        v,
+      ),
+    );
+  }
+  /** "Áp dụng": bản đang sửa thành bản đang dùng. */
+  async applyDraft(id: string, editRev: number) {
+    must(await this.call('POST', `/lib/items/${enc(id)}/draft/apply`, { editRev }));
+  }
+  /** "Bỏ": xóa bản đang sửa. */
+  async dropDraft(id: string, editRev: number) {
+    must(await this.call('DELETE', `/lib/items/${enc(id)}/draft`, { editRev }));
   }
   async audioScript(
     id: string,

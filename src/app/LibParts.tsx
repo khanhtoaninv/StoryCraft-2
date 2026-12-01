@@ -18,6 +18,7 @@ import { go } from './accountRoutes';
 import { clientId, setWhere, storage } from './ctx';
 import { lockState, ownsEntry, toggleLock, type LibEntry } from './libActions';
 import { Drawer, Empty } from './OpsKit';
+import { PendingBanner } from './PendingBanner';
 import { guard, resourceHash } from './resourceActions';
 import { ReviewPreview } from './ReviewPreview';
 
@@ -169,6 +170,15 @@ export function LibDrawer({
       wide
     >
       {intro}
+      {!readOnly && item.pending && (
+        <PendingBanner
+          lib={lib}
+          id={item.id}
+          title={item.title}
+          editRev={item.editRev ?? 0}
+          onDone={onChanged}
+        />
+      )}
       {!!item.tags?.length && (
         <div className="lib-tagrow">
           <Tags tags={item.tags} onPick={onTag} />

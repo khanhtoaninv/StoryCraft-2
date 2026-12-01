@@ -136,6 +136,7 @@ export function LibCardBox({
   pick,
   onDrag,
   path,
+  banner,
 }: {
   item: LibEntry;
   view: LibView;
@@ -153,6 +154,8 @@ export function LibCardBox({
   onDrag?: (e: DragEvent) => void;
   /** Đường dẫn thư mục khi đang tìm / lọc ("Unit 3 › Reading"). */
   path?: string;
+  /** Dải báo trên thẻ (còn thay đổi chưa áp dụng). */
+  banner?: ReactNode;
 }) {
   const sets = item.children ?? 0;
   const tags = item.tags ?? [];
@@ -214,6 +217,7 @@ export function LibCardBox({
         )}
       </div>
       <LibStatusBadge item={item} />
+      {banner}
       <span className="acc-row">
         {lock}
         {sets > 0 && (

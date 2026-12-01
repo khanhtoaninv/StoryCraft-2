@@ -1,6 +1,6 @@
 # Kế hoạch bước 1 và 2: cách lưu mới, vá lỗi PDF, Audio tự lưu
 
-> **Đã duyệt**, cả 5 đề xuất ở mục 6 (01/12/2026, app `0.12.116`). Bước 1 đã code (`0.12.117`). Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`.
+> **Đã duyệt**, cả 5 đề xuất ở mục 6 (01/12/2026, app `0.12.116`). Đã code: bước 1 `0.12.117`, bước 2 `0.12.118`; chưa chạy test. Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`.
 > Đã đọc: `SPEC.md` §1, §8.8, §9, §11.3, §11.6 (đã đọc ở đợt trước), §11.7 (cơ chế chung, Audio, PDF), §11.8, §12.4; dò từ khóa "tự lưu", "khóa để sửa", "Vô hiệu", "content_mark". Chưa đọc chi tiết Reading, Video, Ảnh, Map tour (đọc trước khi code bước 1).
 > Mã đã xem: `libItems.ts`, `audio.ts`, `library.ts` (quyền, tệp), `reading.ts` (đọc tệp), `libReview.ts`, `ResourceEdit.tsx`, `AudioEditor.tsx`, `PdfEdit.tsx` (phần lưu), `editEntry.ts`, `editHistory.ts`, `leaveGuard.ts`, `serverLib.ts`.
 

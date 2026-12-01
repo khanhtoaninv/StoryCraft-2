@@ -46,6 +46,7 @@ import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './
 import { ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { TOUR_TEMP_NAME } from '../core/mapTourKit';
 import { MoreMenu } from './OpsKit';
+import { PendingBanner } from './PendingBanner';
 import type { Picked } from './ResourcePicker';
 import { editEntry, editHash } from './editEntry';
 import { cloneCourse, editItemInfo, guard, newRevision } from './resourceActions';
@@ -624,6 +625,17 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       }
       path={foldersOn && searching && folderOf(x) ? pathLabel(folders, folderOf(x)) : undefined}
       lock={<LockButton lib={lib} me={me} item={x} onChanged={refresh} />}
+      banner={
+        x.pending && (
+          <PendingBanner
+            lib={lib}
+            id={x.id}
+            title={x.title}
+            editRev={x.editRev ?? 0}
+            onDone={refresh}
+          />
+        )
+      }
       actions={
         <>
           {usable(x) && (

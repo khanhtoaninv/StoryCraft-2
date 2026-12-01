@@ -158,8 +158,16 @@ export async function withLinks<T>(c: Ctx, rows: ItemRow[], list: T[]) {
     rows.map((r) => r.owner_id),
   );
   const out = [];
-  for (let i = 0; i < rows.length; i++)
-    out.push({ ...list[i], ...(await cardLinks(c, L, rows[i], used, managers)) });
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    // Còn bản đang sửa chưa áp dụng (SPEC §11.8): chỉ người sửa được biết.
+    const waits = !!r.draft && (await owns(c, r));
+    out.push({
+      ...list[i],
+      ...(await cardLinks(c, L, r, used, managers)),
+      ...(waits ? { pending: true, editRev: r.edit_rev ?? 0 } : {}),
+    });
+  }
   return out;
 }
 

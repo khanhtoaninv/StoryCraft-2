@@ -22,6 +22,7 @@ import { LockButton } from './LibParts';
 import { Badge, Card, ChoiceCards, MoreMenu } from './OpsKit';
 import type { Picked } from './ResourcePicker';
 import { editEntry, isDraft } from './editEntry';
+import { PendingBanner } from './PendingBanner';
 import { cloneCourse, editCourse, editItemInfo, guard, newRevision } from './resourceActions';
 import { ReadingGradeBox } from './ReadingGradeBox';
 import { ResourceInfoForm } from './ResourceInfo';
@@ -162,6 +163,15 @@ export function ResourceDetail({ id }: { id: string }) {
 
   return (
     <Shell title={item.title}>
+      {item.pending && (
+        <PendingBanner
+          lib={lib}
+          id={item.id}
+          title={item.title}
+          editRev={item.editRev}
+          onDone={() => void load()}
+        />
+      )}
       {/* 0.12.44: hàng đầu trang có đường dẫn, chip trạng thái và các nút (bỏ thẻ "Thao tác"). */}
       <div className="ops-pagehead" data-testid="res-head">
         <p className="ops-crumbs">

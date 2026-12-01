@@ -1,6 +1,6 @@
-// Phần soạn của mục Audio ở màn sửa (SPEC §11.7): tệp âm, ảnh, script, quiz; đều tùy chọn và chỉ tải / tạo khi
-// người dùng bấm. Mọi thay đổi nằm trong bản nháp của màn sửa, một nút "Lưu" ghi tất cả. Dòng script: Enter ngắt,
-// Backspace ở đầu dòng gộp (§12.4). Mọi thao tác xóa đều hỏi (§8.8).
+// Phần soạn của mục Audio ở màn sửa (SPEC §11.7, §11.8): tệp âm, ảnh, script, quiz; đều tùy chọn và chỉ tải / tạo
+// khi người dùng bấm. Mọi thay đổi nằm trong bản đang sửa (tự lưu). Dòng script: Enter ngắt, Backspace ở đầu dòng
+// gộp (§12.4). Mọi thao tác xóa đều hỏi (§8.8).
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
   asType,
@@ -34,10 +34,10 @@ import {
 } from './partsEdit';
 import { guard } from './resourceActions';
 
-/** Câu đang soạn: `draft` = câu AI gợi ý chưa lưu. */
+/** Câu đang soạn: `draft` = câu AI vừa gợi ý ở lần mở này (còn nút "Tạo lại"). */
 export type DraftQuestion = AudioQuestion & { draft?: boolean };
 export type AudioFile = { hash: string; size: number; name: string; mime: string };
-/** Bản nháp của màn sửa. `file`: tệp âm mới đã tải lên, chưa gắn vào mục. */
+/** Phần đang soạn. `file`: tệp âm của bản đang sửa. */
 export interface AudioDraft {
   file: AudioFile | null;
   image: AudioImage | null;
@@ -115,8 +115,8 @@ export function AudioEditor({
         (draft.image || draft.script || draft.quiz.length) &&
         !(await ask(
           'Đổi tệp âm?',
-          'Ảnh, script và quiz đi theo tệp cũ sẽ bị xóa hết khi bấm "Lưu".',
-          'Đổi tệp và xóa',
+          'Ảnh, script và quiz đi theo tệp cũ bị bỏ khỏi bản đang sửa. Có thể hoàn tác.',
+          'Đổi tệp',
         ))
       )
         return;
@@ -165,7 +165,7 @@ export function AudioEditor({
       (r) => {
         patch({ script: r.script });
         setPaste(null);
-        toast('Đã tạo script. Xem lại rồi bấm "Lưu".');
+        toast('Đã tạo script. Xem lại các dòng.');
       },
     );
   };
@@ -216,7 +216,7 @@ export function AudioEditor({
               ? made.slice(0, MAX_QUESTIONS)
               : d.quiz,
         }));
-        toast('Câu gợi ý là bản nháp: xem lại rồi bấm "Lưu".');
+        toast('Đã tạo câu hỏi. Xem lại trước khi thoát.');
       },
     );
   };
@@ -370,7 +370,6 @@ export function AudioEditor({
               q={q}
               no={i + 1}
               type={draft.qtype}
-              draft={q.draft}
               lines={lines}
               onChange={(p) => change(q.id, p)}
               onDrop={() => void dropQuestion(q, i)}

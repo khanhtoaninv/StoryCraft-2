@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.118: bước 2 chuẩn UX, Audio tự lưu (01/12/2026)
+- Cùng lệnh "Code bước 1 và 2". Đã đọc: `SPEC.md` §1, §8.8, §9, §11.3, §11.6, §11.7 (cơ chế chung, Audio), §11.8.
+- Audio vào danh sách lưu theo bản đang sửa. Màn sửa (bố cục cũ): tự lưu theo nhịp, trạng thái ở hàng đầu, "Thoát" / Esc / đường dẫn áp dụng, thẻ thứ hai chỉ xem, Hoàn tác gồm tên và đổi tệp, "Xem thử" theo bản đang sửa; bỏ nút "Lưu", nhãn "Nháp", hỏi khóa lại / chia sẻ lại. Dải "Có thay đổi chưa áp dụng" ở Chi tiết, hộp "Xem", thẻ Thư viện.
+- Không có bản phác cho bố cục tạm này nên chưa chụp đối chiếu; chưa mở app xem thật (chờ lệnh chạy test).
+- **Tự quyết** (chờ duyệt): Esc khi đang gõ thì rời ô, bấm lần nữa mới thoát; hộp "Câu n chưa đủ" thêm nút "Đóng"; đang chờ nhịp gửi vẫn hiện "Đang lưu…"; thẻ chỉ xem muốn sửa thì tải lại trang; trình duyệt không có khóa thẻ (mạng nội bộ http) thì hai thẻ đều sửa được, kiểm phiên bản chặn đè; "Xem thử" ẩn câu chưa đủ; câu AI vừa tạo còn nút "Tạo lại" trong lần mở đó; mở lại gửi phần giữ trên máy thì không giữ các bước Hoàn tác cũ.
+- 01/12/2026 `0.12.118` · bước 2: Audio tự lưu, "Thoát" áp dụng; chưa chạy test.
+
 ## Đợt 0.12.117: bước 1 chuẩn UX, cách lưu mới ở máy chủ và vá PDF (01/12/2026)
 - Lệnh: "Code bước 1 và 2". Đã đọc: `SPEC.md` §1, §8.8, §9, §11.3, §11.6, §11.7 (cơ chế chung, Audio, PDF; dòng về lưu của Video, Ảnh, Map tour, Reading), §11.8 (lưu, mục chưa đủ, AI, màn sửa).
 - Máy chủ: `sys/0020` thêm `draft`, `edit_rev`, `prev_files`; đường `/draft` (đọc, ghi, áp dụng, bỏ; danh sách loại còn rỗng); ghi nội dung kèm `editRev` thì không đè; tệp vừa bị thay đọc được 24 giờ; "Trình duyệt" chặn khi còn bản đang sửa.

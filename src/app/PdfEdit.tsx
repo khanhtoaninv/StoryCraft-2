@@ -61,6 +61,7 @@ import {
   type Tool,
 } from './pdfEditCtx';
 import { PdfPanel } from './PdfPanel';
+import { askStale } from './staleAsk';
 import { PageCanvas, usePageInfo, usePdf } from './pdfView';
 import './account.css';
 import './pdf.css';
@@ -134,19 +135,6 @@ interface Loaded {
   editRev: number;
   /** Phần giữ trên máy chưa gửi được, cùng phiên bản với máy chủ: mở tiếp từ đó. */
   local?: PdfData;
-}
-
-/** Hỏi khi bản trên máy chủ đã đổi mà ở đây còn phần chưa lưu (SPEC §11.8). */
-async function askStale(): Promise<'copy' | 'reload' | null> {
-  const r = await confirmDialog({
-    title: 'Bản đã đổi ở nơi khác',
-    body: 'Phiếu này vừa được sửa ở nơi khác. "Tải bản mới" bỏ phần chưa lưu ở đây; "Lưu thành bản sao" giữ phần đó thành một mục mới.',
-    confirmLabel: 'Lưu thành bản sao',
-    extraLabel: 'Tải bản mới',
-    extraDanger: true,
-    cancelLabel: 'Để sau',
-  });
-  return !r.ok ? null : r.extra ? 'reload' : 'copy';
 }
 
 /** Phần chưa lưu thành một mục mới (bản sao của mục, rồi ghi phần đó), mở luôn mục mới. */
