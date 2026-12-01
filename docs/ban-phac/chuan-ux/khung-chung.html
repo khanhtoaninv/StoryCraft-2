@@ -904,17 +904,20 @@ function audioPlay() {
   const big = au.big && f.img ? `<div class="at lt-big">${pic(f.img)}<button type="button" data-au="close" aria-label="Đóng ảnh">✕</button></div>` : '';
   return `<div class="fit"><div class="lt" style="--z:${au.zoom / 100}">${f.ed ? `<button type="button" class="at lt-title" data-pick="title" title="Sửa tên">${esc(data().title)}</button>` : `<div class="at lt-title">${esc(data().title)}</div>`}${menu(f)}<div class="at lt-line"></div>${body}${bar(f)}${big}</div>${f.ed ? quick() : ''}</div>`;
 }
-/* thu sân khấu vừa chỗ trống, giữ 16:9 */
+/* thu sân khấu vừa chỗ trống, giữ 16:9; màn xem, màn sửa đặt sát trên, toàn màn hình và dạy đặt giữa */
 function fitFrames() {
   document.querySelectorAll('.fit').forEach((el) => {
     const k = Math.min(el.clientWidth / 1920, el.clientHeight / 1080);
-    el.firstElementChild.style.transform = `translate(${(el.clientWidth - 1920 * k) / 2}px,${(el.clientHeight - 1080 * k) / 2}px) scale(${k})`;
+    const top = el.closest('.body:not(.one)') ? 0 : (el.clientHeight - 1080 * k) / 2;
+    el.firstElementChild.style.transform = `translate(${(el.clientWidth - 1920 * k) / 2}px,${top}px) scale(${k})`;
     el.firstElementChild.style.setProperty('--k', k);
   });
   placeQuick();
 }
 document.addEventListener('scroll', (e) => { if (e.target.matches?.('.lt-script, .lq-body')) placeQuick(); }, true);
-addEventListener('resize', () => (S.type === 'audio' && !browsing() && S.screen !== 'edit' ? render() : fitFrames()));
+/* panel: màn xem hẹp hơn 1280 thì thu sẵn (đến khi người dùng bấm), màn sửa mở sẵn */
+const slim = () => (S.screen === 'edit' ? S.slimEdit : S.slimView ?? innerWidth < 1280);
+addEventListener('resize', () => ((S.type === 'audio' && !browsing() && S.screen !== 'edit') || S.screen === 'view' ? render() : fitFrames()));
 function frameClick(k) {
   const f = facts();
   if (k === 'script') { au.script = !au.script; au.page = 0; }
@@ -1103,7 +1106,7 @@ function autoShow() {
 }
 function fold() {
   const panel = document.querySelector('#app .panel'); if (!panel) return;
-  if (S.slim) {
+  if (slim()) {
     panel.closest('.body').classList.add('slim');
     panel.outerHTML = `<aside class="panel card slim">${btn('slim', '‹', 'i', 'aria-expanded="false" aria-label="Mở panel" title="Mở panel"')}</aside>`;
     return;
@@ -1158,7 +1161,7 @@ let held = false, owed = false;
 const later = () => setTimeout(() => (held ? (owed = true) : render()), 0);
 document.addEventListener('pointerdown', () => (held = true), true);
 document.addEventListener('pointerup', () => setTimeout(() => { held = false; if (owed) { owed = false; render(); } }, 0), true);
-function open(k) { S.id = k; S.type = kind[k]; S.sel = 0; S.grp = 0; S.tab = 'info'; S.showQuiz = false; paste = null; resetFrame(); }
+function open(k) { S.id = k; S.type = kind[k]; S.slimView = null; S.sel = 0; S.grp = 0; S.tab = 'info'; S.showQuiz = false; paste = null; resetFrame(); }
 
 document.addEventListener('click', (e) => {
   const picked = e.target.closest?.('#app [data-pick]');
@@ -1236,7 +1239,7 @@ document.addEventListener('click', (e) => {
         S.opt = null; follow(); render(); document.querySelector(`.panel [data-opt="${Math.min(k, doc[S.id].g.quiz[i].opts.length - 1)}"]`)?.focus(); toast('Đã xóa đáp án.');
       }, 'x']]);
     }
-    if (a === 'slim') { S.slim = !S.slim; render(); document.querySelector('[data-act=slim]').focus(); return; }
+    if (a === 'slim') { S[S.screen === 'edit' ? 'slimEdit' : 'slimView'] = !slim(); render(); document.querySelector('[data-act=slim]').focus(); return; }
     if (a === 'zin' || a === 'zout') { setImage({ zoom: Math.min(250, Math.max(100, doc[S.id].g.image[0].zoom + (a === 'zin' ? 10 : -10))) }); return render(); }
     if (a === 'hear') return toast(`Phát từ ${mmss(doc[S.id].g.script[S.sel].a)}.`);
     if (a === 'cover') return cover();

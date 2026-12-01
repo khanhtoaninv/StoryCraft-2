@@ -1,6 +1,6 @@
 # Kế hoạch tổng thể: đồng bộ UI/UX mọi tài nguyên (SPEC §11.8)
 
-> **Mục 6: câu 2–6 đã duyệt, câu 1 chờ quyết** (01/12/2026, app `0.12.116`). Chưa code. Chuẩn: `SPEC.md` §11.8 (bản 3.18), bản phác `docs/ban-phac/chuan-ux/khung-chung.html`. Đặc tả thắng khi lệch.
+> **Đã duyệt cả 6 câu ở mục 6** (01/12/2026, app `0.12.116`). Chưa code. Chuẩn: `SPEC.md` §11.8 (bản 3.18), bản phác `docs/ban-phac/chuan-ux/khung-chung.html`. Đặc tả thắng khi lệch.
 > Đã đọc: §11.6, §11.7 (cơ chế chung), §11.8; `DANH-GIA-UX-9-LOAI.md`; mã: `ResourceEdit.tsx`, `editHistory.ts`, `leaveGuard.ts`, `libItems.ts` (`libItemPatch`), `audio.ts`. Chưa đọc kỹ mã màn xem, khung dạy từng loại: cỡ việc dưới đây là ước lượng.
 
 ## 1. Đích
@@ -21,7 +21,7 @@
 Cỡ: N nhỏ, V vừa, L lớn. Mỗi đợt là một lệnh "code".
 
 ### Giai đoạn 0: chốt trước khi code (chỉ thảo luận)
-Các điểm ở mục 6.
+Xong (mục 6).
 
 ### Giai đoạn 1: phần nền
 | Đợt | Việc | Cỡ | Xong khi |
@@ -78,10 +78,10 @@ Tổng ước lượng: khoảng 12–14 đợt code.
 | Xem tay các bản `0.12.x` còn nợ sẽ bị thay | Chỉ kiểm phần còn giữ (dạy, chấm, dịch vụ ngoài) |
 | PDF đang có lỗi mất dữ liệu khi sửa (mất mạng, hai nơi) mà xếp thứ 5 | Vá sớm hoặc đưa PDF lên trước (mục 6) |
 
-## 6. Quyết định (2–6 đã duyệt theo cột "Đề xuất"; 1 chờ)
+## 6. Quyết định (đã duyệt theo cột "Đề xuất")
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| 1 | Màn xem rộng 1024 làm khung nhỏ | Dưới 1280 thì panel tự thu gọn |
+| 1 | Màn xem rộng 1024 làm khung nhỏ | Màn xem hẹp hơn 1280 thì panel thu sẵn, bấm ‹ để mở; màn sửa mở sẵn. Thêm: khung đặt sát trên ở màn xem và màn sửa |
 | 2 | Thanh đầu áp cho mọi màn ngay ở N2, kể cả loại chưa chuyển? (đặc tả ghi loại chưa chuyển giữ cũ) | Áp ngay thanh đầu; màn xem, sửa đổi theo loại |
 | 3 | Thứ tự đại trà | Như bảng giai đoạn 3 |
 | 4 | Lỗi mất dữ liệu của PDF | Vá trong N1 (kiểm phiên bản, tự lưu lại), giao diện để đúng lượt |

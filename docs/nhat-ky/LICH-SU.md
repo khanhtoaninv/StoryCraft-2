@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt mục 1 và đặt khung sát trên (01/12/2026; chỉ tài liệu)
+- Người dùng: "ok" (phương án B của mục 1); "toàn bộ màn thao tác đang đặt cân giữa theo chiều dọc, hãy cho dịch lên cao để tiện mắt xem".
+- Sửa `khung-chung.html`: khung ở màn xem, màn sửa đặt sát trên; màn xem hẹp hơn 1280 thì panel thu sẵn. Thử 88 phép kiểm ở 1024, 1280, 1366, 1920: đạt, không lỗi trang.
+- **Tự quyết** (chờ duyệt): (1) "Toàn màn hình", "Xem thử", dạy giữ khung đặt giữa; (2) thu / mở panel nhớ riêng cho màn xem và màn sửa, mở tài nguyên khác thì màn xem về mặc định.
+- Còn thấy: màn sửa rộng 1024, chọn ảnh thì quick menu che tên ở đầu khung (có từ trước; Esc đóng).
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.8 "khung hiển thị" thêm vị trí sát trên ở màn xem, màn sửa; "màn sửa" thêm panel màn xem thu sẵn dưới 1280, bỏ dòng "còn mở" về khung nhỏ.
+- 01/12/2026 `0.12.116` (không đổi) · khung sát trên, panel thu sẵn; chỉ tài liệu.
+
 ## Duyệt kế hoạch chuẩn UX, mục 2–6 (01/12/2026; chỉ tài liệu)
 - Người dùng: "Các mục 2-6 thì duyệt. Nhưng mục 1 tôi cần minh họa để xác định". Đã gửi hình so sánh panel mở / thu ở 1024 và 1280 (chụp từ bản phác).
 - **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): thanh đầu mới áp cho mọi màn ngay, kể cả loại chưa chuyển (khác §11.8 "loại chưa chuyển giữ hành vi cũ"); lỗi mất dữ liệu của PDF vá trong đợt N1.
