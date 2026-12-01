@@ -29,6 +29,8 @@
 | Chung màn | Hai khung 908: trái video và script chung một khung, phải quiz |
 | Lần lượt, trang quiz | Khung trắng dài, quiz ở cột giữa |
 
+**Nốt mốc** hình quả trám (thay hình tròn), số ở giữa: thanh thời gian màn sửa (code lần 3) và thanh phát khi dạy (lần 2). Icon số câu trên video giữ tròn.
+
 ## 4. Trình tự code
 Sau mỗi lần app vẫn dùng được trọn vẹn.
 

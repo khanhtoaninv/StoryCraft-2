@@ -274,8 +274,9 @@ dialog .sf .row,dialog .sf2 .row{justify-content:flex-start;margin:0}
 .time input{width:100%;margin:0;height:20px}
 .tick{position:absolute;top:20px;width:2px;height:6px;margin-left:-1px;background:var(--bds)}
 .markbox{position:absolute;top:24px;width:24px;height:24px;transform:translateX(-12px)}
-.mark{width:24px;height:24px;border-radius:50%;border:2px solid var(--bds);background:var(--sf);font-size:12px;font-weight:700;cursor:grab;touch-action:none;padding:0}
-.mark[aria-pressed=true]{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr)}
+.mark{position:relative;isolation:isolate;width:24px;height:24px;border:0;background:none;font-size:12px;font-weight:700;cursor:grab;touch-action:none;padding:0}
+.mark::before{content:"";position:absolute;inset:3px;z-index:-1;transform:rotate(45deg);border:2px solid var(--bds);border-radius:3px;background:var(--sf)}
+.mark[aria-pressed=true]::before{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr)}
 .markx{position:absolute;left:18px;top:-8px;width:18px;height:18px;border:0;background:none;color:var(--dg);font-size:16px;font-weight:700;line-height:1;display:none;padding:0}
 .markbox:hover,.markbox:focus-within,.markbox[data-on]{z-index:2}
 .markbox:hover .markx,.markbox:focus-within .markx,.markbox[data-on] .markx{display:block}
@@ -349,7 +350,8 @@ button.chip[data-chip]{cursor:grab;touch-action:none;user-select:none}
 .lt .lt-track{height:10px}
 .lt .lt-track::before{display:none}
 .lt-head{position:absolute;top:-7px;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:#18181b}
-.lt .lt-pill button.lt-cue{position:absolute;top:5px;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;border:3px solid #18181b;background:#fff;font-size:24px;font-weight:700}
+.lt .lt-pill button.lt-cue{position:absolute;top:5px;transform:translate(-50%,-50%);width:48px;height:48px;isolation:isolate;border:0;background:none;font-size:22px;font-weight:700}
+.lt .lt-pill button.lt-cue::before{content:"";position:absolute;inset:6px;z-index:-1;transform:rotate(45deg);border:3px solid #18181b;border-radius:5px;background:#fff}
 </style>
 </head>
 <body>

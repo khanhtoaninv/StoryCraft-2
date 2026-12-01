@@ -4918,3 +4918,11 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - **Đề nghị sửa đặc tả:** (5) Video: tên thẻ "Caption", "CC"; nút xóa, gỡ không có viền hay nền tròn.
 - Góp ý thêm: nút "Dán script" đổi thành "Dán Caption", "Tạo script tự động" thành "Tạo Caption" (cùng đề nghị sửa đặc tả (5)). "Tạo lại từ video" và các câu chữ còn dùng "script" chưa đổi.
 - Góp ý thêm: đổi hết chữ "script" hiển thị trong bản phác Video (câu nhắc, hộp hỏi, nhãn ô dán, chú thích nút ở "Xem thử") thành "Caption"; thay cho ghi chú "chưa đổi" ở dòng trên. Khi code chỉ áp cho Video, chữ của Audio giữ nguyên. Đã quét chữ trên màn sửa và "Xem thử": không còn "script".
+
+## Rà mốc Video và nốt quả trám (01/12/2026, app `0.12.128`; chỉ tài liệu)
+- Người dùng yêu cầu rà: kéo mốc sang dòng khác; khi phát, hết câu của mốc mới hiện quiz. Rà bằng đọc mã (`cueDrag.ts`, `videoSync.ts`, `videoKit.ts`, `videoFrame.ts`, `Player.tsx`); mã không đổi từ lần chạy mức 3 ở `11faf27`.
+- Đúng: kéo nhãn "◆ Mốc N" thả vào dòng nào thì mốc về cuối câu chứa dòng đó, chỗ có mốc khác thì từ chối; khi phát ở Quiz trên video, "Dừng ở mốc" bật, video dừng đúng `t` của mốc rồi mới mở popup / icon.
+- **Hở:** mốc không được đặt lại khi chữ đổi (tạo lại, dán, sửa dấu câu) hoặc mốc đặt tự do trước khi có script, nên có thể nằm giữa câu; nhãn mốc vẫn hiện ở dòng đó. Chờ người dùng quyết cách xử lý.
+- Chưa kiểm: video và script thật (thời điểm hết câu của dịch vụ có thể cắt đuôi âm cuối).
+- Bản phác `video.html`: nốt mốc đổi sang quả trám (thanh thời gian và thanh phát); bấm thử không lỗi chạy.
+- **Đề nghị sửa đặc tả:** (6) §11.7: nốt mốc hình quả trám.
