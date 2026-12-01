@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác khung chung: hai nơi cùng sửa (01/12/2026; chỉ tài liệu)
+- Người dùng hỏi vì sao có hai nơi cùng sửa (tài nguyên ai người đó sửa). Hai trường hợp: cùng người mở hai thẻ / hai máy; tài nguyên Hệ thống do Học vụ, Admin cùng quản (§11.6). Rút đề xuất so sánh hai bản. Người dùng: "Đồng ý, sửa bản phác".
+- **Duyệt:** (1) thẻ mở sau chỉ xem, ghi "Đang sửa ở thẻ khác"; (2) khác máy / người khác: không đè bản mới, "Tải bản mới", thêm "Lưu thành bản sao" khi có phần chưa lưu.
+- Thử 414 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab).
+- Chấm lại: A 9,5 (còn: "Tải bản mới" lúc đang rời màn thì phần chưa lưu mất hẳn, dù có cảnh báo); B 8; C 9,5; D 9,5; E 9; trung bình **9,1**. Tự chấm; hai trường hợp này chỉ giả lập.
+- **Tự quyết** (chờ duyệt): thẻ chỉ xem giữ bố cục màn sửa, khóa ô và nút, ghi "Đóng thẻ kia để sửa ở đây", đóng thẻ kia thì sửa được; chưa có phần chưa lưu thì không hiện hộp thoại, chỉ nút "Tải bản mới" ở hàng đầu và không hoàn tác ngược bản mới.
+- Khi code: máy chủ kiểm phiên bản trước khi ghi; phát hiện thẻ khác như trình soạn bài app.
+- 01/12/2026 `0.12.116` (không đổi) · sửa bản phác; chỉ tài liệu.
+
 ## Nâng "Nhất quán, rõ ràng" của bản phác khung chung (01/12/2026; chỉ tài liệu)
 - Người dùng hỏi có nâng lên 9 được không. Sửa `khung-chung.html`: bài đọc sửa ngay trên bài; bấm câu hỏi, đáp án, dòng ở vùng giữa thì vào ô sửa; nút xác nhận xóa màu đỏ; "Đã tự lưu"; nhãn ô sửa theo loại mục; "Toàn màn hình" cùng làm toàn màn hình trình duyệt; nhãn ở lại thống nhất.
 - Thử 286 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab).

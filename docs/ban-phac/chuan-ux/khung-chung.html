@@ -42,6 +42,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .crumb input[aria-invalid=true]{border-color:var(--dg);background:var(--dgs)}
 .state{font-size:12px;color:var(--mu);white-space:nowrap;display:flex;align-items:center;gap:6px}
 .state.bad{color:var(--dg);font-weight:600}
+.state.lock,.state.newer{color:var(--tx);font-weight:600}
+.state.lock{background:var(--sel);border-radius:999px;padding:4px 12px}
 .tag{font-size:12px;background:var(--alt);border-radius:999px;padding:2px 10px;white-space:nowrap}
 /* thân */
 .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:8px}
@@ -134,7 +136,9 @@ const TYPES = {
   map: { name: 'Map tour', title: 'Văn Miếu', groups: [G('stop', 'Điểm', 'điểm', '+ Thêm điểm'), G('quiz', 'Quiz', 'câu hỏi', '+ Thêm câu hỏi', 'quiz')],
     data: { stop: li('Cổng chính', 'Khuê Văn Các', 'Giếng Thiên Quang'), quiz: [q('What is this?')] } },
 };
-const S = { type: 'audio', screen: 'lib', from: 'lib', back: 'view', sel: 0, grp: 0, tab: 'info', showQuiz: false, offline: false, elsewhere: false };
+const S = { type: 'audio', screen: 'lib', from: 'lib', back: 'view', sel: 0, grp: 0, tab: 'info', showQuiz: false, offline: false, elsewhere: false, other: false };
+/* thẻ mở sau: cùng bố cục màn sửa, chỉ xem */
+const locked = () => S.screen === 'edit' && S.other;
 const doc = {}, hist = {}, save = {}, timers = {}, lastTitle = {};
 for (const k in TYPES) {
   doc[k] = { title: TYPES[k].title, g: structuredClone(TYPES[k].data) }; hist[k] = { past: [], future: [] }; save[k] = 'ok'; lastTitle[k] = TYPES[k].title;
@@ -184,19 +188,24 @@ function dirty(k) {
 setInterval(() => { for (const k in save) if (save[k] === 'bad' && !S.offline) { attempt(k); if (save[k] === 'ok') toast('Đã lưu lại được.'); } }, 1500);
 function paintState() {
   const el = $('state'); if (!el) return;
-  const s = save[S.type];
+  let s = save[S.type];
+  if (locked()) s = 'lock';
+  else if (s === 'ok' && S.elsewhere && S.screen === 'edit') s = 'newer';
   if (el.dataset.s === s) return;
   const focused = el.contains(document.activeElement);
-  el.dataset.s = s; el.className = 'state' + (s === 'ok' || s === 'wait' ? '' : ' bad');
-  el.innerHTML = { ok: 'Đã tự lưu', wait: 'Đang lưu…', invalid: 'Chưa lưu: tên đang trống', bad: '<span title="Đã giữ trên máy này, sẽ tự lưu khi có mạng">Mất mạng · đã giữ trên máy</span>' + btn('retry', 'Thử lại'), conflict: 'Có bản sửa ở nơi khác ' + btn('solve', 'Xử lý') }[s];
+  el.dataset.s = s; el.className = 'state ' + (['ok', 'wait'].includes(s) ? '' : ['lock', 'newer'].includes(s) ? s : 'bad');
+  el.innerHTML = { ok: 'Đã tự lưu', wait: 'Đang lưu…', invalid: 'Chưa lưu: tên đang trống', bad: '<span title="Đã giữ trên máy này, sẽ tự lưu khi có mạng">Mất mạng · đã giữ trên máy</span>' + btn('retry', 'Thử lại'), conflict: '<span title="Bài đã được sửa ở nơi khác, phần bạn vừa sửa chưa lưu">Chưa lưu: đã sửa ở nơi khác</span>' + btn('solve', 'Xử lý'), newer: 'Đã sửa ở nơi khác ' + btn('reload', 'Tải bản mới'), lock: 'Đang sửa ở thẻ khác · chỉ xem' }[s];
   const t = $('title'); if (t) t.setAttribute('aria-invalid', s === 'invalid');
   if (focused) $('app').querySelector('[data-act=exit]').focus();
 }
+function takeNew(k) {
+  record(k); doc[k].title = TYPES[k].title + ' (bản ở nơi khác)'; lastTitle[k] = doc[k].title; S.elsewhere = false; save[k] = 'ok';
+}
 function solve(then) {
-  const k = S.type, done = (msg) => { S.elsewhere = false; save[k] = 'ok'; render(); toast(msg); then?.(); };
-  ask('Bài đã được sửa ở nơi khác', 'Một thẻ hoặc máy khác vừa lưu bản mới hơn. App không ghi đè. Bạn muốn giữ bản nào?', then ? 'Ở lại' : 'Thôi', [
-    ['Lấy bản mới', () => { record(k); doc[k].title = TYPES[k].title + ' (bản ở nơi khác)'; lastTitle[k] = doc[k].title; done('Đang dùng bản mới. Hoàn tác để lấy lại bản của bạn.'); }],
-    ['Lưu bản của tôi thành bản sao', () => { const mine = doc[k].title; doc[k].title = TYPES[k].title + ' (bản ở nơi khác)'; lastTitle[k] = doc[k].title; hist[k] = { past: [], future: [] }; done(`Đã lưu "${mine} (bản sao)" vào Của tôi.`); }],
+  const k = S.type, done = (msg) => { render(); toast(msg); then?.(); };
+  ask('Bài đã được sửa ở nơi khác', 'Phần bạn vừa sửa chưa lưu, vì app không đè lên bản mới hơn. "Tải bản mới" sẽ bỏ phần đó.', then ? 'Ở lại' : 'Thôi', [
+    ['Tải bản mới', () => { takeNew(k); done('Đã tải bản mới. Hoàn tác để lấy lại phần của bạn.'); }, 'd'],
+    ['Lưu thành bản sao', () => { const mine = doc[k].title; takeNew(k); hist[k] = { past: [], future: [] }; done(`Đã lưu "${mine} (bản sao)" vào Của tôi.`); }],
   ]);
 }
 
@@ -204,6 +213,7 @@ function solve(then) {
 function record(k) { hist[k].past.push(structuredClone(doc[k])); hist[k].future = []; }
 function change(fn) { record(S.type); fn(doc[S.type]); dirty(S.type); }
 function step(back) {
+  if (locked()) return;
   const k = S.type, h = hist[k], from = back ? h.past : h.future, to = back ? h.future : h.past;
   if (!from.length) return;
   to.push(structuredClone(doc[k])); doc[k] = from.pop();
@@ -214,7 +224,7 @@ function step(back) {
 function leave(go) {
   const editing = S.screen === 'edit' || (S.screen === 'full' && S.back === 'edit');
   const done = () => { go(); S.showQuiz = false; render(); };
-  if (!editing) return done();
+  if (!editing || S.other) return done();
   const a = document.activeElement;
   if (a && a.matches('#app input, #app textarea')) a.blur();
   const k = S.type;
@@ -390,9 +400,15 @@ function render() {
     html = head() + `<div class="body ${alone ? 'one' : ''}">${work(s === 'edit')}${alone ? '' : s === 'edit' ? panelEdit() : panelView()}</div>`;
   }
   $('app').innerHTML = html;
+  if (locked()) {
+    document.querySelectorAll('#title, .panel input, [data-act=add], [data-act=del], [data-act=move], [data-act=undo], [data-act=redo], .tools [data-act=own]').forEach((el) => (el.disabled = true));
+    document.querySelectorAll('textarea').forEach((el) => (el.readOnly = true));
+    document.querySelector('.tools .mu')?.remove();
+    document.querySelector('.tools').insertAdjacentHTML('beforeend', '<span class="mu">Đóng thẻ kia để sửa ở đây.</span>');
+  }
   paintState();
   const mb = (a, label, on) => `<button type="button" ${a} aria-pressed="${on}">${label}</button>`;
-  $('mock').innerHTML = `<b>Bản phác</b><span>Mở từ:</span>${mb('data-start="lib"', 'Thư viện', S.from === 'lib')}${mb('data-start="session"', 'Buổi học', S.from === 'session')}<span>Loại:</span>${Object.entries(TYPES).map(([k, t]) => mb(`data-kind="${k}"`, t.name, S.type === k)).join('')}${mb('data-mock="net"', 'Giả mất mạng', S.offline)}${mb('data-mock="else"', 'Giả nơi khác vừa sửa', S.elsewhere)}<span class="grow">Thanh vàng này không có trong app.</span>`;
+  $('mock').innerHTML = `<b>Bản phác</b><span>Mở từ:</span>${mb('data-start="lib"', 'Thư viện', S.from === 'lib')}${mb('data-start="session"', 'Buổi học', S.from === 'session')}<span>Loại:</span>${Object.entries(TYPES).map(([k, t]) => mb(`data-kind="${k}"`, t.name, S.type === k)).join('')}${mb('data-mock="net"', 'Giả mất mạng', S.offline)}${mb('data-mock="else"', 'Giả nơi khác vừa sửa', S.elsewhere)}${mb('data-mock="tab"', 'Giả đang sửa ở thẻ khác', S.other)}<span class="grow">Thanh vàng này không có trong app.</span>`;
   refocus(key);
 }
 function open(k) { S.type = k; S.sel = 0; S.grp = 0; S.tab = 'info'; S.showQuiz = false; }
@@ -404,6 +420,10 @@ document.addEventListener('click', (e) => {
   if (d.kind) { return leave(() => { open(d.kind); if (S.screen === 'edit' || S.screen === 'full') S.screen = 'view'; }); }
   if (d.mock === 'net') { S.offline = !S.offline; if (!S.offline) for (const k in save) if (save[k] === 'bad') { attempt(k); toast('Đã lưu lại được.'); } }
   else if (d.mock === 'else') { S.elsewhere = !S.elsewhere; }
+  else if (d.mock === 'tab') {
+    if (!S.other && Object.values(save).some((v) => v !== 'ok')) return toast('Thẻ này sửa trước và còn phần chưa lưu, nên thẻ kia mới là thẻ chỉ xem.');
+    S.other = !S.other; if (!S.other) toast('Thẻ kia đã đóng. Thẻ này sửa được.');
+  }
   else if (d.open) { open(d.open); S.screen = S.from === 'session' ? 'teach' : 'view'; }
   else if (d.sel !== undefined) {
     S.sel = +d.sel; render();
@@ -436,6 +456,7 @@ document.addEventListener('click', (e) => {
     else if (a === 'undo' || a === 'redo') return step(a === 'undo');
     else if (a === 'retry') { if (attempt(S.type) === 'bad') toast('Vẫn chưa có mạng. App sẽ tự thử lại.'); return; }
     else if (a === 'solve') return solve();
+    else if (a === 'reload') { takeNew(S.type); hist[S.type] = { past: [], future: [] }; render(); $('app').querySelector('[data-act=exit]').focus(); return toast('Đã tải bản mới.'); }
     else return toast('Bản phác: nút này chưa vẽ tiếp.');
   }
   render();
@@ -466,9 +487,9 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (e.key === 'Escape') { e.preventDefault(); return typing ? e.target.blur() : exit(); }
   if (S.screen !== 'edit') return;
-  if (e.ctrlKey && k === 's') { e.preventDefault(); if (typing) e.target.blur(); attempt(S.type); }
+  if (e.ctrlKey && k === 's') { e.preventDefault(); if (typing) e.target.blur(); if (save[S.type] !== 'ok') attempt(S.type); }
   else if (!typing && e.ctrlKey && (k === 'z' || k === 'y')) { e.preventDefault(); step(k === 'z' && !e.shiftKey); }
-  else if (!typing && e.key === 'Delete' && grp().kind !== 'text' && items().length) { e.preventDefault(); remove(); }
+  else if (!typing && e.key === 'Delete' && !locked() && grp().kind !== 'text' && items().length) { e.preventDefault(); remove(); }
 });
 $('dlg').addEventListener('cancel', () => setTimeout(() => document.querySelector('[data-act=exit]')?.focus(), 0));
 addEventListener('beforeunload', (e) => { if (Object.values(save).some((s) => s !== 'ok')) e.preventDefault(); });
