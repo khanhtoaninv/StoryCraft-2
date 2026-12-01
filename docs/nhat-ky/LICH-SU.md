@@ -4914,3 +4914,5 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - 01/12/2026 `0.12.128` · bản phác Video lần 2, chờ duyệt.
 - 01/12/2026 `0.12.128` · góp ý bản phác Video: tên ảnh bìa đứng bên phải nút "Tải ảnh bìa" (cùng hàng; thay "tên ở trên" ở đề nghị sửa đặc tả (3)).
 - 01/12/2026 `0.12.128` · góp ý bản phác Video: nút × sau tên tệp video để gỡ video, mọi nội dung theo video mất. **Đề nghị sửa đặc tả** (4): §11.7 "Video: tạo và sửa" thêm "gỡ video" (hỏi; hoàn tác được). Tự quyết chờ duyệt: gỡ xong thì chưa áp dụng được, "Thoát" hỏi ở lại hay rời màn; bản đang dùng giữ nguyên.
+- Góp ý thêm: nút xóa, gỡ trong màn sửa đồng bộ chữ / icon đỏ, không viền hay nền tròn (gỡ video, gỡ ảnh bìa, xóa mốc ở dòng và trên thanh thời gian, thùng rác; nút × xóa chữ trong ô nhập giữ nguyên); thẻ "Script", "Phụ đề CC" đổi thành "Caption", "CC".
+- **Đề nghị sửa đặc tả:** (5) Video: tên thẻ "Caption", "CC"; nút xóa, gỡ không có viền hay nền tròn.
