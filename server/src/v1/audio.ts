@@ -23,17 +23,19 @@ import {
 import { readTour, tourQuizPrompt } from '../../../src/core/mapTourKit';
 import { readVideo } from '../../../src/core/videoKit';
 import { readReading, type ReadingData } from '../../../src/core/readingKit';
+import { filesOf, nextPrev, usesDraft } from '../../../src/core/draftKit';
 import { randomHex } from '../secret';
 import { askQuiz, speak, transcribeBytes } from './aiService';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
 import { checkedInteractive, editable, itemOf, notWaiting, sys, type ItemRow } from './library';
-import { readFile } from './libItems';
+import { readFile, serveBlob } from './libItems';
+import { checkRev, servableFile, STALE } from './libVersion';
 import { owns } from './libShare';
 import { adoptGrade } from './readingGrades';
 import { savedKey } from './settings';
 
-interface FileInfo {
+export interface FileInfo {
   hash: string;
   name: string;
   mime: string;
@@ -69,31 +71,48 @@ function partsOf(row: ItemRow) {
   return { data, image: data.image ?? null };
 }
 
-/** Được sửa phần tương tác: như sửa tệp của mục (chủ mục khi đang khóa; Hệ thống thì Học vụ / Admin). */
-async function canEdit(c: Ctx, row: ItemRow): Promise<string | null> {
+/**
+ * Được sửa phần tương tác: chủ mục (Hệ thống thì Học vụ / Admin), mục không chờ duyệt. Ghi thẳng bản đang dùng
+ * (`live`) hoặc loại chưa chuyển sang bản đang sửa thì mục còn phải đang khóa.
+ */
+export async function canEdit(c: Ctx, row: ItemRow, live = false): Promise<string | null> {
   if (!(await owns(c, row))) return 'Bạn không có quyền với mục này.';
   const flag = await sys(c).first<{ system: number; submit_state: string | null }>(
     'SELECT system, submit_state FROM library_flags WHERE origin_id = ?',
     [row.origin_id],
   );
   if (flag?.submit_state === 'wait') return 'Mục đang chờ duyệt, chưa sửa được.';
-  if (!flag?.system && !editable(row)) return 'Mục đang chia sẻ: khóa lại rồi sửa.';
+  if ((live || !usesDraft(row.kind)) && !flag?.system && !editable(row))
+    return 'Mục đang chia sẻ: khóa lại rồi sửa.';
   return null;
 }
 
 /** Mục có phần tương tác mà người gọi đang sửa được. */
-export async function editItem(c: Ctx): Promise<ItemRow> {
+export async function editItem(c: Ctx, live = false): Promise<ItemRow> {
   const { row } = await mediaItem(c);
   if (!(await owns(c, row))) throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
   await notWaiting(c, row.origin_id);
-  const why = await canEdit(c, row);
+  const why = await canEdit(c, row, live);
   if (why) throw fail(409, 'done', why);
   return row;
 }
 
 const base = (c: Ctx) => `/api/v1/lib/items/${encodeURIComponent(c.params.iid)}`;
 /** Admin đã nhập khóa dịch vụ chưa. */
-const services = async (c: Ctx) => ({ ready: !!(await savedKey(c.env)) });
+export const services = async (c: Ctx) => ({ ready: !!(await savedKey(c.env)) });
+
+/** Mô tả tệp chính và ảnh cho app. `?v=` đổi khi đổi tệp: trình duyệt không dùng bản đệm của tệp cũ. */
+export function fileViews(c: Ctx, file: FileInfo, image: { hash: string } | null | undefined) {
+  return {
+    media: {
+      url: `${base(c)}/file?v=${file.hash.slice(0, 12)}`,
+      name: file.name,
+      mime: file.mime,
+      size: file.size,
+    },
+    imageUrl: image ? `${base(c)}/image?v=${image.hash.slice(0, 12)}` : null,
+  };
+}
 
 async function transcribeFile(c: Ctx, file: FileInfo) {
   const obj = await c.env.R2.get(`assets/${file.hash}`);
@@ -132,6 +151,9 @@ export const AUDIO_H: Record<string, Handler> = {
       editReason: (await owns(c, row)) ? editReason : null,
       services: editReason ? null : await services(c),
       updatedAt: row.updated_at,
+      editRev: row.edit_rev ?? 0,
+      // Chỉ người sửa được biết còn thay đổi chưa áp dụng.
+      ...(!editReason && usesDraft(row.kind) ? { pending: !!row.draft } : {}),
     };
     if (!file)
       return {
@@ -139,36 +161,52 @@ export const AUDIO_H: Record<string, Handler> = {
         data: row.kind === 'maptour' ? readTour(row.interactive) : readReading(row.interactive),
       };
     const { data, image } = partsOf(row);
+    const view = fileViews(c, file, image);
     return {
       ...common,
       // Khóa theo loại mục: `audio`, `video`, `pdf` hoặc `image`.
-      [row.kind]: {
-        // `?v=` đổi khi đổi tệp: trình duyệt không dùng bản đệm của tệp cũ.
-        url: `${base(c)}/file?v=${file.hash.slice(0, 12)}`,
-        name: file.name,
-        mime: file.mime,
-        size: file.size,
-      },
-      imageUrl: image ? `${base(c)}/image?v=${image.hash.slice(0, 12)}` : null,
+      [row.kind]: view.media,
+      imageUrl: view.imageUrl,
       data,
     };
   },
 
   /** Lưu toàn bộ phần tương tác. Đổi nội dung nên đổi dấu `content_mark`. */
   async libAudioPut(c) {
-    const row = await editItem(c);
+    const row = await editItem(c, true);
+    const guard = checkRev(c, row);
     const data = await checkedInteractive(c, row, c.body.data);
-    await sys(c).run(
-      'UPDATE library_items SET interactive = ?, content_mark = ?, updated_at = ? WHERE id = ?',
-      [JSON.stringify(data), `m_${randomHex(8)}`, Date.now(), row.id],
+    const text = JSON.stringify(data);
+    const done = await sys(c).run(
+      `UPDATE library_items SET interactive = ?, content_mark = ?, updated_at = ?, prev_files = ?,
+       edit_rev = edit_rev + 1 WHERE id = ? AND (? IS NULL OR edit_rev = ?)`,
+      [
+        text,
+        `m_${randomHex(8)}`,
+        Date.now(),
+        nextPrev(
+          row.prev_files,
+          filesOf(row.kind, row.file, row.interactive),
+          filesOf(row.kind, row.file, text),
+          Date.now(),
+        ),
+        row.id,
+        guard,
+        guard,
+      ],
     );
+    if (!done) throw STALE();
     if (row.kind === 'reading') await adoptGrade(c, row, data as ReadingData);
-    return { ok: true };
+    return { ok: true, editRev: (row.edit_rev ?? 0) + 1 };
   },
 
   async libAudioImage(c) {
     const { row } = await fileItem(c);
     const { image } = partsOf(row);
+    const want = c.url.searchParams.get('v');
+    const other =
+      want && !image?.hash.startsWith(want) ? await servableFile(c, row, want, 'image/') : null;
+    if (other) return serveBlob(c, other.hash, other.mime);
     const obj = image ? await c.env.R2.get(`assets/${image.hash}`) : null;
     if (!image || !obj) throw fail(404, 'file', 'Không có ảnh.');
     return new Response(obj.body, {

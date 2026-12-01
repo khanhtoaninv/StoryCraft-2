@@ -104,6 +104,12 @@ export interface ItemRow {
   interactive?: string | null;
   /** Kết quả chấm bài đọc (`readingGrades.ts`), JSON. */
   reading_grade?: string | null;
+  /** Bản đang sửa, chưa áp dụng (`libDraft.ts`), JSON. */
+  draft?: string | null;
+  /** Số phiên bản nội dung: ghi nội dung hoặc bản đang sửa thì tăng. */
+  edit_rev?: number;
+  /** Tệp vừa bị thay, còn đọc được tới hạn (`draftKit.ts`), JSON. */
+  prev_files?: string | null;
 }
 
 const MSG = {

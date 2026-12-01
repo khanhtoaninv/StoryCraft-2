@@ -580,7 +580,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       } else if (!x.allChildren)
         add('parent', 'Thêm vào set…', () => setPicker({ mode: 'parent', item: x }));
     }
-    if (own && !waiting && !course) add('copy', 'Nhân bản', () => act(() => lib.copyItem(x.id)));
+    if (own && !waiting && !course)
+      add('copy', 'Nhân bản', () => act(async () => void (await lib.copyItem(x.id))));
     // Bài app Hệ thống: bản sao luôn về "Của tôi", bản gốc không đổi (SPEC 3.1).
     if (course && author)
       add(

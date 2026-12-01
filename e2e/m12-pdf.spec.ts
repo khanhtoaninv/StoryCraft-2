@@ -727,3 +727,53 @@ test('soạn: Khối Ảnh có nút x xóa; hàng panel có nút 6 chấm', asyn
   await expect(page.getByTestId('pdf-media-mark')).toHaveCount(0);
   await gv.dispose();
 });
+
+/** Vẽ một ô Điền ở trang đang mở. */
+async function drawFill(page: Page, y: number, text: string) {
+  const pg = page.getByTestId('pdf-page');
+  await expect(pg).toBeVisible();
+  await page.keyboard.press('f');
+  const box = (await pg.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * (y + 0.03), { steps: 6 });
+  await page.mouse.up();
+  const input = page.getByTestId('pdf-fill-input');
+  await input.fill(text);
+  await input.press('Enter');
+}
+const savedTexts = async (gv: any, id: string) => {
+  const r = (await gv.get(`/lib/items/${id}/interactive`)) as any;
+  return (r.data.pages[0]?.regions ?? []).map((x: any) => x.text);
+};
+
+test('soạn: mất mạng thì giữ trên máy; có mạng lại tự lưu', async ({ page, context }) => {
+  const { gv, id } = await setup(page);
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  await context.setOffline(true);
+  await drawFill(page, 0.3, 'offline');
+  await expect(page.getByTestId('pdf-dirty')).toHaveText('Mất mạng · đã giữ trên máy');
+  await expect(page.getByTestId('pdf-retry')).toBeVisible();
+  expect(await savedTexts(gv, id)).toEqual([]);
+  await context.setOffline(false);
+  await expect(page.getByTestId('pdf-dirty')).toHaveText('');
+  expect(await savedTexts(gv, id)).toEqual(['offline']);
+  await gv.dispose();
+});
+
+test('soạn: bản đã đổi nơi khác thì không đè; lưu thành bản sao', async ({ page }) => {
+  const { gv, id } = await setup(page);
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await drawFill(page, 0.5, 'cua toi');
+  const ask = page.getByRole('alertdialog');
+  await expect(ask).toContainText('Bản đã đổi ở nơi khác');
+  expect(await savedTexts(gv, id)).toEqual(['has lived', undefined]);
+  await ask.getByRole('button', { name: 'Lưu thành bản sao' }).click();
+  await expect(page).not.toHaveURL(new RegExp(id));
+  await expect(page.getByTestId('pdf-rg-fill')).toContainText('cua toi');
+  expect(await savedTexts(gv, id)).toEqual(['has lived', undefined]);
+  await gv.dispose();
+});

@@ -67,6 +67,7 @@ import { editItem } from './audio';
 import { fail, str } from './http';
 import { itemOf, type ItemRow } from './library';
 import { serveBlob } from './libItems';
+import { servableFile } from './libVersion';
 import { owns } from './libShare';
 import { keepGrade, readGrades, viewOf } from './readingGrades';
 import { composeAsk, criteriaOf, sourcesOf } from './readingSettings';
@@ -237,7 +238,10 @@ export const READING_H: Record<string, Handler> = {
           : row.kind === 'maptour'
             ? tourFiles(readTour(row.interactive))
             : readingFiles(readReading(row.interactive));
-    const file = files.find((f) => f.hash === c.params.hash);
+    const file =
+      files.find((f) => f.hash === c.params.hash) ??
+      // Tệp vừa bị thay còn đọc được 24 giờ; tệp của bản đang sửa chỉ người sửa đọc được.
+      (/^[0-9a-f]{64}$/.test(c.params.hash) ? await servableFile(c, row, c.params.hash) : null);
     if (!file) throw fail(404, 'file', 'Không có tệp này.');
     return serveBlob(c, file.hash, file.mime);
   },

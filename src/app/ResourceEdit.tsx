@@ -418,6 +418,9 @@ function Form({
         } else if (rdraft) {
           if (partsChanged) patch.interactive = readingData(rdraft);
         } else if (file) patch.file = file;
+        // Đổi nội dung thì kèm số phiên bản đã đọc: bản đã đổi nơi khác sẽ không bị đè.
+        if (patch.url !== undefined || patch.file || patch.interactive)
+          patch.editRev = media?.editRev ?? item.editRev;
         if (Object.keys(patch).length) await lib.patchItem(item.id, patch);
         if (changed('description'))
           await lib.setInfo(item.id, {
@@ -458,7 +461,7 @@ function Form({
         const up = await uploadBlob(lib, f);
         if (kind === 'pdf') {
           // Tự lưu: đổi tệp có hiệu lực ngay, màn dựng lại theo tệp mới.
-          await lib.patchItem(item.id, { file: up });
+          await lib.patchItem(item.id, { file: up, editRev: item.editRev });
           toast('Đã đổi tệp.');
           await reload();
         } else setFile(up);

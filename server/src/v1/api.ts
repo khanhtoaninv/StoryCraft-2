@@ -33,6 +33,7 @@ import { CURRICULUM_H } from './curricula';
 import { LIB_COURSE_H, LIB_DEV_H, LIB_FLOW_H } from './library';
 import { AI_H } from './aiService';
 import { AUDIO_H } from './audio';
+import { LIB_DRAFT_H } from './libDraft';
 import { SETTINGS_H } from './settings';
 import { LIB_ITEM_H } from './libItems';
 import { READING_H } from './reading';
@@ -1763,6 +1764,7 @@ const H: Record<string, Handler> = {
   ...LIB_FLOW_H,
   ...LIB_ITEM_H,
   ...AUDIO_H,
+  ...LIB_DRAFT_H,
   ...READING_H,
   ...CRITERIA_H,
   ...AI_H,

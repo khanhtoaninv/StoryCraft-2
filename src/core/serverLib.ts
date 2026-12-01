@@ -29,8 +29,15 @@ export class NeedSource extends Error {
   }
 }
 
+/** Bản trên máy chủ đã đổi ở nơi khác: không đè (SPEC §11.8). */
+export class StaleItem extends Error {}
+/** Không nối được máy chủ. */
+export class Offline extends Error {}
+
 function must<T>(r: ApiResult<T>): T {
   if (!r.ok) {
+    if (r.error === 'stale') throw new StaleItem(r.message);
+    if (r.error === 'network') throw new Offline(r.message);
     if (r.error === 'source') throw new NeedSource(r.message, String(r.extra.item ?? ''));
     throw new Error(r.message);
   }
@@ -61,6 +68,7 @@ async function fileFrom(path: string, body: unknown, signal?: AbortSignal): Prom
 
 /** Phần tương tác của một mục Reading (SPEC §11.7). */
 export interface ReadingView {
+  editRev: number;
   id: string;
   title: string;
   data: ReadingData;
@@ -100,6 +108,10 @@ export const STATUS_NAME: Record<LibStatus, string> = {
 
 /** Phần tương tác của một mục Audio (SPEC §11.7). */
 export interface AudioView {
+  /** Số phiên bản nội dung: gửi kèm khi ghi để không đè bản đã đổi nơi khác. */
+  editRev: number;
+  /** Còn thay đổi chưa áp dụng (loại đã chuyển, chỉ người sửa được). */
+  pending?: boolean;
   id: string;
   title: string;
   audio: { url: string; name: string; mime: string; size: number };
@@ -297,6 +309,8 @@ export interface ReviewQueue {
 
 /** Chi tiết một mục: đường mở tệp / chiếu / link. */
 export interface ItemInfo extends MyItem {
+  /** Số phiên bản nội dung. */
+  editRev: number;
   size: number;
   url: string | null;
   fileUrl: string | null;
@@ -488,7 +502,7 @@ export class LibApi {
     must(await this.call('POST', '/lib/folders/move-items', { ids, folder }));
   }
   async copyItem(id: string) {
-    must(await this.call('POST', `/lib/items/${enc(id)}/copy`, {}));
+    return must(await this.call<{ id: string }>('POST', `/lib/items/${enc(id)}/copy`, {}));
   }
   // ----- Reading tương tác (SPEC §11.7) -----
   async reading(id: string): Promise<ReadingView> {
@@ -644,8 +658,14 @@ export class LibApi {
   async pdf(id: string): Promise<PdfView> {
     return must(await this.call<PdfView>('GET', `/lib/items/${enc(id)}/interactive`));
   }
-  async savePdf(id: string, data: PdfData) {
-    must(await this.call('PUT', `/lib/items/${enc(id)}/interactive`, { data }));
+  /** Trả số phiên bản mới. Gửi `editRev` thì bản đã đổi nơi khác sẽ không bị đè (`StaleItem`). */
+  async savePdf(id: string, data: PdfData, editRev?: number) {
+    return must(
+      await this.call<{ editRev: number }>('PUT', `/lib/items/${enc(id)}/interactive`, {
+        data,
+        editRev,
+      }),
+    ).editRev;
   }
   async image(id: string): Promise<ImageView> {
     return must(await this.call<ImageView>('GET', `/lib/items/${enc(id)}/interactive`));
@@ -781,6 +801,8 @@ export class LibApi {
       /** Mục Audio, Video, Reading: phần tương tác ghi cùng lần lưu. */
       interactive?:
         AudioInteractive | VideoInteractive | ReadingData | PdfData | ImageInteractive | MapTour;
+      /** Số phiên bản đang sửa: đổi nội dung mà bản đã khác thì máy chủ từ chối. */
+      editRev?: number;
     },
   ) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));

@@ -146,7 +146,8 @@ const readAnswer = (v: unknown): number | number[] =>
       ? v
       : -1;
 
-export function checkQuiz(v: unknown): Checked<AudioQuestion[]> {
+/** `draft`: bản đang sửa (SPEC §11.8) nhận cả câu chưa đủ; chỉ kiểm dạng và cỡ. */
+export function checkQuiz(v: unknown, opts: { draft?: boolean } = {}): Checked<AudioQuestion[]> {
   if (v === null || v === undefined) return { ok: true, value: [] };
   if (!Array.isArray(v)) return bad('Quiz không đúng dạng.');
   if (v.length > MAX_QUESTIONS) return bad(`Quiz quá ${MAX_QUESTIONS} câu.`);
@@ -156,15 +157,16 @@ export function checkQuiz(v: unknown): Checked<AudioQuestion[]> {
     if (!isObj(x) || typeof x.id !== 'string' || !/^[\w-]{1,40}$/.test(x.id) || seen.has(x.id))
       return bad(`Câu ${i + 1}: mã câu không hợp lệ.`);
     seen.add(x.id);
+    const options = Array.isArray(x.options) ? x.options.map((o) => text(o, 500)) : [];
     const q: AudioQuestion = {
       id: x.id,
       q: text(x.q, 1000),
-      options: Array.isArray(x.options) ? x.options.map((o) => text(o, 500)) : [],
+      options: opts.draft ? options.slice(0, OPTION_COUNT) : options,
       answer: readAnswer(x.answer),
     };
     const line = num(x.line);
     if (line !== null) q.line = Math.floor(line);
-    const err = questionError(q);
+    const err = opts.draft ? null : questionError(q);
     if (err) return bad(`Câu ${i + 1}: ${err}`);
     out.push(q);
   }
@@ -172,7 +174,10 @@ export function checkQuiz(v: unknown): Checked<AudioQuestion[]> {
 }
 
 /** Kiểm toàn bộ phần tương tác trước khi ghi; bỏ khóa lạ. */
-export function checkInteractive(v: unknown): Checked<AudioInteractive> {
+export function checkInteractive(
+  v: unknown,
+  opts: { draft?: boolean } = {},
+): Checked<AudioInteractive> {
   if (!isObj(v) || v.v !== 1) return bad('Dữ liệu tương tác không đúng dạng.');
   const out: AudioInteractive = { v: 1 };
   if (v.image !== null && v.image !== undefined) {
@@ -196,7 +201,7 @@ export function checkInteractive(v: unknown): Checked<AudioInteractive> {
   const script = checkScript(v.script);
   if (!script.ok) return script;
   if (script.value) out.script = script.value;
-  const quiz = checkQuiz(v.quiz);
+  const quiz = checkQuiz(v.quiz, opts);
   if (!quiz.ok) return quiz;
   if (quiz.value.length) {
     // Một dạng câu cho cả quiz (SPEC §11.7); dữ liệu cũ chưa ghi dạng thì suy ra, không mất đáp án.
@@ -204,7 +209,11 @@ export function checkInteractive(v: unknown): Checked<AudioInteractive> {
     if (qtype === 'one' && quiz.value.some((q) => [q.answer].flat().length > 1))
       return bad('Quiz "Chọn một" không nhận câu có nhiều đáp án đúng.');
     out.qtype = qtype;
-    out.quiz = quiz.value.map((q) => ({ ...q, answer: asType(q.answer, qtype) }));
+    // Câu chưa chọn đáp án đúng (chỉ có ở bản đang sửa) giữ nguyên là chưa chọn.
+    out.quiz = quiz.value.map((q) => ({
+      ...q,
+      answer: [q.answer].flat().length ? asType(q.answer, qtype) : q.answer,
+    }));
   }
   if (new TextEncoder().encode(JSON.stringify(out)).length > MAX_INTERACTIVE_BYTES)
     return bad('Script và quiz quá dài.');

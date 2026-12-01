@@ -17,6 +17,7 @@ import {
   type StorylineFile,
 } from '../../../src/core/storyline';
 import type { ReadingData } from '../../../src/core/readingKit';
+import { filesOf, nextPrev } from '../../../src/core/draftKit';
 import type { Asset, Template } from '../../../src/core/types';
 import { hex, randomHex } from '../secret';
 import { can } from '../can';
@@ -36,6 +37,7 @@ import {
   type ItemKind,
   type ItemRow,
 } from './library';
+import { checkRev, servableFile, STALE } from './libVersion';
 import { owns, withLinks } from './libShare';
 import { adoptGrade } from './readingGrades';
 
@@ -201,6 +203,7 @@ function itemOut(r: ItemRow, names: Map<string, string>) {
     minutes: r.minutes ?? null,
     description: r.description ?? null,
     size: r.size,
+    editRev: r.edit_rev ?? 0,
     url: r.kind === 'link' || r.kind === 'storyline' ? r.url : null,
     fileUrl: Object.hasOwn(FILE_KINDS, r.kind) ? fileUrl(r.id) : null,
     // HTML nguồn link: khung chiếu mở thẳng địa chỉ đó; nguồn zip, tệp lẻ: đường chiếu có mã.
@@ -369,6 +372,8 @@ export const LIB_ITEM_H: Record<string, Handler> = {
       throw fail(400, 'kind', 'Bài HTML tải lại thành mục mới.');
     if (changed && !system && !editable(row))
       throw fail(409, 'done', 'Mục đang chia sẻ: khóa lại rồi sửa link / tệp.');
+    // Đổi nội dung kèm số phiên bản thì không đè bản đã đổi nơi khác (chỉ đổi tên thì không kiểm).
+    const guard = changed ? checkRev(c, row) : null;
     const title = c.body.title === undefined ? row.title : readTitle(c.body.title);
     let { url, file, size, entry, token } = row;
     if ((row.kind === 'link' || (row.kind === 'storyline' && row.url)) && c.body.url !== undefined)
@@ -394,9 +399,12 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     // app hỏi trước).
     const hashOf = (f: string | null) => (f ? (JSON.parse(f) as { hash?: string }).hash : null);
     const dropped = media && hashOf(file) !== hashOf(row.file);
-    await sys(c).run(
+    const interactive = parts ? given : dropped ? null : (row.interactive ?? null);
+    const bump = changed ? 1 : 0;
+    const done = await sys(c).run(
       `UPDATE library_items SET title = ?, url = ?, file = ?, size = ?, entry = ?, token = ?,
-       content_mark = ?, updated_at = ?, interactive = ? WHERE id = ?`,
+       content_mark = ?, updated_at = ?, interactive = ?, prev_files = ?, edit_rev = edit_rev + ?
+       WHERE id = ? AND (? IS NULL OR edit_rev = ?)`,
       [
         title,
         url,
@@ -406,12 +414,22 @@ export const LIB_ITEM_H: Record<string, Handler> = {
         token,
         mark,
         now(),
-        parts ? given : dropped ? null : (row.interactive ?? null),
+        interactive,
+        nextPrev(
+          row.prev_files,
+          filesOf(row.kind, row.file, row.interactive),
+          filesOf(row.kind, file, interactive),
+          now(),
+        ),
+        bump,
         row.id,
+        guard,
+        guard,
       ],
     );
+    if (!done) throw STALE();
     if (row.kind === 'reading' && given) await adoptGrade(c, row, JSON.parse(given) as ReadingData);
-    return { ok: true };
+    return { ok: true, editRev: (row.edit_rev ?? 0) + bump };
   },
 
   /** Tệp của mục ngoài app (PDF, video, audio, ảnh). */
@@ -419,7 +437,12 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     const row = await itemOf(c, c.params.iid);
     const f = row.file ? (JSON.parse(row.file) as { hash?: string; mime?: string }) : null;
     if (!f?.hash || row.kind === 'storyline') throw fail(404, 'file', 'Không có tệp này.');
-    return serveBlob(c, f.hash, f.mime ?? 'application/octet-stream');
+    // `?v=<đầu mã băm>`: người đang mở bản trước vẫn nhận đúng tệp của bản đó (giữ 24 giờ).
+    const want = c.url.searchParams.get('v');
+    const got = want ? await servableFile(c, row, want) : null;
+    return got
+      ? serveBlob(c, got.hash, got.mime)
+      : serveBlob(c, f.hash, f.mime ?? 'application/octet-stream');
   },
 
   /** Một tệp của bài Storyline (đường có mã ngẫu nhiên; khung chiếu sandbox nên không có cookie). */

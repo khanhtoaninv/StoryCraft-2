@@ -396,6 +396,11 @@ export const ROUTES: RouteDef[] = [
   d('libAudioGet', 'GET', '/lib/items/:iid/interactive', 'lib', 'library.read'),
   d('libAudioPut', 'PUT', '/lib/items/:iid/interactive', 'lib', 'library.read'),
   d('libAudioImage', 'GET', '/lib/items/:iid/image', 'lib', 'library.read'),
+  // Bản đang sửa (SPEC §11.8; `libDraft.ts`). Chỉ người sửa được mục.
+  d('libDraftGet', 'GET', '/lib/items/:iid/draft', 'lib', 'library.read'),
+  d('libDraftPut', 'PUT', '/lib/items/:iid/draft', 'lib', 'library.read'),
+  d('libDraftApply', 'POST', '/lib/items/:iid/draft/apply', 'lib', 'library.read'),
+  d('libDraftDrop', 'DELETE', '/lib/items/:iid/draft', 'lib', 'library.read'),
   d('libAudioScript', 'POST', '/lib/items/:iid/script', 'lib', 'library.read'),
   d('libTranscribe', 'POST', '/lib/items/:iid/transcribe', 'lib', 'library.read', false, true),
   d('libAudioSuggest', 'POST', '/lib/items/:iid/quiz-suggest', 'lib', 'library.read'),

@@ -166,6 +166,12 @@ export const LIB_REVIEW_H: Record<string, Handler> = {
       const latest = (await rowsOf(c, [o])).get(o)?.[0];
       if (latest) needSource([latest]);
       if (latest?.kind === 'course') await noOtherHolder(c, latest, str(c.body.client, 64));
+      if (latest?.draft)
+        throw fail(
+          409,
+          'draft',
+          `"${latest.title}" còn thay đổi chưa áp dụng. Bấm "Áp dụng" hoặc "Bỏ" rồi trình duyệt.`,
+        );
     }
     await setFlag(c, set, { submit_state: 'wait', submit_note: null, submitted_at: now() });
     await newTokens(c, set);

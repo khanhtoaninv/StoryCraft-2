@@ -37,7 +37,7 @@ import {
   type SizeKey,
   type TextBit,
 } from '../core/pdfKit';
-import type { LibApi } from '../core/serverLib';
+import { Offline, StaleItem, type LibApi } from '../core/serverLib';
 import { LectureIcon } from '../lecture/icons';
 import { PlayMark, VideoMark } from './PdfIcons';
 import { PaintShape, thin } from './PaintShape';
@@ -45,9 +45,11 @@ import { Icon } from '../ui/Icon';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
+import { useAccount } from './accountState';
 import { libApi } from './ctx';
 import { record, redo, startHistory, undo, type History } from './editHistory';
 import { NeedSchool } from './KhoBai';
+import { dropKept, readKept, writeKept } from './keepLocal';
 import {
   findItem,
   itemsOf,
@@ -129,33 +131,82 @@ interface Loaded {
   data: PdfData;
   canEdit: boolean;
   reason: string | null;
+  editRev: number;
+  /** Phần giữ trên máy chưa gửi được, cùng phiên bản với máy chủ: mở tiếp từ đó. */
+  local?: PdfData;
+}
+
+/** Hỏi khi bản trên máy chủ đã đổi mà ở đây còn phần chưa lưu (SPEC §11.8). */
+async function askStale(): Promise<'copy' | 'reload' | null> {
+  const r = await confirmDialog({
+    title: 'Bản đã đổi ở nơi khác',
+    body: 'Phiếu này vừa được sửa ở nơi khác. "Tải bản mới" bỏ phần chưa lưu ở đây; "Lưu thành bản sao" giữ phần đó thành một mục mới.',
+    confirmLabel: 'Lưu thành bản sao',
+    extraLabel: 'Tải bản mới',
+    extraDanger: true,
+    cancelLabel: 'Để sau',
+  });
+  return !r.ok ? null : r.extra ? 'reload' : 'copy';
+}
+
+/** Phần chưa lưu thành một mục mới (bản sao của mục, rồi ghi phần đó), mở luôn mục mới. */
+async function saveCopy(lib: LibApi, id: string, data: PdfData) {
+  const made = await lib.copyItem(id);
+  await lib.savePdf(made.id, data);
+  toast('Đã lưu thành bản sao.');
+  go(`#/thu-vien/${encodeURIComponent(made.id)}/phieu`);
 }
 
 export function PdfEdit({ id }: { id: string }) {
   const lib = libApi();
+  const account = useAccount();
+  const user = account.status === 'in' ? account.me.user.id : '';
   const [got, setGot] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Đổi sau mỗi lần "Tải bản mới": đọc lại và dựng lại màn. */
+  const [round, setRound] = useState(0);
   useEffect(() => {
     if (!lib) return;
     let off = false;
-    lib
-      .pdf(id)
-      .then(
-        (v) =>
-          !off &&
-          setGot({
-            title: v.title,
-            url: v.pdf.url,
-            data: v.data ?? emptyPdf(),
-            canEdit: v.canEdit,
-            reason: v.editReason,
-          }),
-      )
-      .catch((e: Error) => !off && setError(e.message));
+    void (async () => {
+      try {
+        const v = await lib.pdf(id);
+        if (off) return;
+        const data = v.data ?? emptyPdf();
+        let local: PdfData | undefined;
+        const kept = v.canEdit ? readKept<PdfData>(user, id) : null;
+        if (kept && save$(kept.data) !== save$(data)) {
+          if (kept.editRev === v.editRev) local = kept.data;
+          else {
+            const choice = await askStale();
+            if (off) return;
+            if (choice === null) return go(`#/thu-vien/${encodeURIComponent(id)}`);
+            if (choice === 'copy') await saveCopy(lib, id, kept.data);
+            dropKept(user, id);
+            if (choice === 'copy') return;
+          }
+        }
+        setGot({
+          title: v.title,
+          url: v.pdf.url,
+          data,
+          local,
+          canEdit: v.canEdit,
+          reason: v.editReason,
+          editRev: v.editRev,
+        });
+      } catch (e) {
+        if (!off) setError((e as Error).message);
+      }
+    })();
     return () => {
       off = true;
     };
-  }, [lib, id]);
+  }, [lib, id, user, round]);
+  const reload = () => {
+    setGot(null);
+    setRound((n) => n + 1);
+  };
   const { file, error: fileError } = usePdf(got?.url ?? null);
   if (!lib) return <NeedSchool title="Sửa phiếu PDF" />;
   const msg = error ?? fileError;
@@ -183,7 +234,17 @@ export function PdfEdit({ id }: { id: string }) {
         <a href={`#/thu-vien/${encodeURIComponent(id)}`}>Về mục</a>
       </Shell>
     );
-  return <Editor key={id} lib={lib} id={id} got={got} file={file} />;
+  return (
+    <Editor
+      key={`${id}:${round}`}
+      lib={lib}
+      id={id}
+      user={user}
+      got={got}
+      file={file}
+      reload={reload}
+    />
+  );
 }
 
 type Drag =
@@ -205,21 +266,29 @@ const save$ = (d: PdfData) => JSON.stringify(d);
 function Editor({
   lib,
   id,
+  user,
   got,
   file,
+  reload,
 }: {
   lib: LibApi;
   id: string;
+  user: string;
   got: Loaded;
   file: NonNullable<ReturnType<typeof usePdf>['file']>;
+  reload: () => void;
 }) {
   const initial = useMemo(() => ensurePages(got.data, file.count), [got.data, file.count]);
-  const [hist, setHist] = useState<History<PdfData>>(() => startHistory(initial));
+  const [hist, setHist] = useState<History<PdfData>>(() =>
+    startHistory(got.local ? ensurePages(got.local, file.count) : initial),
+  );
   const [savedStr, setSavedStr] = useState(() => save$(initial));
   const data = hist.present;
   const dirty = save$(data) !== savedStr;
-  /** Bản đã thử lưu mà lỗi: không tự thử lại cho tới khi dữ liệu đổi. */
+  /** Bản đã thử lưu mà lỗi: không tự thử lại cho tới khi dữ liệu đổi, có mạng lại hoặc bấm "Thử lại". */
   const [failedStr, setFailedStr] = useState('');
+  /** Vì sao lần lưu gần nhất không xong. */
+  const [trouble, setTrouble] = useState<'' | 'offline' | 'failed' | 'stale'>('');
   const [pi, setPiRaw] = useState(0);
   const [twin, setTwin] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
@@ -454,12 +523,7 @@ function Editor({
   /** Ô trống của trang đang thao tác: chỉ ô Điền chưa có đáp án (ô Đánh dấu mặc định là đúng nên không tính trống; không đụng ô khóa). */
   const clearEmpty = async () => {
     const ids = page.regions
-      .filter(
-        (r) =>
-          !r.lock &&
-          r.kind === 'fill' &&
-          !(r.text ?? '').trim(),
-      )
+      .filter((r) => !r.lock && r.kind === 'fill' && !(r.text ?? '').trim())
       .map((r) => r.id);
     if (!ids.length) return toast('Trang này không có ô trống.', 'warn');
     const ok = await confirmDialog({
@@ -511,18 +575,61 @@ function Editor({
   };
 
   /* ---- lưu, dạy ---- */
+  /** Số phiên bản trên máy chủ và bản đã ghi được; các lần gửi nối tiếp nhau để không tự vượt phiên bản. */
+  const rev = useRef(got.editRev);
+  const sent = useRef(save$(initial));
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
+  /** Đã bỏ phần ở đây ("Tải bản mới", "Lưu thành bản sao"): rời màn không ghi, không giữ nữa. */
+  const dropped = useRef(false);
+  const send = (d: PdfData) => {
+    const str = save$(d);
+    const run = chain.current.then(async () => {
+      if (str === sent.current) return;
+      rev.current = await lib.savePdf(id, d, rev.current);
+      sent.current = str;
+    });
+    chain.current = run.catch(() => undefined);
+    return run;
+  };
+  const keep = (d: PdfData) => writeKept(user, id, { editRev: rev.current, data: d });
+  const solveStale = async () => {
+    const choice = await askStale();
+    if (!choice) return;
+    try {
+      dropped.current = true;
+      if (choice === 'copy') await saveCopy(lib, id, live.current.data);
+      dropKept(user, id);
+      if (choice === 'reload') reload();
+    } catch (e) {
+      dropped.current = false;
+      toast((e as Error).message, 'error');
+    }
+  };
   const doSave = async () => {
+    if (trouble === 'stale') {
+      void solveStale();
+      return false;
+    }
     if (busy) return false;
     setBusy(true);
     const str = save$(data);
     try {
-      await lib.savePdf(id, data);
+      await send(data);
       setSavedStr(str);
       setFailedStr('');
+      setTrouble('');
       return true;
     } catch (e) {
       setFailedStr(str);
-      toast((e as Error).message, 'error');
+      keep(live.current.data);
+      if (e instanceof StaleItem) {
+        setTrouble('stale');
+        void solveStale();
+      } else if (e instanceof Offline) setTrouble('offline');
+      else {
+        setTrouble('failed');
+        toast((e as Error).message, 'error');
+      }
       return false;
     } finally {
       setBusy(false);
@@ -530,23 +637,60 @@ function Editor({
   };
   /* Tự lưu: sau khi ngừng sửa khoảng 0,8 s; rời màn thì lưu nốt phần còn lại. */
   const saveRef = useRef(doSave);
-  const live = useRef({ str: '', saved: '', data });
+  const sendRef = useRef(send);
+  const keepRef = useRef(keep);
+  const live = useRef({ str: '', data });
   useEffect(() => {
     saveRef.current = doSave;
-    live.current = { str: save$(data), saved: savedStr, data };
+    sendRef.current = send;
+    keepRef.current = keep;
+    live.current = { str: save$(data), data };
   });
   useEffect(() => {
-    if (!dirty || busy || save$(data) === failedStr) return;
+    if (!dirty || busy || trouble === 'stale' || save$(data) === failedStr) return;
     const t = setTimeout(() => void saveRef.current(), 800);
     return () => clearTimeout(t);
-  }, [dirty, busy, data, failedStr]);
-  useEffect(
-    () => () => {
-      const l = live.current;
-      if (l.str !== l.saved) void lib.savePdf(id, l.data).catch(() => undefined);
-    },
-    [lib, id],
-  );
+  }, [dirty, busy, data, failedStr, trouble]);
+  /* Chưa gửi được thì giữ trên máy; đã gửi hết thì bỏ phần giữ. */
+  useEffect(() => {
+    if (dropped.current) return;
+    if (!dirty) {
+      dropKept(user, id);
+      return;
+    }
+    const t = setTimeout(() => keepRef.current(data), 500);
+    return () => clearTimeout(t);
+  }, [dirty, data, user, id]);
+  /* Mất mạng: có mạng lại thì tự lưu (máy chủ tắt không báo "có mạng" nên thử thêm mỗi 10 s). */
+  useEffect(() => {
+    if (trouble !== 'offline') return;
+    const again = () => setFailedStr('');
+    addEventListener('online', again);
+    const t = setInterval(again, 10_000);
+    return () => {
+      removeEventListener('online', again);
+      clearInterval(t);
+    };
+  }, [trouble]);
+  useEffect(() => {
+    const unsent = () => !dropped.current && live.current.str !== sent.current;
+    const onUnload = (e: BeforeUnloadEvent) => {
+      if (!unsent()) return;
+      keepRef.current(live.current.data);
+      e.preventDefault();
+    };
+    addEventListener('beforeunload', onUnload);
+    return () => {
+      removeEventListener('beforeunload', onUnload);
+      if (!unsent()) return;
+      const d = live.current.data;
+      keepRef.current(d);
+      void sendRef.current(d).then(
+        () => dropKept(user, id),
+        () => undefined,
+      );
+    };
+  }, [user, id]);
   const teachHere = async () => {
     if (dirty && !(await doSave())) return;
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
@@ -1423,9 +1567,28 @@ function Editor({
         <h1 className="pe-title" title={got.title}>
           {got.title}
         </h1>
-        <span className="pe-dirty acc-muted" data-testid="pdf-dirty">
-          {dirty || busy ? 'Đang lưu…' : ''}
+        <span className="pe-dirty acc-muted" data-testid="pdf-dirty" role="status">
+          {!dirty && !busy
+            ? ''
+            : trouble === 'offline'
+              ? 'Mất mạng · đã giữ trên máy'
+              : trouble === 'stale'
+                ? 'Bản đã đổi nơi khác'
+                : trouble === 'failed'
+                  ? 'Chưa lưu'
+                  : 'Đang lưu…'}
         </span>
+        {dirty && trouble && (
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            data-testid="pdf-retry"
+            disabled={busy}
+            onClick={() => void doSave()}
+          >
+            {trouble === 'stale' ? 'Xử lý…' : 'Thử lại'}
+          </button>
+        )}
         <button
           type="button"
           className="ui-btn ui-btn--line"

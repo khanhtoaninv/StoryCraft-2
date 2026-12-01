@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.117: bước 1 chuẩn UX, cách lưu mới ở máy chủ và vá PDF (01/12/2026)
+- Lệnh: "Code bước 1 và 2". Đã đọc: `SPEC.md` §1, §8.8, §9, §11.3, §11.6, §11.7 (cơ chế chung, Audio, PDF; dòng về lưu của Video, Ảnh, Map tour, Reading), §11.8 (lưu, mục chưa đủ, AI, màn sửa).
+- Máy chủ: `sys/0020` thêm `draft`, `edit_rev`, `prev_files`; đường `/draft` (đọc, ghi, áp dụng, bỏ; danh sách loại còn rỗng); ghi nội dung kèm `editRev` thì không đè; tệp vừa bị thay đọc được 24 giờ; "Trình duyệt" chặn khi còn bản đang sửa.
+- App: PDF giữ trên máy khi mất mạng, tự lưu lại, "Tải bản mới" / "Lưu thành bản sao"; loại khác báo bản đã đổi.
+- **Tự quyết** (chờ duyệt): hộp "Bản đã đổi" thêm nút "Để sau" (đầu màn còn nút "Xử lý…"); app không gửi `editRev` vẫn ghi như cũ; lỗi khác mất mạng hiện "Chưa lưu" kèm "Thử lại"; mất mạng thì thử lại mỗi 10 giây; tệp cũ hết hạn thì đường `?v=` trả tệp đang dùng như trước; "Lưu thành bản sao" dùng nhân bản mục rồi ghi phần đang sửa (không thêm đường gọi riêng). Test đường `/draft` viết ở bước 2 (khi Audio vào danh sách).
+- 01/12/2026 `0.12.117` · bước 1: máy chủ lưu bản đang sửa, vá PDF; chưa chạy test.
+
 ## Đánh số lại kế hoạch chuẩn UX: 13 bước (01/12/2026, app `0.12.116`)
 
 Bạn thấy mã N1–N3, A1a–A4 lộn xộn; đã thay bằng bước 1–13, không đổi nội dung và quyết định đã duyệt. Đối chiếu với các mục cũ trong nhật ký: A1a (gồm N1) = bước 1; A1b = bước 2; A2 (N2) = bước 3; A3 = bước 4; A4 = bước 5; đại trà = bước 6–12; nghiệm thu = bước 13. `KE-HOACH-A1.md` đổi tên thành `KE-HOACH-BUOC-1-2.md`. Chưa code.
