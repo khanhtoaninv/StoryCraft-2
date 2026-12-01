@@ -2,6 +2,14 @@
 
 > **Bản nháp, chờ duyệt** (01/12/2026). Chưa code, chưa sửa `SPEC.md`. Bản phác: `docs/ban-phac/chuan-ux/pdf-chuan.html` (mở bằng trình duyệt).
 
+## 0. Đã chốt trong thảo luận 01/12/2026 (thắng các mục dưới khi khác)
+- **Mục tiêu:** người mới được hướng dẫn một lần là tự làm được ở các lần sau và với tài nguyên khác.
+- **Phải giống nhau, nhất quán hành động:** lệnh chung, bố cục chế độ xem, vị trí panel, cách thao tác breadcrumb, tên gọi. **Được khác:** màn thao tác của từng tài nguyên.
+- Sau khi sửa, bấm thoát thì về cùng một màn xem. Chữ dùng là **"Xem thử"**, không phải "Dạy".
+- **Duyệt:** gộp hộp "Xem" và trang "Chi tiết" thành **một màn xem**: bấm thẻ là mở; nội dung hiện đúng như khi dạy; "Sửa", "Xem thử", "Dùng cho buổi" cùng một chỗ; breadcrumb về đúng thư mục đã mở; mở từ buổi học thì thoát về buổi.
+- **Cách hiểu của Claude, chưa xác nhận riêng:** "Dạy" chỉ dùng khi dạy lớp trong buổi học, bỏ khỏi Thư viện và màn sửa; lệnh chung luôn ở hàng đầu màn.
+- **Chưa kiểm:** thao tác thêm, chọn, dời, xóa mục trong từng loại có giống nhau không.
+
 ## 1. Căn cứ
 - ISO 9241-110 (nguyên tắc tương tác), 10 nguyên tắc Nielsen, WCAG 2.2 AA, đếm bước theo KLM.
 - Quy tắc app: `SPEC.md` §8.8, §9, §11.6. Người dùng đã chọn **tự lưu** (01/12/2026).

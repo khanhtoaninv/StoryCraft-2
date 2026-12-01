@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Chốt khung chung cho tài nguyên (01/12/2026; chỉ tài liệu, chưa code)
+- Người dùng: nhất quán và đơn giản thao tác, hướng dẫn một lần dùng được cho mọi loại; lệnh chung, chế độ xem, panel, breadcrumb phải giống nhau, màn thao tác được khác; chữ "Xem thử". Duyệt gộp hộp "Xem" và trang "Chi tiết" thành một màn xem. Ghi ở `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0.
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.6, §11.7 thay ngăn xem và trang Chi tiết bằng một màn xem; đổi tên nút "Xem khi dạy" thành "Xem thử".
+- 01/12/2026 `0.12.116` (không đổi) · chỉ tài liệu.
+
 ## Đánh giá UI/UX 9 loại tài nguyên (01/12/2026; chỉ tài liệu, chưa code)
 - Người dùng yêu cầu bỏ điểm cũ, chấm lại theo bộ tiêu chí đề xuất trong phiên. Kết quả, cách chấm, giới hạn: `docs/DANH-GIA-UX-9-LOAI.md`. Trung bình 7,9; thấp nhất PDF 6,3.
 - Chụp, thử bằng bản build ở cổng 5273 / 8987, tập lệnh tạm ngoài repo; đã xóa tệp cấu hình và dữ liệu tạm. Không chạy bộ kiểm.
