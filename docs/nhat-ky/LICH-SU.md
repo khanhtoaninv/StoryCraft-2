@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt bước 1, 2 chuẩn UX (01/12/2026, app `0.12.118`)
+- Người dùng xem tay: PDF và Audio tự lưu được. Lời duyệt: "Duyệt bước 1, 2".
+- Duyệt kèm các điểm **Tự quyết** của đợt `0.12.117` và `0.12.118` (hai mục bên dưới).
+- Chưa nghe người dùng báo xem tay: mất mạng thật, mở hai nơi, "Thoát" và dải "Có thay đổi chưa áp dụng" (có ca test tự động, đạt mức 2). Còn nợ: mức 3 trước khi đẩy git; `sys/0020` sao lưu trước khi lên dữ liệu thật.
+- 01/12/2026 `0.12.118` · duyệt bước 1, 2 (chỉ tài liệu).
+
 ## Đợt 0.12.118: bước 2 chuẩn UX, Audio tự lưu (01/12/2026)
 - Cùng lệnh "Code bước 1 và 2". Đã đọc: `SPEC.md` §1, §8.8, §9, §11.3, §11.6, §11.7 (cơ chế chung, Audio), §11.8.
 - Audio vào danh sách lưu theo bản đang sửa. Màn sửa (bố cục cũ): tự lưu theo nhịp, trạng thái ở hàng đầu, "Thoát" / Esc / đường dẫn áp dụng, thẻ thứ hai chỉ xem, Hoàn tác gồm tên và đổi tệp, "Xem thử" theo bản đang sửa; bỏ nút "Lưu", nhãn "Nháp", hỏi khóa lại / chia sẻ lại. Dải "Có thay đổi chưa áp dụng" ở Chi tiết, hộp "Xem", thẻ Thư viện.
