@@ -419,6 +419,8 @@ test('khung 1920 × 1080 đúng vị trí ở ba cỡ cửa sổ', async ({ page
     [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
+    await expect(page.getByTestId('frame-panel')).toBeVisible();
+    await expect(page.locator('[data-oid="au_image"]')).toBeVisible();
     // Đo theo đơn vị logic của khung.
     await expect
       .poll(() =>

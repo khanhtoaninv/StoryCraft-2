@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Test mức 2 của 0.12.123 (01/12/2026; lệnh "Test mức 2, xử lý lỗi"; không đổi mã app)
+- Đơn vị **998/998** (`countries.test.ts` chạy cùng lượt nhờ liên kết tạm tới gói `world-atlas`, đã gỡ). Máy chủ **212/212**.
+- Trình duyệt (cổng 4173 / 8887, 2 luồng, 4,2 phút), 11 tệp: `m12-audio`, `script-khi-day`, `m12-video`, `m12-video-khung`, `m12-reading`, `m12-anh`, `m12-map-tour`, `m12-thu-vien`, `m12-mot-loi-day`, `m12-ui-day`, `m8-su-kien`: 46 đạt, 1 đỏ.
+- Ca đỏ: ca mới "khung 1920 × 1080 đúng vị trí ở ba cỡ" đo trước khi khung vẽ xong. Sửa ca kiểm (đợi khung và ảnh hiện); chạy lại `m12-audio` 7/7. Lỗi của ca kiểm, không phải của app.
+- 01/12/2026 `0.12.123` · test mức 2: đạt (đơn vị 998, máy chủ 212, trình duyệt 47/47 gồm lượt chạy lại).
+
 ## Đợt 0.12.123: bước 4 lần 2, "Xem thử", "Toàn màn hình", "Đang dạy" (01/12/2026)
 - Cùng lệnh "Code tất cả các đợt đi". Đã đọc: như đợt `0.12.122`.
 - Màn trình chiếu chung (`ShowScreen.tsx`): thanh đầu, khung giữa, không thanh dưới. "Xem thử" mở bản đang sửa; "Toàn màn hình" ở màn xem mở tại chỗ, bật toàn màn hình trình duyệt, không ghi sự kiện; `#/au/…` dùng cùng màn. Dạy trong buổi (Audio): thanh đầu "Lớp › giờ buổi › tên", "Đang dạy", "Toàn màn hình"; "Thoát" về buổi, buổi vẫn đang dạy; vẫn ghi sự kiện. Menu thẻ Audio ở Thư viện: "Toàn màn hình".
