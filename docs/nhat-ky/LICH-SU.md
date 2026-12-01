@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt §11.8 phổ quát (01/12/2026; chỉ tài liệu)
+- Người dùng: "Duyệt cả 4" (4 điểm tự quyết ở mục dưới). `SPEC.md` §11.8 không còn điểm chờ duyệt; còn mục "Vận hành: còn mở" (khung nhỏ ở màn xem rộng 1024) và thẻ panel các loại ngoài Audio (đề xuất, chốt khi làm từng loại).
+- 01/12/2026 `0.12.116` (không đổi) · duyệt đặc tả; chỉ tài liệu.
+
 ## §11.8 viết lại theo hướng phổ quát (01/12/2026; chỉ tài liệu)
 - Người dùng: "Tôi duyệt" 7 điểm của mục dưới; "đặc tả phải mang tính phổ quát để áp dụng cho các Tài nguyên khác", không riêng Audio.
 - `SPEC.md` §11.8 viết theo phần và khối (tệp, ảnh trong khung, chữ theo dòng, chữ dài, mục đặt trên nội dung, danh sách mục, câu hỏi); quy tắc mục chưa đủ, AI, quyền sửa thành quy tắc chung; bảng "Khai báo theo loại"; phần riêng Audio chuyển về §11.7 "Audio: theo §11.8". Hết các chỗ "chờ duyệt".
