@@ -4893,3 +4893,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Ca đỏ do ca kiểm: 1 câu ở `m12-audio` (đáp án đang chọn trên khung là ô gõ, không nằm trong chữ của khung); đã sửa. Các ca còn lại đạt khi chạy lại; chưa phân tích nguyên nhân từng ca (nhiều ca hết giờ hoặc màn chưa tải xong ở lượt đầu).
 - Một lần chạy lại bị dừng giữa chừng vì lệnh lọc tên tệp lỗi (chạy cả bộ); không tính.
 - 01/12/2026 `0.12.128` · test mức 3: đạt (đơn vị 1005, máy chủ 212; trình duyệt 797 đạt, 3 bỏ qua, gồm lượt chạy lại).
+- 01/12/2026 `0.12.128` · gộp `main` cục bộ theo lệnh "gộp main", chưa đẩy.
