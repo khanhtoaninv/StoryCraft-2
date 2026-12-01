@@ -4917,3 +4917,4 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Góp ý thêm: nút xóa, gỡ trong màn sửa đồng bộ chữ / icon đỏ, không viền hay nền tròn (gỡ video, gỡ ảnh bìa, xóa mốc ở dòng và trên thanh thời gian, thùng rác; nút × xóa chữ trong ô nhập giữ nguyên); thẻ "Script", "Phụ đề CC" đổi thành "Caption", "CC".
 - **Đề nghị sửa đặc tả:** (5) Video: tên thẻ "Caption", "CC"; nút xóa, gỡ không có viền hay nền tròn.
 - Góp ý thêm: nút "Dán script" đổi thành "Dán Caption", "Tạo script tự động" thành "Tạo Caption" (cùng đề nghị sửa đặc tả (5)). "Tạo lại từ video" và các câu chữ còn dùng "script" chưa đổi.
+- Góp ý thêm: đổi hết chữ "script" hiển thị trong bản phác Video (câu nhắc, hộp hỏi, nhãn ô dán, chú thích nút ở "Xem thử") thành "Caption"; thay cho ghi chú "chưa đổi" ở dòng trên. Khi code chỉ áp cho Video, chữ của Audio giữ nguyên. Đã quét chữ trên màn sửa và "Xem thử": không còn "script".

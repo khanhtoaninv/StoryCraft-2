@@ -436,8 +436,8 @@ function dropCue(id) {
 
 /* ---------- script, quiz ---------- */
 function makeScript() {
-  const run = () => { change(() => { doc.script = LINES(); doc.quiz.forEach((q) => { q.line = null; }); }); toast('Đã tạo script (giả lập).'); };
-  if (doc.script.length) ask('Tạo lại script?', 'Script đang soạn được thay bằng bản mới.', 'Tạo lại', run); else run();
+  const run = () => { change(() => { doc.script = LINES(); doc.quiz.forEach((q) => { q.line = null; }); }); toast('Đã tạo Caption (giả lập).'); };
+  if (doc.script.length) ask('Tạo lại Caption?', 'Caption đang soạn được thay bằng bản mới.', 'Tạo lại', run); else run();
 }
 function genQuiz() {
   const run = () => change(() => { const f = FULL(); doc.cues = f.cues; doc.quiz = f.quiz; S.sel = null; });
@@ -497,7 +497,7 @@ function playerBox() {
   const icons = chosen.length > 1 ? chosen.map((i, k) => { const p = doc.quiz[i].pos ?? defaultPos(k, chosen.length); return `<button type="button" class="icon" data-num="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="Icon câu ${k + 1}: kéo hoặc dùng phím mũi tên">${k + 1}</button>`; }).join('') : '';
   const marks = cueMode ? sortedCues().map((c, n) => `<span class="markbox" style="left:${c.t / DUR * 100}%" ${S.sel === c.id ? 'data-on' : ''}><button type="button" class="mark" data-cue="${c.id}" aria-pressed="${S.sel === c.id}" aria-label="Mốc ${n + 1} (${mmss(c.t)}): kéo hoặc dùng phím mũi tên để dời">${n + 1}</button><button type="button" class="markx" data-act="delcue" data-id="${c.id}" aria-label="Xóa mốc ${n + 1} trên thanh thời gian" title="Xóa mốc ${n + 1}">×</button></span>`).join('') : '';
   const frame = doc.cover && S.t === 0 ? `<div class="coverimg">Ảnh bìa: ${esc(doc.cover)}</div>` : SCENE;
-  return `<div class="box player"><div class="row"><span class="grow filename">Tệp video: <b>${esc(doc.file)}</b><button type="button" class="xx cross" data-act="video-drop" aria-label="Gỡ video" title="Gỡ video">×</button></span>${btn('swap', 'Đổi tệp')}</div><div class="stagebox" id="stagebox">${frame}${icons}</div><div class="bar">${btn('play', 'Phát')}<div class="time" id="time"><input type="range" id="seek" min="0" max="${DUR}" step="0.1" value="${S.t}" aria-label="Thời gian video">${ends().map((t) => `<i class="tick" style="left:${t / DUR * 100}%"></i>`).join('')}${marks}</div><span class="clock" id="clock">${mmss(S.t)} / ${mmss(DUR)}</span></div>${cueMode ? `<div class="row"><span class="mu grow">${doc.script.length ? 'Mốc luôn nằm ở cuối câu.' : 'Chưa có script có thời gian: mốc đặt tại chỗ đang dừng.'}</span>${btn('setcue', 'Set Cue', 'p')}</div>` : ''}</div>`;
+  return `<div class="box player"><div class="row"><span class="grow filename">Tệp video: <b>${esc(doc.file)}</b><button type="button" class="xx cross" data-act="video-drop" aria-label="Gỡ video" title="Gỡ video">×</button></span>${btn('swap', 'Đổi tệp')}</div><div class="stagebox" id="stagebox">${frame}${icons}</div><div class="bar">${btn('play', 'Phát')}<div class="time" id="time"><input type="range" id="seek" min="0" max="${DUR}" step="0.1" value="${S.t}" aria-label="Thời gian video">${ends().map((t) => `<i class="tick" style="left:${t / DUR * 100}%"></i>`).join('')}${marks}</div><span class="clock" id="clock">${mmss(S.t)} / ${mmss(DUR)}</span></div>${cueMode ? `<div class="row"><span class="mu grow">${doc.script.length ? 'Mốc luôn nằm ở cuối câu.' : 'Chưa có Caption có thời gian: mốc đặt tại chỗ đang dừng.'}</span>${btn('setcue', 'Set Cue', 'p')}</div>` : ''}</div>`;
 }
 function question(i, no, loose) {
   const q = doc.quiz[i], many = doc.qtype === 'many', src = q.line !== null && doc.script[q.line];
@@ -523,7 +523,7 @@ function leftCol() {
   const sel = (id, label, opts, now) => `<label>${label}<select id="${id}">${opts.map(([v, n]) => `<option value="${v}" ${String(v) === String(now) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
   const list = doc.mode === 'cue' ? cueCards() : `<div class="box">${doc.quiz.length ? `<ol class="quiz">${doc.quiz.map((q, i) => question(i, i + 1)).join('')}</ol>` : ''}<div>${btn('addq', '+ Thêm câu', '', doc.quiz.length >= 50 ? 'disabled' : '')}</div></div>`;
   if (!doc.file) return `<div class="col">${playerBox()}</div>`;
-  return `<div class="col">${playerBox()}<div class="switch" role="radiogroup" aria-label="Kiểu quiz">${modes.map(([k, n, h]) => `<button type="button" role="radio" data-act="mode" data-k="${k}" title="${h}" aria-checked="${doc.mode === k}">${n}</button>`).join('')}</div><div class="box gen">${sel('count', 'Số câu', [[3, 3], [5, 5], [8, 8]], count)}${sel('level', 'Độ khó', [['Dễ', 'Dễ'], ['Vừa', 'Vừa'], ['Khó', 'Khó']], level)}${sel('qtype', 'Dạng', [['one', 'Chọn một'], ['many', 'Chọn nhiều']], doc.qtype)}${btn('gen', 'Gen Quiz', 'p', doc.script.length ? '' : 'disabled title="Cần có script"')}</div>${list}</div>`;
+  return `<div class="col">${playerBox()}<div class="switch" role="radiogroup" aria-label="Kiểu quiz">${modes.map(([k, n, h]) => `<button type="button" role="radio" data-act="mode" data-k="${k}" title="${h}" aria-checked="${doc.mode === k}">${n}</button>`).join('')}</div><div class="box gen">${sel('count', 'Số câu', [[3, 3], [5, 5], [8, 8]], count)}${sel('level', 'Độ khó', [['Dễ', 'Dễ'], ['Vừa', 'Vừa'], ['Khó', 'Khó']], level)}${sel('qtype', 'Dạng', [['one', 'Chọn một'], ['many', 'Chọn nhiều']], doc.qtype)}${btn('gen', 'Gen Quiz', 'p', doc.script.length ? '' : 'disabled title="Cần có Caption"')}</div>${list}</div>`;
 }
 
 /* ---------- cột phải: Ảnh bìa, Script ---------- */
@@ -534,18 +534,18 @@ function coverBox() {
 function scriptBox() {
   if (!doc.file) return `<div class="box scriptbox"><h2>Caption</h2><div class="row">${btn('auto', 'Tạo Caption', '', 'disabled')}${btn('paste', 'Dán Caption', '', 'disabled')}</div><p class="mu">Tải video lên trước.</p></div>`;
   const has = doc.script.length > 0, cueMode = doc.mode === 'cue' && has;
-  const head = has ? `<div class="stabs" role="tablist" aria-label="Kiểu xem caption">${[['script', 'Caption'], ['cc', 'CC']].map(([k, n]) => `<button type="button" role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>` : '<h2>Caption</h2>';
+  const head = has ? `<div class="stabs" role="tablist" aria-label="Kiểu xem Caption">${[['script', 'Caption'], ['cc', 'CC']].map(([k, n]) => `<button type="button" role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>` : '<h2>Caption</h2>';
   const maker = `<div class="row">${btn('auto', has ? 'Tạo lại từ video' : 'Tạo Caption')}${btn('paste', 'Dán Caption', S.paste !== null ? 'on' : '', `aria-expanded="${S.paste !== null}"`)}</div>`;
   let body = '';
-  if (S.paste !== null) body = `<div class="paste"><label for="pasted">Chữ của video (mỗi dòng một dòng script)</label><textarea id="pasted">${esc(S.paste)}</textarea><div>${btn('align', 'Canh thời gian theo âm')}</div></div>`;
-  else if (!has) body = '<p class="mu">Video chưa có script. Có script thì mốc tự đặt ở cuối câu.</p>';
+  if (S.paste !== null) body = `<div class="paste"><label for="pasted">Chữ của video (mỗi dòng một dòng Caption)</label><textarea id="pasted">${esc(S.paste)}</textarea><div>${btn('align', 'Canh thời gian theo âm')}</div></div>`;
+  else if (!has) body = '<p class="mu">Video chưa có Caption. Có Caption thì mốc tự đặt ở cuối câu.</p>';
   else {
     const cues = sortedCues(), now = lineAt(S.t + 0.001);
     const end = (i) => {
       const l = doc.script[i];
       if (!cueMode) return '';
       const here = cues.filter((c) => c.t > l.a + 0.05 && c.t <= l.b + 0.05);
-      return `<span class="end">${here.length ? here.map((c) => `<button type="button" class="chip" data-chip="${c.id}" title="Kéo sang câu khác để chuyển mốc">◆ Mốc ${cueNo(c.id)}</button><button type="button" class="xx cross" data-act="delcue" data-id="${c.id}" aria-label="Xóa mốc ${cueNo(c.id)} ở caption" title="Xóa mốc ${cueNo(c.id)}">×</button>`).join('') : `<button type="button" class="chip add" data-act="linecue" data-i="${i}" aria-label="Đặt mốc ở cuối dòng ${i + 1}">+ Mốc</button>`}</span>`;
+      return `<span class="end">${here.length ? here.map((c) => `<button type="button" class="chip" data-chip="${c.id}" title="Kéo sang câu khác để chuyển mốc">◆ Mốc ${cueNo(c.id)}</button><button type="button" class="xx cross" data-act="delcue" data-id="${c.id}" aria-label="Xóa mốc ${cueNo(c.id)} ở Caption" title="Xóa mốc ${cueNo(c.id)}">×</button>`).join('') : `<button type="button" class="chip add" data-act="linecue" data-i="${i}" aria-label="Đặt mốc ở cuối dòng ${i + 1}">+ Mốc</button>`}</span>`;
     };
     const row = (l, i) => `<div class="line2" data-row="${i}" ${i === now ? 'data-now' : ''}><button type="button" class="go" data-act="goline" data-i="${i}" aria-label="Tới ${mmss(l.a)}">${mmss(l.a)}</button>${S.tab === 'cc' ? `<div class="chunks">${chunksOf(l).map((c) => `<input class="field" data-b="chunk:${i}:${c.from}" aria-label="Cụm phụ đề, dòng ${i + 1}" value="${esc(c.t)}">`).join('')}</div>` : `<textarea rows="1" data-b="line:${i}" aria-label="Dòng ${i + 1}">${esc(l.t)}</textarea>`}${end(i)}</div>`;
     let list;
@@ -564,7 +564,7 @@ const AREA = { x: 40, y: 142, w: 1840, h: 818 }, HALF = 908, PAD = 24, VW = 860,
 function menu(f) {
   const noS = !doc.script.length, marks = doc.script.some((l) => /\[[^\]]+\]/.test(l.t)), cueMode = doc.mode === 'cue';
   const noQ = !(f.separate ? V.quiz : cueMode && doc.cues.length);
-  const show = [fb('script', noS ? 'Mục chưa có script' : 'Hiện / ẩn script', V.script && !noS, noS), fb('cc', noS ? 'CC cần script có thời gian' : 'CC', V.cc && !noS, noS)];
+  const show = [fb('script', noS ? 'Mục chưa có Caption' : 'Hiện / ẩn Caption', V.script && !noS, noS), fb('cc', noS ? 'CC cần Caption có thời gian' : 'CC', V.cc && !noS, noS)];
   if (cueMode) show.push(fb('stop', 'Dừng ở mốc', V.stop, false));
   show.push(fb('mask', 'Hiện / che chữ trong ngoặc', marks && V.mask, !marks));
   if (f.separate) show.push(fb('quiz', 'Hiện / ẩn quiz', V.quiz, !doc.quiz.length));
@@ -641,17 +641,17 @@ function render() {
   else if (innerWidth > 860) document.querySelector('.cols>.right').style.height = `${document.querySelector('.scroll').clientHeight}px`;
   keep.forEach(([s, y]) => { const el = document.querySelector(s); if (el) el.scrollTop = y; });
 }
-$('mock').innerHTML = '<span class="grow">Bản phác Video, bản 2 (bước 6). Dữ liệu, phát video, tải tệp, AI đều giả lập. Thanh này không thuộc app.</span><button type="button" data-mock="full">Đủ script, mốc, quiz</button><button type="button" data-mock="bare">Chỉ có video</button>';
+$('mock').innerHTML = '<span class="grow">Bản phác Video, bản 2 (bước 6). Dữ liệu, phát video, tải tệp, AI đều giả lập. Thanh này không thuộc app.</span><button type="button" data-mock="full">Đủ Caption, mốc, quiz</button><button type="button" data-mock="bare">Chỉ có video</button>';
 
 /* ---------- sự kiện ---------- */
 function act(a, el) {
   const i = Number(el.dataset.i), o = Number(el.dataset.o), k = el.dataset.k, id = el.dataset.id;
   const map = {
     undo: () => step(true), redo: () => step(false), exit: () => (doc.file ? toast('"Thoát" áp dụng bản đang sửa rồi về màn xem (không vẽ ở đây).') : ask('Chưa có video, chưa áp dụng được', 'Bấm "Thôi" để ở lại sửa, hoặc rời màn và giữ bản đang dùng.', 'Rời màn, chưa áp dụng', () => toast('Rời màn, chưa áp dụng (không vẽ ở đây).'))),
-    'video-drop': () => ask('Gỡ video?', `Ảnh bìa, caption, CC, ${doc.cues.length} mốc và ${doc.quiz.length} câu hỏi đều bị xóa theo video. Hoàn tác được.`, 'Gỡ video và xóa', () => change(() => { const t = doc.title; doc = BARE(); doc.title = t; doc.file = ''; S = { t: 0, sel: null, tab: 'script', paste: null }; })),
+    'video-drop': () => ask('Gỡ video?', `Ảnh bìa, Caption, CC, ${doc.cues.length} mốc và ${doc.quiz.length} câu hỏi đều bị xóa theo video. Hoàn tác được.`, 'Gỡ video và xóa', () => change(() => { const t = doc.title; doc = BARE(); doc.title = t; doc.file = ''; S = { t: 0, sel: null, tab: 'script', paste: null }; })),
     'video-pick': () => change(() => { doc.file = 'video-moi.mp4'; }),
     try: () => { settle(); V = { t: 0, script: false, cc: false, stop: true, mask: false, quiz: false, split: false, one: true, page: 0, q: 0, zoom: 100, reveal: false, picked: {}, cue: null, pop: null, big: false }; render(); },
-    'v-exit': () => { V = null; render(); }, swap: () => ask('Đổi tệp video?', 'Ảnh bìa tải lên, caption, CC, mốc và quiz đi theo tệp cũ sẽ bị bỏ. Hoàn tác được.', 'Đổi tệp và xóa', () => change(() => { const t = doc.title; doc = BARE(); doc.title = t; doc.file = 'video-moi.mp4'; S.sel = null; })),
+    'v-exit': () => { V = null; render(); }, swap: () => ask('Đổi tệp video?', 'Ảnh bìa tải lên, Caption, CC, mốc và quiz đi theo tệp cũ sẽ bị bỏ. Hoàn tác được.', 'Đổi tệp và xóa', () => change(() => { const t = doc.title; doc = BARE(); doc.title = t; doc.file = 'video-moi.mp4'; S.sel = null; })),
     play: () => toast('Phát video: giả lập.'), setcue: setCue, cue: () => selectCue(id), delcue: () => dropCue(id), linecue: () => addCue(doc.script[i].b),
     step: () => { const t = stepTo(cueOf(id).t, Number(el.dataset.by)); if (t !== undefined) putCue(id, t); },
     mode: () => change(() => { doc.mode = k; S.sel = null; }), gen: genQuiz, addq: () => addQuestion(id ?? null), regen: () => toast('Tạo lại câu này: giả lập.'),
