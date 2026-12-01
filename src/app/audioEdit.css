@@ -121,3 +121,72 @@ fieldset.rview__body {
   border: 0;
   min-width: 0;
 }
+
+/* Quick menu: viên thuốc chỉ icon, tên hiện khi rê chuột hoặc dùng bàn phím. */
+.audedit {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.quickbar {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  gap: 2px;
+  padding: var(--ui-space-1);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadowPop);
+  white-space: nowrap;
+}
+.quickbar[hidden] {
+  display: none;
+}
+.quickbar__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ui-rowH);
+  height: var(--ui-rowH);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.quickbar__btn:hover:enabled {
+  background: var(--ui-surfaceAlt);
+}
+.quickbar__btn:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+.quickbar__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.quickbar__btn--danger {
+  color: var(--ui-danger);
+}
+.quickbar__btn::after {
+  position: absolute;
+  bottom: calc(100% + var(--ui-space-2));
+  left: 50%;
+  display: none;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  content: attr(aria-label);
+  font-size: var(--ui-size-xs);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.quickbar__btn:hover::after,
+.quickbar__btn:focus-visible::after {
+  display: block;
+}

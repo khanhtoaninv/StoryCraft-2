@@ -135,6 +135,7 @@ function Body({
           track={track}
           trackOf={trackOf}
           cmd={cmd}
+          listening={listening}
           onName={onName}
         />
       </EditShell>

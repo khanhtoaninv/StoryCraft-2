@@ -1,13 +1,35 @@
 // Quiz trên khung sửa (SPEC §11.8 "câu hỏi"): cùng kiểu với khung quiz khi dạy; đáp án đúng luôn được đánh dấu,
 // câu chưa đủ có cảnh báo tại chỗ; bấm câu hoặc đáp án là chọn.
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react';
-import { audioQuestionError, type AudioQuestion, type QuestionType } from '../../../core/audioKit';
+import {
+  AUDIO_MIN_OPTIONS,
+  audioQuestionError,
+  OPTION_COUNT,
+  type AudioQuestion,
+  type QuestionType,
+} from '../../../core/audioKit';
 import { densityK, typeOf } from '../../../core/typeScale';
 import type { Course } from '../../../core/types';
 import { DEFAULT_SCALE, lookVars } from '../../card/model';
 import '../../card/quiz.css';
 import { AUDIO_DENSITY, AUDIO_IDS } from '../audioFrame';
+import { LectureIcon } from '../../icons';
 import type { FrameRect } from '../types';
+import { ClearButton } from './ClearButton';
+import { GrowField, typingSize } from './GrowField';
+
+/** Gõ ngay trên khung. */
+export interface QuizTyping {
+  scale: number;
+  locked: boolean;
+  onStem: (i: number, text: string) => void;
+  onOption: (i: number, k: number, text: string) => void;
+  onMark: (i: number, k: number) => void;
+  onDropOption: (i: number, k: number) => void;
+  onAddOption: (i: number) => void;
+  /** Bấm lại mục đang chọn. */
+  onAgain: () => void;
+}
 
 const pressKey = (run: () => void) => (e: KeyboardEvent) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -28,7 +50,9 @@ export function QuizEdit({
   reveal,
   onPick,
   onStep,
+  typing,
 }: {
+  typing: QuizTyping;
   course: Course;
   rect: FrameRect;
   quiz: AudioQuestion[];
@@ -93,39 +117,139 @@ export function QuizEdit({
           const error = audioQuestionError(q);
           return (
             <div key={q.id} className="lq-q" data-testid="edit-question">
-              <div
-                className="lc-row lq-prompt lt-editstem"
-                role="button"
-                tabIndex={0}
-                data-testid="edit-stem"
-                data-on={here && option === null ? '1' : undefined}
-                onClick={() => onPick(i, null)}
-                onKeyDown={pressKey(() => onPick(i, null))}
-              >
-                <span className="lq-qtag">Q{i + 1}</span>
-                <span className="lq-prompt__text">{q.q || 'Chưa có câu hỏi'}</span>
-              </div>
+              {here && option === null ? (
+                <div
+                  className="lc-row lq-prompt lt-editstem"
+                  data-testid="edit-stem"
+                  data-on="1"
+                  onClick={typing.onAgain}
+                >
+                  <span className="lq-qtag">Q{i + 1}</span>
+                  <span className="lt-editclearbox">
+                    <GrowField
+                      className="lt-editfield lq-prompt__text"
+                      aria-label={`Câu hỏi ${i + 1}`}
+                      placeholder="Câu hỏi"
+                      data-testid="edit-stem-field"
+                      readOnly={typing.locked}
+                      value={q.q}
+                      style={{ minHeight: typingSize(fontPx, typing.scale) }}
+                      onChange={(e) => typing.onStem(i, e.target.value.replace(/[\r\n]+/g, ' '))}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                        e.preventDefault();
+                        e.currentTarget.blur();
+                      }}
+                    />
+                    {!!q.q && !typing.locked && (
+                      <ClearButton scale={typing.scale} onClear={() => typing.onStem(i, '')} />
+                    )}
+                  </span>
+                </div>
+              ) : (
+                <div
+                  className="lc-row lq-prompt lt-editstem"
+                  role="button"
+                  tabIndex={0}
+                  data-testid="edit-stem"
+                  onClick={() => onPick(i, null)}
+                  onKeyDown={pressKey(() => onPick(i, null))}
+                >
+                  <span className="lq-qtag">Q{i + 1}</span>
+                  <span className="lq-prompt__text">{q.q || 'Chưa có câu hỏi'}</span>
+                </div>
+              )}
               <div
                 className="lq-opts"
                 role={qtype === 'many' ? 'group' : 'list'}
                 aria-label="Đáp án"
               >
-                {q.options.map((o, k) => (
-                  <div
-                    key={k}
-                    className="lq-opt"
-                    role="button"
-                    tabIndex={0}
-                    data-testid="edit-opt"
-                    data-mark={right.includes(k) ? 'ok' : undefined}
-                    data-on={here && option === k ? '1' : undefined}
-                    onClick={() => onPick(i, k)}
-                    onKeyDown={pressKey(() => onPick(i, k))}
+                {q.options.map((o, k) => {
+                  const ok = right.includes(k);
+                  const letter = 'ABCD'[k];
+                  if (here && option === k)
+                    return (
+                      <div
+                        key={k}
+                        className="lq-opt"
+                        data-testid="edit-opt"
+                        data-mark={ok ? 'ok' : undefined}
+                        data-on="1"
+                        onClick={typing.onAgain}
+                      >
+                        <button
+                          type="button"
+                          className="lt-btn lq-opt__key lt-editkey"
+                          aria-pressed={ok}
+                          aria-label={`${letter} là đáp án đúng`}
+                          title="Đánh dấu đáp án đúng"
+                          data-testid="edit-mark"
+                          disabled={typing.locked}
+                          onClick={() => typing.onMark(i, k)}
+                        >
+                          {letter}
+                        </button>
+                        <span className="lt-editclearbox">
+                          <input
+                            className="lt-editfield"
+                            data-field="1"
+                            aria-label={`Đáp án ${letter}`}
+                            placeholder="Đáp án trống"
+                            data-testid="edit-opt-field"
+                            readOnly={typing.locked}
+                            value={o}
+                            style={{ fontSize: typingSize(fontPx, typing.scale) }}
+                            onChange={(e) => typing.onOption(i, k, e.target.value)}
+                          />
+                          {!!o && !typing.locked && (
+                            <ClearButton
+                              scale={typing.scale}
+                              onClear={() => typing.onOption(i, k, '')}
+                            />
+                          )}
+                        </span>
+                        <button
+                          type="button"
+                          className="lt-btn lt-editdrop"
+                          aria-label={`Xóa đáp án ${letter}`}
+                          title={`Xóa đáp án ${letter}`}
+                          data-testid="edit-opt-drop"
+                          disabled={typing.locked || q.options.length <= AUDIO_MIN_OPTIONS}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            typing.onDropOption(i, k);
+                          }}
+                        >
+                          <LectureIcon name="trash" />
+                        </button>
+                      </div>
+                    );
+                  return (
+                    <div
+                      key={k}
+                      className="lq-opt"
+                      role="button"
+                      tabIndex={0}
+                      data-testid="edit-opt"
+                      data-mark={ok ? 'ok' : undefined}
+                      onClick={() => onPick(i, k)}
+                      onKeyDown={pressKey(() => onPick(i, k))}
+                    >
+                      <span className="lq-opt__key">{letter}</span>
+                      <span className="lq-opt__text">{o || 'Đáp án trống'}</span>
+                    </div>
+                  );
+                })}
+                {here && q.options.length < OPTION_COUNT && !typing.locked && (
+                  <button
+                    type="button"
+                    className="lt-btn lt-editbtn"
+                    data-testid="edit-opt-add"
+                    onClick={() => typing.onAddOption(i)}
                   >
-                    <span className="lq-opt__key">{'ABCD'[k]}</span>
-                    <span className="lq-opt__text">{o || 'Đáp án trống'}</span>
-                  </div>
-                ))}
+                    + Thêm đáp án
+                  </button>
+                )}
               </div>
               {error && (
                 <p className="lt-editwarn" data-testid="edit-warn">
@@ -137,7 +261,9 @@ export function QuizEdit({
         })}
       </div>
       <div className="lq-foot">
-        <span className="lq-fb lt-edithint">Viền xanh lá: đáp án đúng.</span>
+        <span className="lq-fb lt-edithint">
+          Viền xanh lá: đáp án đúng. Chọn một đáp án rồi bấm chữ cái để đánh dấu.
+        </span>
         {oneByOne && (
           <>
             <button

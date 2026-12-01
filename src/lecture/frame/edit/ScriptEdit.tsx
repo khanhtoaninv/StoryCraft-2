@@ -1,6 +1,6 @@
 // Các dòng script trên khung sửa (SPEC §11.8 "chữ theo dòng"): bấm là chọn; chữ che hiện cho người soạn kèm dấu
 // cho biết khi dạy sẽ ẩn ("Hiện chữ" ở menu khung tắt thì xem như khi dạy).
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { DEFAULT_TYPE, densityK, roleSize, typeOf } from '../../../core/typeScale';
 import type { AudioScript, Theme } from '../../../core/types';
 import { runNode } from '../../RichText';
@@ -10,6 +10,26 @@ import { useTrack } from '../../AudioTrack';
 import type { TrackAudio } from '../../track';
 import { AUDIO_DENSITY } from '../audioFrame';
 import type { FrameRect } from '../types';
+import { GrowField, typingSize } from './GrowField';
+
+/** Gõ ngay trên khung. */
+export interface ScriptTyping {
+  scale: number;
+  locked: boolean;
+  onText: (i: number, value: string) => void;
+  onKey: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
+  onField: (el: HTMLTextAreaElement) => void;
+  /** Bấm lại mục đang chọn. */
+  onAgain: () => void;
+}
+
+/** Ô "Dán chữ" trên khung. */
+export interface ScriptPaste {
+  value: string;
+  disabled: boolean;
+  onChange: (v: string) => void;
+  onAlign: () => void;
+}
 
 function lineBody(html: string, theme: Theme, marked: boolean) {
   const groups: MaskPiece[][] = [];
@@ -50,11 +70,16 @@ export function ScriptEdit({
   reveal,
   track,
   onPick,
+  typing,
+  paste,
 }: {
+  typing: ScriptTyping;
+  /** Đang dán chữ: ô dán thế chỗ các dòng. */
+  paste: ScriptPaste | null;
   theme: Theme;
   u: number;
   rect: FrameRect;
-  script: AudioScript;
+  script: AudioScript | null;
   zoom: number;
   /** Chữ che hiện kèm dấu. */
   marked: boolean;
@@ -66,7 +91,8 @@ export function ScriptEdit({
   onPick: (i: number) => void;
 }) {
   const { st } = useTrack(track);
-  const playing = st ? activeLine(script.lines, st.t) : -1;
+  const lines = script?.lines ?? [];
+  const playing = st ? activeLine(lines, st.t) : -1;
   const type = typeOf(theme) ?? DEFAULT_TYPE;
   const fontSize = roleSize(type, 'body', densityK(type, AUDIO_DENSITY)) * u * zoom;
   const sp = theme.tokens.space;
@@ -101,7 +127,30 @@ export function ScriptEdit({
         fontFamily: fontFamily(theme.tokens.font.body),
       }}
     >
-      {script.lines.map((l, i) => {
+      {paste && (
+        <div className="lt-editpaste" style={{ fontSize: typingSize(fontSize, typing.scale) }}>
+          <label htmlFor="lt-paste">Chữ của bài nghe (mỗi dòng một dòng script)</label>
+          <textarea
+            id="lt-paste"
+            data-own-undo="1"
+            data-field="1"
+            data-testid="audio-paste-text"
+            readOnly={typing.locked}
+            value={paste.value}
+            onChange={(e) => paste.onChange(e.target.value)}
+          />
+          <button
+            type="button"
+            className="lt-btn lt-editbtn"
+            data-testid="audio-paste-frame"
+            disabled={paste.disabled}
+            onClick={paste.onAlign}
+          >
+            Canh thời gian theo âm
+          </button>
+        </div>
+      )}
+      {(paste ? [] : lines).map((l, i) => {
         const style = {
           fontSize,
           lineHeight: type.roles.body.line,
@@ -113,6 +162,32 @@ export function ScriptEdit({
               ? `color-mix(in srgb, ${colorOf(theme, 'accent')} 22%, transparent)`
               : undefined,
         };
+        if (selected === i)
+          return (
+            <div
+              key={i}
+              className="lt-editline"
+              data-line={i}
+              data-on="1"
+              data-now={playing === i ? '1' : undefined}
+              style={style}
+              onClick={typing.onAgain}
+            >
+              <GrowField
+                className="lt-editfield"
+                aria-label={`Dòng ${i + 1}`}
+                data-row={i}
+                data-testid="audio-line"
+                readOnly={typing.locked}
+                value={l.html}
+                style={{ fontSize: typingSize(fontSize, typing.scale) }}
+                onFocus={(e) => typing.onField(e.currentTarget)}
+                onChange={(e) => typing.onText(i, e.target.value)}
+                onKeyDown={typing.onKey}
+              />
+              {!l.html.trim() && <p className="lt-editwarn">Dòng trống: bỏ khi áp dụng.</p>}
+            </div>
+          );
         return (
           <div
             key={i}
@@ -121,7 +196,6 @@ export function ScriptEdit({
             tabIndex={0}
             data-line={i}
             data-testid="audio-line"
-            data-on={selected === i ? '1' : undefined}
             data-now={playing === i ? '1' : undefined}
             style={style}
             onClick={() => onPick(i)}

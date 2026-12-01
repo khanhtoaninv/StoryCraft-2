@@ -2875,3 +2875,95 @@ div.lt-lesson__title {
   pointer-events: auto;
   cursor: pointer;
 }
+.lt-editfield {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+}
+.lt-editclearbox {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+.lt-editclear,
+.lt-editdrop {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.lt-editclear:hover,
+.lt-editclear:focus-visible,
+.lt-editdrop:hover:not(:disabled),
+.lt-editdrop:focus-visible {
+  opacity: 1;
+}
+.lt-editdrop {
+  width: 1.9em;
+  height: 1.9em;
+  padding: 0.3em;
+}
+.lt-editdrop > svg {
+  width: 100%;
+  height: 100%;
+}
+.lt-editdrop:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.lt-editkey {
+  cursor: pointer;
+}
+.lq .lt-editkey[aria-pressed='true'] {
+  border-color: var(--lc-ok);
+  background: var(--lc-ok);
+  color: var(--lc-fill);
+}
+.lt-editbtn {
+  align-self: flex-start;
+  padding: 0.3em 0.9em;
+  border: var(--lc-border, 2px) solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.lt-editbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lt-editpaste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  height: 100%;
+}
+.lt-editpaste > textarea {
+  flex: 1;
+  min-height: 4em;
+  padding: 0.4em;
+  border: 0.08em dashed currentColor;
+  border-radius: 0.3em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
