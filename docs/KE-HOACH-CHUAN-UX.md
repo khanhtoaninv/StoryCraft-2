@@ -29,7 +29,7 @@ Làm lần lượt. Mỗi bước bắt đầu bằng lệnh "code", xong thì d
 | 4 | Khung hiển thị 1920 × 1080 cho dạy và Xem thử (khung dài, một màn, hai màn, icon bố cục, "Từng câu") | V | Đúng khung trên máy chiếu |
 | 5 | Màn sửa Audio mới: khung giữa, panel thu gọn, chọn hai chiều, quick menu, icon; khối tệp, ảnh trong khung, chữ theo dòng, câu hỏi (2–4 đáp án) | L | Sửa ngay trên khung như bản phác |
 
-Phần nền dùng chung được dựng ở bước 1, 2, 3, 5 và thử ngay trên Audio. Bước 1, 2 chi tiết ở `KE-HOACH-BUOC-1-2.md`.
+Phần nền dùng chung được dựng ở bước 1, 2, 3, 5 và thử ngay trên Audio. Bước 1, 2 chi tiết ở `KE-HOACH-BUOC-1-2.md`; bước 3 ở `KE-HOACH-BUOC-3.md`.
 
 **Cổng duyệt mẫu** (sau bước 5): đối chiếu bản phác, test mức 3, bạn xem tay, 2–3 giáo viên thử. Sửa chuẩn (nếu cần) ở đây rồi mới làm đại trà.
 

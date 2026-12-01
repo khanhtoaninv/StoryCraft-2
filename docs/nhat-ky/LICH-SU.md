@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Kế hoạch bước 3 chuẩn UX (01/12/2026, app `0.12.118`)
+- Lệnh: "Ừ, lập kế hoạch bước 3". `KE-HOACH-BUOC-3.md`: ba lần code, 8 điểm chờ duyệt. Chưa code.
+- 01/12/2026 `0.12.118` · kế hoạch bước 3 (chỉ tài liệu).
+
 ## Duyệt bước 1, 2 chuẩn UX (01/12/2026, app `0.12.118`)
 - Người dùng xem tay: PDF và Audio tự lưu được. Lời duyệt: "Duyệt bước 1, 2".
 - Duyệt kèm các điểm **Tự quyết** của đợt `0.12.117` và `0.12.118` (hai mục bên dưới).
