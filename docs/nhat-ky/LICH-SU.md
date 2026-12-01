@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác: khung theo dữ liệu, đáp án, quick menu icon, chỉnh ảnh (01/12/2026; chỉ tài liệu)
+- Người dùng trả lời 6 tự quyết của đợt dưới: (1) khung hiện theo dữ liệu; (2) đồng ý, thêm xóa đáp án và dấu × xóa chữ; (3) đồng ý, quick menu dùng icon, ảnh còn Tải / Đặt lại / Gỡ, câu hỏi chỉ hiện ở tiêu đề; (4) "xem giải thích mục 1"; (5) đồng ý. Thêm: nháy đúp chỉnh ảnh (không nhỏ hơn khung); icon một trang cao bằng icon hai trang. Điểm (6) chưa trả lời.
+- Sửa `khung-chung.html` theo các ý trên.
+- Thử 1078 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab); không lỗi trang. Phát âm, tải ảnh, AI chỉ giả lập; lăn chuột chưa thử trên cảm ứng.
+- **Tự quyết** (chờ duyệt): (1) "theo dữ liệu" áp ở màn sửa, khung tự bố trí lại khi một phần vừa có hoặc vừa hết dữ liệu; Xem thử, dạy giữ mặc định cũ; màn sửa hiện sẵn chữ che; ô trống bỏ, nút tạo ở panel; (2) hiểu mục (4) là thanh phát chỉ để phát, bấm biểu tượng loa mới chọn tệp âm (có ảnh, chữ thì chọn qua thẻ Âm thanh); (3) mỗi câu 2 đến 4 đáp án, có "+ Thêm đáp án"; xóa đáp án hỏi xác nhận (§8.8); xóa đáp án đúng thì phải chọn lại; (4) dấu × có ở ô câu hỏi, đáp án, không hỏi, hoàn tác được; (5) đánh dấu đúng bằng cách bấm chữ A–D của đáp án đang chọn; (6) chỉnh ảnh vào bằng nháy đúp hoặc Enter, quick menu đổi thành −, +, Đặt lại, Xong; phóng 100 đến 250 %; ngoài chế độ này kéo ảnh không dời.
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.7 màn sửa hiện theo dữ liệu; quiz 2 đến 4 đáp án (đổi kiểm ở máy chủ `checkQuiz` và dữ liệu), xóa đáp án; chỉnh ảnh bằng nháy đúp; quick menu icon theo bảng ở `CHUAN-UX-TAI-NGUYEN.md`.
+- 01/12/2026 `0.12.116` (không đổi) · khung theo dữ liệu, đáp án, quick menu icon; chỉ tài liệu.
+
 ## Bản phác: màn sửa Audio trên khung trình chiếu (01/12/2026; chỉ tài liệu)
 - Người dùng duyệt thẻ chung ảnh và script cùng 3 tự quyết của đợt dưới. Yêu cầu: màn sửa hiện đủ như Xem thử, liên kết hai chiều với panel, sửa được qua quick menu và panel; "Vẽ cả 5 quy tắc".
 - Sửa `khung-chung.html`: vùng giữa dùng cùng sân khấu 16:9; chọn ảnh, dòng script, câu hỏi, đáp án, tệp âm thì panel mở đúng thẻ, đúng mục; chọn ở panel thì khung bật phần đó, chuyển trang, cuộn, tô viền; gõ ở một bên thì bên kia đổi theo; quick menu theo mục; ô trống có nút tạo; panel thu gọn.

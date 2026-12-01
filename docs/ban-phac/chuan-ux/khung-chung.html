@@ -198,15 +198,28 @@ dialog::backdrop{background:#0006}
 .lt button.lq-letter[aria-pressed=true]{background:#18181b;border-color:#18181b;color:#fff}
 .lt .lq-warn{color:#b54848;font-size:24px;margin:-8px 0 18px}
 .lt .lq-hint{flex:1;color:#52525b;font-size:24px}
-.lt .lt-pill button.lt-file{flex:1;width:auto;display:flex;align-items:center;gap:14px;border:0;border-radius:999px;background:none;padding:0 8px}
-.lt .lt-none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border:3px dashed #d4d4d8;border-radius:16px;color:#52525b;min-height:200px;padding:16px}
-.lt .lt-none button,.lt .lt-paste button{border:2px solid #d4d4d8;background:#fff;border-radius:999px;min-height:64px;padding:0 28px;font-size:max(28px,calc(13px / var(--k,1)));cursor:pointer}
+.lt button.lt-empty{border:0;background:none;padding:0;border-radius:28px}
+.lt .lt-paste button{border:2px solid #d4d4d8;background:#fff;border-radius:999px;min-height:64px;padding:0 28px;font-size:max(28px,calc(13px / var(--k,1)));cursor:pointer}
 .lt .lt-paste{display:flex;flex-direction:column;gap:12px}
 .lt .lt-paste textarea{min-height:240px;border:2px solid #d4d4d8;padding:12px;overflow:auto}
 .lq-body{position:relative}
 .quick{position:absolute;z-index:3;display:flex;gap:2px;padding:4px;background:var(--sf);border:1px solid var(--bd);border-radius:999px;box-shadow:0 6px 18px rgba(24,24,27,.18);white-space:nowrap}
 .quick[hidden]{display:none}
-.quick .b{height:28px;min-height:28px;border-color:transparent;font-size:13px;padding:0 10px}
+.quick .b{width:32px;height:32px;min-height:32px;border-color:transparent;padding:0;display:grid;place-items:center}
+.quick .b svg{display:block}
+.clr{position:relative;display:flex;align-items:center;flex:1;min-width:0}
+.panel .clr input{width:100%;padding-right:34px}
+.clr .x{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--mu);opacity:.55;font-size:18px;line-height:1;cursor:pointer}
+.clr .x:hover,.clr .x:focus-visible{opacity:1}
+.clr :placeholder-shown+.x,.clr .x:disabled{visibility:hidden}
+.lt .clr input,.lt .clr textarea{padding-right:max(56px,calc(30px / var(--k,1)))}
+.lt .clr button.x{width:max(48px,calc(24px / var(--k,1)));height:max(48px,calc(24px / var(--k,1)));font-size:max(32px,calc(18px / var(--k,1)));padding:0;color:#52525b}
+.lt button.lq-del{flex:none;width:max(56px,calc(28px / var(--k,1)));height:max(56px,calc(28px / var(--k,1)));display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#b54848;padding:0;cursor:pointer}
+.lt button.lq-del:disabled{opacity:.35}
+.lt .lq-add{display:block;margin:0 0 23px;border:2px dashed #d4d4d8;border-radius:9px;background:none;width:100%;min-height:max(64px,calc(28px / var(--k,1)));font-size:max(24px,calc(13px / var(--k,1)));color:#52525b;cursor:pointer}
+.lt #crop.cropping{outline-style:dashed;cursor:grab;touch-action:none}
+.lt .lt-hint{pointer-events:none;background:rgba(24,24,27,.75);color:#fff;border-radius:999px;padding:4px 20px;font-size:max(22px,calc(12px / var(--k,1)));text-align:center;white-space:nowrap}
+.opt .b.i{flex:none}
 .panel textarea{width:100%;border:1px solid var(--bds);border-radius:10px;background:var(--alt);padding:8px 10px;font:inherit;color:var(--tx);resize:vertical}
 .panel input[data-on]{border-color:var(--ac);background:var(--sf)}
 .panel .filebox[data-on]{outline:2px solid var(--ac);outline-offset:4px;border-radius:8px}
@@ -291,13 +304,13 @@ const gen = { count: 5, level: 'Vừa' };
 const au = {};
 function resetQuiz() { Object.assign(au, { qi: 0, picked: {}, res: {}, last: null }); }
 /* mặc định như app: chỉ thanh phát và ảnh, che chữ trong ngoặc, Lần lượt, tốc độ Vừa */
-function resetFrame() { Object.assign(au, { script: false, quiz: false, mask: false, split: false, one: true, reveal: false, zoom: 100, speed: 1, page: 0, big: false, opened: {} }); resetQuiz(); }
+function resetFrame() { Object.assign(au, { sig: null, script: false, quiz: false, mask: false, split: false, one: true, reveal: false, zoom: 100, speed: 1, page: 0, big: false, opened: {} }); resetQuiz(); }
 resetFrame();
 /* lỗi của một câu hỏi Audio (như app thật) */
 function qError(x) {
   if (!x.t.trim()) return 'Thiếu câu hỏi.';
-  if (x.opts.some((o) => !o.trim())) return 'Cần đủ 4 đáp án.';
-  if (new Set(x.opts.map((o) => o.trim().toLowerCase())).size !== 4) return 'Các đáp án phải khác nhau.';
+  if (x.opts.some((o) => !o.trim())) return 'Còn đáp án trống.';
+  if (new Set(x.opts.map((o) => o.trim().toLowerCase())).size !== x.opts.length) return 'Các đáp án phải khác nhau.';
   return [x.ans].flat().length ? '' : 'Chọn đáp án đúng.';
 }
 const badQ = (k) => (kind[k] === 'audio' ? doc[k].g.quiz.findIndex(qError) : -1);
@@ -672,9 +685,9 @@ function audioPanel() {
   const rows = (list) => `<div class="line"></div><h3>Danh sách (${list.length})</h3><ul class="list">${list.map((v, i) => `<li><button type="button" class="it" data-sel="${i}" aria-current="${i === S.sel}">${i + 1}. ${esc(v.t) || '(chưa có chữ)'}</button></li>`).join('')}</ul>`;
   if (g.key === 'image') {
     const m = d.g.image[0];
-    const acts = `<div class="row">${btn('image', m ? 'Đổi ảnh' : 'Chọn ảnh')}${m ? btn('noimage', 'Gỡ ảnh', 'd') : ''}</div>`;
+    const acts = `<div class="row">${btn('image', 'Tải ảnh')}${m ? btn('noimage', 'Gỡ ảnh', 'd') : ''}</div>`;
     if (!m) return wrap(`${acts}<p class="mu">Chưa có ảnh. Một ảnh đại diện cho bài nghe.</p>`);
-    return wrap(`<h3>Đang chọn: ${esc(m.t)}</h3>${acts}<div class="line"></div><label>Phóng ${m.zoom} %<input type="range" id="zoom" min="100" max="250" step="5" value="${m.zoom}"></label>${btn('center', 'Đặt lại', '', m.x === 50 && m.y === 50 && m.zoom === 100 ? 'disabled' : '')}<p class="mu">Ảnh luôn vừa ngang khung. Khi có script, ảnh cao tối đa 400: kéo ảnh trên khung để chọn phần hiện. Ảnh gốc giữ nguyên.</p>`);
+    return wrap(`<h3>Đang chọn: ${esc(m.t)}</h3>${acts}<div class="line"></div><label>Phóng ${m.zoom} %<input type="range" id="zoom" min="100" max="250" step="5" value="${m.zoom}"></label>${btn('center', 'Đặt lại', '', m.x === 50 && m.y === 50 && m.zoom === 100 ? 'disabled' : '')}<p class="mu">Ảnh luôn vừa ngang khung, không nhỏ hơn khung. Nháy đúp ảnh trên khung để phóng và dời. Ảnh gốc giữ nguyên.</p>`);
   }
   const list = d.g[g.key], x = list[S.sel];
   if (g.key === 'script') {
@@ -693,7 +706,7 @@ function audioPanel() {
     + nokey + '<div class="line"></div>';
   if (!x) return wrap(`${tools}<h3>Chưa có câu hỏi nào</h3>`);
   const many = d.qtype === 'many', src = x.line !== undefined && d.g.script[x.line];
-  return wrap(`${tools}<h3>Đang chọn: câu hỏi ${S.sel + 1}</h3><label>Câu hỏi<input id="val" value="${esc(x.t)}"></label><h3>Đáp án (đánh dấu đáp án đúng)</h3>${x.opts.map((o, k) => `<div class="opt"><input type="${many ? 'checkbox' : 'radio'}" name="ans" data-ans="${k}" aria-label="${'ABCD'[k]} là đáp án đúng" ${[x.ans].flat().includes(k) ? 'checked' : ''}><input type="text" data-opt="${k}" aria-label="Đáp án ${'ABCD'[k]}" value="${esc(o)}"></div>`).join('')}${src ? `<p class="mu">Căn cứ (${mmss(src.a)}): ${esc(src.t.replace(/[\[\]]/g, ''))}</p>` : ''}${qError(x) ? `<p class="warn">${qError(x)}</p>` : ''}<div class="row">${btn('regen', 'Tạo lại câu này', '', job || S.nokey || !d.g.script.length ? 'disabled' : '')}${btn('del', 'Xóa câu hỏi', 'd')}</div>${rows(list)}`);
+  return wrap(`${tools}<h3>Đang chọn: câu hỏi ${S.sel + 1}</h3><label>Câu hỏi<span class="clr"><input id="val" placeholder="Câu hỏi" value="${esc(x.t)}">${clearBtn('#val')}</span></label><h3>Đáp án (đánh dấu đáp án đúng)</h3>${x.opts.map((o, k) => `<div class="opt"><input type="${many ? 'checkbox' : 'radio'}" name="ans" data-ans="${k}" aria-label="${'ABCD'[k]} là đáp án đúng" ${[x.ans].flat().includes(k) ? 'checked' : ''}><span class="clr"><input type="text" data-opt="${k}" placeholder="Đáp án trống" aria-label="Đáp án ${'ABCD'[k]}" value="${esc(o)}">${clearBtn(`.panel [data-opt="${k}"]`)}</span>${qb('delopt', `Xóa đáp án ${'ABCD'[k]}`, 'trash', 'd', `data-o="${k}" ${x.opts.length > 2 ? '' : 'disabled'}`)}</div>`).join('')}${x.opts.length < 4 ? btn('addopt', '+ Thêm đáp án') : ''}${src ? `<p class="mu">Căn cứ (${mmss(src.a)}): ${esc(src.t.replace(/[\[\]]/g, ''))}</p>` : ''}${qError(x) ? `<p class="warn">${qError(x)}</p>` : ''}<div class="row">${btn('regen', 'Tạo lại câu này', '', job || S.nokey || !d.g.script.length ? 'disabled' : '')}${btn('del', 'Xóa câu hỏi', 'd')}</div>${rows(list)}`);
 }
 
 /* khung khi xem, xem thử, toàn màn hình, dạy: số đo, bố cục và lệnh chép từ app (audioFrame.ts) */
@@ -701,9 +714,9 @@ const HALF = 908, AREA = { x: 40, y: 142, w: 1840, h: 818 }, PAD = 24, WIDE_H = 
 function facts() {
   const d = data().g;
   const ed = S.screen === 'edit';
-  /* màn sửa hiện đủ mọi phần, kể cả phần còn trống và câu hỏi chưa đủ */
-  const quiz = ed ? d.quiz : d.quiz.filter((x) => !qError(x)), img = d.image[0] || (ed ? { none: true } : undefined);
-  const hasS = ed || d.script.length > 0, hasQ = ed || quiz.length > 0, marks = d.script.some((x) => /\[[^\]]+\]/.test(x.t));
+  /* có dữ liệu đến đâu hiện đến đó; màn sửa hiện cả câu hỏi chưa đủ */
+  const quiz = ed ? d.quiz : d.quiz.filter((x) => !qError(x)), img = d.image[0];
+  const hasS = d.script.length > 0 || (ed && paste !== null), hasQ = quiz.length > 0, marks = d.script.some((x) => /\[[^\]]+\]/.test(x.t));
   const script = au.script && hasS, ask = au.quiz && hasQ, listen = !!img || script;
   const narrow = innerWidth < 900;
   const split = au.split && !narrow && ask && listen;
@@ -719,7 +732,7 @@ function layout(f) {
     const c = { x: r.x + (r.w - HALF) / 2 + PAD, y: r.y + PAD, w: HALF - PAD * 2, h: r.h - PAD * 2 };
     at.card = r;
     if (f.img) {
-      const h = f.img.none && f.script ? 220 : Math.min(c.w / RATIO, f.script ? WIDE_H : c.h);
+      const h = Math.min(c.w / RATIO, f.script ? WIDE_H : c.h);
       at.image = { x: c.x, y: f.script ? c.y : r.y + (r.h - h) / 2, w: c.w, h };
     }
     if (f.script) { const y = at.image ? at.image.y + at.image.h + 16 : c.y; at.script = { x: c.x, y, w: c.w, h: r.y + r.h - 16 - y }; }
@@ -727,7 +740,7 @@ function layout(f) {
   if (f.split) { listen({ ...AREA, w: HALF }); at.quiz = { ...AREA, x: AREA.x + HALF + PAD, w: HALF }; } else if (quizPage) at.quiz = AREA; else listen(AREA);
   return at;
 }
-const ICON = {"script": "<path d=\"M4 6h16M4 10h16M4 14h10M4 18h7\"></path>", "quiz": "<circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M9.200 9.200a3 3 0 0 1 5.700 1c0 2-2.900 2.600-2.900 3.800M12 17.200h.01\"></path>", "mask": "<path d=\"M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>", "seq": "<path d=\"M6 3h12v18H6zM9 8h6M9 12h6M9 16h3.500\"></path>", "split": "<path d=\"M2.500 5H11v14H2.500zM13 5h8.500v14H13zM5 9h3.500M5 12.500h3.500M15.500 9H19M15.500 12.500H19\"></path>", "all": "<path d=\"M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01\"></path>", "one": "<path d=\"M4 7h16v10H4zM8 12h8\"></path>", "reveal": "<path d=\"M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z\"></path>", "retry": "<path d=\"M5 12a7 7 0 1 0 2.500-5.400M5 4.500v4h4\"></path>", "play": "<path d=\"M8 5.500v13l11-6.500z\"></path>", "start": "<path d=\"M6 5v14M18 5.500v13L9.500 12z\"></path>", "s0": "<path d=\"M4 15.500a6.500 6.500 0 0 1 13 0zM6.500 15.500V18M14.500 15.500V18M4 15.500 2.500 16.500\"></path><path d=\"M17 14h2.500a2 2 0 0 0 0-4H19a2 2 0 0 0-2 2zM19.500 12h.01\"></path>", "s1": "<circle cx=\"13\" cy=\"4.500\" r=\"1.700\"></circle><path d=\"m12.500 8-1.500 6 3 2.500 1 4.500M11 14l-2.500 6.500M12.500 8 9 10v3M12.500 8l2.500 3.500 3 1\"></path>", "s2": "<path d=\"M12.500 9C10 7 8.500 3.500 10 3s3.500 2.500 4 5.500M14.500 8.500c0-3 1.500-6 3-5.500s.5 4-1 6\"></path><path d=\"M14 9a4 4 0 0 1 4 4c0 1.500-1.200 2.500-3 2.500 0 3-2 5-5 5H5.500c0-2 1-3 2.500-3.200C6 15 6.500 11.500 10 10.500c1.500-.5 2.800-1.500 4-1.500zM15.500 12h.01\"></path>", "sound": "<path d=\"M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11\"></path>"};
+const ICON = {"script": "<path d=\"M4 6h16M4 10h16M4 14h10M4 18h7\"></path>", "quiz": "<circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M9.200 9.200a3 3 0 0 1 5.700 1c0 2-2.900 2.600-2.900 3.800M12 17.200h.01\"></path>", "mask": "<path d=\"M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>", "seq": "<path d=\"M6.500 5h11v14h-11zM9.500 9h5M9.500 12.500h5M9.500 16h3\"></path>", "split": "<path d=\"M2.500 5H11v14H2.500zM13 5h8.500v14H13zM5 9h3.500M5 12.500h3.500M15.500 9H19M15.500 12.500H19\"></path>", "all": "<path d=\"M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01\"></path>", "one": "<path d=\"M4 7h16v10H4zM8 12h8\"></path>", "reveal": "<path d=\"M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z\"></path>", "retry": "<path d=\"M5 12a7 7 0 1 0 2.500-5.400M5 4.500v4h4\"></path>", "play": "<path d=\"M8 5.500v13l11-6.500z\"></path>", "start": "<path d=\"M6 5v14M18 5.500v13L9.500 12z\"></path>", "s0": "<path d=\"M4 15.500a6.500 6.500 0 0 1 13 0zM6.500 15.500V18M14.500 15.500V18M4 15.500 2.500 16.500\"></path><path d=\"M17 14h2.500a2 2 0 0 0 0-4H19a2 2 0 0 0-2 2zM19.500 12h.01\"></path>", "s1": "<circle cx=\"13\" cy=\"4.500\" r=\"1.700\"></circle><path d=\"m12.500 8-1.500 6 3 2.500 1 4.500M11 14l-2.500 6.500M12.500 8 9 10v3M12.500 8l2.500 3.500 3 1\"></path>", "s2": "<path d=\"M12.500 9C10 7 8.500 3.500 10 3s3.500 2.500 4 5.500M14.500 8.500c0-3 1.500-6 3-5.500s.5 4-1 6\"></path><path d=\"M14 9a4 4 0 0 1 4 4c0 1.500-1.200 2.500-3 2.500 0 3-2 5-5 5H5.500c0-2 1-3 2.500-3.200C6 15 6.500 11.500 10 10.500c1.500-.5 2.800-1.500 4-1.500zM15.500 12h.01\"></path>", "sound": "<path d=\"M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11\"></path>"};
 const ico = (k, n = 30) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const fb = (k, label, on, off, text) => `<button type="button" ${text ? 'class="t"' : ''} data-au="${k}" title="${label}" aria-label="${label}" ${on === null ? '' : `aria-pressed="${!!on}"`} ${off ? 'disabled' : ''}>${text || ico(k)}</button>`;
 const seg = (label, ...b) => `<div class="lt-seg" role="group" aria-label="${label}">${b.join('')}</div>`;
@@ -776,7 +789,7 @@ function bar(f) {
   const two = f.pages > 1, track = '<span class="lt-track"></span><span class="lt-clock">0:00 / 0:12</span>';
   const speeds = seg('Tốc độ', ...['Chậm (0,8×)', 'Vừa (1×)', 'Nhanh (1,2×)'].map((n, i) => fb('s' + i, n, au.speed === i, false)));
   const pager = two ? `<div class="at lt-pager" role="group" aria-label="Trang">${fb('prev', 'Trang trước', null, f.page === 0, '‹')}<i class="${f.page ? '' : 'on'}"></i><i class="${f.page ? 'on' : ''}"></i>${fb('next', 'Trang sau', null, f.page === 1, '›')}</div>` : '';
-  return `<div class="at lt-bar" style="width:${two ? 1596 : 1840}px"><div class="lt-pill"><button type="button" class="go" data-act="own" aria-label="Phát">${ico('play')}</button><button type="button" data-au="start" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">${ico('start')}</button>${f.ed ? `<button type="button" class="lt-file" data-pick="file" ${S.file ? 'data-on' : ''} aria-label="Tệp âm ${esc(data().file)}: bấm để chọn">${track}</button>` : track}</div>${speeds}</div>${pager}`;
+  return `<div class="at lt-bar" style="width:${two ? 1596 : 1840}px"><div class="lt-pill"><button type="button" class="go" data-act="own" aria-label="Phát">${ico('play')}</button><button type="button" data-au="start" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">${ico('start')}</button>${track}</div>${speeds}</div>${pager}`;
 }
 /* ---------- màn sửa trên sân khấu ---------- */
 const chosen = (key) => S.screen === 'edit' && grp().key === key && !(key === 'script' && S.file);
@@ -785,40 +798,51 @@ const marked = (t, i) => (au.mask ? esc(t).replace(/\[([^\]]+)\]/g, '<span class
 const aiOff = () => (job || S.nokey ? 'disabled' : '');
 function scriptEdit(f) {
   if (paste !== null) return `<div class="lt-paste"><label for="pasted">Chữ của bài nghe (mỗi dòng một dòng script)</label><textarea id="pasted">${esc(paste)}</textarea><button type="button" data-act="align" ${paste.trim() && !job ? '' : 'disabled'}>Canh thời gian theo âm</button></div>`;
-  if (!f.d.script.length) return `<div class="lt-none"><span>${job?.type === 'script' ? job.label : 'Chưa có script'}</span><button type="button" data-act="auto" ${aiOff()}>Tạo script tự động</button><button type="button" data-act="paste" ${aiOff()}>Dán chữ có sẵn</button></div>`;
   return f.d.script.map((x, i) => (chosen('script') && i === S.sel
     ? `<div class="ed" data-on><textarea data-line="${i}" rows="1" aria-label="Dòng ${i + 1}">${esc(x.t)}</textarea></div>`
     : `<div class="ed" role="button" tabindex="0" ${pickAttr('line', i)}>${marked(x.t, i)}</div>`)).join('');
 }
 function quizEdit(f, r) {
   const n = f.quiz.length, many = data().qtype === 'many';
-  if (!n) return `<div class="at lt-quiz" style="${box(r)}"><div class="lq-body"><div class="lt-none"><span>${job?.type === 'quiz' ? job.label : 'Chưa có câu hỏi'}</span><button type="button" data-act="add">+ Thêm câu</button><button type="button" data-act="ai" ${aiOff() || (f.d.script.length ? '' : 'disabled title="Cần có script"')}>Gợi ý câu hỏi từ script</button></div></div></div>`;
   const qi = Math.min(au.qi, n - 1), list = au.one ? [qi] : f.quiz.map((x, i) => i);
   const card = (i) => {
     const x = f.quiz[i], here = chosen('quiz') && i === S.sel, right = [x.ans].flat();
     const head = here && S.opt === null
-      ? `<div class="lq-q" data-on><span class="lq-tag">Q${i + 1}</span><textarea data-stq="${i}" rows="1" aria-label="Câu hỏi ${i + 1}">${esc(x.t)}</textarea></div>`
+      ? `<div class="lq-q" data-on><span class="lq-tag">Q${i + 1}</span><span class="clr"><textarea data-stq="${i}" rows="1" placeholder="Câu hỏi" aria-label="Câu hỏi ${i + 1}">${esc(x.t)}</textarea>${clearBtn('.lt [data-stq]')}</span></div>`
       : `<div class="lq-q" role="button" tabindex="0" ${pickAttr('q', i)}><span class="lq-tag">Q${i + 1}</span><span>${esc(x.t) || 'Chưa có câu hỏi'}</span></div>`;
     const opts = x.opts.map((o, k) => {
-      const ok = right.includes(k), letter = `lq-letter ${many ? 'sq' : ''}`;
+      const ok = right.includes(k), letter = `lq-letter ${many ? 'sq' : ''}`, name = 'ABCD'[k];
       return here && S.opt === k
-        ? `<div class="lq-opt ${ok ? 'right' : ''}" data-on><button type="button" class="${letter}" data-act="mark" aria-pressed="${ok}" aria-label="${'ABCD'[k]} là đáp án đúng">${'ABCD'[k]}</button><input type="text" data-sto="${k}" aria-label="Đáp án ${'ABCD'[k]}" value="${esc(o)}"></div>`
-        : `<button type="button" class="lq-opt ${ok ? 'right' : ''}" ${pickAttr('opt', i, k)}><span class="${letter}">${'ABCD'[k]}</span><span>${esc(o) || 'Đáp án trống'}</span></button>`;
-    }).join('');
+        ? `<div class="lq-opt ${ok ? 'right' : ''}" data-on><button type="button" class="${letter}" data-act="mark" aria-pressed="${ok}" title="Đánh dấu đáp án đúng" aria-label="${name} là đáp án đúng">${name}</button><span class="clr"><input type="text" data-sto="${k}" placeholder="Đáp án trống" aria-label="Đáp án ${name}" value="${esc(o)}">${clearBtn(`.lt [data-sto="${k}"]`)}</span><button type="button" class="lq-del" data-act="delopt" data-o="${k}" title="Xóa đáp án ${name}" aria-label="Xóa đáp án ${name}" ${x.opts.length > 2 ? '' : 'disabled'}>${qi_('trash', 34)}</button></div>`
+        : `<button type="button" class="lq-opt ${ok ? 'right' : ''}" ${pickAttr('opt', i, k)}><span class="${letter}">${name}</span><span>${esc(o) || 'Đáp án trống'}</span></button>`;
+    }).join('') + (here && x.opts.length < 4 ? '<button type="button" class="lq-add" data-act="addopt">+ Thêm đáp án</button>' : '');
     return head + opts + (qError(x) ? `<p class="lq-warn">${qError(x)}</p>` : '');
   };
   const nav = au.one ? `<button type="button" class="lq-nav" data-au="qprev" aria-label="Câu trước" ${qi ? '' : 'disabled'}>‹</button><button type="button" class="lq-nav" data-au="qnext" aria-label="Câu sau" ${qi < n - 1 ? '' : 'disabled'}>›</button>` : '';
-  return `<div class="at lt-quiz" style="${box(r)}" data-box="quiz"><div class="lq-score">${au.one ? `Câu ${qi + 1}/${n}` : `${n} câu`}</div><div class="lq-body">${list.map(card).join('')}</div><div class="lq-foot"><span class="lq-hint">Viền xanh lá: đáp án đúng</span>${nav}</div></div>`;
+  return `<div class="at lt-quiz" style="${box(r)}" data-box="quiz"><div class="lq-score">${au.one ? `Câu ${qi + 1}/${n}` : `${n} câu`}</div><div class="lq-body">${list.map(card).join('')}</div><div class="lq-foot"><span class="lq-hint">Viền xanh lá: đáp án đúng. Chọn một đáp án rồi bấm chữ cái để đánh dấu.</span>${nav}</div></div>`;
 }
-/* quick menu: thao tác hay dùng trên mục đang chọn; panel vẫn có đủ */
+/* icon của quick menu: một bộ dùng chung cho mọi loại tài nguyên */
+const QI = {
+  upload: 'M12 16V4M7 9l5-5 5 5M4.500 15v4.500h15V15', reset: 'M5 12a7 7 0 1 0 2.500-5.400M5 4.500v4h4', remove: 'M6 6l12 12M18 6 6 18',
+  trash: 'M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5M14 11v5', play: 'M8 5.500v13l11-6.500z', cover: 'M3 8h18v8H3zM7 16l8-8M12 16l7-7',
+  split: 'M4 5h16M4 19h16M12 9v6M9 12.500l3 3 3-3', merge: 'M4 19h16M4 14.500h16M12 3v7M9 6l3-3 3 3', ai: 'M11 4l1.800 5.200L18 11l-5.200 1.800L11 18l-1.800-5.200L4 11l5.200-1.800zM18.500 15.500l.700 2 2 .700-2 .700-.700 2-.700-2-2-.700 2-.700z',
+  minus: 'M5 12h14', plus: 'M12 5v14M5 12h14', done: 'M5 12.500l4.500 4.500L19 7.500',
+};
+const qi_ = (k, n = 18) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${QI[k]}"></path></svg>`;
+const qb = (act, label, icon, cls = '', extra = '') => btn(act, qi_(icon), `i ${cls}`, `title="${label}" aria-label="${label}" ${extra}`);
+const clearBtn = (sel) => `<button type="button" class="x" data-clear='${sel}' title="Xóa chữ trong ô" aria-label="Xóa chữ trong ô" ${locked() ? 'disabled' : ''}>×</button>`;
+/* quick menu: thao tác hay dùng trên mục đang chọn; panel vẫn có đủ. Ô đáp án không có quick menu. */
 function quick() {
-  const d = data().g, key = grp().key;
+  const d = data().g, key = grp().key, m = d.image[0];
   let list = '';
-  if (S.file) list = btn('swap', 'Đổi tệp', '', upload ? 'disabled' : '');
-  else if (key === 'image' && d.image[0]) list = btn('image', 'Đổi ảnh') + btn('zout', 'Thu nhỏ', '', d.image[0].zoom <= 100 ? 'disabled' : '') + btn('zin', 'Phóng', '', d.image[0].zoom >= 250 ? 'disabled' : '') + btn('center', 'Đặt lại') + btn('noimage', 'Gỡ ảnh', 'd');
-  else if (key === 'script' && d.script[S.sel] && paste === null) list = btn('hear', 'Nghe dòng này') + btn('cover', 'Che chữ') + btn('split', 'Ngắt dòng') + btn('merge', 'Gộp dòng trên', '', S.sel ? '' : 'disabled');
-  else if (key === 'quiz' && d.quiz[S.sel]) list = (S.opt === null ? '' : btn('mark', 'Đánh dấu đúng', '', `aria-pressed="${[d.quiz[S.sel].ans].flat().includes(S.opt)}"`)) + btn('regen', 'Tạo lại câu', '', aiOff() || (d.script.length ? '' : 'disabled')) + btn('del', 'Xóa câu', 'd');
-  return list && S.quick ? `<div class="quick" role="toolbar" aria-label="Thao tác nhanh">${list}</div>` : '';
+  if (S.file) list = qb('swap', 'Đổi tệp âm', 'upload', '', upload ? 'disabled' : '');
+  else if (key === 'image' && m) {
+    const reset = qb('center', 'Đặt lại', 'reset', '', m.x === 50 && m.y === 50 && m.zoom === 100 ? 'disabled' : '');
+    list = S.crop ? qb('zout', 'Thu nhỏ', 'minus', '', m.zoom <= 100 ? 'disabled' : '') + qb('zin', 'Phóng to', 'plus', '', m.zoom >= 250 ? 'disabled' : '') + reset + qb('cropend', 'Xong', 'done')
+      : qb('image', 'Tải ảnh', 'upload') + reset + qb('noimage', 'Gỡ ảnh', 'remove', 'd');
+  } else if (key === 'script' && d.script[S.sel] && paste === null) list = qb('hear', 'Nghe dòng này', 'play') + qb('cover', 'Che chữ đã bôi đen', 'cover') + qb('split', 'Ngắt dòng tại con trỏ', 'split') + qb('merge', 'Gộp với dòng trên', 'merge', '', S.sel ? '' : 'disabled');
+  else if (key === 'quiz' && d.quiz[S.sel] && S.opt === null) list = qb('regen', 'Tạo lại câu này', 'ai', '', aiOff() || (d.script.length ? '' : 'disabled')) + qb('del', 'Xóa câu hỏi', 'trash', 'd');
+  return list && (S.quick || S.crop) ? `<div class="quick" role="toolbar" aria-label="Thao tác nhanh">${list}</div>` : '';
 }
 /* chữ (dòng, câu, đáp án): chừa chỗ ngay dưới mục đang chọn để menu không che mục khác; ảnh, thanh phát: nổi phía trên */
 function placeQuick() {
@@ -834,16 +858,17 @@ function placeQuick() {
   q.style.top = `${Math.max(4, Math.min(top, fr.height - h - 4))}px`;
   q.style.left = `${Math.max(4, Math.min(r.left - fr.left, fr.width - w - 4))}px`;
 }
+let tapped = 0;
 /* chọn trên sân khấu: panel mở đúng thẻ, đúng mục */
 function select(k, i = 0, o = null) {
   if (k === 'title') return $('title').focus();
   const key = { image: 'image', file: 'script', line: 'script', q: 'quiz', opt: 'quiz' }[k];
-  S.grp = T().groups.findIndex((x) => x.key === key); S.file = k === 'file'; S.sel = i; S.opt = k === 'opt' ? o : null; S.quick = true;
+  S.grp = T().groups.findIndex((x) => x.key === key); S.file = k === 'file'; S.sel = i; S.opt = k === 'opt' ? o : null; S.quick = true; S.crop = false;
   if (key === 'quiz') au.qi = i;
   render();
   const twin = document.querySelector({ image: '.panel #zoom', file: '.panel .filebox', line: '#lineval', q: '.panel #val', opt: `.panel [data-opt="${S.opt}"]` }[k]);
   twin?.scrollIntoView({ block: 'nearest' });
-  document.querySelector({ image: '#crop', file: '.lt-file', line: '.lt [data-line]', q: '.lt [data-stq]', opt: '.lt [data-sto]' }[k])?.focus({ preventScroll: true });
+  document.querySelector({ image: '#crop', file: '.lt-empty', line: '.lt [data-line]', q: '.lt [data-stq]', opt: '.lt [data-sto]' }[k])?.focus({ preventScroll: true });
   placeQuick();
 }
 /* chọn ở panel (hay sau một lệnh): sân khấu bật đúng phần, đúng trang, cuộn tới mục */
@@ -869,13 +894,13 @@ function audioPlay() {
   const f = facts(), at = layout(f);
   const pic = (m) => PIC.replace('class="pic"', `class="pic" style="${picStyle(m)}"`);
   const image = () => (!f.ed ? `<button type="button" class="at lt-pic" style="${box(at.image)}" data-au="big" aria-label="Phóng to ảnh">${pic(f.img)}</button>`
-    : f.img.none ? `<div class="at lt-none" style="${box(at.image)}"><span>Chưa có ảnh</span><button type="button" data-act="image">Chọn ảnh</button></div>`
-    : `<button type="button" class="at lt-pic" id="crop" style="${box(at.image)}" ${pickAttr('image', 0)} ${chosen('image') ? 'data-on' : ''} aria-label="Ảnh: bấm để chọn, kéo hoặc phím mũi tên để dời tâm">${pic(f.img)}</button>`);
+    : `<button type="button" class="at lt-pic ${S.crop ? 'cropping' : ''}" id="crop" style="${box(at.image)}" ${pickAttr('image', 0)} ${chosen('image') ? 'data-on' : ''} aria-label="${S.crop ? 'Đang chỉnh ảnh: kéo hoặc phím mũi tên để dời, lăn chuột hoặc phím + − để phóng, Esc để xong' : 'Ảnh: bấm để chọn, nháy đúp để phóng và dời'}">${pic(f.img)}</button>`
+      + (S.crop ? `<span class="at lt-hint" style="left:${at.image.x + 20}px;width:${at.image.w - 40}px;top:${at.image.y + at.image.h - 56}px">Kéo để dời, lăn chuột để phóng. Esc để xong.</span>` : ''));
   const body = (at.card ? `<div class="at lt-card" style="${box(at.card)}" data-card="1"></div>` : '')
     + (at.image ? image() : '')
     + (at.script ? `<div class="at lt-script" style="${box(at.script)}" data-box="script">${f.ed ? scriptEdit(f) : f.d.script.map((x, i) => `<div>${hide(x.t, i)}</div>`).join('')}</div>` : '')
     + (at.quiz ? (f.ed ? quizEdit : quizBox)(f, at.quiz) : '')
-    + (!f.img && !f.script && !f.ask ? `<div class="at lt-empty" role="img" aria-label="Bài nghe">${ico('sound', 240)}</div>` : '');
+    + (!f.img && !f.script && !f.ask ? (f.ed ? `<button type="button" class="at lt-empty" ${pickAttr('file', 0)} ${S.file ? 'data-on' : ''} aria-label="Tệp âm ${esc(data().file)}: bấm để chọn">${ico('sound', 240)}</button>` : `<div class="at lt-empty" role="img" aria-label="Bài nghe">${ico('sound', 240)}</div>`) : '');
   const big = au.big && f.img ? `<div class="at lt-big">${pic(f.img)}<button type="button" data-au="close" aria-label="Đóng ảnh">✕</button></div>` : '';
   return `<div class="fit"><div class="lt" style="--z:${au.zoom / 100}">${f.ed ? `<button type="button" class="at lt-title" data-pick="title" title="Sửa tên">${esc(data().title)}</button>` : `<div class="at lt-title">${esc(data().title)}</div>`}${menu(f)}<div class="at lt-line"></div>${body}${bar(f)}${big}</div>${f.ed ? quick() : ''}</div>`;
 }
@@ -1056,7 +1081,7 @@ function refocus(key) {
 /* thẻ mở sau: khóa mọi nút sửa */
 function lock() {
   if (!locked()) return;
-  document.querySelectorAll('#title, .panel input, .panel select, [data-act=add], [data-act=del], [data-act=move], [data-act=undo], [data-act=redo], [data-act=swap], [data-act=image], [data-act=noimage], [data-act=auto], [data-act=paste], [data-act=ai], [data-act=center], [data-act=regen], [data-act=align], [data-act=cover], [data-act=merge], [data-act=split], [data-act=mark], [data-act=zin], [data-act=zout], .quick button, .tools [data-act=own], .panel [data-act=own]').forEach((el) => (el.disabled = true));
+  document.querySelectorAll('#title, .panel input, .panel select, [data-act=add], [data-act=del], [data-act=move], [data-act=undo], [data-act=redo], [data-act=swap], [data-act=image], [data-act=noimage], [data-act=auto], [data-act=paste], [data-act=ai], [data-act=center], [data-act=regen], [data-act=align], [data-act=cover], [data-act=merge], [data-act=split], [data-act=mark], [data-act=delopt], [data-act=addopt], [data-clear], [data-act=zin], [data-act=zout], .quick button, .tools [data-act=own], .panel [data-act=own]').forEach((el) => (el.disabled = true));
   document.querySelectorAll('.stage input[type=text], textarea').forEach((el) => (el.readOnly = true));
   const note = '<p class="mu why">Đóng thẻ kia để sửa ở đây.</p>';
   if (!document.querySelector('.why')) document.querySelector('.panel .phead')?.insertAdjacentHTML('afterend', note);
@@ -1066,8 +1091,15 @@ let editKey = null;
 /* màn sửa mở với đủ các phần: script, quiz, Chung màn; rời màn sửa thì khung về mặc định */
 function frameFor() {
   const k = drafting() ? S.id : null; if (k === editKey) return;
-  editKey = k; resetFrame(); Object.assign(S, { opt: null, file: false, quick: false });
-  if (k) Object.assign(au, { script: true, quiz: true, split: true, mask: true });
+  editKey = k; resetFrame(); Object.assign(S, { opt: null, file: false, quick: false, crop: false });
+  if (k) au.mask = true;
+}
+/* màn sửa: phần nào vừa có (hay vừa hết) dữ liệu thì khung tự bố trí lại; giữa hai lần đó giữ cách nhìn đã chọn */
+function autoShow() {
+  if (S.type !== 'audio' || S.screen !== 'edit') return;
+  const d = doc[S.id].g, has = [d.image.length > 0, d.script.length > 0 || paste !== null, d.quiz.length > 0];
+  if (au.sig === `${has}`) return;
+  Object.assign(au, { sig: `${has}`, script: has[1], quiz: has[2], split: has[2] && (has[0] || has[1]), page: 0 });
 }
 function fold() {
   const panel = document.querySelector('#app .panel'); if (!panel) return;
@@ -1082,6 +1114,7 @@ function fold() {
 }
 function render() {
   frameFor();
+  autoShow();
   const at = `${S.id}/${S.screen}/${S.grp}`, scrolled = at === panelAt ? document.querySelector('.panel')?.scrollTop : 0;
   panelAt = at;
   const key = describe(document.activeElement);
@@ -1129,7 +1162,17 @@ function open(k) { S.id = k; S.type = kind[k]; S.sel = 0; S.grp = 0; S.tab = 'in
 
 document.addEventListener('click', (e) => {
   const picked = e.target.closest?.('#app [data-pick]');
-  if (picked) return select(picked.dataset.pick, +picked.dataset.i || 0, picked.dataset.o === undefined ? null : +picked.dataset.o);
+  if (picked) {
+    if (picked.dataset.pick === 'image') {
+      if (S.crop) return;
+      /* nháy đúp (hoặc Enter trên ảnh đang chọn) để chỉnh ảnh */
+      if (chosen('image') && !locked() && (e.detail === 0 || Date.now() - tapped < 450)) { S.crop = true; S.quick = true; render(); return document.querySelector('#crop').focus(); }
+      tapped = Date.now();
+    }
+    return select(picked.dataset.pick, +picked.dataset.i || 0, picked.dataset.o === undefined ? null : +picked.dataset.o);
+  }
+  const clear = e.target.closest?.('[data-clear]');
+  if (clear) { const f = document.querySelector(clear.dataset.clear); if (f && !locked()) { f.value = ''; f.focus(); f.dispatchEvent(new Event('change', { bubbles: true })); } return; }
   /* bấm lại mục đang chọn thì quick menu hiện lại */
   if (S.screen === 'edit' && !S.quick && e.target.closest?.('.lt [data-on]')) { S.quick = true; render(); }
   const b = e.target.closest?.('button'); if (!b || b.closest('dialog') || b.dataset.s) return;
@@ -1172,12 +1215,27 @@ document.addEventListener('click', (e) => {
     if (grp().kind === 'quiz') { const i = items().findIndex((x) => x.cue === +d.cue); if (i < 0) return toast('Mốc này chưa có câu hỏi.'); S.sel = i; }
     else { S.grp = T().groups.findIndex((x) => x.key === 'cue'); S.sel = +d.cue; }
   }
-  else if (d.tab !== undefined) { if (S.screen === 'edit') { S.grp = +d.tab; S.sel = 0; S.opt = null; S.file = false; S.quick = false; follow(); } else S.tab = d.tab; }
+  else if (d.tab !== undefined) { if (S.screen === 'edit') { S.grp = +d.tab; S.sel = 0; S.opt = null; S.file = false; S.quick = false; S.crop = false; follow(); } else S.tab = d.tab; }
   else {
     const a = d.act;
     /* nút trên khung (ô còn trống): mở đúng thẻ của phần đó */
     const part = { add: 'quiz', ai: 'quiz', auto: 'script', paste: 'script', image: 'image' }[a];
     if (part && S.type === 'audio' && b.closest('.lt')) { S.grp = T().groups.findIndex((x) => x.key === part); S.sel = 0; S.opt = null; S.file = false; }
+    if (a === 'cropend') { S.crop = false; render(); return document.querySelector('#crop')?.focus(); }
+    if (a === 'addopt') {
+      change((dd) => dd.g.quiz[S.sel].opts.push('')); S.opt = doc[S.id].g.quiz[S.sel].opts.length - 1; follow(); render();
+      return (b.closest('.lt') ? document.querySelector('.lt [data-sto]') : document.querySelector(`.panel [data-opt="${S.opt}"]`))?.focus();
+    }
+    if (a === 'delopt') {
+      const k = +b.dataset.o, i = S.sel;
+      return ask(`Xóa đáp án ${'ABCD'[k]}?`, 'Các đáp án sau dồn lên. Có thể lấy lại bằng Hoàn tác (Ctrl+Z).', 'Thôi', [['Xóa', () => {
+        change((dd) => {
+          const x = dd.g.quiz[i], right = [x.ans].flat().filter((v) => v !== k).map((v) => (v > k ? v - 1 : v));
+          x.opts.splice(k, 1); x.ans = dd.qtype === 'many' || !right.length ? right : right[0];
+        });
+        S.opt = null; follow(); render(); document.querySelector(`.panel [data-opt="${Math.min(k, doc[S.id].g.quiz[i].opts.length - 1)}"]`)?.focus(); toast('Đã xóa đáp án.');
+      }, 'x']]);
+    }
     if (a === 'slim') { S.slim = !S.slim; render(); document.querySelector('[data-act=slim]').focus(); return; }
     if (a === 'zin' || a === 'zout') { setImage({ zoom: Math.min(250, Math.max(100, doc[S.id].g.image[0].zoom + (a === 'zin' ? 10 : -10))) }); return render(); }
     if (a === 'hear') return toast(`Phát từ ${mmss(doc[S.id].g.script[S.sel].a)}.`);
@@ -1280,13 +1338,14 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); el.removeAttribute('data-line'); el.removeAttribute('data-pline'); return splitLine(i, a, el.value.slice(0, a) + el.value.slice(z)); }
     if (e.key === 'Backspace' && i > 0 && !a && !z) { e.preventDefault(); el.removeAttribute('data-line'); el.removeAttribute('data-pline'); return mergeLine(i, el.value); }
   }
-  if (el.id === 'crop' && e.key.startsWith('Arrow') && !locked()) {
+  if (el.id === 'crop' && S.crop && ['+', '=', '-'].includes(e.key)) { e.preventDefault(); const m = doc[S.id].g.image[0]; setImage({ zoom: Math.min(250, Math.max(100, m.zoom + (e.key === '-' ? -10 : 10))) }); return render(); }
+  if (el.id === 'crop' && S.crop && e.key.startsWith('Arrow') && !locked()) {
     e.preventDefault(); const m = doc[S.id].g.image[0], c = (v) => Math.min(100, Math.max(0, v));
     setImage({ x: c(m.x + (e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : 0)), y: c(m.y + (e.key === 'ArrowDown' ? 5 : e.key === 'ArrowUp' ? -5 : 0)) }); return render();
   }
   const typing = e.target.matches('input[type=text],input:not([type]),textarea');
   const k = e.key.toLowerCase();
-  if (e.key === 'Escape') { e.preventDefault(); if (au.big) { au.big = false; return render(); } if (typing) return e.target.blur(); if (S.screen === 'edit' && S.quick && document.querySelector('#app .quick:not([hidden])')) { S.quick = false; return render(); } return exit(); }
+  if (e.key === 'Escape') { e.preventDefault(); if (au.big) { au.big = false; return render(); } if (typing) return e.target.blur(); if (S.screen === 'edit' && S.crop) { S.crop = false; render(); return document.querySelector('#crop')?.focus(); } if (S.screen === 'edit' && S.quick && document.querySelector('#app .quick:not([hidden])')) { S.quick = false; return render(); } return exit(); }
   if (S.screen !== 'edit') return;
   if (e.ctrlKey && k === 's') { e.preventDefault(); if (typing) e.target.blur(); if (save[S.id] !== 'ok') attempt(S.id); }
   else if (!typing && e.ctrlKey && (k === 'z' || k === 'y')) { e.preventDefault(); step(k === 'z' && !e.shiftKey); }
@@ -1299,13 +1358,13 @@ document.addEventListener('focusin', (e) => {
   if (o === undefined || o === S.opt) return;
   S.opt = o; follow(); later();
 });
-document.addEventListener('pointerdown', (e) => { if (e.target.closest?.('.quick')) e.preventDefault(); });
+document.addEventListener('pointerdown', (e) => { if (e.target.closest?.('.quick, [data-clear]')) e.preventDefault(); });
 /* bấm chữ che thì mở */
 document.addEventListener('click', (e) => { const m = e.target.dataset?.mask; if (m) { au.opened[m] = true; render(); } });
 /* kéo dời tâm ảnh: một lần kéo là một bước hoàn tác */
 let drag = null;
 document.addEventListener('pointerdown', (e) => {
-  const box = e.target.closest?.('#crop'); if (!box || locked()) return;
+  const box = e.target.closest?.('#crop'); if (!box || !S.crop || locked()) return;
   const m = doc[S.id].g.image[0];
   drag = { x: e.clientX, y: e.clientY, from: { x: m.x, y: m.y }, to: null, box }; box.setPointerCapture(e.pointerId);
 });
@@ -1315,7 +1374,16 @@ document.addEventListener('pointermove', (e) => {
   drag.to = { x: c(drag.from.x - ((e.clientX - drag.x) / r.width) * 100), y: c(drag.from.y - ((e.clientY - drag.y) / r.height) * 100) };
   const pic = drag.box.firstElementChild; pic.style.transformOrigin = `${drag.to.x}% ${drag.to.y}%`;
 });
-document.addEventListener('pointerup', () => { const moved = drag?.to; drag = null; if (moved) { setImage(moved); select('image'); } });
+document.addEventListener('pointerup', () => { const moved = drag?.to; drag = null; if (moved) { setImage(moved); render(); document.querySelector('#crop')?.focus(); } });
+/* lăn chuột khi đang chỉnh ảnh: cả đợt lăn là một bước hoàn tác; không nhỏ hơn khung */
+let wheel = null;
+document.addEventListener('wheel', (e) => {
+  const box = e.target.closest?.('#crop'); if (!box || !S.crop || locked()) return;
+  e.preventDefault();
+  const zoom = Math.min(250, Math.max(100, (wheel?.zoom ?? doc[S.id].g.image[0].zoom) + (e.deltaY < 0 ? 10 : -10)));
+  clearTimeout(wheel?.timer); box.firstElementChild.style.transform = `scale(${zoom / 100})`;
+  wheel = { zoom, timer: setTimeout(() => { wheel = null; if (zoom !== doc[S.id].g.image[0].zoom) { setImage({ zoom }); render(); document.querySelector('#crop')?.focus(); } }, 250) };
+}, { passive: false });
 $('dlg').addEventListener('cancel', () => setTimeout(() => document.querySelector('[data-act=exit]')?.focus(), 0));
 addEventListener('beforeunload', (e) => { if (Object.values(save).some((s) => s !== 'ok')) e.preventDefault(); });
 render();

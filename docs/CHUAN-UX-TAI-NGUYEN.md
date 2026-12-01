@@ -19,10 +19,28 @@
 - **Duyệt (thứ tự làm):** đợt 1 vẽ "Tạo mới" và "thêm tài nguyên vào buổi"; đợt 2 chọn **một loại tài nguyên làm mẫu**, xem xét xong mới áp dụng đại trà; các đợt sau Claude tự xếp. Loại mẫu: **Audio**.
 - **Nguyên tắc khung (người dùng nêu):** khung là nơi hiển thị nội dung; nội dung thuộc khung thì nằm trong khung, cân đối, nhất quán với khung. Ba cỡ: khung đôi (mỗi màn một bên), khung một màn (bằng một bên), khung dài (bằng cả hai bên). Bản phác vẽ khung theo cấu trúc thật của app.
 - **Chốt (khung của phần nghe / đọc):** một màn: thẻ trắng dài, ảnh và chữ nằm trong cột rộng bằng một màn đặt giữa thẻ. Hai màn: ảnh và chữ chung một thẻ trắng, cân với thẻ quiz. Ảnh vừa ngang cột (chừa lề trên, trái, phải), chữ ở dưới. Icon bố cục là một trang / hai trang; "Từng câu" đứng trước và là mặc định.
-- **Chốt (màn sửa, người dùng "Vẽ cả 5 quy tắc"):** vùng giữa là đúng màn Xem thử, chọn và sửa tại chỗ, liên kết hai chiều với panel. (1) Bấm là chọn, làm thử thì "Xem thử"; (2) nút menu chỉ đổi cách nhìn, không lưu; "Hiện đáp án", "Làm lại" mờ, đáp án đúng luôn đánh dấu; (3) quick menu chỉ có thao tác hay dùng, panel có đủ; (4) phần trống hiện ô trong khung kèm nút tạo; (5) áp cho mọi loại, vẽ trước ở Audio. Panel thu gọn được; ô đang gõ chữ tối thiểu 14 px.
+- **Chốt (màn sửa, người dùng "Vẽ cả 5 quy tắc"):** vùng giữa là đúng màn Xem thử, chọn và sửa tại chỗ, liên kết hai chiều với panel. (1) Bấm là chọn, làm thử thì "Xem thử"; (2) nút menu chỉ đổi cách nhìn, không lưu; "Hiện đáp án", "Làm lại" mờ, đáp án đúng luôn đánh dấu; (3) quick menu chỉ có thao tác hay dùng, panel có đủ; (4) khung hiện theo dữ liệu đang có (xem mục dưới), không vẽ ô trống; (5) áp cho mọi loại, vẽ trước ở Audio. Panel thu gọn được; ô đang gõ chữ tối thiểu 14 px.
+- **Chốt (khung theo dữ liệu):** có đến đâu hiện đến đó, tự bố trí: chỉ âm → biểu tượng loa trên thẻ dài; thêm ảnh → ảnh trong thẻ dài; thêm script → ảnh trên, script dưới (một màn); thêm quiz → hai màn.
+- **Chốt (câu hỏi):** xóa được từng đáp án; cuối ô chữ có dấu × mờ để xóa nhanh chữ.
+- **Chốt (quick menu):** dùng icon tối đa, cùng một bộ icon cho các loại tương tự. Ảnh: Tải ảnh, Đặt lại, Gỡ (×). Câu hỏi: chỉ hiện ở tiêu đề câu, không hiện ở đáp án.
+- **Chốt (thao tác ảnh):** nháy đúp để phóng, thu, dời tâm; ảnh không nhỏ hơn khung.
+- **Chốt (icon bố cục):** icon một trang cao bằng icon hai trang.
 - **Chốt (nút của phần nào nằm trong panel phần đó):** ở màn sửa, nút thao tác của một phần đặt trong thẻ của phần đó ở panel, không đặt ở header phụ phía trên vùng giữa. Thẻ đặt theo **phần của tài nguyên**; thứ thuộc một phần không thành thẻ riêng (script, tệp âm nằm trong "Âm thanh"). Header phụ chỉ dùng khi rất nhiều thao tác (như PDF).
 - **Duyệt (7 điểm của đợt 1, loại mẫu Audio):** (1) bài mới chưa đến ai đến khi "Thoát", sau đó ở màn xem, riêng tư, tại thư mục đang mở; (2) bài không có tệp mà chưa thêm gì thì Thoát hỏi bỏ, bài từ tệp được giữ; (3) tải tệp lỗi hoặc hủy thì không tạo bài; (4) bài mới đóng ngang: "Áp dụng" / "Bỏ" (bỏ là xóa), chưa áp dụng thì chưa dùng cho buổi được; (5) tạo từ buổi: lưu Của tôi, Thoát về buổi, đã thêm; (6) "Dùng cho buổi" chọn một buổi, ở lại màn xem; (7) bộ chọn bản phác mới có tìm theo tên, lọc loại.
 - **Chưa kiểm:** thao tác thêm, chọn, dời, xóa mục trong từng loại có giống nhau không.
+
+### Bộ icon quick menu (đề xuất, dùng chung mọi loại)
+| Thao tác | Icon |
+|---|---|
+| Tải / đổi tệp, ảnh | mũi tên lên khay |
+| Đặt lại | mũi tên vòng |
+| Gỡ khỏi bài (giữ tệp gốc) | × |
+| Xóa mục | thùng rác |
+| Nghe từ đây | tam giác phát |
+| Che chữ | khối gạch chéo |
+| Ngắt / gộp dòng | mũi tên xuống giữa hai vạch / mũi tên lên |
+| Tạo lại bằng AI | ngôi sao lấp lánh |
+| Thu nhỏ / phóng to / xong | − / + / dấu tích |
 
 ## 1. Căn cứ
 - ISO 9241-110 (nguyên tắc tương tác), 10 nguyên tắc Nielsen, WCAG 2.2 AA, đếm bước theo KLM.
