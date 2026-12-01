@@ -43,7 +43,8 @@ const SCRIPT = {
 /** Giả dịch vụ của máy chủ: đếm số lần app gọi tạo script / gợi ý. */
 async function fakeServices(page: Page) {
   const calls: string[] = [];
-  await page.route(/\/lib\/items\/[^/]+\/interactive$/, async (route) => {
+  // Màn sửa đọc bản đang sửa (`/draft`), khung dạy đọc bản đang dùng (`/interactive`).
+  await page.route(/\/lib\/items\/[^/]+\/(interactive|draft)$/, async (route) => {
     if (route.request().method() !== 'GET') return route.continue();
     // Trang đóng giữa chừng (cuối ca kiểm) thì bỏ qua.
     const res = await route.fetch().catch(() => null);

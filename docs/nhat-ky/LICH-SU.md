@@ -8,6 +8,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Không có bản phác cho bố cục tạm này nên chưa chụp đối chiếu; chưa mở app xem thật (chờ lệnh chạy test).
 - **Tự quyết** (chờ duyệt): Esc khi đang gõ thì rời ô, bấm lần nữa mới thoát; hộp "Câu n chưa đủ" thêm nút "Đóng"; đang chờ nhịp gửi vẫn hiện "Đang lưu…"; thẻ chỉ xem muốn sửa thì tải lại trang; trình duyệt không có khóa thẻ (mạng nội bộ http) thì hai thẻ đều sửa được, kiểm phiên bản chặn đè; "Xem thử" ẩn câu chưa đủ; câu AI vừa tạo còn nút "Tạo lại" trong lần mở đó; mở lại gửi phần giữ trên máy thì không giữ các bước Hoàn tác cũ.
 - 01/12/2026 `0.12.118` · bước 2: Audio tự lưu, "Thoát" áp dụng; chưa chạy test.
+- 01/12/2026 `0.12.118` · test mức 2: đơn vị 998/998, máy chủ 210/210, trình duyệt 52/52 (8 tệp m12). Lượt đầu đỏ 2 ca `m12-audio` do hàm giả dịch vụ trong test chưa giả đường `/draft`; sửa test, chạy lại cả tệp 5/5; không đổi mã app. `countries.test.ts` chạy riêng qua liên kết tạm tới `world-atlas` (worktree không có `node_modules`).
 
 ## Đợt 0.12.117: bước 1 chuẩn UX, cách lưu mới ở máy chủ và vá PDF (01/12/2026)
 - Lệnh: "Code bước 1 và 2". Đã đọc: `SPEC.md` §1, §8.8, §9, §11.3, §11.6, §11.7 (cơ chế chung, Audio, PDF; dòng về lưu của Video, Ảnh, Map tour, Reading), §11.8 (lưu, mục chưa đủ, AI, màn sửa).
