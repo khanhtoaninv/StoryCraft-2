@@ -59,4 +59,4 @@
 - Chưa so phiên 36–54.
 
 ## Git
-- Đã đẩy `main` tới `0.12.116`; `main` cục bộ tới `0.12.118`, chưa đẩy.
+- Đã đẩy `main` tới `0.12.116`; `main` cục bộ tới `0.12.121`, chưa đẩy.

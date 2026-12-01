@@ -7,6 +7,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - Trình duyệt (cổng 4173 / 8887, 2 luồng, 30,7 phút): 765 đạt, 24 đỏ, 3 bỏ qua (có sẵn), 4 chưa chạy. Chạy lại 28 ca, 1 luồng, dữ liệu mới: 25 đạt, 3 đỏ (chưa đọc nguyên nhân từng ca đã đạt lại; nhiều ca hết giờ ở lượt đầu).
 - 3 ca đỏ do ca kiểm theo giao diện trước bước 3 (`m12-audio` bấm thanh bên ở màn sửa; `m12-dien-tap`, `m12-hanh-trinh` bấm "Đóng" ở Trang buổi). Sửa ca kiểm; sửa thêm `m12-ui-khong-tran` để chạy được khi thẻ đầu là Audio. Chạy lại 4 tệp: 17 đạt, 1 bỏ qua.
 - 01/12/2026 `0.12.121` · test mức 3: đạt (đơn vị 998, máy chủ 212; trình duyệt mọi ca không bỏ qua đều đạt, gồm lượt chạy lại).
+- 01/12/2026 `0.12.121` · gộp `main` cục bộ theo lệnh "gộp main", chưa đẩy.
 
 ## Đợt 0.12.121: bước 3 lần 3, hộp "+ Tạo", bài mới chưa áp dụng, thêm vào buổi (01/12/2026)
 - Cùng lệnh "code cả 3 lần". Đã đọc: như đợt `0.12.119`.
