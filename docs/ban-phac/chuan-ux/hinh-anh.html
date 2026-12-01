@@ -83,6 +83,7 @@ h3{font-size:12px;color:var(--mu);font-weight:500}
 .lt-line{left:40px;top:118px;width:1840px;height:2px;background:#e4e4e7}
 .lt-menu{right:40px;top:30px;display:flex;gap:12px}
 .seg{display:flex;background:#fff;border-radius:999px;box-shadow:0 0 0 2px #e4e4e7;height:56px}
+.seg button[data-act=names]{padding:0 24px}
 .seg button,.seg b{border:0;background:none;min-width:62px;height:56px;display:grid;place-items:center;font-size:26px;font-weight:600;padding:0 8px}
 .seg button+button,.seg b+button,.seg button+b{border-left:2px solid #e4e4e7}
 .seg button:first-child{border-radius:999px 0 0 999px}
@@ -233,6 +234,25 @@ dialog .row{justify-content:flex-end}
 .mapwrap .mapbox{flex:1;aspect-ratio:16/10}
 .facts{width:330px;flex:none;font-size:24px;display:flex;flex-direction:column;gap:10px;overflow:auto}
 .drop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:3px dashed #d4d4d8;background:none;border-radius:23px;padding:60px 90px;display:grid;justify-items:center;gap:16px;font-size:30px;color:#52525b}
+/* thẻ Info và Audio chung một cỡ tối đa; nút × xoá chữ */
+.pop.info,.pop.audio{max-height:min(760px,88%)}
+.pop.info.has-media{height:min(760px,88%)}
+.pop.info .in,.pop.audio .in{flex:1;min-height:0}
+.pop.audio .in{overflow:hidden}
+.pop.audio .player{flex:none}
+.pop .scroll{flex:1;min-height:0;overflow:auto;position:relative}
+.pop .media{flex:none}
+.pop.info.media-only .media{flex:1;min-height:200px;height:auto}
+.pop .media svg{min-height:0}
+.pop .block{position:relative;flex:none}
+.pop .block>.rt{padding-right:70px}
+.pop header .titlewrap{display:flex;align-items:center;gap:12px;min-width:0}
+.pop header .titlewrap>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop header button.wipe,.pop button.wipe{width:48px;height:48px;margin:0;flex:none;border:0;border-radius:50%;background:none;color:#71717a;display:grid;place-items:center;font-size:26px}
+.pop button.wipe:hover{background:#f0f0f2;color:#18181b}
+.pop .block>button.wipe{position:absolute;right:6px;top:0}
+.x-in .b[hidden]{display:none}
+.x-in .rich{padding-right:34px}
 </style>
 </head>
 <body>
@@ -279,7 +299,7 @@ let FH = 1080, SH = 894, IW = 1341, IH = 894; // khung màn xem, màn sửa kéo
 const sizeFrame = (h) => { FH = h; SH = h - 186; IH = Math.min(SH, 1224); IW = IH * 1.5; };
 const park = (v) => `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="600" height="400" fill="${['#cfeafc', '#fbe6c8', '#dbe4ff', '#e3f4e1', '#f6dfe8'][v % 5]}"/><circle cx="${505 - (v % 5) * 60}" cy="70" r="34" fill="#f6c945"/><path d="M0 230Q150 170 300 225T600 210V400H0z" fill="#8fcf79"/><path d="M0 300Q200 250 380 300T600 285V400H0z" fill="#74b862"/><ellipse cx="415" cy="320" rx="120" ry="42" fill="#7cc0e4"/><rect x="112" y="165" width="24" height="95" fill="#8a5a35"/><circle cx="124" cy="140" r="58" fill="#4e9a4a"/><ellipse cx="400" cy="306" rx="30" ry="19" fill="#fff"/><circle cx="426" cy="287" r="13" fill="#fff"/><path d="M437 286l18 4-18 6z" fill="#ef8f2f"/><rect x="235" y="220" width="80" height="48" fill="#e9d6b4"/><path d="M225 224l50-42 50 42z" fill="#b5523f"/></svg>`;
 const split = (text) => (text.match(/[^.!?]+[.!?]?/g) || []).map((s, i) => ({ t: i * 3, s: s.trim() })).filter((l) => l.s);
-const clock = (t) => `0:${String(t).padStart(2, '0')}`;
+const clock = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 
 const qz = (id, x, y, t, opts, ans) => ({ id, kind: 'quiz', x, y, t, opts, ans });
 const SAMPLE = () => ({
@@ -410,7 +430,7 @@ function frameHtml() {
   return `<div class="at lt-title">${esc(doc.title)}</div>
   <div class="at lt-menu">
     ${doc.imgs.length > 1 ? seg(doc.imgs.map((_, i) => m('img', i + 1, `Ảnh ${i + 1}`, S.img === i, false, `data-i="${i}"`))) : ''}
-    ${seg([m('names', 'Aa', 'Tên icon', edit ? true : pl.names, edit)])}
+    ${seg([m('names', 'Label', 'Hiện tên icon', edit ? true : pl.names, edit)])}
     ${seg([m('reveal', icon('eye', 28), 'Hiện đáp án', playing() ? pl.reveal : false, !playing()), m('retry', icon('retry', 28), 'Làm lại', undefined, !playing()), m('fit', icon('fit', 28), 'Đặt lại thu phóng')])}
     ${playing() ? seg([m('smaller', 'A−', 'Chữ trong thẻ nhỏ hơn'), m('size0', 'A', 'Cỡ chữ 100 %'), m('bigger', 'A+', 'Chữ trong thẻ to hơn')]) : ''}
   </div>
@@ -425,11 +445,13 @@ function cardHtml(p, edit) {
   const text = (v, empty) => (v ? esc(v) : `<span class="ph">${empty}</span>`);
   let head = '', tools = '', inner = '', cls = '';
   if (p.kind === 'info') {
-    head = `<span ${go(`title:${p.id}`)}>${text(p.title || p.name, label(p))}</span>`;
-    inner = !edit && pinSoft(p) ? '<p class="mu">(Icon chưa có nội dung)</p>' : `${p.media ? `<div class="media" ${go(`media:${p.id}`)}>${park(0)}</div>` : ''}${p.content || edit ? `<div class="rt" ${go(`content:${p.id}`)}>${p.content || '<span class="ph">Content</span>'}</div>` : ''}${p.audio ? '<div class="act" style="justify-content:flex-start"><button type="button" data-act="listen">▶ Nghe</button></div>' : ''}`;
+    head = `<div class="titlewrap"><span ${go(`title:${p.id}`)}>${text(p.title || p.name, label(p))}</span>${edit && p.title ? `<button type="button" class="wipe" data-act="clear" data-k="title:${p.id}" aria-label="Xoá chữ: Title" title="Xoá Title">✕</button>` : ''}</div>`;
+    cls = `info ${p.media ? 'has-media' : ''} ${p.media && !p.content ? 'media-only' : ''}`;
+    inner = !edit && pinSoft(p) ? '<p class="mu">(Icon chưa có nội dung)</p>' : `${p.media ? `<div class="media" ${go(`media:${p.id}`)}>${park(0)}</div>` : ''}${p.content ? `<div class="block"><div class="rt" ${go(`content:${p.id}`)}>${p.content}</div>${edit ? `<button type="button" class="wipe" data-act="clear-content" data-id="${p.id}" aria-label="Xoá nội dung Content" title="Xoá Content">✕</button>` : ''}</div>` : ''}${p.audio ? '<div class="act" style="justify-content:flex-start"><button type="button" data-act="listen">▶ Nghe</button></div>' : ''}`;
   } else if (p.kind === 'audio') {
     head = `<span ${go(`name:${p.id}`)}>${text(p.name, label(p))}</span>`;
-    inner = !p.file ? '<p class="mu">(Chưa có âm)</p>' : `<div class="player"><button type="button" data-act="play" aria-label="Phát">▶</button><i></i><span>0:00 / ${clock(Math.max(1, p.lines.length) * 3)}</span></div>${p.lines.map((l, i) => `<div class="sline ${!edit && pl.now === i ? 'now' : ''}" ${go(`line:${p.id}:${i}`)}>${text(l.s, 'Dòng trống')}</div>`).join('')}`;
+    cls = 'audio';
+    inner = !p.file ? '<p class="mu">(Chưa có âm)</p>' : `<div class="player"><button type="button" data-act="play" aria-label="Phát">▶</button><i></i><span>0:00 / ${clock(Math.max(1, p.lines.length) * 3)}</span></div><div class="scroll">${p.lines.map((l, i) => `<div class="sline ${!edit && pl.now === i ? 'now' : ''}" ${go(`line:${p.id}:${i}`)}>${text(l.s, 'Dòng trống')}</div>`).join('')}</div>`;
   } else if (p.kind === 'map') {
     const v = mapNow(), code = !edit && pl.facts, facts = code && FACTS[code];
     cls = `map ${!edit && pl.mapFull ? 'full' : ''}`;
@@ -461,7 +483,15 @@ function drawFrame() {
   sizeFrame(playing() ? 1080 : Math.max(1080, fit.clientHeight / scale));
   clamp();
   const left = (fit.clientWidth - 1920 * scale) / 2;
+  const was = fit.querySelector('.pop .scroll'), kept = was && { id: was.closest('.pop').getAttribute('aria-label'), top: was.scrollTop };
   fit.innerHTML = `<div class="lt" style="left:${left}px;height:${FH}px;transform:scale(${scale})">${frameHtml()}</div>`;
+  const sc = fit.querySelector('.pop .scroll');
+  if (sc) {
+    if (kept && kept.id === sc.closest('.pop').getAttribute('aria-label')) sc.scrollTop = kept.top;
+    const on = sc.querySelector('[data-on], .now');
+    if (on && on.offsetTop < sc.scrollTop) sc.scrollTop = on.offsetTop;
+    else if (on && on.offsetTop + on.offsetHeight > sc.scrollTop + sc.clientHeight) sc.scrollTop = on.offsetTop + on.offsetHeight - sc.clientHeight;
+  }
   const p = S.screen === 'edit' && S.qm && !S.card && !S.adding && pinOf(S.pin);
   const el = p && fit.querySelector(`[data-pin="${p.id}"]`);
   if (!el) return;
@@ -476,7 +506,7 @@ function drawFrame() {
 }
 
 /* ---------- panel ---------- */
-const xin = (key, value, name, extra = '') => `<span class="x-in"><input class="f" data-f="${key}" value="${esc(value)}" aria-label="${name}" placeholder="${name}" ${extra}>${value ? bare('clear', 'x', `Xóa chữ: ${name}`, '', `data-k="${key}" tabindex="-1"`) : ''}</span>`;
+const xin = (key, value, name, extra = '') => `<span class="x-in"><input class="f" data-f="${key}" value="${esc(value)}" aria-label="${name}" placeholder="${name}" ${extra}>${bare('clear', 'x', `Xóa chữ: ${name}`, '', `data-k="${key}" tabindex="-1" ${value ? '' : 'hidden'}`)}</span>`;
 const field = (key, name, value, extra = '') => `<label>${name}<input class="f" data-f="${key}" value="${esc(value)}" ${extra}></label>`;
 const choose = (key, name, value, opts) => `<label>${name}<select class="f" data-f="${key}">${opts.map((v) => `<option value="${v}" ${value === v ? 'selected' : ''}>${v || 'Không có'}</option>`).join('')}</select></label>`;
 const mini = (key, name, value, opts) => `<select class="f" data-f="${key}" aria-label="${name}">${opts.map(([v, t]) => `<option value="${v}" ${String(value) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
@@ -485,13 +515,14 @@ function infoBody(p) {
   const d = `data-id="${p.id}"`;
   const f = (cmd, face, name, val = '') => `<button type="button" class="b bare" data-fmt="${cmd}" data-v="${val}" data-id="${p.id}" aria-label="${name}" title="${name}">${face}</button>`;
   const state = !p.audio ? 'Chưa có âm' : p.audio === 'stale' ? 'Âm không còn khớp' : 'Đã có âm';
-  return `${field(`name:${p.id}`, 'Tên icon', p.name, 'maxlength="60"')}
+  const short = (key, name, value, max) => `<div class="part" style="gap:6px"><h3>${name}</h3>${xin(`${key}:${p.id}`, value, name, `maxlength="${max}"`)}</div>`;
+  return `${short('name', 'Tên icon', p.name, 60)}
   ${choose(`media:${p.id}`, 'Ảnh / Video', p.media, ['', 'Ảnh', 'Video tải lên', 'YouTube'])}
   ${p.media === 'YouTube' ? '<input class="f" aria-label="Link YouTube" placeholder="https://youtu.be/…">' : p.media ? `<div class="imgrow"><span class="nm mu">${p.media === 'Ảnh' ? 'cay.jpg' : 'cay.mp4'}</span>${bare('drop-media', 'x', 'Gỡ ảnh / video', 'd', d)}<span class="grow"></span>${btn('media', `${icon('up')} Đổi tệp`, '', d)}</div>` : ''}
-  ${field(`title:${p.id}`, 'Title', p.title, 'maxlength="200"')}
+  ${short('title', 'Title', p.title, 200)}
   <div class="part" style="gap:6px"><h3>Content</h3>
   <div class="fmt" role="toolbar" aria-label="Định dạng Content">${f('formatBlock', 'H1', 'Tiêu đề 1', 'h1')}${f('formatBlock', 'H2', 'Tiêu đề 2', 'h2')}${f('formatBlock', 'H3', 'Tiêu đề 3', 'h3')}${f('bold', '<b>B</b>', 'Đậm')}${f('italic', '<i>I</i>', 'Nghiêng')}${f('underline', '<u>U</u>', 'Gạch chân')}<span class="pal"><button type="button" class="b bare" data-pal aria-label="Màu chữ" title="Màu chữ" aria-haspopup="true" aria-expanded="false"><i style="background:${COLORS[0][1]}"></i></button><span class="palbox" role="group" aria-label="Chọn màu chữ" hidden>${COLORS.map(([n, c]) => `<button type="button" class="swatch" data-fmt="foreColor" data-v="${c}" data-id="${p.id}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('')}</span></span></div>
-  <div class="f rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Content" data-f="content:${p.id}">${p.content}</div></div>
+  <div class="x-in"><div class="f rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Content" data-f="content:${p.id}">${p.content}</div>${bare('clear-content', 'x', 'Xoá nội dung Content', '', `data-id="${p.id}" ${p.content ? '' : 'hidden'}`)}</div></div>
   <div class="two">${mini(`voice:${p.id}`, 'Giọng đọc', p.voice, [['Nữ', 'Giọng nữ'], ['Nam', 'Giọng nam']])}${btn('voice', `${icon('spark')} Gen Voice`, '', `${d} ${S.nokey || !(p.title || p.content) ? 'disabled' : ''}`)}</div>
   <div class="imgrow"><span class="${p.audio === 'stale' ? 'warn' : 'mu'}">${state}</span>${p.audio ? bare('drop-voice', 'x', 'Gỡ âm', 'd', d) : ''}</div>`;
 }
@@ -681,7 +712,14 @@ const A = {
   regen: (b) => { const p = at(b); Object.assign(p, mock(p)); select(p.id, { card: S.card }); },
   'add-opt': (b) => { at(b).opts.push(''); },
   'del-opt': async (b) => { const i = +b.dataset.i, x = at(b); if (!(await confirmDel(`Xóa đáp án ${'ABCD'[i]}?`, 'Các đáp án sau dồn lên.', 'Xóa đáp án'))) return; x.opts.splice(i, 1); x.ans = x.ans.filter((v) => v !== i).map((v) => (v > i ? v - 1 : v)); S.field = null; },
-  clear: (b) => { put(b.dataset.k, ''); S.field = b.dataset.k; setTimeout(() => reveal(true), 40); },
+  clear: (b) => { const key = b.dataset.k; put(key, ''); select(owner(key).id, { field: key }); setTimeout(() => reveal(true), 40); },
+  // Xoá Content thì gỡ luôn âm đọc đi kèm: có âm thì hỏi trước.
+  'clear-content': async (b) => {
+    const p = at(b);
+    if (p.audio && !(await confirmDel('Xoá nội dung Content?', 'Âm đọc đi kèm cũng bị gỡ. Hoàn tác được.', 'Xoá'))) return;
+    p.content = ''; p.audio = false;
+    select(p.id, { field: `content:${p.id}` }); setTimeout(() => reveal(true), 40);
+  },
   go: (b) => { const key = b.dataset.go; select(owner(key).id, { field: key }); setTimeout(() => reveal(true), 40); },
   mark: (b) => { const x = at(b), i = +b.dataset.i; x.ans = doc.qtype === 'one' ? [i] : x.ans.includes(i) ? x.ans.filter((v) => v !== i) : [...x.ans, i].sort(); select(x.id, { field: `opt:${x.id}:${i}` }); setTimeout(reveal, 40); },
   media: (b) => { const p = at(b); select(p.id); if (!p.media) p.media = 'Ảnh'; toast('Chọn tệp hoặc dán link (giả lập).'); },
@@ -808,6 +846,8 @@ document.addEventListener('input', (e) => {
   if (!f || e.target.tagName === 'SELECT' || e.target.type === 'radio' || e.target.type === 'checkbox') return;
   put(f, e.target.isContentEditable ? (e.target.textContent ? e.target.innerHTML : '') : e.target.value);
   if (f !== 'paste-map') drawFrame();
+  const wipe = e.target.parentElement.querySelector(':scope > [data-act^=clear]');
+  if (wipe) wipe.hidden = !(e.target.isContentEditable ? e.target.textContent : e.target.value);
   // Nút tạo âm sáng ngay khi đã có chữ.
   const [name, id] = f.split(':'), q = id && pinOf(id);
   const gen = q && ['text', 'title', 'content'].includes(name) && $(`.panel [data-act=${name === 'text' ? 'make' : 'voice'}][data-id=${id}]`);
