@@ -162,6 +162,58 @@ dialog .row{justify-content:flex-end}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pr);color:var(--on);border-radius:999px;padding:8px 18px;z-index:9;max-width:92vw}
 #toast:empty{display:none}
 @media (max-width:900px){.body,.body.min{grid-template-columns:minmax(0,1fr);grid-template-rows:45% minmax(0,1fr)}.head{flex-wrap:wrap;padding:8px 10px}.crumb{flex:1 1 100%;order:2;overflow:hidden}.sep{display:none}}
+/* lần 3: panel hai phần, nút không vòng, chữ định dạng, script, bản đồ */
+.b.bare{border:0;background:none;width:28px;min-height:28px;height:28px;padding:0;flex:none}
+.b.bare:hover:enabled{background:var(--alt)}
+.b.bare.d:hover:enabled{background:var(--dgs)}
+.sec{font-size:14px;font-weight:600}
+.imgrow{display:flex;align-items:center;gap:6px}
+.imgrow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.part{display:flex;flex-direction:column;gap:12px}
+.kinds{display:flex;border-bottom:1px solid var(--bd);margin:0 -14px;padding:0 10px;position:sticky;top:0;background:var(--sf);z-index:2}
+.kinds [role=tab]{flex:1;border:0;background:none;min-height:36px;color:var(--mu);border-bottom:2px solid transparent}
+.kinds [role=tab][aria-selected=true]{color:var(--tx);font-weight:600;border-bottom-color:var(--tx)}
+.panel>.add{align-self:flex-start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.three .f{padding:4px 6px}
+.qhead{display:flex;align-items:center;gap:4px}
+.qhead .tw{border:0;background:none;display:flex;align-items:center;gap:4px;min-height:32px;padding:0 2px;font-weight:600;flex:none}
+.qhead .f{flex:1}
+.x-in{position:relative;flex:1;min-width:0;display:flex}
+.x-in .f{padding-right:30px}
+.x-in .b{position:absolute;right:2px;top:2px;color:var(--mu)}
+.fmt{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.fmt .b{min-width:28px;width:auto;padding:0 6px}
+.swatches{display:flex;gap:2px;align-items:center;margin-left:auto}
+.swatch{width:24px;height:24px;border:0;background:none;display:grid;place-items:center;padding:0}
+.swatch i{width:16px;height:16px;border-radius:4px;border:1px solid var(--bds)}
+.rich{min-height:110px;max-height:240px;overflow:auto;line-height:1.5;color:var(--tx);font-weight:400;font-size:13px}
+.rich:empty::before{content:"Content";color:var(--mu)}
+.rich h1,.pop .rt h1{font-size:1.5em;line-height:1.25}
+.rich h2,.pop .rt h2{font-size:1.3em;line-height:1.3}
+.rich h3,.pop .rt h3{font-size:1.12em}
+.cells{list-style:none;display:flex;flex-direction:column;gap:4px}
+.cells li{display:flex;gap:6px;align-items:center}
+.cells time{width:32px;flex:none;font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+.pop .rt{padding:4px 8px;min-height:44px}
+.pop .sline{padding:6px 12px}
+.pop .sline.now{background:#e9e9ec}
+.mapbox{overflow:hidden;position:relative;touch-action:none;cursor:grab;background:#bfdcec;display:block}
+.mapbox svg{width:100%;height:100%}
+.mapbox .zoom{position:absolute;right:16px;top:16px;display:flex;flex-direction:column;gap:8px}
+.pop .mapbox .zoom button{width:56px;height:56px;border-radius:12px;border:2px solid #e4e4e7;background:#fff;font-size:34px}
+.mapbox small{position:absolute;right:8px;bottom:4px;font-size:18px;background:#ffffffcc;padding:0 8px;border-radius:6px}
+.pop.map{width:1180px;max-height:94%}
+.pop.map.full{width:1880px;max-height:98%}
+.pop .tools{display:flex;gap:12px;margin-left:auto;font-size:26px;font-weight:600}
+.pop header .tools button,.pop header .tools select{margin:0;width:auto;height:56px;border-radius:14px;border:2px solid #e4e4e7;background:#fff;padding:0 18px;font-size:26px}
+.pop header .tools button[aria-pressed=true]{background:#18181b;color:#fff}
+.pop header .tools+button{margin-left:0}
+.mapwrap{display:flex;gap:20px}
+.mapwrap .mapbox{flex:1;aspect-ratio:16/10}
+.facts{width:330px;flex:none;font-size:24px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.drop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:3px dashed #d4d4d8;background:none;border-radius:23px;padding:60px 90px;display:grid;justify-items:center;gap:16px;font-size:30px;color:#52525b}
 </style>
 </head>
 <body>
@@ -190,144 +242,186 @@ const P = {
 };
 const icon = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const ib = (act, ic, label, cls = '', extra = '') => `<button type="button" class="b i ${cls}" data-act="${act}" aria-label="${label}" title="${label}" ${extra}>${icon(ic)}</button>`;
+const bare = (act, ic, label, cls = '', extra = '') => ib(act, ic, label, `bare ${cls}`, extra); // thùng rác, ×: không vòng tròn
 const btn = (act, label, cls = '', extra = '') => `<button type="button" class="b ${cls}" data-act="${act}" ${extra}>${label}</button>`;
 
 const KINDS = ['info', 'audio', 'quiz', 'map'];
 const NAME = { info: 'Info', audio: 'Audio', quiz: 'Quiz', map: 'Map' };
 const MARK = { info: 'i', audio: '♪', quiz: '?', map: '⌖' };
 const MAX_IMGS = 5;
-// Chiều cao khung: màn xem và màn sửa kéo xuống hết chỗ trống; xem thử, dạy giữ 1080 (16:9).
-let FH = 1080, SH = 894, IW = 1341, IH = 894; // SH: lòng khung ảnh; ảnh 3:2 vừa lòng khung
+const COLORS = [['Chữ thường', '#18181b'], ['Màu chính', '#1d6fb8'], ['Màu phụ', '#7c3aad'], ['Màu nhấn', '#d97706'], ['Màu đỏ', '#c0392b'], ['Màu xanh lá', '#2f7d55']];
+const COUNTRIES = { '': 'Thế giới', VN: 'Việt Nam', TH: 'Thái Lan', JP: 'Nhật Bản' };
+const PLACE = { '': { lat: 15, lng: 20, z: 1 }, VN: { lat: 15.8, lng: 108, z: 4.6 }, TH: { lat: 14.5, lng: 101, z: 5 }, JP: { lat: 37, lng: 138, z: 4.8 } };
+const FACTS = { VN: ['331 nghìn km²', 'khoảng 100 triệu', 'khoảng 430 tỉ USD', 'Đường bờ biển dài, nhiều đồng bằng châu thổ.'], TH: ['513 nghìn km²', 'khoảng 71 triệu', 'khoảng 515 tỉ USD', 'Du lịch và nông nghiệp phát triển.'], JP: ['378 nghìn km²', 'khoảng 124 triệu', 'khoảng 4.200 tỉ USD', 'Quần đảo, nhiều núi và núi lửa.'] };
+
+let FH = 1080, SH = 894, IW = 1341, IH = 894; // khung màn xem, màn sửa kéo hết chỗ trống; xem thử, dạy 1080
 const sizeFrame = (h) => { FH = h; SH = h - 186; IH = Math.min(SH, 1224); IW = IH * 1.5; };
 const park = (v) => `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="600" height="400" fill="${['#cfeafc', '#fbe6c8', '#dbe4ff', '#e3f4e1', '#f6dfe8'][v % 5]}"/><circle cx="${505 - (v % 5) * 60}" cy="70" r="34" fill="#f6c945"/><path d="M0 230Q150 170 300 225T600 210V400H0z" fill="#8fcf79"/><path d="M0 300Q200 250 380 300T600 285V400H0z" fill="#74b862"/><ellipse cx="415" cy="320" rx="120" ry="42" fill="#7cc0e4"/><rect x="112" y="165" width="24" height="95" fill="#8a5a35"/><circle cx="124" cy="140" r="58" fill="#4e9a4a"/><ellipse cx="400" cy="306" rx="30" ry="19" fill="#fff"/><circle cx="426" cy="287" r="13" fill="#fff"/><path d="M437 286l18 4-18 6z" fill="#ef8f2f"/><rect x="235" y="220" width="80" height="48" fill="#e9d6b4"/><path d="M225 224l50-42 50 42z" fill="#b5523f"/></svg>`;
+const split = (text) => (text.match(/[^.!?]+[.!?]?/g) || []).map((s, i) => ({ t: i * 3, s: s.trim() })).filter((l) => l.s);
+const clock = (t) => `0:${String(t).padStart(2, '0')}`;
 
-const q = (id, t, opts, ans) => ({ id, t, opts, ans });
+const qz = (id, x, y, t, opts, ans) => ({ id, kind: 'quiz', x, y, t, opts, ans });
 const SAMPLE = () => ({
   title: 'Một ngày ở công viên', qtype: 'one',
   imgs: [
-    { id: 'm1', file: 'cong-vien.jpg', v: 0, pins: [
-      { id: 'p1', kind: 'info', x: 21, y: 34, name: 'Cái cây', media: 'Ảnh', title: 'A tree', content: 'This is an old tree. Birds live in it.', audio: 'This is an old tree. Birds live in it.|A tree' },
-      { id: 'p4', kind: 'info', x: 46, y: 62, name: 'Ngôi nhà', media: '', title: 'A house', content: 'The house is small.', audio: '' },
-      { id: 'p5', kind: 'audio', x: 84, y: 20, name: 'Tiếng chim', source: 'Gen từ chữ', text: 'Listen. A bird is singing.', file: 'tieng-chim.mp3' },
-      { id: 'p2', kind: 'quiz', x: 68, y: 73, name: 'Con vịt', qs: [q('q1', 'What can a duck do?', ['It can swim.', 'It can bark.', 'It can read.', 'It can drive.'], [0]), q('q2', 'Where is the duck?', ['On the pond', 'In the house'], [0])] },
-      { id: 'p6', kind: 'quiz', x: 12, y: 78, name: 'Mặt đất', qs: [q('q3', 'What colour is the grass?', ['Green', 'Red', 'Blue'], [0])] },
-      { id: 'p3', kind: 'map', x: 55, y: 40, name: 'Công viên ở đâu', place: true },
+    { file: 'cong-vien.jpg', v: 0, pins: [
+      { id: 'p1', kind: 'info', x: 21, y: 34, name: 'Cái cây', media: 'Ảnh', title: 'A tree', content: '<h2>An old tree</h2><div>Birds <b>live</b> in it.</div>', voice: 'Nữ', audio: true },
+      { id: 'p4', kind: 'info', x: 46, y: 64, name: 'Ngôi nhà', media: '', title: 'A house', content: 'The house is small.', voice: 'Nữ', audio: false },
+      { id: 'p5', kind: 'audio', x: 84, y: 20, name: 'Tiếng chim', mode: 'gen', file: 'giong-doc.mp3', voice: 'Nữ', text: 'Listen. A bird is singing.', made: 'Listen. A bird is singing.', lines: split('Listen. A bird is singing.'), paste: null },
+      qz('q1', 68, 73, 'What can a duck do?', ['It can swim.', 'It can bark.', 'It can read.', 'It can drive.'], [0]),
+      qz('q2', 12, 78, 'What colour is the grass?', ['Green', 'Red', 'Blue'], [0]),
+      { id: 'm1', kind: 'map', x: 58, y: 36, name: 'Công viên ở đâu', view: { lat: 15.8, lng: 108, z: 4.6, pin: { lat: 21.03, lng: 105.85 }, country: 'VN' } },
     ] },
-    { id: 'm2', file: 'buoi-chieu.jpg', v: 1, pins: [
-      { id: 'p7', kind: 'info', x: 69, y: 74, name: 'Buổi chiều', media: '', title: 'Evening', content: 'The duck goes home.', audio: '' },
-      { id: 'p8', kind: 'quiz', x: 22, y: 32, name: 'Ôn tập', qs: [q('q4', 'Who goes home?', ['The duck', 'The dog'], [0])] },
+    { file: 'buoi-chieu.jpg', v: 1, pins: [
+      { id: 'p7', kind: 'info', x: 69, y: 74, name: 'Buổi chiều', media: '', title: 'Evening', content: 'The duck goes home.', voice: 'Nữ', audio: false },
+      qz('q4', 22, 32, 'Who goes home?', ['The duck', 'The dog'], [0]),
     ] },
   ],
 });
 
 let S, doc, past, future, last, nid = 20;
 const reset = () => {
-  S = { screen: 'edit', img: 0, tab: 'quiz', pin: null, q: null, field: null, card: false, open: new Set(['p2', 'q1']), adding: null, qm: true, z: 1, px: 0, py: 0, min: false, nokey: false, count: 5, level: 'Vừa', dirty: false, applied: true, vtab: 'Thông tin', play: null, pop: null };
+  S = { screen: 'edit', img: 0, tab: 'info', pin: null, field: null, card: false, open: new Set(['p1']), adding: null, qm: true, z: 1, px: 0, py: 0, min: false, nokey: false, count: 5, level: 'Vừa', dirty: false, applied: true, vtab: 'Thông tin', play: null, pop: null, draft: null };
   doc = SAMPLE(); past = []; future = []; last = JSON.stringify(doc);
 };
 const img = () => doc.imgs[S.img];
 const allPins = () => doc.imgs.flatMap((m) => m.pins);
 const pinOf = (id) => allPins().find((p) => p.id === id);
 const ofKind = (k, m = img()) => m.pins.filter((p) => p.kind === k);
+const mapPin = (m = img()) => ofKind('map', m)[0];
 const homeOf = (p) => doc.imgs.findIndex((m) => m.pins.includes(p));
 const noOf = (p) => ofKind(p.kind, doc.imgs[homeOf(p)]).indexOf(p) + 1;
-const label = (p) => `${NAME[p.kind]} ${noOf(p)}`;
+const label = (p) => (p.kind === 'map' ? 'Map' : p.kind === 'quiz' ? `Q${noOf(p)}` : `${NAME[p.kind]} ${noOf(p)}`);
 const where = (p) => (doc.imgs.length > 1 ? `Ảnh ${homeOf(p) + 1}, ${label(p)}` : label(p));
-const qOwner = (id) => allPins().find((p) => p.qs?.some((v) => v.id === id));
-const qOf = (id) => qOwner(id)?.qs.find((v) => v.id === id);
-const qCount = () => allPins().reduce((n, p) => n + (p.qs?.length || 0), 0);
+const qCount = () => allPins().filter((p) => p.kind === 'quiz').length;
+const hasText = () => allPins().some((p) => p.kind === 'info' && (p.title || p.content));
 const missing = (x) => {
   if (!x.t.trim()) return 'Thiếu câu hỏi';
   if (x.opts.some((o) => !o.trim())) return 'Còn đáp án trống';
   if (new Set(x.opts.map((o) => o.trim().toLowerCase())).size < x.opts.length) return 'Đáp án trùng';
   return x.ans.length ? '' : 'Chưa chọn đáp án đúng';
 };
-const pinBad = (p) => (p.kind === 'map' && !p.place ? 'Chưa chọn vị trí' : p.kind === 'quiz' && p.qs.some(missing) ? 'Câu hỏi chưa đủ' : '');
-const pinSoft = (p) => (p.kind === 'quiz' && !p.qs.length ? 'Chưa có câu hỏi' : p.kind === 'audio' && !p.file ? 'Chưa có âm' : p.kind === 'info' && !p.title && !p.content && !p.media ? 'Chưa có nội dung' : '');
-const firstBad = () => allPins().find(pinBad);
+const pinBad = (p) => (p.kind === 'quiz' && missing(p) ? 'Câu hỏi chưa đủ' : '');
+const pinSoft = (p) => (p.kind === 'audio' && !p.file ? 'Chưa có âm' : p.kind === 'info' && !p.title && !p.content && !p.media ? 'Chưa có nội dung' : '');
+// Điều chặn áp dụng đầu tiên: ảnh trống, rồi câu hỏi chưa đủ.
+const firstBad = () => {
+  const i = doc.imgs.findIndex((m) => !m.file);
+  if (i >= 0) return { img: i, text: `Ảnh ${i + 1} chưa có tệp ảnh` };
+  const p = allPins().find(pinBad);
+  return p ? { pin: p, text: `${where(p)}: ${missing(p).toLowerCase()}` } : null;
+};
 const commit = () => {
   const now = JSON.stringify(doc);
   if (now === last) return;
   past.push(last); future = []; last = now; S.dirty = true;
 };
+const drop = () => { S.pin = S.field = null; S.card = false; S.draft = null; };
 const travel = (from, to) => {
   if (!from.length) return;
   to.push(last); last = from.pop(); doc = JSON.parse(last); S.dirty = true;
   S.img = Math.min(S.img, doc.imgs.length - 1);
-  if (!img().pins.some((p) => p.id === S.pin)) { S.pin = S.field = null; S.card = false; }
-  if (!qOf(S.q)) S.q = null;
+  S.draft = null;
+  if (!img().pins.some((p) => p.id === S.pin)) drop();
 };
 let toastT;
 const toast = (s) => { $('#toast').textContent = s; clearTimeout(toastT); toastT = setTimeout(() => ($('#toast').textContent = ''), 3500); };
 const ask = (title, body, buttons) => new Promise((done) => {
   const d = $('#dlg');
   d.innerHTML = `<h2 id="dlgt">${esc(title)}</h2><p>${esc(body)}</p><div class="row">${buttons.map(([v, t, c]) => `<button type="button" class="b ${c || ''}" data-v="${v}">${t}</button>`).join('')}</div>`;
-  d.onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { d.close(b.dataset.v); } };
+  d.onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) d.close(b.dataset.v); };
   d.onclose = () => done(d.returnValue || 'no');
   d.returnValue = '';
   d.showModal();
 });
-const confirmDel = (title, body, label) => ask(title, body, [['no', 'Hủy'], ['yes', label, 'x']]).then((v) => v === 'yes');
+const confirmDel = (title, body, lb) => ask(title, body, [['no', 'Hủy'], ['yes', lb, 'x']]).then((v) => v === 'yes');
+
+/* ---------- bản đồ (giả lập) ---------- */
+// Bản nháp tầm nhìn đang chọn ở màn sửa; chỉ vào bài khi bấm "Dùng khung nhìn này".
+const draft = () => {
+  if (!S.draft) { const v = mapPin()?.view; S.draft = { ...(v ? structuredClone(v) : { ...PLACE.VN, pin: null, country: null }), paste: '', choice: v ? v.country || '' : 'VN' }; }
+  return S.draft;
+};
+const spanDeg = (z) => 360 / 2 ** (z - 1);
+const spanKm = (v) => Math.round(spanDeg(v.z) * 111 * Math.cos((v.lat * Math.PI) / 180));
+const SHAPES = { VN: '105.4,23.3 108,21.5 106.7,20.7 105.9,19 107.5,16.8 109.3,13.8 109.1,11.6 106.8,10.4 104.9,8.7 104.5,10.4 106,11 107.6,12.5 107.4,15 106.5,16 105.2,18.2 104,19.5 102.1,22.4', TH: '99,20 104,18 105.5,15 102.5,12.5 100,13.5 99,10 101.5,6.5 98.5,8 98.5,12 97.5,16 98,19', JP: '130,31 132,34.5 136,35 138,37.5 141,41 145,43.5 141,42 141,38 139.5,35 135,33.5' };
+const mapHtml = (v) => {
+  const w = spanDeg(v.z), h = (w * 10) / 16, f = w / 60;
+  const text = (x, y, s, k = 1) => `<text x="${x}" y="${-y}" font-size="${f * k}" text-anchor="middle" fill="#334155">${s}</text>`;
+  return `<div class="mapbox" data-map><svg viewBox="${v.lng - w / 2} ${-v.lat - h / 2} ${w} ${h}" preserveAspectRatio="xMidYMid slice">
+  ${Object.entries(SHAPES).map(([c, pts]) => `<polygon points="${pts.split(' ').map((p) => { const [x, y] = p.split(','); return `${x},${-y}`; }).join(' ')}" fill="#f1efe4" stroke="${v.country === c ? '#2f7d55' : '#94a3b8'}" stroke-width="${v.country === c ? f / 3 : f / 12}"/>`).join('')}
+  ${text(106, 17.5, 'Việt Nam', 1.4)}${text(101, 15.5, 'Thái Lan')}${text(138, 36, 'Nhật Bản')}${text(112.5, 16.4, 'Quần đảo Hoàng Sa (Việt Nam)', 0.8)}${text(114, 9.8, 'Quần đảo Trường Sa (Việt Nam)', 0.8)}
+  ${v.pin ? `<g transform="translate(${v.pin.lng} ${-v.pin.lat}) scale(${f / 8})"><path d="M0 0C-9 -12 -9 -22 0 -22S9 -12 0 0z" fill="#c0392b" stroke="#fff" stroke-width="1.5"/></g>` : ''}</svg>
+  <div class="zoom"><button type="button" data-act="mz" data-d="0.5" aria-label="Phóng bản đồ">+</button><button type="button" data-act="mz" data-d="-0.5" aria-label="Thu bản đồ">−</button></div><small>© OpenStreetMap · OpenFreeMap</small></div>`;
+};
+const mapNow = () => (S.screen === 'edit' ? draft() : S.play.map);
 
 /* ---------- khung ---------- */
-const playing = () => S.screen !== 'edit';
-const defaults = () => ({ show: { info: true, audio: true, quiz: true, map: true }, names: false, reveal: false, seen: new Set(), picked: {}, sent: {}, size: 100, at: 0 });
+const playing = () => S.screen === 'try' || S.screen === 'full';
+const defaults = () => ({ names: false, reveal: false, seen: new Set(), picked: {}, sent: {}, size: 100, now: -1, map: null, facts: false, mapFull: false });
 function frameHtml() {
   const edit = S.screen === 'edit', pl = S.play || defaults();
   const seg = (items) => `<div class="seg">${items.join('')}</div>`;
   const m = (act, face, name, on, off, extra = '') => `<button type="button" data-act="${act}" aria-label="${name}" title="${name}" ${on === undefined ? '' : `aria-pressed="${on}"`} ${off ? 'disabled' : ''} ${extra}>${face}</button>`;
   const w = IW * S.z, h = IH * S.z, x = (1836 - w) / 2 + S.px, y = (SH - h) / 2 + S.py;
-  const k = scale || 0.5, size = Math.max(72, 44 / k);
-  const pins = img().pins.map((p) => {
-    if (!edit && !pl.show[p.kind]) return '';
-    const done = !edit && (p.kind === 'quiz' ? p.qs.length > 0 && p.qs.every((v) => pl.sent[v.id]) : pl.seen.has(p.id));
-    return `<button type="button" class="pin ${p.kind}" data-pin="${p.id}" ${edit && S.pin === p.id ? 'data-on' : ''} aria-label="${label(p)} ${esc(p.name)}" style="left:${x + (p.x / 100) * w}px;top:${y + (p.y / 100) * h}px;width:${size}px;height:${size}px;font-size:${size * 0.42}px"><i><u style="text-decoration:none">${MARK[p.kind]}</u></i><sup>${noOf(p)}</sup>${done ? '<sup class="done">✓</sup>' : ''}${edit && pinBad(p) ? '<sup class="bad" title="Chưa đủ">!</sup>' : ''}${(edit || pl.names) && p.name ? `<small>${esc(p.name)}</small>` : ''}</button>`;
-  }).join('');
-  const card = edit ? S.card && pinOf(S.pin) : S.pop && pinOf(S.pop);
+  const size = Math.max(72, 44 / (scale || 0.5));
+  const pins = img().file ? img().pins.map((p) => {
+    const done = playing() && (p.kind === 'quiz' ? pl.sent[p.id] : pl.seen.has(p.id));
+    const name = p.kind === 'quiz' ? label(p) : p.name;
+    return `<button type="button" class="pin ${p.kind}" data-pin="${p.id}" ${edit && S.pin === p.id ? 'data-on' : ''} aria-label="${label(p)} ${esc(p.kind === 'quiz' ? p.t : p.name)}" style="left:${x + (p.x / 100) * w}px;top:${y + (p.y / 100) * h}px;width:${size}px;height:${size}px;font-size:${size * 0.42}px"><i><u style="text-decoration:none">${MARK[p.kind]}</u></i>${p.kind === 'map' ? '' : `<sup>${noOf(p)}</sup>`}${done ? '<sup class="done">✓</sup>' : ''}${edit && pinBad(p) ? '<sup class="bad" title="Chưa đủ">!</sup>' : ''}${(edit || pl.names) && name ? `<small>${esc(name)}</small>` : ''}</button>`;
+  }).join('') : '';
+  const picture = img().file ? `<svg viewBox="0 0 600 400" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${park(img().v).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`
+    : edit ? `<button type="button" class="drop" data-act="load-img">${icon('up', 90)}Tải ảnh lên</button>` : '';
+  let card = '';
+  if (edit && S.card) card = S.tab === 'map' ? (img().file ? cardHtml(mapPin() || { id: 'new', kind: 'map', name: '' }, true) : '') : pinOf(S.pin) ? cardHtml(pinOf(S.pin), true) : '';
+  else if (!edit && S.pop && pinOf(S.pop)) card = cardHtml(pinOf(S.pop), false);
   return `<div class="at lt-title">${esc(doc.title)}</div>
   <div class="at lt-menu">
     ${doc.imgs.length > 1 ? seg(doc.imgs.map((_, i) => m('img', i + 1, `Ảnh ${i + 1}`, S.img === i, false, `data-i="${i}"`))) : ''}
-    ${seg(KINDS.map((kd) => m(`show-${kd}`, MARK[kd], `Icon ${NAME[kd]}`, edit ? true : pl.show[kd])).concat(m('names', 'Aa', 'Tên icon', edit ? true : pl.names)))}
-    ${seg([m('reveal', icon('eye', 28), 'Hiện đáp án', edit ? false : pl.reveal, edit), m('retry', icon('retry', 28), 'Làm lại', undefined, edit), m('fit', icon('fit', 28), 'Đặt lại thu phóng')])}
-    ${seg([m('smaller', 'A−', 'Chữ nhỏ hơn', undefined, edit), m('size0', 'A', 'Cỡ chữ 100 %', undefined, edit), m('bigger', 'A+', 'Chữ to hơn', undefined, edit)])}
+    ${seg([m('names', 'Aa', 'Tên icon', edit ? true : pl.names, edit)])}
+    ${seg([m('reveal', icon('eye', 28), 'Hiện đáp án', playing() ? pl.reveal : false, !playing()), m('retry', icon('retry', 28), 'Làm lại', undefined, !playing()), m('fit', icon('fit', 28), 'Đặt lại thu phóng')])}
+    ${playing() ? seg([m('smaller', 'A−', 'Chữ trong thẻ nhỏ hơn'), m('size0', 'A', 'Cỡ chữ 100 %'), m('bigger', 'A+', 'Chữ trong thẻ to hơn')]) : ''}
   </div>
   <div class="at lt-line"></div>
-  <div class="at stage ${edit && S.adding ? 'adding' : ''}" id="stage" style="height:${FH - 182}px"><svg viewBox="0 0 600 400" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${park(img().v).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${pins}${edit && S.adding ? `<div class="at hint">Bấm lên ảnh để đặt icon ${NAME[S.adding]}. Esc để thôi.</div>` : ''}</div>
-  ${card ? cardHtml(card, edit) : ''}`;
+  <div class="at stage ${edit && S.adding ? 'adding' : ''}" id="stage" style="height:${FH - 182}px">${picture}${pins}${edit && S.adding ? `<div class="at hint">Bấm lên ảnh để đặt ${NAME[S.adding]}. Esc để thôi.</div>` : ''}</div>
+  ${card}`;
 }
-// Thẻ nổi của một icon: cùng một thẻ cho màn sửa và khi dạy. Ở màn sửa, bấm một chỗ trên thẻ là tới ô đó ở panel.
+// Thẻ nổi: cùng một thẻ cho màn sửa và khi dạy. Ở màn sửa, bấm một chỗ trên thẻ là tới ô đó ở panel.
 function cardHtml(p, edit) {
   const pl = edit ? null : S.play;
   const go = (key) => (edit ? `data-act="go" data-go="${key}" tabindex="0" ${S.field === key ? 'data-on' : ''}` : '');
   const text = (v, empty) => (v ? esc(v) : `<span class="ph">${empty}</span>`);
-  let inner = '';
+  let head = '', tools = '', inner = '', cls = '';
   if (p.kind === 'info') {
-    inner = !edit && pinSoft(p) ? '<p class="mu">(Icon chưa có nội dung)</p>' : `${p.media ? `<div class="media" ${go(`media:${p.id}`)}>${park(0)}</div>` : ''}${p.content || edit ? `<p ${go(`content:${p.id}`)}>${text(p.content, 'Content')}</p>` : ''}${p.audio ? '<div class="act" style="justify-content:flex-start"><button type="button" data-act="listen">▶ Nghe</button></div>' : ''}`;
+    head = `<span ${go(`title:${p.id}`)}>${text(p.title || p.name, label(p))}</span>`;
+    inner = !edit && pinSoft(p) ? '<p class="mu">(Icon chưa có nội dung)</p>' : `${p.media ? `<div class="media" ${go(`media:${p.id}`)}>${park(0)}</div>` : ''}${p.content || edit ? `<div class="rt" ${go(`content:${p.id}`)}>${p.content || '<span class="ph">Content</span>'}</div>` : ''}${p.audio ? '<div class="act" style="justify-content:flex-start"><button type="button" data-act="listen">▶ Nghe</button></div>' : ''}`;
   } else if (p.kind === 'audio') {
-    inner = `${p.file ? '<div class="player"><button type="button" data-act="listen" aria-label="Phát">▶</button><i></i><span>0:00 / 0:08</span></div>' : '<p class="mu">(Chưa có âm)</p>'}${edit ? `<p class="mu" ${go(`source:${p.id}`)}>${esc(p.file || 'Chọn nguồn âm')}</p>` : ''}`;
+    head = `<span ${go(`name:${p.id}`)}>${text(p.name, label(p))}</span>`;
+    inner = !p.file ? '<p class="mu">(Chưa có âm)</p>' : `<div class="player"><button type="button" data-act="play" aria-label="Phát">▶</button><i></i><span>0:00 / ${clock(Math.max(1, p.lines.length) * 3)}</span></div>${p.lines.map((l, i) => `<div class="sline ${!edit && pl.now === i ? 'now' : ''}" ${go(`line:${p.id}:${i}`)}>${text(l.s, 'Dòng trống')}</div>`).join('')}`;
   } else if (p.kind === 'map') {
-    inner = p.place ? '<div class="mapbox">⌖ Bản đồ (giả lập)</div><div class="act"><button type="button" data-act="home">Về khung đã lưu</button><button type="button" data-act="home">Toàn màn hình</button></div>' : '<p class="mu">Icon chưa chọn vị trí.</p>';
+    const v = mapNow(), facts = !edit && pl.facts && FACTS[pl.choice];
+    cls = `map ${!edit && pl.mapFull ? 'full' : ''}`;
+    head = `<span>${esc(p.name || 'Map')}</span>`;
+    if (!edit) tools = `<div class="tools"><select data-f="playc" aria-label="Quốc gia">${Object.entries(COUNTRIES).map(([k, n]) => `<option value="${k}" ${pl.choice === k ? 'selected' : ''}>${n}</option>`).join('')}</select><button type="button" data-act="play-show">Xem</button><button type="button" data-act="facts" aria-pressed="${!!facts}" ${FACTS[pl.choice] ? '' : 'disabled'}>Get Info</button><button type="button" data-act="home">Khung ban đầu</button><button type="button" data-act="mapfull" aria-label="${pl.mapFull ? 'Thu nhỏ' : 'Toàn màn hình'}">${icon('fit', 26)}</button></div>`;
+    inner = `${edit ? '<p class="mu">Khung dưới đúng là những gì hiện khi dạy. Kéo để dời, bấm lên bản đồ để đặt ghim.</p>' : ''}<div class="mapwrap">${mapHtml(v)}${facts ? `<aside class="facts"><b>${COUNTRIES[pl.choice]}</b><span>Diện tích: ${facts[0]}</span><span>Dân số: ${facts[1]}</span><span>GDP: ${facts[2]}</span><span>${facts[3]}</span><small class="mu">Số liệu mẫu của bản phác</small></aside>` : ''}</div>`;
   } else {
-    const list = edit ? p.qs : p.qs.filter((v) => !missing(v));
-    if (!list.length) inner = '<p class="mu">(Chưa có câu hỏi)</p>';
+    head = `<span>${label(p)}</span>`;
+    if (!edit && missing(p)) inner = '<p class="mu">(Chưa có câu hỏi)</p>';
     else {
-      const at = edit ? Math.max(0, list.findIndex((v) => v.id === S.q)) : Math.min(pl.at, list.length - 1), v = list[at];
-      const sel = edit ? v.ans : pl.picked[v.id] || [], sent = !edit && pl.sent[v.id], show = edit || pl.reveal;
-      const dark = 'background:#18181b;color:#fff';
-      inner = `<div class="qline" style="font-weight:600;font-size:1.2em"><b style="font-size:.7em;background:#18181b;color:#fff;border-radius:8px;padding:0 10px">Q${at + 1}</b><span ${go(`qt:${v.id}`)}>${text(v.t, 'Câu hỏi')}</span>${edit ? `<button type="button" data-act="regen" data-q="${v.id}" aria-label="Tạo lại câu này" title="Tạo lại câu này" ${S.nokey || !hasText() ? 'disabled' : ''}>${icon('spark', 26)}</button><button type="button" data-act="del-q" data-q="${v.id}" aria-label="Xóa câu hỏi" title="Xóa câu hỏi">${icon('trash', 26)}</button>` : ''}</div>
-      ${v.opts.map((o, i) => `<div class="o ${(sent && sel.includes(i)) || show ? (v.ans.includes(i) ? 'right' : sent && sel.includes(i) ? 'wrong' : '') : ''}" ${edit ? go(`opt:${v.id}:${i}`) : `role="button" tabindex="0" data-act="pick" data-i="${i}" data-q="${v.id}" aria-pressed="${sel.includes(i)}"`}><b class="${doc.qtype === 'many' ? 'sq' : ''}" ${edit ? `role="button" tabindex="0" data-act="mark" data-q="${v.id}" data-i="${i}" title="Đánh dấu đáp án đúng"` : ''} style="${sel.includes(i) ? dark : ''}">${'ABCD'[i]}</b><span>${text(o, `Đáp án ${'ABCD'[i]}`)}</span></div>`).join('')}
-      <div class="act"><span class="grow">${sent ? (v.ans.length === sel.length && v.ans.every((i) => sel.includes(i)) ? 'Đúng' : 'Chưa đúng') : ''}</span>${list.length > 1 ? `<button type="button" data-act="prev" ${at ? '' : 'disabled'} aria-label="Câu trước">‹</button><span>${at + 1}/${list.length}</span><button type="button" data-act="next" ${at < list.length - 1 ? '' : 'disabled'} aria-label="Câu sau">›</button>` : ''}<button type="button" class="p" data-act="submit" data-q="${v.id}" ${edit || !sel.length || sent ? 'disabled' : ''}>Submit</button></div>`;
+      const sel = edit ? p.ans : pl.picked[p.id] || [], sent = !edit && pl.sent[p.id], show = edit || pl.reveal, dark = 'background:#18181b;color:#fff';
+      inner = `<div class="qline" style="font-weight:600;font-size:1.2em"><span ${go(`qt:${p.id}`)}>${text(p.t, 'Câu hỏi')}</span>${edit ? `<button type="button" data-act="regen" data-id="${p.id}" aria-label="Tạo lại câu này" title="Tạo lại câu này" ${S.nokey || !hasText() ? 'disabled' : ''}>${icon('spark', 26)}</button><button type="button" data-act="del-pin" data-id="${p.id}" aria-label="Xóa câu hỏi" title="Xóa câu hỏi">${icon('trash', 26)}</button>` : ''}</div>
+      ${p.opts.map((o, i) => `<div class="o ${(sent && sel.includes(i)) || show ? (p.ans.includes(i) ? 'right' : sent && sel.includes(i) ? 'wrong' : '') : ''}" ${edit ? go(`opt:${p.id}:${i}`) : `role="button" tabindex="0" data-act="pick" data-i="${i}" data-id="${p.id}" aria-pressed="${sel.includes(i)}"`}><b class="${doc.qtype === 'many' ? 'sq' : ''}" ${edit ? `role="button" tabindex="0" data-act="mark" data-id="${p.id}" data-i="${i}" title="Đánh dấu đáp án đúng"` : ''} style="${sel.includes(i) ? dark : ''}">${'ABCD'[i]}</b><span>${text(o, `Đáp án ${'ABCD'[i]}`)}</span></div>`).join('')}
+      <div class="act"><span class="grow">${sent ? (p.ans.length === sel.length && p.ans.every((i) => sel.includes(i)) ? 'Đúng' : 'Chưa đúng') : ''}</span><button type="button" class="p" data-act="submit" data-id="${p.id}" ${edit || !sel.length || sent ? 'disabled' : ''}>Submit</button></div>`;
     }
   }
-  const key = p.kind === 'info' ? `title:${p.id}` : `name:${p.id}`, head = (p.kind === 'info' && p.title) || p.name || label(p);
-  return `<div class="at dim" data-act="dim"><div class="pop" role="dialog" aria-label="${esc(head)}"><header><span ${go(key)}>${esc(head)}</span><button type="button" data-act="shut" aria-label="Đóng">✕</button></header><div class="in" style="font-size:${28 * (edit ? 1 : pl.size / 100)}px">${inner}</div></div></div>`;
+  const zoom = edit ? 1 : pl.size / 100;
+  return `<div class="at dim" data-act="dim"><div class="pop ${cls}" role="dialog" aria-label="${label(p.id === 'new' ? { kind: 'map' } : p)}"><header>${head}${tools}<button type="button" data-act="shut" aria-label="Đóng">✕</button></header><div class="in" style="font-size:${28 * zoom}px">${inner}</div></div></div>`;
 }
 let scale = 0;
 function drawFrame() {
   const fit = $('.fit');
   if (!fit) return;
   scale = Math.max(0.1, Math.min(fit.clientWidth / 1920, fit.clientHeight / 1080));
-  sizeFrame(S.screen === 'edit' || S.screen === 'view' ? Math.max(1080, fit.clientHeight / scale) : 1080);
+  sizeFrame(playing() ? 1080 : Math.max(1080, fit.clientHeight / scale));
   clamp();
   const left = (fit.clientWidth - 1920 * scale) / 2;
   fit.innerHTML = `<div class="lt" style="left:${left}px;height:${FH}px;transform:scale(${scale})">${frameHtml()}</div>`;
@@ -337,123 +431,141 @@ function drawFrame() {
   const s = $('#stage', fit).getBoundingClientRect(), r = el.getBoundingClientRect(), f = fit.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   if (cx < s.left || cx > s.right || r.top > s.bottom || r.bottom < s.top) return; // mục khuất thì ẩn
-  const d = `data-id="${p.id}"`;
-  const acts = p.kind === 'info' ? ib('media', 'up', 'Đổi ảnh / video', '', d) + ib('gen-audio', 'spark', 'Gen âm', '', `${d} ${S.nokey || !(p.title || p.content) ? 'disabled' : ''}`)
-    : p.kind === 'audio' ? ib('load-audio', 'up', 'Tải âm lên', '', d) + ib('gen-audio', 'spark', 'Gen âm', '', `${d} ${S.nokey || !p.text ? 'disabled' : ''}`)
-      : p.kind === 'quiz' ? ib('add-q', 'plus', 'Thêm câu hỏi', '', d) + ib('gen-q', 'spark', 'AI Gen câu hỏi', '', `${d} ${S.nokey || !hasText() ? 'disabled' : ''}`)
-        : ib('place', 'pin', 'Chọn vị trí, tầm nhìn', '', d);
-  fit.insertAdjacentHTML('beforeend', `<div class="qm" role="toolbar" aria-label="Thao tác với icon" style="left:${Math.min(Math.max(cx - f.left, 70), fit.clientWidth - 70)}px;top:${Math.max(r.top - f.top - 10, 42)}px">${acts}${ib('del-pin', 'trash', 'Xóa icon', 'd', d)}</div>`);
+  const d = `data-id="${p.id}"`, off = (c) => `${d} ${c ? 'disabled' : ''}`;
+  const acts = p.kind === 'info' ? bare('media', 'up', 'Đổi ảnh / video', '', d) + bare('voice', 'spark', 'Gen Voice', '', off(S.nokey || !(p.title || p.content)))
+    : p.kind === 'audio' ? bare('load-audio', 'up', 'Tải Audio', '', d) + bare('gen-audio', 'spark', 'Gen Audio', '', off(S.nokey))
+      : p.kind === 'quiz' ? bare('regen', 'spark', 'Tạo lại câu này', '', off(S.nokey || !hasText())) : bare('open-map', 'pin', 'Chọn vị trí, tầm nhìn', '', d);
+  fit.insertAdjacentHTML('beforeend', `<div class="qm" role="toolbar" aria-label="Thao tác với icon" style="left:${Math.min(Math.max(cx - f.left, 60), fit.clientWidth - 60)}px;top:${Math.max(r.top - f.top - 10, 42)}px">${acts}${bare('del-pin', 'trash', 'Xóa icon', 'd', d)}</div>`);
 }
-const hasText = () => allPins().some((p) => p.kind === 'info' && (p.title || p.content));
 
 /* ---------- panel ---------- */
+const xin = (key, value, name, extra = '') => `<span class="x-in"><input class="f" data-f="${key}" value="${esc(value)}" aria-label="${name}" placeholder="${name}" ${extra}>${value ? bare('clear', 'x', `Xóa chữ: ${name}`, '', `data-k="${key}" tabindex="-1"`) : ''}</span>`;
 const field = (key, name, value, extra = '') => `<label>${name}<input class="f" data-f="${key}" value="${esc(value)}" ${extra}></label>`;
 const choose = (key, name, value, opts) => `<label>${name}<select class="f" data-f="${key}">${opts.map((v) => `<option value="${v}" ${value === v ? 'selected' : ''}>${v || 'Không có'}</option>`).join('')}</select></label>`;
-const twist = (id, title, extra = '') => `<button type="button" class="it" data-act="twist" data-id="${id}" aria-expanded="${S.open.has(id)}"><b aria-hidden="true" style="width:12px">${S.open.has(id) ? '▾' : '▸'}</b><span>${title}</span>${extra}</button>`;
-function questionHtml(x, i) {
-  const open = S.open.has(x.id);
-  return `<div class="sub ${S.q === x.id ? 'on' : ''}" data-q="${x.id}"><div class="ih">${twist(x.id, `Q${i + 1}. ${esc(x.t || '(chưa có câu hỏi)')}`, missing(x) ? '<em>Chưa đủ</em>' : '')}${ib('regen', 'spark', 'Tạo lại câu này', '', `data-q="${x.id}" ${S.nokey || !hasText() ? 'disabled' : ''}`)}${ib('del-q', 'trash', 'Xóa câu hỏi', 'd', `data-q="${x.id}"`)}</div>
-  ${open ? `${missing(x) ? `<p class="warn">Chưa đủ: ${missing(x).toLowerCase()}.</p>` : ''}
-  ${field(`qt:${x.id}`, 'Câu hỏi', x.t)}
-  <h3>Đáp án (đánh dấu đáp án đúng)</h3>
-  ${x.opts.map((o, n) => `<div class="opt"><input type="${doc.qtype === 'many' ? 'checkbox' : 'radio'}" name="ans-${x.id}" data-f="ans:${x.id}:${n}" ${x.ans.includes(n) ? 'checked' : ''} aria-label="Đáp án ${'ABCD'[n]} đúng"><input class="f" data-f="opt:${x.id}:${n}" value="${esc(o)}" aria-label="Đáp án ${'ABCD'[n]}" placeholder="Đáp án ${'ABCD'[n]}">${ib('del-opt', 'trash', `Xóa đáp án ${'ABCD'[n]}`, 'd', `data-q="${x.id}" data-i="${n}" ${x.opts.length <= 2 ? 'disabled' : ''}`)}</div>`).join('')}
-  ${x.opts.length < 4 ? btn('add-opt', '+ Thêm đáp án', '', `data-q="${x.id}"`) : ''}` : ''}</div>`;
-}
-function itemBody(p) {
+const mini = (key, name, value, opts) => `<select class="f" data-f="${key}" aria-label="${name}">${opts.map(([v, t]) => `<option value="${v}" ${String(value) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+const fileRow = (name, act, lb, d) => `<div class="imgrow"><span class="nm">${esc(name)}</span>${bare(act, 'x', lb, 'd', d)}</div>`;
+function infoBody(p) {
   const d = `data-id="${p.id}"`;
-  const name = `${p.kind === 'map' && pinBad(p) ? `<p class="warn">Chưa đủ: ${pinBad(p).toLowerCase()}.</p>` : ''}${field(`name:${p.id}`, 'Tên icon', p.name, 'maxlength="60"')}`;
-  if (p.kind === 'map') return `${name}<div class="mini" aria-label="Xem trước vị trí">${p.place ? '⌖ Hà Nội (giả lập)' : 'Chưa chọn vị trí'}</div>${btn('place', `${icon('pin')} ${p.place ? 'Sửa vị trí, tầm nhìn' : 'Chọn vị trí'}`, '', d)}`;
-  if (p.kind === 'quiz') return `${name}
-  <div class="row"><select class="f grow" style="width:auto" data-f="count" aria-label="Số câu">${[3, 5, 8].map((n) => `<option value="${n}" ${S.count == n ? 'selected' : ''}>${n} câu</option>`).join('')}</select><select class="f grow" style="width:auto" data-f="level" aria-label="Độ khó">${['Dễ', 'Vừa', 'Khó'].map((n) => `<option ${S.level === n ? 'selected' : ''}>${n}</option>`).join('')}</select>${btn('gen-q', `${icon('spark')} AI Gen`, '', `${d} ${S.nokey || !hasText() ? 'disabled' : ''}`)}</div>
-  ${p.qs.length ? p.qs.map(questionHtml).join('') : '<p class="mu">Chưa có câu hỏi.</p>'}
-  <div class="row">${btn('add-q', '+ Câu hỏi', '', d)}</div>`;
-  const voice = choose(`voice:${p.id}`, 'Giọng đọc', p.voice || 'Nữ', ['Nữ', 'Nam']);
-  if (p.kind === 'audio') return `${name}${choose(`source:${p.id}`, 'Nguồn âm', p.source, ['Tải tệp lên', 'Gen từ chữ'])}
-  ${p.source === 'Gen từ chữ' ? `<label>Chữ đọc<textarea class="f" data-f="text:${p.id}">${esc(p.text)}</textarea></label>${voice}` : ''}
-  <div class="row"><span class="grow mu">${p.file || 'Chưa có âm'}</span>${p.file ? ib('drop-audio', 'x', 'Gỡ âm', 'd', d) : ''}${p.source === 'Gen từ chữ' ? btn('gen-audio', `${icon('spark')} Gen`, '', `${d} ${S.nokey || !p.text ? 'disabled' : ''}`) : btn('load-audio', `${icon('up')} ${p.file ? 'Đổi âm' : 'Tải âm'}`, '', d)}</div>`;
-  const state = !p.audio ? 'Chưa có âm' : p.audio === `${p.content}|${p.title}` ? 'Đã có âm' : 'Âm không còn khớp';
-  return `${name}
-  ${choose(`media:${p.id}`, 'Ảnh / Video', p.media || '', ['', 'Ảnh', 'Video tải lên', 'YouTube'])}
-  ${p.media ? `<div class="row"><span class="grow mu">${p.media === 'YouTube' ? 'youtu.be/… (mẫu)' : p.media === 'Ảnh' ? 'cay.jpg' : 'cay.mp4'}</span>${btn('media', `${icon('up')} ${p.media === 'YouTube' ? 'Đổi link' : 'Đổi tệp'}`, '', d)}${ib('drop-media', 'x', 'Gỡ ảnh / video', 'd', d)}</div>` : ''}
+  const f = (cmd, face, name, val = '') => `<button type="button" class="b bare" data-fmt="${cmd}" data-v="${val}" data-id="${p.id}" aria-label="${name}" title="${name}">${face}</button>`;
+  const state = !p.audio ? 'Chưa có âm' : p.audio === 'stale' ? 'Âm không còn khớp' : 'Đã có âm';
+  return `${field(`name:${p.id}`, 'Tên icon', p.name, 'maxlength="60"')}
+  ${choose(`media:${p.id}`, 'Ảnh / Video', p.media, ['', 'Ảnh', 'Video tải lên', 'YouTube'])}
+  ${p.media === 'YouTube' ? '<input class="f" aria-label="Link YouTube" placeholder="https://youtu.be/…">' : p.media ? `<div class="imgrow"><span class="nm mu">${p.media === 'Ảnh' ? 'cay.jpg' : 'cay.mp4'}</span>${bare('drop-media', 'x', 'Gỡ ảnh / video', 'd', d)}<span class="grow"></span>${btn('media', `${icon('up')} Đổi tệp`, '', d)}</div>` : ''}
   ${field(`title:${p.id}`, 'Title', p.title, 'maxlength="200"')}
-  <label>Content<textarea class="f" data-f="content:${p.id}">${esc(p.content)}</textarea></label>
-  <div class="row" role="group" aria-label="Định dạng chữ đang bôi đen">${btn('fmt', '<b>B</b>', 'i', 'aria-label="Đậm"')}${btn('fmt', '<i>I</i>', 'i', 'aria-label="Nghiêng"')}${btn('fmt', '<span style="color:#1d6fb8">A</span>', 'i', 'aria-label="Chữ xanh"')}${btn('fmt', '<span style="color:#c0392b">A</span>', 'i', 'aria-label="Chữ đỏ"')}</div>
-  ${voice}
-  <div class="row"><span class="grow ${state === 'Âm không còn khớp' ? 'warn' : 'mu'}">${state}</span>${p.audio ? ib('drop-audio', 'x', 'Gỡ âm', 'd', d) : ''}${btn('gen-audio', `${icon('spark')} Gen`, '', `${d} ${S.nokey || !(p.title || p.content) ? 'disabled' : ''}`)}</div>`;
+  <div class="part" style="gap:6px"><h3>Content</h3>
+  <div class="fmt" role="toolbar" aria-label="Định dạng Content">${f('formatBlock', 'H1', 'Tiêu đề 1', 'h1')}${f('formatBlock', 'H2', 'Tiêu đề 2', 'h2')}${f('formatBlock', 'H3', 'Tiêu đề 3', 'h3')}${f('bold', '<b>B</b>', 'Đậm')}${f('italic', '<i>I</i>', 'Nghiêng')}${f('underline', '<u>U</u>', 'Gạch chân')}<span class="swatches" role="group" aria-label="Màu chữ">${COLORS.map(([n, c]) => `<button type="button" class="swatch" data-fmt="foreColor" data-v="${c}" data-id="${p.id}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('')}</span></div>
+  <div class="f rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Content" data-f="content:${p.id}">${p.content}</div></div>
+  <div class="two">${mini(`voice:${p.id}`, 'Giọng đọc', p.voice, [['Nữ', 'Giọng nữ'], ['Nam', 'Giọng nam']])}${btn('voice', `${icon('spark')} Gen Voice`, '', `${d} ${S.nokey || !(p.title || p.content) ? 'disabled' : ''}`)}</div>
+  <div class="imgrow"><span class="${p.audio === 'stale' ? 'warn' : 'mu'}">${state}</span>${p.audio ? bare('drop-voice', 'x', 'Gỡ âm', 'd', d) : ''}</div>`;
 }
-function tabKind(k) {
-  const list = ofKind(k), full = img().pins.length >= 30;
-  return `<div class="row">${btn(`add-${k}`, `+ ${NAME[k]}`, S.adding === k ? 'on' : '', `aria-pressed="${S.adding === k}" ${full ? 'disabled' : ''}`)}<span class="grow mu" style="text-align:right">${img().pins.length}/30 icon trên ảnh</span></div>
-  ${k === 'quiz' ? `${choose('qtype', 'Dạng câu (cả bài)', doc.qtype === 'many' ? 'Chọn nhiều' : 'Chọn một', ['Chọn một', 'Chọn nhiều'])}${S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ.</p>' : hasText() ? '' : '<p class="mu">AI Gen cần chữ ở một icon Info.</p>'}` : ''}
-  <div class="line"></div>
-  <div class="box" style="gap:12px">${list.length ? list.map((p) => `<section class="item" data-item="${p.id}"><div class="ih"><i class="dot ${k}"></i>${twist(p.id, `${label(p)}${p.name ? ` · ${esc(p.name)}` : ''}`, pinBad(p) ? '<em>Chưa đủ</em>' : !S.open.has(p.id) && pinSoft(p) ? `<small class="mu">${pinSoft(p)}</small>` : '')}${ib('del-pin', 'trash', `Xóa ${label(p)}`, 'd', `data-id="${p.id}"`)}</div>${S.open.has(p.id) ? itemBody(p) : ''}</section>`).join('') : `<p class="empty">Ảnh này chưa có icon ${NAME[k]}. Bấm "+ ${NAME[k]}" rồi bấm lên ảnh.</p>`}</div>`;
+function scriptCells(p) {
+  return `<ol class="cells">${p.lines.map((l, i) => `<li><time>${clock(l.t)}</time><input class="f" data-f="line:${p.id}:${i}" value="${esc(l.s)}" aria-label="Dòng ${i + 1}"></li>`).join('')}</ol><p class="mu">Enter ngắt dòng; Backspace ở đầu dòng gộp với dòng trên.</p>`;
+}
+function audioBody(p) {
+  const d = `data-id="${p.id}"`;
+  let body = '';
+  if (p.mode === 'up' && p.file) {
+    body = `${fileRow(p.file, 'drop-audio', 'Gỡ âm', d)}<h3>Script</h3>
+    <div class="two">${p.lines.length ? btn('drop-script', 'Xoá script', 'd', d) : btn('auto', 'Tạo script tự động', '', `${d} ${S.nokey ? 'disabled' : ''}`)}${btn('paste', 'Dán chữ có sẵn', '', `${d} aria-expanded="${p.paste !== null}" ${S.nokey ? 'disabled' : ''}`)}</div>
+    ${p.paste !== null ? `<textarea class="f" data-f="paste:${p.id}" aria-label="Chữ dán" placeholder="Dán chữ vào đây">${esc(p.paste)}</textarea>${btn('align', 'Canh thời gian theo âm', '', d)}` : p.lines.length ? scriptCells(p) : '<p class="mu">Chưa có script.</p>'}`;
+  } else if (p.mode === 'gen') {
+    body = `<label>Script<textarea class="f" data-f="text:${p.id}" placeholder="Nhập chữ cần đọc">${esc(p.text)}</textarea></label>
+    <div class="two">${mini(`voice:${p.id}`, 'Giọng đọc', p.voice, [['Nữ', 'Giọng nữ'], ['Nam', 'Giọng nam']])}${btn('make', `${icon('spark')} Gen`, 'p', `${d} ${S.nokey || !p.text.trim() ? 'disabled' : ''}`)}</div>
+    ${p.file ? `${fileRow(p.file, 'drop-audio', 'Gỡ âm', d)}${p.text !== p.made ? '<p class="warn">Âm không còn khớp với Script.</p>' : ''}<h3>Dòng đã canh thời gian</h3>${scriptCells(p)}` : '<p class="mu">Chưa có âm.</p>'}`;
+  }
+  return `${field(`name:${p.id}`, 'Tên icon', p.name, 'maxlength="60"')}
+  <div class="two">${btn('load-audio', `${icon('up')} Tải Audio`, p.mode === 'up' ? 'on' : '', `${d} aria-pressed="${p.mode === 'up'}"`)}${btn('gen-audio', `${icon('spark')} Gen Audio`, p.mode === 'gen' ? 'on' : '', `${d} aria-pressed="${p.mode === 'gen'}"`)}</div>${S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ.</p>' : ''}${body}`;
+}
+const twist = (p, title) => `<button type="button" class="it" data-act="twist" data-id="${p.id}" aria-expanded="${S.open.has(p.id)}"><b aria-hidden="true" style="width:12px">${S.open.has(p.id) ? '▾' : '▸'}</b><span>${title}</span>${!S.open.has(p.id) && pinSoft(p) ? `<small class="mu">${pinSoft(p)}</small>` : ''}</button>`;
+function itemHtml(p) {
+  const trash = bare('del-pin', 'trash', `Xóa ${label(p)}`, 'd', `data-id="${p.id}"`), open = S.open.has(p.id);
+  if (p.kind !== 'quiz') return `<section class="item" data-item="${p.id}"><div class="ih"><i class="dot ${p.kind}"></i>${twist(p, `${label(p)}${p.name ? ` · ${esc(p.name)}` : ''}`)}${trash}</div>${open ? (p.kind === 'info' ? infoBody(p) : audioBody(p)) : ''}</section>`;
+  const many = doc.qtype === 'many';
+  return `<section class="item" data-item="${p.id}"><div class="qhead"><button type="button" class="tw" data-act="twist" data-id="${p.id}" aria-expanded="${open}" aria-label="Thu, thả ${label(p)}"><span aria-hidden="true">${open ? '▾' : '▸'}</span>${label(p)}</button>${xin(`qt:${p.id}`, p.t, 'Câu hỏi')}${bare('regen', 'spark', 'Tạo lại câu này', '', `data-id="${p.id}" ${S.nokey || !hasText() ? 'disabled' : ''}`)}${trash}</div>
+  ${open ? `${p.opts.map((o, n) => `<div class="opt"><input type="${many ? 'checkbox' : 'radio'}" name="ans-${p.id}" data-f="ans:${p.id}:${n}" ${p.ans.includes(n) ? 'checked' : ''} aria-label="Đáp án ${'ABCD'[n]} đúng"><span>${'ABCD'[n]}</span>${xin(`opt:${p.id}:${n}`, o, `Đáp án ${'ABCD'[n]}`)}${bare('del-opt', 'trash', `Xóa đáp án ${'ABCD'[n]}`, 'd', `data-id="${p.id}" data-i="${n}" ${p.opts.length <= 2 ? 'disabled' : ''}`)}</div>`).join('')}
+  ${p.opts.length < 4 ? `<div>${btn('add-opt', '+ Thêm đáp án', '', `data-id="${p.id}"`)}</div>` : ''}` : ''}${missing(p) ? `<p class="warn">Chưa đủ: ${missing(p).toLowerCase()}.</p>` : ''}</section>`;
+}
+function mapTab() {
+  const v = draft(), has = mapPin();
+  return `${has ? `<div class="ih"><i class="dot map"></i><b class="grow">Map</b>${bare('del-pin', 'trash', 'Bỏ bản đồ', 'd', `data-id="${has.id}"`)}</div>${field(`name:${has.id}`, 'Tên icon', has.name, 'maxlength="60"')}` : '<p class="mu">Ảnh này chưa có bản đồ. Chọn vị trí rồi bấm "Dùng khung nhìn này": icon Map hiện trên ảnh, kéo để dời.</p>'}
+  ${S.card ? '' : btn('open-map', `${icon('pin')} Mở bản đồ`)}
+  <label>Tọa độ hoặc link Google Maps<input class="f" data-f="paste-map" value="${esc(v.paste)}" placeholder="21.0285, 105.8542"></label><div>${btn('map-go', 'Đi tới')}</div>
+  <label>Quốc gia<span class="two">${mini('choice', 'Quốc gia', v.choice, Object.entries(COUNTRIES))}${btn('map-show', 'Xem')}</span></label>
+  <div class="mu" id="mapinfo">Bề ngang tầm nhìn ≈ ${spanKm(v).toLocaleString('vi-VN')} km<br>Ghim: ${v.pin ? `${v.pin.lat}, ${v.pin.lng}` : 'không có'}</div>
+  <div>${btn('map-nopin', 'Bỏ ghim', '', v.pin ? '' : 'disabled')}</div>
+  <div class="line"></div><div class="two">${btn('map-cancel', 'Hủy')}${btn('map-use', 'Dùng khung nhìn này', 'p')}</div>`;
 }
 function panelHtml() {
-  if (S.min) return `<aside class="card panel" style="padding:8px 6px;align-items:center">${ib('min', 'open', 'Mở panel')}</aside>`;
-  const view = S.screen === 'view';
-  const tabs = view ? ['Thông tin', 'Chia sẻ', 'Nơi dùng'].map((t) => [t, t, S.vtab === t]) : KINDS.map((k) => [k, `${NAME[k]}${ofKind(k).length ? ` ${ofKind(k).length}` : ''}`, S.tab === k]);
-  const bar = `<div class="tabs" role="tablist">${tabs.map(([k, t, on]) => `<button type="button" role="tab" data-act="tab" data-id="${k}" aria-selected="${on}">${t}</button>`).join('')}<span class="grow"></span>${ib('min', 'close', 'Thu gọn panel')}</div>`;
-  if (view) {
+  if (S.min) return `<aside class="card panel" style="padding:8px 6px;align-items:center">${bare('min', 'open', 'Mở panel')}</aside>`;
+  if (S.screen === 'view') {
+    const bar = `<div class="tabs" role="tablist">${['Thông tin', 'Chia sẻ', 'Nơi dùng'].map((t) => `<button type="button" role="tab" data-act="vtab" data-id="${t}" aria-selected="${S.vtab === t}">${t}</button>`).join('')}<span class="grow"></span>${bare('min', 'close', 'Thu gọn panel')}</div>`;
     const body = S.vtab === 'Thông tin' ? `<p><b>${esc(doc.title)}</b></p><p class="mu">Hình ảnh · ${doc.imgs.length} ảnh · ${allPins().length} icon · ${qCount()} câu hỏi</p><label>Mô tả<textarea class="f" placeholder="Chưa có mô tả"></textarea></label>` : `<p class="mu">${S.vtab === 'Chia sẻ' ? 'Riêng tư.' : 'Chưa dùng trong buổi nào.'}</p>`;
     return `<aside class="card panel" aria-label="Panel">${bar}${body}</aside>`;
   }
-  return `<aside class="card panel" aria-label="Panel"><div class="top">
-  <div class="imgs" role="group" aria-label="Chọn ảnh">${doc.imgs.map((m, i) => btn('img', `Ảnh ${i + 1}${m.pins.some(pinBad) ? ' !' : ''}`, S.img === i ? 'on' : '', `data-i="${i}" aria-pressed="${S.img === i}"`)).join('')}${ib('add-img', 'plus', 'Thêm ảnh (tối đa 5)', '', doc.imgs.length >= MAX_IMGS ? 'disabled' : '')}</div>
-  <div class="row" style="flex-wrap:nowrap"><span class="grow mu" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(img().file)}</span>${btn('swap', `${icon('up')} Đổi ảnh`)}${ib('del-img', 'x', 'Gỡ ảnh này', 'd', doc.imgs.length < 2 ? 'disabled' : '')}</div>
-  ${bar}</div>${tabKind(S.tab)}</aside>`;
+  const k = S.tab, list = ofKind(k);
+  const part1 = `<div class="part"><div class="imgs" role="group" aria-label="Chọn ảnh">${doc.imgs.map((m, i) => btn('img', `Ảnh ${i + 1}${!m.file || m.pins.some(pinBad) ? ' !' : ''}`, S.img === i ? 'on' : '', `data-i="${i}" aria-pressed="${S.img === i}"`)).join('')}${ib('add-img', 'plus', 'Thêm ảnh (tối đa 5)', '', doc.imgs.length >= MAX_IMGS ? 'disabled' : '')}<span class="grow"></span>${bare('min', 'close', 'Thu gọn panel')}</div>
+  <h2 class="sec">Ảnh</h2><div class="imgrow">${img().file ? `<span class="nm">${esc(img().file)}</span>${bare('del-img', 'x', 'Gỡ ảnh này', 'd')}` : '<span class="mu">Chưa có ảnh</span>'}<span class="grow"></span>${btn('load-img', `${icon('up')} Tải ảnh lên`)}</div></div><div class="line"></div>`;
+  if (!img().file) return `<aside class="card panel" aria-label="Panel">${part1}<h2 class="sec">Tương tác</h2><p class="empty">Tải ảnh lên để thêm Info, Audio, Quiz, Map.</p></aside>`;
+  const quizTop = k !== 'quiz' ? '' : `<div class="three">${mini('count', 'Số câu', S.count, [[3, '3 câu'], [5, '5 câu'], [8, '8 câu']])}${mini('level', 'Độ khó', S.level, [['Dễ', 'Dễ'], ['Vừa', 'Vừa'], ['Khó', 'Khó']])}${mini('qtype', 'Dạng câu (cả bài)', doc.qtype, [['one', 'Chọn một'], ['many', 'Chọn nhiều']])}</div>
+  <div>${btn('gen-q', `${icon('spark')} Gen Quiz`, 'p', S.nokey || !hasText() ? 'disabled' : '')}</div>${S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ.</p>' : hasText() ? '' : '<p class="mu">Gen Quiz cần chữ ở một icon Info.</p>'}`;
+  const body = k === 'map' ? mapTab() : `${quizTop}${list.length ? `<div class="part">${list.map(itemHtml).join('')}</div>` : `<p class="empty">Ảnh này chưa có ${k === 'quiz' ? 'câu hỏi' : NAME[k]}.</p>`}
+  <button type="button" class="b add ${S.adding === k ? 'on' : ''}" data-act="add" data-k="${k}" aria-pressed="${S.adding === k}" ${img().pins.length >= 30 ? 'disabled' : ''}>+ ${k === 'quiz' ? 'Question' : NAME[k]}</button>`;
+  return `<aside class="card panel" aria-label="Panel">${part1}<h2 class="sec">Tương tác</h2><div class="kinds" role="tablist" aria-label="Tương tác">${KINDS.map((t) => `<button type="button" role="tab" data-act="tab" data-id="${t}" aria-selected="${k === t}">${NAME[t]}</button>`).join('')}</div>${body}</aside>`;
 }
 function headHtml() {
-  const sep = '<span class="sep"></span>';
   const back = `<button type="button" class="b" data-act="exit">${icon('back')} Thoát</button>`;
   const crumb = `<nav class="crumb" aria-label="Đường dẫn"><span>Thư viện</span>›<span>Của tôi</span>›${S.screen === 'edit' ? `<input data-f="doctitle" value="${esc(doc.title)}" aria-label="Tên bài" aria-invalid="${!doc.title.trim()}">` : `<b>${esc(doc.title)}</b>`}</nav>`;
   let right = '';
   if (S.screen === 'edit') right = `<span class="state">${doc.title.trim() ? (S.dirty ? 'Đã tự lưu · Thoát để áp dụng' : 'Đã tự lưu') : 'Chưa lưu: tên đang trống'}</span>${ib('undo', 'undo', 'Hoàn tác (Ctrl+Z)', '', past.length ? '' : 'disabled')}${ib('redo', 'redo', 'Làm lại (Ctrl+Y)', '', future.length ? '' : 'disabled')}${btn('try', 'Xem thử')}`;
   else if (S.screen === 'view') right = `${btn('more', '⋯', 'i', 'aria-label="Thêm lệnh"')}${btn('use', 'Dùng cho buổi', 'p', S.applied ? '' : 'disabled')}${btn('edit', 'Sửa')}${btn('full', 'Toàn màn hình')}`;
   else right = `<span class="tag">${S.screen === 'try' ? 'Đang xem thử' : 'Toàn màn hình'}</span>`;
-  return `<header class="card head">${back}${sep}${crumb}${right}</header>`;
+  return `<header class="card head">${back}<span class="sep"></span>${crumb}${right}</header>`;
 }
+let painting = false; // bỏ qua focusout do chính việc vẽ lại
 function render() {
   const a = document.activeElement, key = a?.dataset?.f, caret = a?.selectionStart, top = $('.panel')?.scrollTop;
-  const play = S.screen === 'try' || S.screen === 'full';
-  $('#app').innerHTML = `${headHtml()}${S.screen === 'view' && S.dirty ? `<div class="card banner"><b class="grow">Có thay đổi chưa áp dụng</b>${btn('apply', 'Áp dụng', 'p')}${btn('discard', 'Bỏ', 'd')}</div>` : ''}<div class="body ${play ? 'one' : S.min ? 'min' : ''}"><div class="fit"></div>${play ? '' : panelHtml()}</div>`;
+  painting = true;
+  $('#app').innerHTML = `${headHtml()}${S.screen === 'view' && S.dirty ? `<div class="card banner"><b class="grow">Có thay đổi chưa áp dụng</b>${btn('apply', 'Áp dụng', 'p')}${btn('discard', 'Bỏ', 'd')}</div>` : ''}<div class="body ${playing() ? 'one' : S.min ? 'min' : ''}"><div class="fit"></div>${playing() ? '' : panelHtml()}</div>`;
+  painting = false;
   drawFrame();
   if (top && $('.panel')) $('.panel').scrollTop = top;
   if (key) {
     const el = $(`[data-f="${key}"]`);
-    if (el) { el.focus({ preventScroll: true }); if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret); }
+    if (el) { el.focus({ preventScroll: true }); if (caret != null && el.setSelectionRange && el.type !== 'radio' && el.type !== 'checkbox') el.setSelectionRange(caret, caret); }
   }
   for (const b of $('#mock').querySelectorAll('[data-m]')) if (['view', 'edit', 'try'].includes(b.dataset.m)) b.setAttribute('aria-pressed', S.screen === b.dataset.m);
 }
+
+/* ---------- lệnh ---------- */
 // Cuộn panel tới đúng chỗ đang chọn.
 const reveal = (focus) => requestAnimationFrame(() => {
-  const el = (S.field && $(`.panel [data-f="${S.field}"]`)) || (S.q && $(`.panel .sub[data-q="${S.q}"]`)) || $(`.panel [data-item="${S.pin}"]`);
+  const el = (S.field && $(`.panel [data-f="${S.field}"]`)) || $(`.panel [data-item="${S.pin}"]`);
   if (!el) return;
   el.scrollIntoView({ block: 'nearest' });
   if (focus && el.dataset.f) el.focus({ preventScroll: true });
 });
-const select = (id, { q = null, field = null, card = true } = {}) => {
+const select = (id, { field = null, card = true } = {}) => {
   const p = pinOf(id);
   if (!p) return;
-  if (S.pin !== id) S.q = null;
-  S.img = homeOf(p); S.tab = p.kind; S.pin = id; S.qm = true; S.min = false; S.field = field; S.card = card; S.adding = null;
-  S.open.add(id);
-  if (p.kind === 'quiz') { S.q = q || S.q || p.qs[0]?.id || null; if (S.q) S.open.add(S.q); }
+  if (S.img !== homeOf(p)) S.draft = null;
+  S.img = homeOf(p); S.tab = p.kind; S.pin = id; S.qm = true; S.min = false; S.field = field; S.card = card; S.adding = null; S.open.add(id);
 };
-// Ô trong panel thuộc icon nào, câu nào.
-const owner = (key) => {
-  const [name, id] = key.split(':');
-  if (!id) return null;
-  return ['qt', 'opt', 'ans'].includes(name) ? { pin: qOwner(id)?.id, q: id } : { pin: id };
+const owner = (key) => { const [, id] = key.split(':'); return id ? pinOf(id) : null; };
+const goImg = (i) => { S.img = i; drop(); S.pop = null; S.adding = null; S.z = 1; S.px = S.py = 0; };
+const openPop = (id) => {
+  const p = pinOf(id);
+  S.pop = id; S.play.now = -1; S.play.facts = false; S.play.mapFull = false;
+  if (p.kind === 'map') { S.play.map = structuredClone(p.view); S.play.choice = p.view.country || 'VN'; }
+  if (p.kind !== 'quiz') S.play.seen.add(id);
 };
-const goImg = (i) => { S.img = i; S.pin = S.q = S.field = null; S.card = false; S.pop = null; S.adding = null; S.z = 1; S.px = S.py = 0; };
 const play = (screen) => {
+  const from = S.screen === 'edit' && S.card ? (S.tab === 'map' ? mapPin()?.id : S.pin) : null;
   S.back = S.screen; S.saved = { img: S.img, z: S.z, px: S.px, py: S.py };
-  const from = S.screen === 'edit' && S.card ? S.pin : null;
-  S.screen = screen; S.play = defaults(); S.z = 1; S.px = S.py = 0; S.adding = null;
-  S.pop = from; if (from) { const p = pinOf(from); S.play.at = Math.max(p.qs?.findIndex((v) => v.id === S.q) ?? 0, 0); if (p.kind !== 'quiz') S.play.seen.add(from); }
+  S.screen = screen; S.play = defaults(); S.z = 1; S.px = S.py = 0; S.adding = null; S.pop = null;
+  if (from) openPop(from);
 };
 async function exit() {
-  if (S.screen === 'try' || S.screen === 'full') { S.screen = S.back || 'edit'; Object.assign(S, S.saved); S.pop = null; return; }
+  if (playing()) { S.screen = S.back || 'edit'; Object.assign(S, S.saved); S.pop = null; return; }
   if (S.screen === 'view') return toast('Về Thư viện (ngoài bản phác).');
   commit();
   if (!doc.title.trim()) {
@@ -462,20 +574,21 @@ async function exit() {
   }
   const bad = firstBad();
   if (bad) {
-    const v = await ask('Còn mục chưa đủ', `${where(bad)} "${bad.name || NAME[bad.kind]}": ${pinBad(bad).toLowerCase()}.`, [['stay', 'Ở lại sửa', 'p'], ['leave', 'Rời màn, chưa áp dụng']]);
-    if (v !== 'leave') { select(bad.id, { q: bad.qs?.find(missing)?.id }); setTimeout(reveal, 30); return; }
+    const v = await ask('Còn mục chưa đủ', `${bad.text}.`, [['stay', 'Ở lại sửa', 'p'], ['leave', 'Rời màn, chưa áp dụng']]);
+    if (v !== 'leave') { if (bad.pin) { select(bad.pin.id); setTimeout(reveal, 30); } else goImg(bad.img); return; }
   } else if (S.dirty) { S.dirty = false; S.applied = true; toast('Đã áp dụng. Người đang mở nhận bản mới khi mở lại.'); }
   S.screen = 'view'; S.adding = null; S.card = false; S.z = 1; S.px = S.py = 0;
 }
-const newQ = (p) => { const x = q(`q${++nid}`, '', ['', '', '', ''], []); p.qs.push(x); return x; };
-const mock = () => { const n = ++nid; return q(`q${n}`, `What is near the tree? (${n})`, ['A house', 'A train', 'A ship', 'A plane'], [0]); };
+const mock = (old) => { const n = ++nid; return { ...old, t: `What is near the tree? (${n})`, opts: ['A house', 'A train', 'A ship', 'A plane'], ans: [0] }; };
 const delPin = async (b) => {
   const p = pinOf(b.dataset.id);
   if (!p) return;
-  if (!(await confirmDel(`Xóa ${label(p)}${p.name ? ` "${p.name}"` : ''}?`, p.kind === 'quiz' ? `Icon này có ${p.qs.length} câu hỏi, xóa icon thì mất theo.` : 'Icon và nội dung của nó bị xóa. Hoàn tác được.', 'Xóa icon'))) return;
+  const q = { info: [`Xóa ${label(p)}?`, 'Icon và nội dung của nó bị xóa.', 'Xóa'], audio: [`Xóa ${label(p)}?`, 'Icon, âm và script của nó bị xóa.', 'Xóa'], quiz: [`Xóa câu ${label(p)}?`, 'Câu hỏi, đáp án và icon của nó bị xóa.', 'Xóa câu hỏi'], map: ['Bỏ bản đồ?', 'Icon Map và vị trí đã chọn bị bỏ.', 'Bỏ bản đồ'] }[p.kind];
+  if (!(await confirmDel(q[0], `${q[1]} Hoàn tác được.`, q[2]))) return;
   const m = doc.imgs[homeOf(p)];
   m.pins = m.pins.filter((v) => v !== p);
-  if (S.pin === p.id) { S.pin = S.q = S.field = null; S.card = false; }
+  if (p.kind === 'map') S.draft = null;
+  if (S.pin === p.id || p.kind === 'map') drop();
 };
 const zoom = (z, cx = 918, cy = SH / 2) => {
   z = Math.min(6, Math.max(1, z));
@@ -487,77 +600,111 @@ const clamp = () => {
   S.px = Math.min(mx, Math.max(-mx, S.px)); S.py = Math.min(my, Math.max(-my, S.py));
 };
 const at = (b) => pinOf(b.dataset.id);
-const step = (d) => {
-  if (S.screen !== 'edit') { S.play.at += d; return; }
-  const list = pinOf(S.pin).qs, x = list[Math.max(0, list.findIndex((v) => v.id === S.q)) + d];
-  select(S.pin, { q: x.id });
-};
 const A = {
   exit, undo: () => travel(past, future), redo: () => travel(future, past), try: () => play('try'), full: () => play('full'),
-  edit: () => { S.screen = 'edit'; }, apply: () => { const bad = firstBad(); if (bad) return toast(`Chưa áp dụng được: ${where(bad)}, ${pinBad(bad).toLowerCase()}.`); S.dirty = false; S.applied = true; toast('Đã áp dụng.'); },
+  edit: () => { S.screen = 'edit'; }, apply: () => { const bad = firstBad(); if (bad) return toast(`Chưa áp dụng được: ${bad.text}.`); S.dirty = false; S.applied = true; toast('Đã áp dụng.'); },
   discard: async () => { if (await confirmDel('Bỏ thay đổi chưa áp dụng?', 'Bài trở về bản đang dùng.', 'Bỏ thay đổi')) { reset(); S.screen = 'view'; } },
   more: () => toast('Nhân bản, Chuyển thư mục, Xóa (như loại khác).'), use: () => toast('Hộp chọn buổi (như loại khác).'),
-  min: () => { S.min = !S.min; },
-  tab: (b) => { if (S.screen === 'view') { S.vtab = b.dataset.id; return; } S.tab = b.dataset.id; S.adding = null; if (pinOf(S.pin)?.kind !== S.tab) { S.pin = S.q = S.field = null; S.card = false; } },
+  min: () => { S.min = !S.min; }, vtab: (b) => { S.vtab = b.dataset.id; },
+  // Tab Map mở thẳng bản đồ lớn trên ảnh.
+  tab: (b) => { S.tab = b.dataset.id; drop(); S.adding = null; if (S.tab === 'map') { S.card = true; S.pin = mapPin()?.id ?? null; } },
   img: (b) => goImg(+b.dataset.i),
-  'add-img': () => { if (doc.imgs.length >= MAX_IMGS) return; const n = ++nid; doc.imgs.push({ id: `m${n}`, file: `anh-${doc.imgs.length + 1}.jpg`, v: doc.imgs.length, pins: [] }); goImg(doc.imgs.length - 1); toast('Chọn tệp ảnh (giả lập).'); },
-  'del-img': async () => { const m = img(), n = m.pins.reduce((s, p) => s + (p.qs?.length || 0), 0); if (!(await confirmDel(`Gỡ Ảnh ${S.img + 1}?`, `Mất theo ${m.pins.length} icon và ${n} câu hỏi của ảnh này. Hoàn tác được.`, 'Gỡ ảnh'))) return; doc.imgs.splice(S.img, 1); goImg(Math.min(S.img, doc.imgs.length - 1)); },
-  // Nút thu / thả: mở thì khung bật thẻ của mục đó, thu thì đóng thẻ.
-  twist: (b) => {
-    const id = b.dataset.id, isQ = !!qOf(id);
-    if (S.open.has(id)) { S.open.delete(id); if (id === S.pin || id === S.q) { S.card = false; S.field = null; } return; }
-    S.open.add(id);
-    if (isQ) select(qOwner(id).id, { q: id }); else select(id);
-  },
-  'add-info': () => addMode('info'), 'add-audio': () => addMode('audio'), 'add-quiz': () => addMode('quiz'), 'add-map': () => addMode('map'),
-  'del-pin': delPin,
-  'add-q': (b) => { if (qCount() >= 50) return toast('Tối đa 50 câu cả bài.'); const x = newQ(at(b)); select(b.dataset.id, { q: x.id, field: `qt:${x.id}` }); setTimeout(() => reveal(true), 40); },
-  'gen-q': async (b) => {
-    const p = at(b);
-    if (p.qs.length && (await ask(`Thay ${p.qs.length} câu của ${label(p)}?`, 'Câu cũ chỉ bị thay khi câu mới đã về. Hoàn tác được.', [['no', 'Hủy'], ['yes', 'Thay câu hỏi', 'p']])) !== 'yes') return;
-    p.qs = Array.from({ length: S.count }, mock);
-    S.q = null; select(p.id, { q: p.qs[0].id }); toast(`Đã tạo ${S.count} câu (giả lập).`);
-  },
-  regen: (b) => { const p = qOwner(b.dataset.q), i = p.qs.findIndex((v) => v.id === b.dataset.q); p.qs[i] = mock(); select(p.id, { q: p.qs[i].id, card: S.card }); },
-  'del-q': async (b) => { const p = qOwner(b.dataset.q); if (await confirmDel('Xóa câu hỏi?', 'Câu hỏi và đáp án bị xóa. Hoàn tác được.', 'Xóa câu hỏi')) { p.qs = p.qs.filter((v) => v.id !== b.dataset.q); if (S.q === b.dataset.q) { S.q = p.qs[0]?.id ?? null; S.field = null; if (S.q) S.open.add(S.q); } } },
-  'add-opt': (b) => { qOf(b.dataset.q).opts.push(''); },
-  'del-opt': async (b) => { const i = +b.dataset.i, x = qOf(b.dataset.q); if (!(await confirmDel(`Xóa đáp án ${'ABCD'[i]}?`, 'Các đáp án sau dồn lên.', 'Xóa đáp án'))) return; x.opts.splice(i, 1); x.ans = x.ans.filter((v) => v !== i).map((v) => (v > i ? v - 1 : v)); S.field = null; },
-  // Bấm trên thẻ: tới đúng ô ở panel.
-  go: (b) => { const key = b.dataset.go, o = owner(key); select(o.pin, { q: o.q, field: key }); setTimeout(() => reveal(true), 40); },
-  mark: (b) => { const x = qOf(b.dataset.q), i = +b.dataset.i; x.ans = doc.qtype === 'one' ? [i] : x.ans.includes(i) ? x.ans.filter((v) => v !== i) : [...x.ans, i].sort(); select(qOwner(x.id).id, { q: x.id, field: `opt:${x.id}:${i}` }); setTimeout(reveal, 40); },
-  media: (b) => { const p = at(b); select(p.id); if (!p.media) p.media = 'Ảnh'; toast('Chọn tệp hoặc dán link (giả lập).'); },
-  'drop-media': async (b) => { if (await confirmDel('Gỡ ảnh / video?', 'Gỡ khỏi icon, tệp gốc giữ nguyên. Hoàn tác được.', 'Gỡ')) at(b).media = ''; },
-  'load-audio': (b) => { const p = at(b); p.source = 'Tải tệp lên'; p.file = 'ghi-am.mp3'; select(p.id); toast('Chọn tệp âm (giả lập).'); },
-  'gen-audio': async (b) => { const p = at(b), had = p.kind === 'audio' ? p.file : p.audio; if (had && (await ask('Thay âm đang có?', 'Hoàn tác được.', [['no', 'Hủy'], ['yes', 'Gen lại', 'p']])) !== 'yes') return; if (p.kind === 'audio') { p.source = 'Gen từ chữ'; p.file = 'giong-doc.mp3'; } else p.audio = `${p.content}|${p.title}`; toast('Đã tạo âm (giả lập).'); },
-  'drop-audio': async (b) => { if (await confirmDel('Gỡ âm?', 'Hoàn tác được.', 'Gỡ')) { const p = at(b); if (p.kind === 'audio') p.file = ''; else p.audio = ''; } },
-  fmt: () => toast('Định dạng chữ đang bôi đen (giả lập).'),
-  place: async (b) => {
-    const p = at(b);
-    const v = await ask('Chọn vị trí và tầm nhìn', 'Màn chọn bản đồ giữ nguyên như app (dán tọa độ, "Đi tới", "Thế giới", đặt ghim). Bản phác không vẽ lại.', [['no', 'Hủy'], ...(p.place ? [['clear', 'Bỏ vị trí (thử cảnh báo)']] : []), ['yes', 'Dùng khung nhìn này', 'p']]);
-    if (v === 'yes') p.place = true; if (v === 'clear') p.place = false;
-  },
-  swap: async () => {
+  'add-img': () => { if (doc.imgs.length >= MAX_IMGS) return; doc.imgs.push({ file: '', v: doc.imgs.length, pins: [] }); goImg(doc.imgs.length - 1); },
+  'load-img': async () => {
     const m = img();
     let v = 'keep';
-    if (m.pins.length) v = await ask(`Đổi Ảnh ${S.img + 1}: giữ các icon?`, 'Giữ thì icon đứng theo cùng tỉ lệ trên ảnh mới. Bỏ thì mất icon và câu hỏi của ảnh này. Hoàn tác được.', [['no', 'Hủy'], ['drop', 'Bỏ icon', 'd'], ['keep', 'Giữ icon', 'p']]);
+    if (m.file && m.pins.length) v = await ask(`Đổi Ảnh ${S.img + 1}: giữ các icon?`, 'Giữ thì icon đứng theo cùng tỉ lệ trên ảnh mới. Bỏ thì mất icon và câu hỏi của ảnh này. Hoàn tác được.', [['no', 'Hủy'], ['drop', 'Bỏ icon', 'd'], ['keep', 'Giữ icon', 'p']]);
     if (v === 'no') return;
-    m.v++; m.file = `anh-moi-${m.v}.jpg`;
+    if (m.file) m.v++;
+    m.file = `anh-${S.img + 1}-${++nid}.jpg`;
     if (v === 'drop') m.pins = [];
-    goImg(S.img);
+    goImg(S.img); toast('Đã tải ảnh (giả lập).');
   },
+  // Còn nhiều ảnh thì bỏ cả mục ảnh; ảnh duy nhất thì chỉ gỡ tệp, bài chờ tải ảnh khác.
+  'del-img': async () => {
+    const m = img(), n = ofKind('quiz').length;
+    if (!(await confirmDel(`Gỡ Ảnh ${S.img + 1}?`, `Mất theo ${m.pins.length} icon, trong đó ${n} câu hỏi. Hoàn tác được.`, 'Gỡ ảnh'))) return;
+    if (doc.imgs.length > 1) doc.imgs.splice(S.img, 1); else { m.file = ''; m.pins = []; }
+    goImg(Math.min(S.img, doc.imgs.length - 1));
+  },
+  twist: (b) => { const id = b.dataset.id; if (S.open.has(id)) { S.open.delete(id); if (id === S.pin) { S.card = false; S.field = null; } return; } select(id); },
+  add: (b) => { const k = b.dataset.k; if (k === 'quiz' && qCount() >= 50) return toast('Tối đa 50 câu cả bài.'); S.adding = S.adding === k ? null : k; drop(); },
+  'del-pin': delPin,
+  'gen-q': async () => {
+    const old = ofKind('quiz');
+    if (old.length && (await ask(`Thay ${old.length} câu của Ảnh ${S.img + 1}?`, 'Câu cũ chỉ bị thay khi câu mới đã về. Hoàn tác được.', [['no', 'Hủy'], ['yes', 'Thay câu hỏi', 'p']])) !== 'yes') return;
+    // Mỗi câu một icon: giữ chỗ icon cũ, câu dư xếp hàng dưới ảnh.
+    const made = Array.from({ length: S.count }, (_, i) => mock(old[i] || { id: `q${++nid}`, kind: 'quiz', x: 10 + i * 11, y: 90 }));
+    img().pins = img().pins.filter((p) => p.kind !== 'quiz').concat(made);
+    S.open = new Set([made[0].id]); select(made[0].id, { card: false }); toast(`Đã tạo ${S.count} câu (giả lập). Kéo icon tới đúng chỗ.`);
+  },
+  regen: (b) => { const p = at(b); Object.assign(p, mock(p)); select(p.id, { card: S.card }); },
+  'add-opt': (b) => { at(b).opts.push(''); },
+  'del-opt': async (b) => { const i = +b.dataset.i, x = at(b); if (!(await confirmDel(`Xóa đáp án ${'ABCD'[i]}?`, 'Các đáp án sau dồn lên.', 'Xóa đáp án'))) return; x.opts.splice(i, 1); x.ans = x.ans.filter((v) => v !== i).map((v) => (v > i ? v - 1 : v)); S.field = null; },
+  clear: (b) => { put(b.dataset.k, ''); S.field = b.dataset.k; setTimeout(() => reveal(true), 40); },
+  go: (b) => { const key = b.dataset.go; select(owner(key).id, { field: key }); setTimeout(() => reveal(true), 40); },
+  mark: (b) => { const x = at(b), i = +b.dataset.i; x.ans = doc.qtype === 'one' ? [i] : x.ans.includes(i) ? x.ans.filter((v) => v !== i) : [...x.ans, i].sort(); select(x.id, { field: `opt:${x.id}:${i}` }); setTimeout(reveal, 40); },
+  media: (b) => { const p = at(b); select(p.id); if (!p.media) p.media = 'Ảnh'; toast('Chọn tệp hoặc dán link (giả lập).'); },
+  'drop-media': async (b) => { if (await confirmDel('Gỡ ảnh / video?', 'Gỡ khỏi icon, tệp gốc giữ nguyên. Hoàn tác được.', 'Gỡ')) at(b).media = ''; },
+  voice: async (b) => { const p = at(b); if (p.audio && (await ask('Thay âm đang có?', 'Hoàn tác được.', [['no', 'Hủy'], ['yes', 'Gen lại', 'p']])) !== 'yes') return; p.audio = true; select(p.id, { card: S.card }); toast('Đã tạo giọng đọc (giả lập).'); },
+  'drop-voice': async (b) => { if (await confirmDel('Gỡ âm?', 'Hoàn tác được.', 'Gỡ')) at(b).audio = false; },
+  'load-audio': async (b) => {
+    const p = at(b);
+    if (p.file && !(await confirmDel('Thay âm đang có?', 'Âm và script cũ được thay. Hoàn tác được.', 'Thay âm'))) return;
+    Object.assign(p, { mode: 'up', file: 'ghi-am.mp3', lines: [], paste: null }); select(p.id, { card: S.card }); toast('Đã tải âm (giả lập).');
+  },
+  'gen-audio': async (b) => {
+    const p = at(b);
+    if (p.mode === 'up' && p.file && !(await confirmDel('Chuyển sang Gen Audio?', 'Âm đã tải và script của nó được gỡ. Hoàn tác được.', 'Chuyển'))) return;
+    if (p.mode !== 'gen') Object.assign(p, { mode: 'gen', file: '', lines: [], paste: null });
+    select(p.id, { card: S.card, field: `text:${p.id}` }); setTimeout(() => reveal(true), 40);
+  },
+  make: async (b) => { const p = at(b); if (p.file && (await ask('Thay âm đang có?', 'Hoàn tác được.', [['no', 'Hủy'], ['yes', 'Gen lại', 'p']])) !== 'yes') return; Object.assign(p, { file: 'giong-doc.mp3', made: p.text, lines: split(p.text) }); select(p.id); toast('Đã tạo âm và canh thời gian (giả lập).'); },
+  'drop-audio': async (b) => { if (await confirmDel('Gỡ âm?', 'Script của âm cũng mất. Hoàn tác được.', 'Gỡ')) Object.assign(at(b), { file: '', lines: [], paste: null }); },
+  auto: (b) => { const p = at(b); p.lines = split('Good morning. This is our park. Look at the duck.'); p.paste = null; select(p.id); toast('Đã tạo script (giả lập).'); },
+  paste: (b) => { const p = at(b); p.paste = p.paste === null ? '' : null; },
+  align: async (b) => { const p = at(b); if (!p.paste.trim()) return toast('Dán chữ trước.'); if (p.lines.length && !(await confirmDel('Thay script đang có?', 'Hoàn tác được.', 'Thay script'))) return; p.lines = split(p.paste); p.paste = null; select(p.id); },
+  'drop-script': async (b) => { if (await confirmDel('Xoá script?', 'Âm giữ nguyên. Hoàn tác được.', 'Xoá script')) at(b).lines = []; },
+  // Bản đồ
+  'open-map': (b) => { if (b.dataset.id) select(b.dataset.id); else { S.card = true; S.tab = 'map'; } S.card = true; },
+  'map-go': () => { const v = draft(), m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(v.paste) || /@(-?[\d.]+),(-?[\d.]+)/.exec(v.paste); if (!m) return toast('Không đọc được tọa độ.'); v.pin = { lat: +m[1], lng: +m[2] }; Object.assign(v, v.pin, { z: 7 }); S.card = true; },
+  'map-show': () => { const v = draft(); Object.assign(v, PLACE[v.choice], { country: v.choice || null }); S.card = true; },
+  'map-nopin': () => { draft().pin = null; },
+  'map-cancel': () => { S.draft = null; S.card = false; },
+  'map-use': () => {
+    const v = draft(), view = { lat: v.lat, lng: v.lng, z: v.z, pin: v.pin, country: v.country };
+    let p = mapPin();
+    if (!p) { p = { id: `m${++nid}`, kind: 'map', x: 50, y: 50, name: '', view }; img().pins.push(p); toast('Đã đặt icon Map giữa ảnh. Kéo để dời.'); } else { p.view = view; toast('Đã lưu khung nhìn.'); }
+    S.pin = p.id; S.card = false; S.draft = null; S.qm = false;
+  },
+  mz: (b) => { const v = mapNow(); v.z = Math.min(10, Math.max(1, v.z + +b.dataset.d)); },
+  'play-show': () => { const c = S.play.choice; Object.assign(S.play.map, PLACE[c], { country: c || null }); },
+  facts: () => { S.play.facts = !S.play.facts; if (S.play.facts) A['play-show'](); },
+  home: () => { const p = pinOf(S.pop); S.play.map = structuredClone(p.view); S.play.choice = p.view.country || 'VN'; S.play.facts = false; },
+  mapfull: () => { S.play.mapFull = !S.play.mapFull; },
   fit: () => { S.z = 1; S.px = S.py = 0; },
-  'show-info': () => toggleShow('info'), 'show-audio': () => toggleShow('audio'), 'show-quiz': () => toggleShow('quiz'), 'show-map': () => toggleShow('map'),
-  names: () => { if (playing()) S.play.names = !S.play.names; },
-  reveal: () => { S.play.reveal = !S.play.reveal; },
-  retry: () => { const keep = S.play; S.play = Object.assign(defaults(), { show: keep.show, names: keep.names, size: keep.size }); },
+  names: () => { S.play.names = !S.play.names; }, reveal: () => { S.play.reveal = !S.play.reveal; },
+  retry: () => { const k = S.play; S.play = Object.assign(defaults(), { names: k.names, size: k.size }); S.pop = null; },
   smaller: () => { S.play.size = Math.max(70, S.play.size - 10); }, bigger: () => { S.play.size = Math.min(200, S.play.size + 10); }, size0: () => { S.play.size = 100; },
-  shut: () => { if (S.screen === 'edit') { S.card = false; S.field = null; } else S.pop = null; }, listen: () => toast('Phát âm (giả lập).'), home: () => toast('Bản đồ giả lập.'),
-  pick: (b) => { const id = b.dataset.q, i = +b.dataset.i, cur = S.play.picked[id] || []; if (S.play.sent[id]) return; S.play.picked[id] = doc.qtype === 'many' ? (cur.includes(i) ? cur.filter((v) => v !== i) : [...cur, i]) : [i]; },
-  submit: (b) => { S.play.sent[b.dataset.q] = true; }, prev: () => step(-1), next: () => step(1),
+  shut: () => { if (S.screen === 'edit') { S.card = false; S.field = null; } else S.pop = null; },
+  listen: () => toast('Phát âm (giả lập).'), play: () => { if (S.screen !== 'edit') S.play.now = (S.play.now + 1) % Math.max(1, pinOf(S.pop).lines.length); else toast('Phát âm (giả lập).'); },
+  pick: (b) => { const id = b.dataset.id, i = +b.dataset.i, cur = S.play.picked[id] || []; if (S.play.sent[id]) return; S.play.picked[id] = doc.qtype === 'many' ? (cur.includes(i) ? cur.filter((v) => v !== i) : [...cur, i]) : [i]; },
+  submit: (b) => { S.play.sent[b.dataset.id] = true; },
 };
-function toggleShow(k) { if (playing()) S.play.show[k] = !S.play.show[k]; else toast('Màn sửa luôn hiện đủ icon cho người soạn.'); }
-function addMode(k) { S.adding = S.adding === k ? null : k; S.tab = k; S.pin = S.q = S.field = null; S.card = false; }
+function put(key, v, checked) {
+  const [name, id, n] = key.split(':'), p = pinOf(id);
+  if (name === 'doctitle') doc.title = v;
+  else if (name === 'paste-map') draft().paste = v;
+  else if (!p) return;
+  else if (name === 'qt') p.t = v;
+  else if (name === 'opt') p.opts[+n] = v;
+  else if (name === 'line') p.lines[+n].s = v;
+  else if (name === 'ans') { const i = +n; p.ans = doc.qtype === 'one' ? [i] : checked ? [...p.ans, i].sort() : p.ans.filter((o) => o !== i); }
+  else p[name] = v;
+  if (p?.kind === 'info' && (name === 'title' || name === 'content') && p.audio) p.audio = 'stale';
+}
 
+/* ---------- sự kiện ---------- */
 document.addEventListener('click', async (e) => {
   const m = e.target.closest('[data-m]');
   if (m) {
@@ -565,9 +712,16 @@ document.addEventListener('click', async (e) => {
     if (v === 'view' || v === 'edit') { S.screen = v; S.pop = null; S.adding = null; S.card = false; }
     else if (v === 'try') { if (S.screen !== 'try') play('try'); }
     else if (v === 'nokey') { S.nokey = !S.nokey; m.setAttribute('aria-pressed', S.nokey); }
-    else if (v === 'blank') { reset(); doc.imgs = [{ id: 'm1', file: 'cong-vien.jpg', v: 0, pins: [] }]; S.tab = 'info'; last = JSON.stringify(doc); }
+    else if (v === 'blank') { reset(); doc.imgs = [{ file: 'cong-vien.jpg', v: 0, pins: [] }]; S.open.clear(); last = JSON.stringify(doc); }
     else { reset(); $('[data-m=nokey]').setAttribute('aria-pressed', false); }
     return render();
+  }
+  const fm = e.target.closest('[data-fmt]');
+  if (fm) { // định dạng chữ đang bôi đen trong ô Content, không vẽ lại panel
+    const box = $(`.panel [data-f="content:${fm.dataset.id}"]`);
+    if (!box.contains(getSelection().anchorNode)) box.focus();
+    document.execCommand(fm.dataset.fmt, false, fm.dataset.v || null);
+    put(box.dataset.f, box.innerHTML); commit(); return drawFrame();
   }
   const b = e.target.closest('[data-act]');
   if (!b || b.closest('dialog')) return;
@@ -575,104 +729,119 @@ document.addEventListener('click', async (e) => {
   if (act === 'dim') { if (e.target !== b) return; A.shut(); return render(); }
   await A[act]?.(b);
   commit(); render();
-  if (['twist', 'prev', 'next'].includes(act) && S.screen === 'edit') reveal();
+  if (act === 'twist') reveal();
 });
-// Con trỏ vào một ô ở panel: khung mở đúng thẻ, đúng câu và tô đúng chỗ.
+document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });
+// Con trỏ vào một ô ở panel: khung mở đúng thẻ và tô đúng chỗ.
 document.addEventListener('focusin', (e) => {
-  const key = e.target.dataset?.f, o = key && S.screen === 'edit' && owner(key);
-  if (!o || (S.field === key && S.card)) return;
-  S.pin = o.pin; S.card = true; S.field = key; S.adding = null;
-  if (o.q) S.q = o.q;
+  const key = e.target.dataset?.f, p = key && S.screen === 'edit' && owner(key);
+  if (!p || p.kind === 'map' || (S.field === key && S.card)) return;
+  S.pin = p.id; S.card = true; S.field = key; S.adding = null;
   drawFrame();
-  for (const el of document.querySelectorAll('.panel .sub')) el.classList.toggle('on', el.dataset.q === S.q);
 });
-const put = (key, v, checked) => {
-  const [name, id, n] = key.split(':');
-  if (name === 'doctitle') doc.title = v;
-  else if (name === 'qt') qOf(id).t = v;
-  else if (name === 'opt') qOf(id).opts[+n] = v;
-  else if (name === 'ans') { const x = qOf(id), i = +n; x.ans = doc.qtype === 'one' ? [i] : checked ? [...x.ans, i].sort() : x.ans.filter((o) => o !== i); }
-  else pinOf(id)[name] = v;
-};
 document.addEventListener('input', (e) => {
   const f = e.target.dataset.f;
   if (!f || e.target.tagName === 'SELECT' || e.target.type === 'radio' || e.target.type === 'checkbox') return;
-  put(f, e.target.value);
-  drawFrame();
+  put(f, e.target.isContentEditable ? (e.target.textContent ? e.target.innerHTML : '') : e.target.value);
+  if (f !== 'paste-map') drawFrame();
+  // Nút tạo âm sáng ngay khi đã có chữ.
+  const [name, id] = f.split(':'), q = id && pinOf(id);
+  const gen = q && ['text', 'title', 'content'].includes(name) && $(`.panel [data-act=${name === 'text' ? 'make' : 'voice'}][data-id=${id}]`);
+  if (gen) gen.disabled = S.nokey || !(name === 'text' ? q.text.trim() : q.title || q.content);
 });
 let down = false, later = false;
 const soon = () => setTimeout(render, 0);
 document.addEventListener('pointerdown', () => { down = true; }, true);
 document.addEventListener('pointerup', () => { down = false; if (later) { later = false; setTimeout(render, 30); } }, true);
+document.addEventListener('focusout', (e) => { if (!painting && e.target.isContentEditable) { commit(); if (down) later = true; else soon(); } });
 document.addEventListener('change', async (e) => {
   const f = e.target.dataset.f, v = e.target.value;
   if (!f) return;
+  if (f === 'playc') { S.play.choice = v; S.play.facts = false; return drawFrame(); }
   if (f === 'count') S.count = +v;
   else if (f === 'level') S.level = v;
+  else if (f === 'choice') draft().choice = v;
   else if (f === 'qtype') {
-    const type = v === 'Chọn nhiều' ? 'many' : 'one';
-    if (type === 'one' && allPins().some((p) => p.qs?.some((o) => o.ans.length > 1))) {
+    if (v === 'one' && allPins().some((p) => p.kind === 'quiz' && p.ans.length > 1)) {
       if ((await ask('Đổi về "Chọn một"?', 'Câu có nhiều đáp án đúng chỉ giữ đáp án đúng đầu tiên.', [['no', 'Hủy'], ['yes', 'Đổi dạng', 'p']])) !== 'yes') return render();
-      allPins().forEach((p) => p.qs?.forEach((o) => (o.ans = o.ans.slice(0, 1))));
+      allPins().forEach((p) => { if (p.kind === 'quiz') p.ans = p.ans.slice(0, 1); });
     }
-    doc.qtype = type;
+    doc.qtype = v;
   } else put(f, v, e.target.checked);
   commit();
   if (down) later = true; else soon();
 });
-let drag = null;
+let drag = null, mdrag = null;
 const local = (e) => { const r = $('#stage').getBoundingClientRect(); return [(e.clientX - r.left) / scale - 2, (e.clientY - r.top) / scale - 2]; };
 document.addEventListener('pointerdown', (e) => {
+  const mb = e.target.closest('[data-map]');
+  if (mb && !e.target.closest('button') && !e.button) { const r = mb.getBoundingClientRect(), v = mapNow(); mdrag = { x: e.clientX, y: e.clientY, r, v: { lat: v.lat, lng: v.lng }, moved: false }; return; }
   const st = e.target.closest('#stage');
-  if (!st || e.button) return;
+  if (!st || e.button || e.target.closest('.drop')) return;
   const pin = e.target.closest('[data-pin]');
   drag = { x: e.clientX, y: e.clientY, id: pin?.dataset.pin, moved: false, px: S.px, py: S.py, from: pin && { ...pinOf(pin.dataset.pin) } };
 });
 document.addEventListener('pointermove', (e) => {
-  if (!drag) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-  drag.moved = true;
-  if (drag.id && S.screen === 'edit') {
+  const d = mdrag || drag;
+  if (!d) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (!d.moved && Math.hypot(dx, dy) < 6) return;
+  d.moved = true;
+  if (mdrag) { const v = mapNow(), k = spanDeg(v.z) / d.r.width; v.lng = d.v.lng - dx * k; v.lat = Math.max(-80, Math.min(80, d.v.lat + dy * k)); return drawFrame(); }
+  if (d.id && S.screen === 'edit') {
     S.card = false;
-    const p = pinOf(drag.id), c = (n) => Math.round(Math.min(100, Math.max(0, n)) * 100) / 100;
-    p.x = c(drag.from.x + (dx / scale / (IW * S.z)) * 100); p.y = c(drag.from.y + (dy / scale / (IH * S.z)) * 100); S.pin = drag.id; S.tab = p.kind; S.qm = false;
-  } else if (!drag.id) { S.px = drag.px + dx / scale; S.py = drag.py + dy / scale; clamp(); }
+    const p = pinOf(d.id), c = (n) => Math.round(Math.min(100, Math.max(0, n)) * 100) / 100;
+    p.x = c(d.from.x + (dx / scale / (IW * S.z)) * 100); p.y = c(d.from.y + (dy / scale / (IH * S.z)) * 100); S.pin = d.id; S.tab = p.kind; S.qm = false;
+  } else if (!d.id) { S.px = d.px + dx / scale; S.py = d.py + dy / scale; clamp(); }
   drawFrame();
 });
 document.addEventListener('pointerup', (e) => {
+  if (mdrag) {
+    const d = mdrag; mdrag = null;
+    if (!d.moved && S.screen === 'edit') {
+      const v = draft(), k = spanDeg(v.z) / d.r.width;
+      v.pin = { lat: +(v.lat - (e.clientY - d.r.top - d.r.height / 2) * k).toFixed(4), lng: +(v.lng + (e.clientX - d.r.left - d.r.width / 2) * k).toFixed(4) };
+    }
+    return render();
+  }
   const d = drag; drag = null;
   if (!d) return;
   if (d.moved) { if (d.id && S.screen === 'edit') { select(d.id, { card: false }); commit(); render(); return reveal(); } return render(); }
   if (d.id) {
     if (S.screen === 'edit') { S.field = null; select(d.id); render(); return reveal(); }
-    S.pop = d.id; S.play.at = 0; if (pinOf(d.id).kind !== 'quiz') S.play.seen.add(d.id);
-    return render();
+    openPop(d.id); return render();
   }
   if (S.screen !== 'edit' || !e.target.closest('#stage')) return;
-  if (S.adding) {
-    const [lx, ly] = local(e), w = IW * S.z, h = IH * S.z, x = ((lx - (1836 - w) / 2 - S.px) / w) * 100, y = ((ly - (SH - h) / 2 - S.py) / h) * 100;
-    if (x < 0 || x > 100 || y < 0 || y > 100) return toast('Bấm vào trong ảnh.');
-    const kind = S.adding, p = { id: `p${++nid}`, kind, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, name: '', ...(kind === 'info' ? { media: '', title: '', content: '', audio: '' } : {}), ...(kind === 'audio' ? { source: 'Tải tệp lên', text: '', file: '' } : {}), ...(kind === 'quiz' ? { qs: [] } : {}), ...(kind === 'map' ? { place: false } : {}) };
-    img().pins.push(p); S.q = null; select(p.id, { card: false }); commit(); render(); reveal();
-    if (kind === 'map') A.place({ dataset: { id: p.id } }).then(() => { commit(); render(); });
-  } else { S.pin = S.q = S.field = null; render(); }
+  if (!S.adding) { drop(); return render(); }
+  const [lx, ly] = local(e), w = IW * S.z, h = IH * S.z, x = ((lx - (1836 - w) / 2 - S.px) / w) * 100, y = ((ly - (SH - h) / 2 - S.py) / h) * 100;
+  if (x < 0 || x > 100 || y < 0 || y > 100) return toast('Bấm vào trong ảnh.');
+  const kind = S.adding, p = { id: `n${++nid}`, kind, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, name: '', ...(kind === 'info' ? { media: '', title: '', content: '', voice: 'Nữ', audio: false } : {}), ...(kind === 'audio' ? { mode: '', file: '', text: '', made: '', voice: 'Nữ', lines: [], paste: null } : {}), ...(kind === 'quiz' ? { t: '', opts: ['', '', '', ''], ans: [] } : {}) };
+  img().pins.push(p); select(p.id, { card: false }); commit(); render(); reveal();
 });
 document.addEventListener('wheel', (e) => {
+  if (e.target.closest('[data-map]')) { e.preventDefault(); const v = mapNow(); v.z = Math.min(10, Math.max(1, v.z + (e.deltaY < 0 ? 0.25 : -0.25))); return render(); }
   if (!e.target.closest('#stage')) return;
   e.preventDefault();
   zoom(S.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), ...local(e)); drawFrame();
 }, { passive: false });
 document.addEventListener('keydown', (e) => {
   if ($('#dlg').open) return;
-  const typing = e.target.matches('input:not([type=radio]):not([type=checkbox]),textarea');
+  const f = e.target.dataset?.f || '';
+  const typing = e.target.isContentEditable || e.target.matches('input:not([type=radio]):not([type=checkbox]),textarea');
+  if (f === 'paste-map' && e.key === 'Enter') { A['map-go'](); return render(); }
+  if (f.startsWith('line:') && !e.isComposing) { // như Script của Audio: Enter ngắt, Backspace ở đầu dòng gộp
+    const [, id, n] = f.split(':'), p = pinOf(id), i = +n, from = e.target.selectionStart, to = e.target.selectionEnd;
+    let go = null;
+    if (e.key === 'Enter') { if (!from || from >= e.target.value.length) return toast('Đặt con trỏ giữa dòng.'); p.lines.splice(i, 1, { t: p.lines[i].t, s: e.target.value.slice(0, from).trim() }, { t: p.lines[i].t + 1, s: e.target.value.slice(from).trim() }); go = [i + 1, 0]; }
+    else if (e.key === 'Backspace' && i && !from && !to) { go = [i - 1, p.lines[i - 1].s.length]; p.lines[i - 1].s = `${p.lines[i - 1].s} ${p.lines[i].s}`; p.lines.splice(i, 1); }
+    if (go) { e.preventDefault(); e.target.blur(); commit(); S.field = `line:${id}:${go[0]}`; render(); const el = $(`[data-f="${S.field}"]`); el.focus(); return el.setSelectionRange(go[1], go[1]); }
+  }
   if (e.ctrlKey && !typing && S.screen === 'edit' && ['z', 'y'].includes(e.key.toLowerCase())) { e.preventDefault(); A[e.key.toLowerCase() === 'y' || e.shiftKey ? 'redo' : 'undo'](); return render(); }
   const pin = e.target.closest?.('[data-pin]')?.dataset.pin;
   if (pin && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault();
     if (S.screen === 'edit') { S.field = null; select(pin); render(); return reveal(); }
-    S.pop = pin; S.play.at = 0; if (pinOf(pin).kind !== 'quiz') S.play.seen.add(pin);
-    return render();
+    openPop(pin); return render();
   }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.pop [data-act]:not(button)')) { e.preventDefault(); return e.target.click(); }
   if (pin && S.screen === 'edit' && e.key.startsWith('Arrow')) {
