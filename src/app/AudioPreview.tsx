@@ -1,12 +1,12 @@
 // "Xem thử" của màn sửa Audio (SPEC §11.8): dựng course tạm từ bản đang sửa, chạy trình dạy ở chế độ xem trước
 // trong màn trình chiếu (mặc định khi dạy). Câu chưa đủ không hiện. Mở lại thì làm từ đầu.
 import { useEffect, useState } from 'react';
-import { questionError } from '../core/audioKit';
+import { audioQuestionError } from '../core/audioKit';
 import type { Course } from '../core/types';
 import { audioCourse } from '../lecture/frame/audioFrame';
 import { DEFAULT_THEME } from '../lecture/theme';
 import { Player } from '../player/Player';
-import { draftData, type AudioDraft } from './AudioEditor';
+import { draftData, type AudioDraft } from './audioDraft';
 import { notes } from './ctx';
 import type { Crumb } from './ScreenHead';
 import { ShowScreen } from './ShowScreen';
@@ -34,7 +34,7 @@ export function AudioPreview({
     const d = start.draft;
     const base = `/api/v1/lib/items/${encodeURIComponent(id)}`;
     const data = draftData(d);
-    if (data.quiz) data.quiz = data.quiz.filter((q) => !questionError(q));
+    if (data.quiz) data.quiz = data.quiz.filter((q) => !audioQuestionError(q));
     void systemTheme().then((theme) => {
       if (stale) return;
       setCourse(

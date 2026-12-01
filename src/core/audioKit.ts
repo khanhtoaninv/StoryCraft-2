@@ -40,9 +40,9 @@ export function imageFraming(fit: unknown, crop: unknown): Pick<AudioImage, 'fit
 export interface AudioQuestion {
   id: string;
   q: string;
-  /** Đúng 4 đáp án. */
+  /** 4 đáp án; Audio nhận 2–4 (SPEC §11.8 "Khối dùng chung: câu hỏi"). */
   options: string[];
-  /** Chỉ số đáp án đúng (0–3). Số = câu "Chọn một"; mảng = câu "Chọn nhiều". */
+  /** Chỉ số đáp án đúng (từ 0). Số = câu "Chọn một"; mảng = câu "Chọn nhiều". */
   answer: number | number[];
   /** Dòng script làm căn cứ (câu AI gợi ý). */
   line?: number | null;
@@ -58,6 +58,8 @@ export interface AudioInteractive {
 }
 
 export const OPTION_COUNT = 4;
+/** Số đáp án ít nhất của loại đã chuyển sang §11.8 (Audio); loại khác vẫn đòi đủ `OPTION_COUNT`. */
+export const AUDIO_MIN_OPTIONS = 2;
 export const MAX_QUESTIONS = 50;
 export const MAX_LINES = 2000;
 export const MAX_WORDS = 30_000;
@@ -125,18 +127,38 @@ export function checkScript(v: unknown): Checked<AudioScript | null> {
   return { ok: true, value: words.length ? { lines, words } : { lines } };
 }
 
-/** Lỗi của một câu (null = dùng được). */
-export function questionError(q: Pick<AudioQuestion, 'q' | 'options' | 'answer'>): string | null {
+/** Chỉ số dòng trước → sau khi bỏ dòng trống; không bỏ dòng nào thì null (giữ nguyên căn cứ). */
+function lineMap(script: unknown): Map<number, number> | null {
+  if (!isObj(script) || !Array.isArray(script.lines)) return null;
+  const at = new Map<number, number>();
+  script.lines.forEach((l, i) => {
+    if (isObj(l) && typeof l.html === 'string' && l.html.trim()) at.set(i, at.size);
+  });
+  return at.size === script.lines.length ? null : at;
+}
+
+/** Lỗi của một câu (null = dùng được). `min`: số đáp án ít nhất của loại. */
+export function questionError(
+  q: Pick<AudioQuestion, 'q' | 'options' | 'answer'>,
+  min: number = OPTION_COUNT,
+): string | null {
   if (!q.q.trim()) return 'Thiếu câu hỏi.';
-  if (q.options.length !== OPTION_COUNT || q.options.some((o) => !o.trim()))
-    return `Cần đủ ${OPTION_COUNT} đáp án.`;
-  if (new Set(q.options.map((o) => o.trim().toLowerCase())).size !== OPTION_COUNT)
+  const n = q.options.length;
+  const fixed = min === OPTION_COUNT;
+  if (n < min || n > OPTION_COUNT)
+    return fixed ? `Cần đủ ${OPTION_COUNT} đáp án.` : `Cần ${min} đến ${OPTION_COUNT} đáp án.`;
+  if (q.options.some((o) => !o.trim()))
+    return fixed ? `Cần đủ ${OPTION_COUNT} đáp án.` : 'Còn đáp án trống.';
+  if (new Set(q.options.map((o) => o.trim().toLowerCase())).size !== n)
     return 'Các đáp án phải khác nhau.';
   const marks = [q.answer].flat();
-  if (!marks.length || marks.some((a) => !Number.isInteger(a) || a < 0 || a >= OPTION_COUNT))
+  if (!marks.length || marks.some((a) => !Number.isInteger(a) || a < 0 || a >= n))
     return 'Chọn đáp án đúng.';
   return null;
 }
+/** Lỗi của một câu của quiz Audio (2–4 đáp án). */
+export const audioQuestionError = (q: Pick<AudioQuestion, 'q' | 'options' | 'answer'>) =>
+  questionError(q, AUDIO_MIN_OPTIONS);
 
 /** Đáp án đúng đọc từ dữ liệu: mảng thì bỏ trùng và xếp theo thứ tự; sai dạng thì -1. */
 const readAnswer = (v: unknown): number | number[] =>
@@ -147,7 +169,10 @@ const readAnswer = (v: unknown): number | number[] =>
       : -1;
 
 /** `draft`: bản đang sửa (SPEC §11.8) nhận cả câu chưa đủ; chỉ kiểm dạng và cỡ. */
-export function checkQuiz(v: unknown, opts: { draft?: boolean } = {}): Checked<AudioQuestion[]> {
+export function checkQuiz(
+  v: unknown,
+  opts: { draft?: boolean; min?: number } = {},
+): Checked<AudioQuestion[]> {
   if (v === null || v === undefined) return { ok: true, value: [] };
   if (!Array.isArray(v)) return bad('Quiz không đúng dạng.');
   if (v.length > MAX_QUESTIONS) return bad(`Quiz quá ${MAX_QUESTIONS} câu.`);
@@ -166,7 +191,7 @@ export function checkQuiz(v: unknown, opts: { draft?: boolean } = {}): Checked<A
     };
     const line = num(x.line);
     if (line !== null) q.line = Math.floor(line);
-    const err = opts.draft ? null : questionError(q);
+    const err = opts.draft ? null : questionError(q, opts.min);
     if (err) return bad(`Câu ${i + 1}: ${err}`);
     out.push(q);
   }
@@ -201,8 +226,17 @@ export function checkInteractive(
   const script = checkScript(v.script);
   if (!script.ok) return script;
   if (script.value) out.script = script.value;
-  const quiz = checkQuiz(v.quiz, opts);
+  const quiz = checkQuiz(v.quiz, { ...opts, min: AUDIO_MIN_OPTIONS });
   if (!quiz.ok) return quiz;
+  // Dòng script trống bị bỏ khi ghi: dời "dòng căn cứ" theo; chính dòng căn cứ bị bỏ thì bỏ căn cứ.
+  const at = lineMap(v.script);
+  if (at)
+    for (const q of quiz.value) {
+      if (q.line == null) continue;
+      const to = at.get(q.line);
+      if (to === undefined) delete q.line;
+      else q.line = to;
+    }
   if (quiz.value.length) {
     // Một dạng câu cho cả quiz (SPEC §11.7); dữ liệu cũ chưa ghi dạng thì suy ra, không mất đáp án.
     const qtype = v.qtype === 'one' || v.qtype === 'many' ? v.qtype : quizType(quiz.value);

@@ -3,21 +3,26 @@
 // gộp (§12.4). Mọi thao tác xóa đều hỏi (§8.8).
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
-  asType,
-  emptyInteractive,
-  imageFraming,
+  AUDIO_MIN_OPTIONS,
+  audioQuestionError,
   MAX_QUESTIONS,
-  type AudioImage,
-  type AudioInteractive,
-  type AudioQuestion,
   type QuestionType,
   type SuggestLevel,
 } from '../core/audioKit';
 import type { AudioView, LibApi } from '../core/serverLib';
-import type { AudioScript } from '../core/types';
-import { mergeLines, splitLine } from '../lecture/script';
 import { toast } from '../ui/overlay';
 import { useAccount } from './accountState';
+import type { AudioDraft, DraftQuestion } from './audioDraft';
+import {
+  addOption,
+  addQuestion,
+  dropOption,
+  dropQuestion as removeQuestion,
+  mergeLine,
+  putQuestions,
+  setType as typed,
+  splitAt,
+} from './audioOps';
 import { AudioPicture } from './AudioPicture';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
 import { Card } from './OpsKit';
@@ -33,50 +38,6 @@ import {
   useService,
 } from './partsEdit';
 import { guard } from './resourceActions';
-
-/** Câu đang soạn: `draft` = câu AI vừa gợi ý ở lần mở này (còn nút "Tạo lại"). */
-export type DraftQuestion = AudioQuestion & { draft?: boolean };
-export type AudioFile = { hash: string; size: number; name: string; mime: string };
-/** Phần đang soạn. `file`: tệp âm của bản đang sửa. */
-export interface AudioDraft {
-  file: AudioFile | null;
-  image: AudioImage | null;
-  /** Ảnh để xem trước (đường của máy chủ, hoặc ảnh vừa chọn). */
-  imageUrl: string | null;
-  script: AudioScript | null;
-  /** Dạng câu chung của cả quiz. */
-  qtype: QuestionType;
-  quiz: DraftQuestion[];
-}
-
-export const audioDraft = (v: AudioView): AudioDraft => ({
-  file: null,
-  image: v.data.image ?? null,
-  imageUrl: v.imageUrl,
-  script: v.data.script ?? null,
-  qtype: v.data.qtype ?? 'one',
-  quiz: v.data.quiz ?? [],
-});
-
-/** Phần tương tác sẽ ghi (bỏ cờ nháp, bỏ phần trống). */
-export function draftData(d: AudioDraft): AudioInteractive {
-  const out = emptyInteractive();
-  if (d.image) {
-    const { hash, name, mime, size, fit, crop } = d.image;
-    // Chuẩn hóa như máy chủ: đổi qua Fit ngang rồi về Normal không tính là đã sửa.
-    out.image = { hash, name, mime, size, ...imageFraming(fit, crop) };
-  }
-  if (d.script?.lines.some((l) => l.html.trim())) out.script = d.script;
-  if (d.quiz.length) {
-    out.qtype = d.qtype;
-    out.quiz = d.quiz.map((q) => {
-      const x: DraftQuestion = { ...q };
-      delete x.draft;
-      return x;
-    });
-  }
-  return out;
-}
 
 export function AudioEditor({
   lib,
@@ -176,7 +137,12 @@ export function AudioEditor({
     patch({ quiz: quiz.map((q) => (q.id === qid ? { ...q, ...p } : q)) });
   const dropQuestion = async (q: DraftQuestion, i: number) => {
     if (!(await ask(`Xóa câu ${i + 1}?`, q.q || 'Câu chưa có nội dung.'))) return;
-    setDraft((d) => ({ ...d, quiz: d.quiz.filter((x) => x.id !== q.id) }));
+    setDraft((d) => removeQuestion(d, q.id));
+  };
+  const removeOption = async (q: DraftQuestion, k: number) => {
+    const letter = 'ABCD'[k];
+    if (!(await ask(`Xóa đáp án ${letter}?`, 'Các đáp án sau dồn lên. Có thể hoàn tác.'))) return;
+    setDraft((d) => dropOption(d, q.id, k));
   };
   /** Không có `replace`: tạo lại cả quiz, câu cũ chỉ bị thay khi câu mới đã về. */
   const suggest = async (replace?: DraftQuestion) => {
@@ -208,25 +174,14 @@ export function AudioEditor({
       (r) => {
         const made: DraftQuestion[] = r.questions.map((q) => ({ ...q, draft: true }));
         // Đọc danh sách mới nhất: người dùng có thể đã sửa trong lúc chờ.
-        setDraft((d) => ({
-          ...d,
-          quiz: replace
-            ? d.quiz.map((x) => (x.id === replace.id ? { ...made[0], id: replace.id } : x))
-            : made.length
-              ? made.slice(0, MAX_QUESTIONS)
-              : d.quiz,
-        }));
+        setDraft((d) => putQuestions(d, made, replace?.id));
         toast('Đã tạo câu hỏi. Xem lại trước khi thoát.');
       },
     );
   };
   const setType = async (type: QuestionType) => {
     if (!(await confirmType(quiz, type))) return;
-    setDraft((d) => ({
-      ...d,
-      qtype: type,
-      quiz: d.quiz.map((q) => ({ ...q, answer: asType(q.answer, type) })),
-    }));
+    setDraft((d) => typed(d, type));
   };
   const idle = busy === null;
 
@@ -333,8 +288,8 @@ export function AudioEditor({
             tid="audio"
             lines={lines}
             onChange={(next) => patch({ script: { ...script, lines: next } })}
-            split={(l, a, b) => splitLine(l, a, b, script.words)}
-            merge={mergeLines}
+            onSplit={(i, a, b) => setDraft((d) => splitAt(d, i, a, b))}
+            onMerge={(i) => setDraft((d) => mergeLine(d, i))}
             edit={(l, html) => ({ ...l, html })}
           />
         </>
@@ -376,6 +331,10 @@ export function AudioEditor({
               onDrop={() => void dropQuestion(q, i)}
               onRegen={script && ready && q.draft ? () => void suggest(q) : undefined}
               regenOff={!idle}
+              error={audioQuestionError(q)}
+              minOptions={AUDIO_MIN_OPTIONS}
+              onAddOption={() => setDraft((d) => addOption(d, q.id))}
+              onDropOption={(k) => void removeOption(q, k)}
             />
           </li>
         ))}
@@ -386,7 +345,7 @@ export function AudioEditor({
           className="ui-btn ui-btn--line"
           disabled={quiz.length >= MAX_QUESTIONS}
           data-testid="audio-add-question"
-          onClick={() => patch({ quiz: [...quiz, blankQuestion(draft.qtype)] })}
+          onClick={() => setDraft((d) => addQuestion(d, blankQuestion(d.qtype)))}
         >
           + Thêm câu
         </button>

@@ -202,6 +202,8 @@ export function ScriptLinesEdit<L extends ScriptLine>({
   onChange,
   split,
   merge,
+  onSplit,
+  onMerge,
   edit,
   multiline,
   body,
@@ -230,8 +232,11 @@ export function ScriptLinesEdit<L extends ScriptLine>({
   onPick?: (i: number, jump: boolean) => void;
   listId?: string;
   onChange: (next: L[]) => void;
-  split: (line: L, before: string, after: string) => [L, L];
-  merge: (a: L, b: L) => L;
+  split?: (line: L, before: string, after: string) => [L, L];
+  merge?: (a: L, b: L) => L;
+  /** Thay cho `split` / `merge`: nơi gọi tự ghi (còn phải dời thứ gắn với dòng, ví dụ câu căn cứ). */
+  onSplit?: (i: number, before: string, after: string) => void;
+  onMerge?: (i: number) => void;
   /** Sửa chữ một dòng. */
   edit: (line: L, html: string) => L;
 }) {
@@ -257,12 +262,18 @@ export function ScriptLinesEdit<L extends ScriptLine>({
     const to = el.selectionEnd ?? from;
     if (e.key === 'Enter') {
       e.preventDefault();
-      const [a, b] = split(lines[i], el.value.slice(0, from), el.value.slice(to));
-      onChange([...lines.slice(0, i), a, b, ...lines.slice(i + 1)]);
+      const [before, after] = [el.value.slice(0, from), el.value.slice(to)];
+      if (onSplit) onSplit(i, before, after);
+      else {
+        const [a, b] = split!(lines[i], before, after);
+        onChange([...lines.slice(0, i), a, b, ...lines.slice(i + 1)]);
+      }
       setCaret({ i: i + 1, at: 0 });
     } else if (e.key === 'Backspace' && i > 0 && from === 0 && to === 0) {
       e.preventDefault();
-      onChange([...lines.slice(0, i - 1), merge(lines[i - 1], lines[i]), ...lines.slice(i + 1)]);
+      if (onMerge) onMerge(i);
+      else
+        onChange([...lines.slice(0, i - 1), merge!(lines[i - 1], lines[i]), ...lines.slice(i + 1)]);
       setCaret({ i: i - 1, at: lines[i - 1].html.length });
     }
   };
@@ -435,7 +446,17 @@ export function QuestionFields({
   onRegen,
   regenOff,
   extra,
+  error = questionError(q),
+  minOptions,
+  onAddOption,
+  onDropOption,
 }: {
+  /** Điều còn thiếu của câu; mặc định theo quiz 4 đáp án. */
+  error?: string | null;
+  /** Có thì thêm / xóa được đáp án, còn ít nhất ngần này (Audio). */
+  minOptions?: number;
+  onAddOption?: () => void;
+  onDropOption?: (k: number) => void;
   tid: string;
   q: AudioQuestion;
   /** Số của câu (trong quiz, hoặc trong thẻ mốc). */
@@ -453,7 +474,6 @@ export function QuestionFields({
   /** Ô thêm ở hàng đầu (chọn mốc của câu). */
   extra?: ReactNode;
 }) {
-  const error = questionError(q);
   const many = type === 'many';
   const marks = [q.answer].flat();
   return (
@@ -507,8 +527,29 @@ export function QuestionFields({
               onChange({ options: q.options.map((x, j) => (j === k ? e.target.value : x)) })
             }
           />
+          {onDropOption && (
+            <IconButton
+              icon="trash"
+              label={`Xóa đáp án ${'ABCD'[k]} của câu ${no}`}
+              disabled={q.options.length <= (minOptions ?? OPTION_COUNT)}
+              data-testid={`${tid}-opt-drop`}
+              onClick={() => onDropOption(k)}
+            />
+          )}
         </label>
       ))}
+      {onAddOption && q.options.length < OPTION_COUNT && (
+        <p className="acc-row">
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            data-testid={`${tid}-opt-add`}
+            onClick={onAddOption}
+          >
+            + Thêm đáp án
+          </button>
+        </p>
+      )}
       {q.line != null && lines[q.line] && (
         <p className="acc-muted" data-testid={`${tid}-source`}>
           Căn cứ ({clock(lines[q.line].t0)}): {plainText(lines[q.line].html)}

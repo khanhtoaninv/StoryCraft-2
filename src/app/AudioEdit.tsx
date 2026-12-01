@@ -8,7 +8,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import { questionError } from '../core/audioKit';
+import { audioQuestionError } from '../core/audioKit';
 import { api } from '../core/apiClient';
 import { Offline, StaleItem, type AudioDraftView, type LibApi } from '../core/serverLib';
 import { IconButton } from '../ui/IconButton';
@@ -16,7 +16,8 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
-import { AudioEditor, audioDraft, draftData, type AudioDraft } from './AudioEditor';
+import { audioDraft, draftData, type AudioDraft } from './audioDraft';
+import { AudioEditor } from './AudioEditor';
 import { AudioPreview } from './AudioPreview';
 import { editingElsewhere, useDraftSync, useTabLock } from './draftSync';
 import { editHash } from './editEntry';
@@ -288,11 +289,11 @@ function Screen({
       await sync.flush({ state: snap, sig: sigOf(snap), valid: true });
       const now = sync.latest();
       if (!now.pending) return out();
-      const bad = snap.d.quiz.findIndex((q) => questionError(q));
+      const bad = snap.d.quiz.findIndex((q) => audioQuestionError(q));
       if (bad >= 0) {
         const r = await confirmDialog({
           title: `Câu ${bad + 1} chưa đủ`,
-          body: `${questionError(snap.d.quiz[bad])} Bài đã tự lưu nhưng chưa áp dụng được.`,
+          body: `${audioQuestionError(snap.d.quiz[bad])} Bài đã tự lưu nhưng chưa áp dụng được.`,
           confirmLabel: 'Ở lại sửa',
           extraLabel: 'Rời màn, chưa áp dụng',
           cancelLabel: 'Đóng',
