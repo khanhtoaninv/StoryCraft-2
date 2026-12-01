@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startServer, type Server } from './serverKit';
-import { login, seed, type Seed, type SeedSchool, type V1 } from './v1Kit';
+import { login, openLive, seed, type Seed, type SeedSchool, type V1 } from './v1Kit';
 
 const PORT = 8862;
 let srv: Server;
@@ -142,5 +142,53 @@ describe('bản đang sửa của Audio', () => {
     await apply(gv, id, 1);
     expect((await gv.post(`/lib/items/${id}/submit`, { client: 'k' })).status).toBe(200);
     expect((await put(gv, id, { editRev: 2, title: 'x' })).status).toBe(409);
+  });
+});
+
+describe('bài mới chưa áp dụng', () => {
+  async function fresh(c: V1) {
+    const file = await fileOf(c, `âm mới ${++n}`, 'm.mp3', 'audio/mpeg');
+    const body = { kind: 'audio', title: `Mới ${n}`, file, fresh: true };
+    const r = await c.post('/lib/items', body);
+    expect(r.data).toMatchObject({ fresh: true, pending: true });
+    return r.data.id as string;
+  }
+
+  it('chưa chia sẻ, trình duyệt, vào buổi, Kiểm duyệt; "Áp dụng" thì thành bài thường', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const hv = await login(srv, data.academic);
+    const id = await fresh(gv);
+    await openLive(gv, A.id, A.classId);
+    const room = `/schools/${A.id}/classes/${A.classId}`;
+    const sessions = (await gv.get(`${room}/journey`)).data.sessions;
+    const seid = sessions.find((s: { status: string }) => s.status === 'live').id as string;
+    const toSession = () => gv.post(`${room}/sessions/${seid}/items`, { kind: 'item', ref: id });
+    const queued = async () =>
+      (await hv.get('/lib/queue')).data.fresh.some((x: { id: string }) => x.id === id);
+    for (const r of [
+      await gv.post(`/lib/items/${id}/share`, { shared: true }),
+      await gv.post(`/lib/items/${id}/submit`, { client: 'k' }),
+      await toSession(),
+    ])
+      expect(r.data.error).toBe('fresh');
+    expect(await queued()).toBe(false);
+    // Chưa sửa gì vẫn "Áp dụng" được.
+    expect((await apply(gv, id, 0)).data).toMatchObject({ applied: true, editRev: 1 });
+    const now = (await gv.get(`/lib/items/${id}`)).data;
+    expect(now.fresh).toBeUndefined();
+    expect(now.pending).toBeUndefined();
+    expect((await toSession()).status).toBe(200);
+    expect(await queued()).toBe(true);
+  });
+
+  it('tự lưu giữ là bài mới; "Bỏ" xóa hẳn', async () => {
+    const gv = await login(srv, A.users.teacher);
+    const id = await fresh(gv);
+    expect((await put(gv, id, { editRev: 0, title: 'Đặt tên' })).data.pending).toBe(true);
+    const gone = await gv.call('DELETE', `/lib/items/${id}/draft`, { editRev: 1 });
+    expect(gone.data.removed).toBe(true);
+    expect((await gv.get(`/lib/items/${id}`)).status).toBe(404);
+    const trash = (await gv.get('/lib/trash')).data;
+    expect(trash.some((x: { id: string }) => x.id === id)).toBe(false);
   });
 });
