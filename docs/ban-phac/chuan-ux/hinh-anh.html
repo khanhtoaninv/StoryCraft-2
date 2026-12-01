@@ -260,6 +260,13 @@ dialog .row{justify-content:flex-end}
 .pop header .qtitle>span{flex:1;min-width:0;padding:4px 8px;overflow-wrap:anywhere}
 .pop header .qtitle>button{margin:0;display:grid;place-items:center}
 .pop .act button.nav{min-width:86px;padding:0}
+/* ảnh: Mặc định / Fit ngang; nháy đúp để phóng và dời tâm */
+.stage.fixed{cursor:default}
+.stage.cropping{border-color:#0b8ce9;box-shadow:0 0 0 4px #0b8ce9;cursor:move}
+.stage.cropping .pin{opacity:.55}
+.two{display:flex;gap:4px}
+.two .b{flex:1}
+.two .b.on,.two .b.on:hover{background:#18181b;color:#fff;border-color:#18181b}
 </style>
 </head>
 <body>
@@ -329,7 +336,7 @@ const SAMPLE = () => ({
 
 let S, doc, past, future, last, nid = 20;
 const reset = () => {
-  S = { screen: 'edit', img: 0, tab: 'info', pin: null, field: null, card: false, open: new Set(['p1']), adding: null, qm: true, z: 1, px: 0, py: 0, min: false, nokey: false, count: 5, level: 'Vừa', dirty: false, applied: true, vtab: 'Thông tin', play: null, pop: null, draft: null };
+  S = { screen: 'edit', img: 0, tab: 'info', pin: null, field: null, card: false, open: new Set(['p1']), adding: null, qm: true, tmp: null, cropping: false, min: false, nokey: false, count: 5, level: 'Vừa', dirty: false, applied: true, vtab: 'Thông tin', play: null, pop: null, draft: null };
   doc = SAMPLE(); past = []; future = []; last = JSON.stringify(doc);
 };
 const img = () => doc.imgs[S.img];
@@ -422,7 +429,7 @@ function frameHtml() {
   const edit = S.screen === 'edit', pl = S.play || defaults();
   const seg = (items) => `<div class="seg">${items.join('')}</div>`;
   const m = (act, face, name, on, off, extra = '') => `<button type="button" data-act="${act}" aria-label="${name}" title="${name}" ${on === undefined ? '' : `aria-pressed="${on}"`} ${off ? 'disabled' : ''} ${extra}>${face}</button>`;
-  const w = IW * S.z, h = IH * S.z, x = (1836 - w) / 2 + S.px, y = (SH - h) / 2 + S.py;
+  const { w, h, x, y } = geom();
   const size = Math.max(72, 44 / (scale || 0.5));
   const pins = img().file ? img().pins.map((p) => {
     const done = playing() && (p.kind === 'quiz' ? pl.sent[p.id] : pl.seen.has(p.id));
@@ -438,11 +445,11 @@ function frameHtml() {
   <div class="at lt-menu">
     ${doc.imgs.length > 1 ? seg(doc.imgs.map((_, i) => m('img', i + 1, `Ảnh ${i + 1}`, S.img === i, false, `data-i="${i}"`))) : ''}
     ${seg([m('names', 'Label', 'Hiện tên icon', edit ? true : pl.names, edit)])}
-    ${seg([m('reveal', icon('eye', 28), 'Hiện đáp án', playing() ? pl.reveal : false, !playing()), m('retry', icon('retry', 28), 'Làm lại', undefined, !playing()), m('fit', icon('fit', 28), 'Đặt lại thu phóng')])}
+    ${seg([m('reveal', icon('eye', 28), 'Hiện đáp án', playing() ? pl.reveal : false, !playing()), m('retry', icon('retry', 28), 'Làm lại', undefined, !playing()), m('fit', icon('fit', 28), 'Đặt lại thu phóng', undefined, isCentered())])}
     ${playing() ? seg([m('smaller', 'A−', 'Chữ trong thẻ nhỏ hơn'), m('size0', 'A', 'Cỡ chữ 100 %'), m('bigger', 'A+', 'Chữ trong thẻ to hơn')]) : ''}
   </div>
   <div class="at lt-line"></div>
-  <div class="at stage ${edit && S.adding ? 'adding' : ''}" id="stage" style="height:${FH - 182}px">${picture}${pins}${edit && S.adding ? `<div class="at hint">Bấm lên ảnh để đặt ${NAME[S.adding]}. Esc để thôi.</div>` : ''}</div>
+  <div class="at stage ${edit && S.adding ? 'adding' : ''} ${S.cropping ? 'cropping' : edit ? 'fixed' : ''}" id="stage" style="height:${FH - 182}px">${picture}${pins}${edit && S.adding ? `<div class="at hint">Bấm lên ảnh để đặt ${NAME[S.adding]}. Esc để thôi.</div>` : ''}${S.cropping ? '<div class="at hint">Kéo để dời tâm, lăn chuột để phóng. Esc hoặc nháy đúp để xong.</div>' : ''}</div>
   ${card}`;
 }
 // Thẻ nổi: cùng một thẻ cho màn sửa và khi dạy. Ở màn sửa, bấm một chỗ trên thẻ là tới ô đó ở panel.
@@ -491,7 +498,6 @@ function drawFrame() {
   if (!fit) return;
   scale = Math.max(0.1, Math.min(fit.clientWidth / 1920, fit.clientHeight / 1080));
   sizeFrame(playing() ? 1080 : Math.max(1080, fit.clientHeight / scale));
-  clamp();
   const left = (fit.clientWidth - 1920 * scale) / 2;
   const was = fit.querySelector('.pop .scroll'), kept = was && { id: was.closest('.pop').getAttribute('aria-label'), top: was.scrollTop };
   fit.innerHTML = `<div class="lt" style="left:${left}px;height:${FH}px;transform:scale(${scale})">${frameHtml()}</div>`;
@@ -585,7 +591,7 @@ function panelHtml() {
   }
   const k = S.tab, list = ofKind(k);
   const part1 = `<div class="part"><div class="imgs" role="group" aria-label="Chọn ảnh">${doc.imgs.map((m, i) => btn('img', `Ảnh ${i + 1}${!m.file || m.pins.some(pinBad) ? ' !' : ''}`, S.img === i ? 'on' : '', `data-i="${i}" aria-pressed="${S.img === i}"`)).join('')}${ib('add-img', 'plus', 'Thêm ảnh (tối đa 5)', '', doc.imgs.length >= MAX_IMGS ? 'disabled' : '')}<span class="grow"></span>${bare('min', 'close', 'Thu gọn panel')}</div>
-  <h2 class="sec">Ảnh</h2><div class="imgrow">${img().file ? `<span class="nm">${esc(img().file)}</span>${bare('del-img', 'x', 'Gỡ ảnh này', 'd')}` : '<span class="mu">Chưa có ảnh</span>'}<span class="grow"></span>${btn('load-img', `${icon('up')} Tải ảnh lên`)}</div></div><div class="line"></div>`;
+  <h2 class="sec">Ảnh</h2><div class="imgrow">${img().file ? `<span class="nm">${esc(img().file)}</span>${bare('del-img', 'x', 'Gỡ ảnh này', 'd')}` : '<span class="mu">Chưa có ảnh</span>'}<span class="grow"></span>${btn('load-img', `${icon('up')} Tải ảnh lên`)}</div>${img().file ? frameOpts() : ''}</div><div class="line"></div>`;
   if (!img().file) return `<aside class="card panel" aria-label="Panel">${part1}<h2 class="sec">Tương tác</h2><p class="empty">Tải ảnh lên để thêm Info, Audio, Quiz, Map.</p></aside>`;
   const quizTop = k !== 'quiz' ? '' : `<div class="three">${mini('count', 'Số câu', S.count, [[3, '3 câu'], [5, '5 câu'], [8, '8 câu']])}${mini('level', 'Độ khó', S.level, [['Dễ', 'Dễ'], ['Vừa', 'Vừa'], ['Khó', 'Khó']])}${mini('qtype', 'Dạng câu (cả bài)', doc.qtype, [['one', 'Chọn một'], ['many', 'Chọn nhiều']])}</div>
   <div>${btn('gen-q', `Gen Quiz`, 'p', S.nokey || !hasText() ? 'disabled' : '')}</div>${S.nokey ? '<p class="mu">Admin chưa nhập khóa dịch vụ.</p>' : hasText() ? '' : '<p class="mu">Gen Quiz cần chữ ở một icon Info.</p>'}`;
@@ -593,6 +599,9 @@ function panelHtml() {
   <button type="button" class="b add ${S.adding === k ? 'on' : ''}" data-act="add" data-k="${k}" aria-pressed="${S.adding === k}" ${img().pins.length >= 30 ? 'disabled' : ''}>+ ${k === 'quiz' ? 'Question' : NAME[k]}</button>`;
   return `<aside class="card panel" aria-label="Panel">${part1}<h2 class="sec">Tương tác</h2><div class="kinds" role="tablist" aria-label="Tương tác">${KINDS.map((t) => `<button type="button" role="tab" data-act="tab" data-id="${t}" aria-selected="${k === t}">${NAME[t]}</button>`).join('')}</div>${body}</aside>`;
 }
+// Như khung ảnh của Audio: chọn kiểu, phóng 100–250 %, dời tâm, Đặt lại; lưu theo từng ảnh.
+const frameOpts = () => `<h3>Khung ảnh</h3><div class="two" role="group" aria-label="Khung ảnh">${[['', 'Mặc định'], ['wide', 'Fit ngang']].map(([v, n]) => btn('frame', n, (img().fit || '') === v ? 'on' : '', `data-v="${v}" aria-pressed="${(img().fit || '') === v}"`)).join('')}</div>
+  <div class="imgrow"><span class="mu">Phóng ${Math.round(saved().z * 100)} %</span><span class="grow"></span>${btn('crop-reset', 'Đặt lại', '', isSaved() ? 'disabled' : '')}</div><span class="mu">Nháy đúp ảnh trên khung để phóng và dời tâm.</span>`;
 function headHtml() {
   const back = `<button type="button" class="b" data-act="exit">${icon('back')} Thoát</button>`;
   const crumb = `<nav class="crumb" aria-label="Đường dẫn"><span>Thư viện</span>›<span>Của tôi</span>›${S.screen === 'edit' ? `<input data-f="doctitle" value="${esc(doc.title)}" aria-label="Tên bài" aria-invalid="${!doc.title.trim()}">` : `<b>${esc(doc.title)}</b>`}</nav>`;
@@ -628,11 +637,12 @@ const reveal = (focus) => requestAnimationFrame(() => {
 const select = (id, { field = null, card = true } = {}) => {
   const p = pinOf(id);
   if (!p) return;
+  S.cropping = false;
   if (S.img !== homeOf(p)) S.draft = null;
   S.img = homeOf(p); S.tab = p.kind; if (p.kind === 'map' && !card) S.draft = null; S.pin = id; S.qm = true; S.min = false; S.field = field; S.card = card; S.adding = null; S.open.add(id);
 };
 const owner = (key) => { const [, id] = key.split(':'); return id ? pinOf(id) : null; };
-const goImg = (i) => { S.img = i; drop(); S.pop = null; S.adding = null; S.z = 1; S.px = S.py = 0; };
+const goImg = (i) => { S.img = i; drop(); S.pop = null; S.adding = null; S.tmp = null; S.cropping = false; };
 const openPop = (id) => {
   const p = pinOf(id);
   S.pop = id; S.play.now = -1; S.play.facts = false; S.play.mapFull = false;
@@ -641,12 +651,12 @@ const openPop = (id) => {
 };
 const play = (screen) => {
   const from = S.screen === 'edit' && S.card ? (S.tab === 'map' ? mapPin()?.id : S.pin) : null;
-  S.back = S.screen; S.saved = { img: S.img, z: S.z, px: S.px, py: S.py };
-  S.screen = screen; S.play = defaults(); S.z = 1; S.px = S.py = 0; S.adding = null; S.pop = null;
+  S.back = S.screen; S.saved = { img: S.img };
+  S.screen = screen; S.play = defaults(); S.tmp = null; S.cropping = false; S.adding = null; S.pop = null;
   if (from) openPop(from);
 };
 async function exit() {
-  if (playing()) { S.screen = S.back || 'edit'; Object.assign(S, S.saved); S.pop = null; return; }
+  if (playing()) { S.screen = S.back || 'edit'; Object.assign(S, S.saved); S.tmp = null; S.pop = null; return; }
   if (S.screen === 'view') return toast('Về Thư viện (ngoài bản phác).');
   commit();
   if (!doc.title.trim()) {
@@ -658,7 +668,7 @@ async function exit() {
     const v = await ask('Còn mục chưa đủ', `${bad.text}.`, [['stay', 'Ở lại sửa', 'p'], ['leave', 'Rời màn, chưa áp dụng']]);
     if (v !== 'leave') { if (bad.pin) { select(bad.pin.id); setTimeout(reveal, 30); } else goImg(bad.img); return; }
   } else if (S.dirty) { S.dirty = false; S.applied = true; toast('Đã áp dụng. Người đang mở nhận bản mới khi mở lại.'); }
-  S.screen = 'view'; S.adding = null; S.card = false; S.z = 1; S.px = S.py = 0;
+  S.screen = 'view'; S.adding = null; S.card = false; S.tmp = null; S.cropping = false;
 }
 const mock = (old) => { const n = ++nid; return { ...old, t: `What is near the tree? (${n})`, opts: ['A house', 'A train', 'A ship', 'A plane'], ans: [0] }; };
 const delPin = async (b) => {
@@ -671,14 +681,36 @@ const delPin = async (b) => {
   if (p.kind === 'map') S.draft = null;
   if (S.pin === p.id || p.kind === 'map') drop();
 };
-const zoom = (z, cx = 918, cy = SH / 2) => {
-  z = Math.min(6, Math.max(1, z));
-  const k = z / S.z, dx = cx - 918, dy = cy - SH / 2;
-  S.px = dx - (dx - S.px) * k; S.py = dy - (dy - S.py) * k; S.z = z; clamp();
+const CENTER = { z: 1, x: 50, y: 50 };
+const saved = () => img().crop || CENTER;
+const view = () => (playing() && S.tmp) || saved();
+const isSaved = () => !img().crop;
+const isCentered = () => (playing() ? !S.tmp : isSaved());
+// Cỡ ảnh ở 100 %: Mặc định thấy cả ảnh; Fit ngang rộng bằng khung.
+const base = () => (img().fit === 'wide' ? [1836, 1224] : [IW, IH]);
+const geom = () => {
+  const [bw, bh] = base(), v = view(), w = bw * v.z, h = bh * v.z;
+  const lim = (p, m) => Math.min(m, Math.max(-m, p));
+  const px = lim((0.5 - v.x / 100) * w, Math.max(0, (w - 1836) / 2)), py = lim((0.5 - v.y / 100) * h, Math.max(0, (h - SH) / 2));
+  return { w, h, px, py, z: v.z, x: (1836 - w) / 2 + px, y: (SH - h) / 2 + py };
 };
-const clamp = () => {
-  const mx = Math.max(0, (IW * S.z - 1836) / 2), my = Math.max(0, (IH * S.z - SH) / 2);
-  S.px = Math.min(mx, Math.max(-mx, S.px)); S.py = Math.min(my, Math.max(-my, S.py));
+const setView = (z, px, py) => {
+  const [bw, bh] = base(), w = bw * z, h = bh * z, r = (n) => Math.round(Math.min(100, Math.max(0, n)) * 100) / 100;
+  const lim = (p, m) => Math.min(m, Math.max(-m, p));
+  const v = { z: Math.round(z * 100) / 100, x: r((0.5 - lim(px, Math.max(0, (w - 1836) / 2)) / w) * 100), y: r((0.5 - lim(py, Math.max(0, (h - SH) / 2)) / h) * 100) };
+  if (playing()) S.tmp = v;
+  else if (v.z === 1 && v.x === 50 && v.y === 50) delete img().crop;
+  else img().crop = v;
+};
+const zoom = (z, cx = 918, cy = SH / 2) => {
+  z = Math.min(playing() ? 6 : 2.5, Math.max(1, z));
+  const g = geom(), k = z / g.z, dx = cx - 918, dy = cy - SH / 2;
+  setView(z, dx - (dx - g.px) * k, dy - (dy - g.py) * k);
+};
+// Nháy đúp: màn sửa vào / ra chế độ chỉnh khung; khi dạy phóng gấp đôi tại chỗ bấm, nháy nữa về khung đã lưu.
+const dbl = (x, y) => {
+  if (S.screen === 'edit') { S.cropping = !S.cropping; if (S.cropping) { drop(); S.adding = null; } return; }
+  if (S.tmp && S.tmp.z > saved().z) S.tmp = null; else zoom(saved().z * 2, x, y);
 };
 const at = (b) => pinOf(b.dataset.id);
 const A = {
@@ -688,7 +720,7 @@ const A = {
   more: () => toast('Nhân bản, Chuyển thư mục, Xóa (như loại khác).'), use: () => toast('Hộp chọn buổi (như loại khác).'),
   min: () => { S.min = !S.min; }, vtab: (b) => { S.vtab = b.dataset.id; },
   // Tab Map mở thẳng bản đồ lớn trên ảnh.
-  tab: (b) => { S.tab = b.dataset.id; drop(); S.adding = null; if (S.tab === 'map') { S.card = true; S.pin = mapPin()?.id ?? null; } },
+  tab: (b) => { S.cropping = false; S.tab = b.dataset.id; drop(); S.adding = null; if (S.tab === 'map') { S.card = true; S.pin = mapPin()?.id ?? null; } },
   img: (b) => goImg(+b.dataset.i),
   'add-img': () => { if (doc.imgs.length >= MAX_IMGS) return; doc.imgs.push({ file: '', v: doc.imgs.length, pins: [] }); goImg(doc.imgs.length - 1); },
   'load-img': async () => {
@@ -697,6 +729,7 @@ const A = {
     if (m.file && m.pins.length) v = await ask(`Đổi Ảnh ${S.img + 1}: giữ các icon?`, 'Giữ thì icon đứng theo cùng tỉ lệ trên ảnh mới. Bỏ thì mất icon và câu hỏi của ảnh này. Hoàn tác được.', [['no', 'Hủy'], ['drop', 'Bỏ icon', 'd'], ['keep', 'Giữ icon', 'p']]);
     if (v === 'no') return;
     if (m.file) m.v++;
+    delete m.crop;
     m.file = `anh-${S.img + 1}-${++nid}.jpg`;
     if (v === 'drop') m.pins = [];
     goImg(S.img); toast('Đã tải ảnh (giả lập).');
@@ -705,11 +738,11 @@ const A = {
   'del-img': async () => {
     const m = img(), n = ofKind('quiz').length;
     if (!(await confirmDel(`Gỡ Ảnh ${S.img + 1}?`, `Mất theo ${m.pins.length} icon, trong đó ${n} câu hỏi. Hoàn tác được.`, 'Gỡ ảnh'))) return;
-    if (doc.imgs.length > 1) doc.imgs.splice(S.img, 1); else { m.file = ''; m.pins = []; }
+    if (doc.imgs.length > 1) doc.imgs.splice(S.img, 1); else { m.file = ''; m.pins = []; delete m.crop; delete m.fit; }
     goImg(Math.min(S.img, doc.imgs.length - 1));
   },
   twist: (b) => { const id = b.dataset.id; if (S.open.has(id)) { S.open.delete(id); if (id === S.pin) { S.card = false; S.field = null; } return; } select(id); },
-  add: (b) => { const k = b.dataset.k; if (k === 'quiz' && qCount() >= 50) return toast('Tối đa 50 câu cả bài.'); S.adding = S.adding === k ? null : k; drop(); },
+  add: (b) => { S.cropping = false; const k = b.dataset.k; if (k === 'quiz' && qCount() >= 50) return toast('Tối đa 50 câu cả bài.'); S.adding = S.adding === k ? null : k; drop(); },
   'del-pin': delPin,
   'gen-q': async () => {
     const old = ofKind('quiz');
@@ -776,7 +809,9 @@ const A = {
   'facts-close': () => { S.play.facts = false; },
   home: () => { const p = pinOf(S.pop); S.play.map = structuredClone(p.view); S.play.choice = p.view.country || 'VN'; S.play.facts = false; },
   mapfull: () => { S.play.mapFull = !S.play.mapFull; },
-  fit: () => { S.z = 1; S.px = S.py = 0; },
+  fit: () => { if (playing()) S.tmp = null; else delete img().crop; },
+  'crop-reset': () => { delete img().crop; },
+  frame: (b) => { const m = img(); if ((m.fit || '') === b.dataset.v) return; if (b.dataset.v) m.fit = b.dataset.v; else delete m.fit; delete m.crop; },
   names: () => { S.play.names = !S.play.names; }, reveal: () => { S.play.reveal = !S.play.reveal; },
   retry: () => { const k = S.play; S.play = Object.assign(defaults(), { names: k.names, size: k.size }); S.pop = null; },
   smaller: () => { S.play.size = Math.max(70, S.play.size - 10); }, bigger: () => { S.play.size = Math.min(200, S.play.size + 10); }, size0: () => { S.play.size = 100; },
@@ -818,7 +853,7 @@ document.addEventListener('click', async (e) => {
   const m = e.target.closest('[data-m]');
   if (m) {
     const v = m.dataset.m;
-    if (v === 'view' || v === 'edit') { S.screen = v; S.pop = null; S.adding = null; S.card = false; }
+    if (v === 'view' || v === 'edit') { S.cropping = false; S.tmp = null; S.screen = v; S.pop = null; S.adding = null; S.card = false; }
     else if (v === 'try') { if (S.screen !== 'try') play('try'); }
     else if (v === 'nokey') { S.nokey = !S.nokey; m.setAttribute('aria-pressed', S.nokey); }
     else if (v === 'offline') { S.offline = !S.offline; m.setAttribute('aria-pressed', S.offline); }
@@ -885,15 +920,16 @@ document.addEventListener('change', async (e) => {
   commit();
   if (down) later = true; else soon();
 });
-let drag = null, mdrag = null;
+let drag = null, mdrag = null, lastTap = null, wheelDone = 0;
 const local = (e) => { const r = $('#stage').getBoundingClientRect(); return [(e.clientX - r.left) / scale - 2, (e.clientY - r.top) / scale - 2]; };
 document.addEventListener('pointerdown', (e) => {
   const mb = e.target.closest('[data-map]');
   if (mb && !e.target.closest('button') && !e.button) { const r = mb.getBoundingClientRect(), v = mapNow(); mdrag = { x: e.clientX, y: e.clientY, r, v: { lat: v.lat, lng: v.lng }, moved: false }; return; }
   const st = e.target.closest('#stage');
   if (!st || e.button || e.target.closest('.drop')) return;
-  const pin = e.target.closest('[data-pin]');
-  drag = { x: e.clientX, y: e.clientY, id: pin?.dataset.pin, moved: false, px: S.px, py: S.py, from: pin && { ...pinOf(pin.dataset.pin) } };
+  const pin = S.cropping ? null : e.target.closest('[data-pin]');
+  const g = geom();
+  drag = { x: e.clientX, y: e.clientY, id: pin?.dataset.pin, moved: false, px: g.px, py: g.py, from: pin && { ...pinOf(pin.dataset.pin) } };
 });
 document.addEventListener('pointermove', (e) => {
   const d = mdrag || drag;
@@ -905,8 +941,8 @@ document.addEventListener('pointermove', (e) => {
   if (d.id && S.screen === 'edit') {
     S.card = false;
     const p = pinOf(d.id), c = (n) => Math.round(Math.min(100, Math.max(0, n)) * 100) / 100;
-    p.x = c(d.from.x + (dx / scale / (IW * S.z)) * 100); p.y = c(d.from.y + (dy / scale / (IH * S.z)) * 100); S.pin = d.id; S.tab = p.kind; S.qm = false;
-  } else if (!d.id) { S.px = d.px + dx / scale; S.py = d.py + dy / scale; clamp(); }
+    p.x = c(d.from.x + (dx / scale / geom().w) * 100); p.y = c(d.from.y + (dy / scale / geom().h) * 100); S.pin = d.id; S.tab = p.kind; S.qm = false;
+  } else if (!d.id && (playing() || S.cropping)) setView(view().z, d.px + dx / scale, d.py + dy / scale);
   drawFrame();
 });
 document.addEventListener('pointerup', (e) => {
@@ -920,23 +956,34 @@ document.addEventListener('pointerup', (e) => {
   }
   const d = drag; drag = null;
   if (!d) return;
-  if (d.moved) { if (d.id && S.screen === 'edit') { select(d.id, { card: false }); commit(); render(); return reveal(); } return render(); }
+  if (d.moved) { lastTap = null; if (d.id && S.screen === 'edit') { select(d.id, { card: false }); commit(); render(); return reveal(); } commit(); return render(); }
   if (d.id) {
     if (S.screen === 'edit') { S.field = null; select(d.id); render(); return reveal(); }
     openPop(d.id); return render();
   }
-  if (S.screen !== 'edit' || !e.target.closest('#stage')) return;
+  if (!e.target.closest('#stage')) return;
+  // Tự nhận nháy đúp: lần bấm đầu đã vẽ lại khung nên không trông vào sự kiện dblclick.
+  const [lx, ly] = local(e), now = Date.now();
+  if (!S.adding) {
+    const twice = lastTap && now - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 10;
+    lastTap = twice ? null : { t: now, x: e.clientX, y: e.clientY };
+    if (twice && img().file) { dbl(lx, ly); return render(); }
+  }
+  if (S.screen !== 'edit' || S.cropping) return;
   if (!S.adding) { drop(); return render(); }
-  const [lx, ly] = local(e), w = IW * S.z, h = IH * S.z, x = ((lx - (1836 - w) / 2 - S.px) / w) * 100, y = ((ly - (SH - h) / 2 - S.py) / h) * 100;
+  const g = geom(), x = ((lx - g.x) / g.w) * 100, y = ((ly - g.y) / g.h) * 100;
   if (x < 0 || x > 100 || y < 0 || y > 100) return toast('Bấm vào trong ảnh.');
   const kind = S.adding, p = { id: `n${++nid}`, kind, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, name: '', ...(kind === 'info' ? { media: '', title: '', content: '', voice: 'Nữ', audio: false } : {}), ...(kind === 'audio' ? { mode: '', file: '', text: '', made: '', voice: 'Nữ', lines: [], paste: null } : {}), ...(kind === 'quiz' ? { t: '', opts: ['', '', '', ''], ans: [] } : {}) };
   img().pins.push(p); select(p.id, { card: false }); commit(); render(); reveal();
 });
 document.addEventListener('wheel', (e) => {
   if (e.target.closest('[data-map]')) { e.preventDefault(); const v = mapNow(); v.z = Math.min(10, Math.max(1, v.z + (e.deltaY < 0 ? 0.25 : -0.25))); return render(); }
-  if (!e.target.closest('#stage')) return;
+  if (!e.target.closest('#stage') || !img().file || !(playing() || S.cropping)) return;
   e.preventDefault();
-  zoom(S.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), ...local(e)); drawFrame();
+  zoom(view().z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), ...local(e)); drawFrame();
+  // Một đợt lăn là một bước hoàn tác.
+  clearTimeout(wheelDone);
+  if (!playing()) wheelDone = setTimeout(() => { commit(); render(); }, 300);
 }, { passive: false });
 document.addEventListener('keydown', (e) => {
   if ($('#dlg').open) return;
@@ -969,6 +1016,7 @@ document.addEventListener('keydown', (e) => {
   if (S.pop && S.play.mapFull) { S.play.mapFull = false; return render(); }
   if (S.pop) { const id = S.pop; S.pop = null; render(); return $(`[data-pin="${id}"]`)?.focus(); }
   if (typing) return e.target.blur();
+  if (S.cropping) { S.cropping = false; return render(); }
   if (S.screen === 'edit' && S.card) { A.shut(); return render(); }
   if (S.adding) S.adding = null;
   else if (S.screen === 'edit' && S.pin && S.qm) S.qm = false;
