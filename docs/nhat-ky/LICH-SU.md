@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác mẫu khung chung (01/12/2026; chỉ tài liệu, chưa code)
+- Người dùng yêu cầu đề xuất một mẫu. Vẽ `docs/ban-phac/chuan-ux/khung-chung.html` (Audio, PDF, Map tour; xem, sửa, xem thử, dạy trong buổi), **chờ duyệt**. Đã thử bằng tập lệnh ở 1366 và 1024.
+- **Tự quyết** (chờ duyệt): "Thoát" góc trái hàng đầu; "Xem thử" ngoài cùng bên phải; panel phải 320 px (280 khi hẹp); tab màn xem "Thông tin, Chia sẻ, Nơi dùng"; Xem thử ẩn panel.
+- 01/12/2026 `0.12.116` (không đổi) · bản phác khung chung; chỉ tài liệu.
+
 ## Chốt khung chung cho tài nguyên (01/12/2026; chỉ tài liệu, chưa code)
 - Người dùng: nhất quán và đơn giản thao tác, hướng dẫn một lần dùng được cho mọi loại; lệnh chung, chế độ xem, panel, breadcrumb phải giống nhau, màn thao tác được khác; chữ "Xem thử". Duyệt gộp hộp "Xem" và trang "Chi tiết" thành một màn xem. Ghi ở `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0.
 - **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.6, §11.7 thay ngăn xem và trang Chi tiết bằng một màn xem; đổi tên nút "Xem khi dạy" thành "Xem thử".

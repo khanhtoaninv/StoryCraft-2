@@ -8,6 +8,7 @@
 - Sau khi sửa, bấm thoát thì về cùng một màn xem. Chữ dùng là **"Xem thử"**, không phải "Dạy".
 - **Duyệt:** gộp hộp "Xem" và trang "Chi tiết" thành **một màn xem**: bấm thẻ là mở; nội dung hiện đúng như khi dạy; "Sửa", "Xem thử", "Dùng cho buổi" cùng một chỗ; breadcrumb về đúng thư mục đã mở; mở từ buổi học thì thoát về buổi.
 - **Cách hiểu của Claude, chưa xác nhận riêng:** "Dạy" chỉ dùng khi dạy lớp trong buổi học, bỏ khỏi Thư viện và màn sửa; lệnh chung luôn ở hàng đầu màn.
+- **Mẫu khung chung (đề xuất, chờ duyệt):** `docs/ban-phac/chuan-ux/khung-chung.html`.
 - **Chưa kiểm:** thao tác thêm, chọn, dời, xóa mục trong từng loại có giống nhau không.
 
 ## 1. Căn cứ
