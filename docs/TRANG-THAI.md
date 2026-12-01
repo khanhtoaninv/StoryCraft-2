@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.19**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.125`, đạt mức 2 (mức 3 gần nhất: `0.12.121`).
+- **Phiên bản app:** `0.12.126`, đạt mức 2 (mức 3 gần nhất: `0.12.121`).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.125`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.126`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 - **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước** (bản phác, bản đồ mã, chỗ còn khác, chờ duyệt). `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3 (`.119`–`.121`) đạt mức 3, **chờ xem tay, duyệt**. Bước 4 đã code (`.122`–`.124`), **chờ xem tay, duyệt**. Bước 5: `KE-HOACH-BUOC-5.md` duyệt, **chờ code**. `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.

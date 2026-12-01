@@ -49,6 +49,8 @@ import { FramePanels } from '../lecture/frame/FramePanels';
 import { PinPopup } from '../lecture/frame/PinPopup';
 import { FRAMES, type FrameType } from '../lecture/frame/registry';
 import type { FrameKind } from '../lecture/frame/types';
+import { useFit } from '../lecture/frame/useFit';
+import { soundTrack } from './soundTrack';
 import type { TrackAudio } from '../lecture/track';
 import { videoTrack } from './videoTrack';
 import { densityK, TYPE_BASES, typeOf } from '../core/typeScale';
@@ -71,28 +73,6 @@ declare global {
   }
 }
 
-/** Khung hẹp hơn tỉ lệ này (rộng / cao) thì khung tương tác không chia đôi màn (SPEC §11.7). */
-const NARROW_RATIO = 1.1;
-
-function useFit(frame: Course['frame']) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const fit = () => {
-      setScale(Math.min(el.clientWidth / frame.w, el.clientHeight / frame.h));
-      setNarrow(el.clientHeight > 0 && el.clientWidth / el.clientHeight < NARROW_RATIO);
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [frame.w, frame.h]);
-  return { ref, scale, narrow };
-}
-
 export function Player({
   course,
   startSlideId,
@@ -102,6 +82,7 @@ export function Player({
   notes,
   log,
   frame: frameType,
+  frameStart,
   inline,
   noBar,
 }: {
@@ -117,6 +98,8 @@ export function Player({
   log?: SessionLog;
   /** Khung tương tác của tài nguyên (SPEC §11.7): menu khung, bố cục đổi khi dạy. */
   frame?: FrameType;
+  /** Trạng thái khung lúc mở khác mặc định ("Xem thử" mở đúng phần đang sửa, SPEC §11.8). */
+  frameStart?: object;
   /** Đặt trong trang (màn xem, §11.8): không phủ màn, không thanh công cụ. */
   inline?: boolean;
   /** Không có thanh công cụ dưới: màn chứa đã có thanh đầu (§11.8 "Dạy"). */
@@ -264,7 +247,9 @@ export function Player({
   const { ref: fitRef, scale, narrow } = useFit(course.frame);
   // Mỗi khung có kiểu trạng thái riêng; trình dạy chỉ chuyển nó qua lại cho đúng khung đó.
   const frameKind = frameType ? (FRAMES[frameType] as unknown as FrameKind<object>) : null;
-  const [frameState, setFrameState] = useState<object | null>(() => frameKind?.initial ?? null);
+  const [frameState, setFrameState] = useState<object | null>(() =>
+    frameKind ? { ...frameKind.initial, ...frameStart } : null,
+  );
   // Bản mới nhất của trạng thái cho vòng đọc đồng hồ video và phím Esc.
   const frameNow = useRef(frameState);
   useEffect(() => {
@@ -633,41 +618,13 @@ export function Player({
       // Video của khung tương tác: điều khiển chính thẻ video đang hiện.
       if (course.library[assetIdOf(ref) ?? '']?.type === 'video' && frameType === 'video')
         return videoTrack(() => videos.get(ref) ?? null, sound, ref);
-      const mine = () => sound.current === ref;
-      const play = () =>
-        sound.play(
-          ref,
-          (r) => assetSrc(course, r),
-          source,
-          () => source && rt.fire('mediaEnd', source),
-        );
-      return {
-        state: () => {
-          if (!mine()) return null;
-          const p = sound.position();
-          return { paused: sound.isPaused(), t: p?.t ?? 0, d: p?.d ?? 0 };
-        },
-        play: () => {
-          if (!mine()) play();
-          else if (sound.isPaused()) sound.togglePause();
-        },
-        pause: () => {
-          if (mine() && !sound.isPaused()) sound.togglePause();
-        },
-        stop: () => {
-          if (mine()) sound.stop();
-        },
-        reset: () => (mine() ? sound.restart() : play()),
-        seek: (frac) => {
-          if (mine()) sound.seek(frac);
-        },
-        jump: (t) => {
-          if (!mine()) play();
-          sound.seekTime(t);
-        },
-        rate: () => sound.rateOf(ref),
-        setRate: (rate) => sound.setRate(ref, rate),
-      };
+      return soundTrack(
+        sound,
+        (r) => assetSrc(course, r),
+        ref,
+        source,
+        () => source && rt.fire('mediaEnd', source),
+      );
     },
     [sound, course, rt, frameType, videos],
   );

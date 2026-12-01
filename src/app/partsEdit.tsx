@@ -432,6 +432,38 @@ export async function confirmType(quiz: AudioQuestion[], type: QuestionType) {
 const toggle = (marks: number[], k: number) =>
   marks.includes(k) ? marks.filter((a) => a !== k) : [...marks, k].sort((a, b) => a - b);
 
+/** Ô chữ ngắn kèm dấu × mờ ở cuối: xóa nhanh chữ trong ô, không hỏi, hoàn tác được. */
+function Clearable({
+  on,
+  onClear,
+  children,
+}: {
+  on?: boolean;
+  onClear: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <span className="clearbox">
+      {children}
+      {on && (
+        <button
+          type="button"
+          className="clearbox__x"
+          aria-label="Xóa chữ trong ô"
+          title="Xóa chữ trong ô"
+          onClick={(e) => {
+            // Nằm trong <label> của đáp án: không để bấm lan sang ô đánh dấu.
+            e.preventDefault();
+            onClear();
+          }}
+        >
+          ×
+        </button>
+      )}
+    </span>
+  );
+}
+
 /** Một câu của quiz: câu hỏi, bốn đáp án, đáp án đúng, câu script làm căn cứ. */
 export function QuestionFields({
   tid,
@@ -450,7 +482,16 @@ export function QuestionFields({
   minOptions,
   onAddOption,
   onDropOption,
+  clearable,
+  onFocusField,
+  marked,
 }: {
+  /** Ô chữ ngắn có dấu × xóa chữ (SPEC §11.8). */
+  clearable?: boolean;
+  /** Con trỏ vào ô câu hỏi (null) hoặc ô đáp án. */
+  onFocusField?: (option: number | null) => void;
+  /** Đáp án đang chọn: ô được tô. */
+  marked?: number | null;
   /** Điều còn thiếu của câu; mặc định theo quiz 4 đáp án. */
   error?: string | null;
   /** Có thì thêm / xóa được đáp án, còn ít nhất ngần này (Audio). */
@@ -496,14 +537,17 @@ export function QuestionFields({
         )}
         <IconButton icon="trash" label={`Xóa câu ${no}`} onClick={onDrop} />
       </p>
-      <input
-        className="ui-input"
-        aria-label={`Câu hỏi ${no}`}
-        placeholder="Câu hỏi"
-        value={q.q}
-        data-testid={`${tid}-q`}
-        onChange={(e) => onChange({ q: e.target.value })}
-      />
+      <Clearable on={clearable && !!q.q} onClear={() => onChange({ q: '' })}>
+        <input
+          className="ui-input"
+          aria-label={`Câu hỏi ${no}`}
+          placeholder="Câu hỏi"
+          value={q.q}
+          data-testid={`${tid}-q`}
+          onFocus={() => onFocusField?.(null)}
+          onChange={(e) => onChange({ q: e.target.value })}
+        />
+      </Clearable>
       {q.options.map((o, k) => (
         <label key={k} className="aud-option">
           <input
@@ -518,15 +562,22 @@ export function QuestionFields({
             onChange={() => onChange({ answer: many ? toggle(marks, k) : k })}
           />
           <span>{'ABCD'[k]}</span>
-          <input
-            className="ui-input"
-            aria-label={`Câu ${no}, đáp án ${'ABCD'[k]}`}
-            value={o}
-            data-testid={`${tid}-opt`}
-            onChange={(e) =>
-              onChange({ options: q.options.map((x, j) => (j === k ? e.target.value : x)) })
-            }
-          />
+          <Clearable
+            on={clearable && !!o}
+            onClear={() => onChange({ options: q.options.map((x, j) => (j === k ? '' : x)) })}
+          >
+            <input
+              className="ui-input"
+              aria-label={`Câu ${no}, đáp án ${'ABCD'[k]}`}
+              value={o}
+              data-testid={`${tid}-opt`}
+              data-marked={marked === k ? '1' : undefined}
+              onFocus={() => onFocusField?.(k)}
+              onChange={(e) =>
+                onChange({ options: q.options.map((x, j) => (j === k ? e.target.value : x)) })
+              }
+            />
+          </Clearable>
           {onDropOption && (
             <IconButton
               icon="trash"

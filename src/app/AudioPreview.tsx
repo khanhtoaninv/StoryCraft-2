@@ -17,8 +17,11 @@ export function AudioPreview({
   title,
   draft,
   crumbs,
+  start: frameStart,
   onExit,
 }: {
+  /** Phần mở sẵn theo thẻ đang sửa. */
+  start?: object;
   id: string;
   title: string;
   draft: AudioDraft;
@@ -57,7 +60,15 @@ export function AudioPreview({
   return (
     <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang xem thử" onExit={onExit}>
       {course ? (
-        <Player course={course} mode="preview" frame="audio" inline onExit={onExit} notes={notes} />
+        <Player
+          course={course}
+          mode="preview"
+          frame="audio"
+          frameStart={frameStart}
+          inline
+          onExit={onExit}
+          notes={notes}
+        />
       ) : (
         <div className="loading">Đang mở audio…</div>
       )}

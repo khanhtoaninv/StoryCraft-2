@@ -2794,3 +2794,84 @@ div.lt-lesson__title {
 .lt-frame:has(.lt-imagestage) .lt-cuepop {
   animation: none;
 }
+
+/* Khung sửa của mục Audio (SPEC §11.8 "Vận hành: màn sửa"): cùng khung khi dạy; script, quiz, ảnh vẽ để chọn tại chỗ. */
+.lt-editstage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.lt-editfit {
+  flex: none;
+}
+.lt-editfit > .lt-frame {
+  transform-origin: 0 0;
+}
+.lt-editscript {
+  position: absolute;
+}
+.lt-editline {
+  cursor: text;
+  scroll-margin: 8px;
+}
+.lt-marked {
+  border-bottom: 0.12em dashed currentColor;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.lt-mask--still {
+  cursor: inherit;
+}
+.lt-editpic {
+  position: absolute;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.lt-editpic > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lt-editquiz {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lt-editquiz .lq-main {
+  position: relative;
+  overflow: auto;
+}
+.lt-editquiz .lq-q {
+  flex: none;
+}
+.lt-editquiz .lq-opts {
+  flex: none;
+}
+.lt-editstem {
+  cursor: text;
+}
+.lt-editwarn {
+  font-size: var(--ts-aux, 0.85em);
+  color: var(--lc-muted, inherit);
+  font-style: italic;
+}
+.lt-edithint {
+  font-size: var(--ts-aux, 0.85em);
+  color: var(--lc-muted);
+}
+.lt-editempty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.6em;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}

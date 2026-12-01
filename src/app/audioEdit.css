@@ -1,0 +1,123 @@
+/* Màn sửa Audio (SPEC §11.8): panel và lớp thao tác (viền chọn, quick menu) trên khung bài giảng. Chữ, màu của nội
+   dung khung theo theme bài giảng; ở đây chỉ có phần của app. */
+
+/* Mục đang chọn trên khung: viền màu nhấn (đơn vị logic của khung 1920). */
+.lt-editstage [data-on] {
+  outline: 5px solid var(--ui-accent);
+  outline-offset: -5px;
+}
+.lt-editstage :is(.lt-editline, .lt-editstem, .lq-opt, .lt-editpic, .lt-editempty):focus-visible {
+  outline: 5px dashed var(--ui-focus);
+  outline-offset: -5px;
+}
+
+.aud-block[data-on] {
+  border-radius: var(--ui-radius-md);
+  outline: 2px solid var(--ui-accent);
+  outline-offset: var(--ui-space-1);
+}
+.aud-block,
+.aud-one {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+.aud-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aud-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  width: 100%;
+  min-height: var(--ui-rowH);
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: none;
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.aud-item > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aud-item:hover {
+  background: var(--ui-surfaceAlt);
+}
+.aud-item[aria-current='true'] {
+  background: var(--ui-selection);
+  font-weight: 600;
+}
+.aud-item__warn {
+  flex: none;
+  color: var(--ui-warning);
+  font-size: var(--ui-size-xs);
+}
+.aud-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+.aud-settings > label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-sm);
+}
+.rview__body .acc-field textarea {
+  height: auto;
+  resize: vertical;
+}
+.rview__body input[data-marked] {
+  border-color: var(--ui-accent);
+  background: var(--ui-surface);
+}
+.rview__body .aud-option .clearbox {
+  flex: 1;
+}
+.clearbox {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.clearbox > .ui-input {
+  flex: 1;
+  padding-right: var(--ui-ctlH);
+}
+.clearbox__x {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  width: var(--ui-ctlH);
+  height: var(--ui-ctlH);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-md);
+  line-height: 1;
+  opacity: 0.6;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.clearbox__x:hover,
+.clearbox__x:focus-visible {
+  opacity: 1;
+}
+fieldset.rview__body {
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}

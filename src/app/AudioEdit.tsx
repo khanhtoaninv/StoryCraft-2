@@ -17,7 +17,7 @@ import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { go } from './accountRoutes';
 import { audioDraft, draftData, type AudioDraft } from './audioDraft';
-import { AudioEditor } from './AudioEditor';
+import { AudioEditor, type PreviewStart } from './AudioEditor';
 import { AudioPreview } from './AudioPreview';
 import { editingElsewhere, useDraftSync, useTabLock } from './draftSync';
 import { editHash } from './editEntry';
@@ -205,6 +205,8 @@ function Screen({
     put: (s, editRev) => lib.putDraft(id, { ...bodyOf(s), editRev }),
   });
   const [preview, setPreview] = useState<Snap | null>(null);
+  /** Phần mở sẵn khi "Xem thử", theo thẻ đang sửa. */
+  const [previewStart, setPreviewStart] = useState<PreviewStart>({});
   /** Bài tạo từ bộ chọn của buổi: "Thoát" thì thêm vào buổi rồi về buổi. */
   const [inSession] = useState(() => readSessionLink(id));
   const nameBox = useRef<HTMLInputElement>(null);
@@ -478,17 +480,25 @@ function Screen({
         </ScreenHead>
       }
     >
-      <div className="res-main edit-page" data-testid="resource-edit">
-        <fieldset className="edit-lock" disabled={!own || leaving} data-testid="edit-fields">
-          <AudioEditor lib={lib} id={id} view={view} draft={draft} setDraft={setDraft} />
-        </fieldset>
-      </div>
+      <AudioEditor
+        lib={lib}
+        id={id}
+        view={view}
+        title={title}
+        draft={draft}
+        setDraft={setDraft}
+        locked={!own || leaving}
+        listening={listening}
+        onPreviewStart={setPreviewStart}
+        onName={() => nameBox.current?.focus()}
+      />
       {preview && (
         <AudioPreview
           id={id}
           title={preview.title.trim() || view.title}
           draft={preview.d}
           crumbs={crumbs}
+          start={previewStart}
           onExit={() => setPreview(null)}
         />
       )}
