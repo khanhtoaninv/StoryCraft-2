@@ -1,6 +1,6 @@
 # Kế hoạch tổng thể: đồng bộ UI/UX mọi tài nguyên (SPEC §11.8)
 
-> **Bản đề xuất, chờ duyệt** (01/12/2026, app `0.12.116`). Chưa code. Chuẩn: `SPEC.md` §11.8 (bản 3.18), bản phác `docs/ban-phac/chuan-ux/khung-chung.html`. Đặc tả thắng khi lệch.
+> **Mục 6: câu 2–6 đã duyệt, câu 1 chờ quyết** (01/12/2026, app `0.12.116`). Chưa code. Chuẩn: `SPEC.md` §11.8 (bản 3.18), bản phác `docs/ban-phac/chuan-ux/khung-chung.html`. Đặc tả thắng khi lệch.
 > Đã đọc: §11.6, §11.7 (cơ chế chung), §11.8; `DANH-GIA-UX-9-LOAI.md`; mã: `ResourceEdit.tsx`, `editHistory.ts`, `leaveGuard.ts`, `libItems.ts` (`libItemPatch`), `audio.ts`. Chưa đọc kỹ mã màn xem, khung dạy từng loại: cỡ việc dưới đây là ước lượng.
 
 ## 1. Đích
@@ -78,7 +78,7 @@ Tổng ước lượng: khoảng 12–14 đợt code.
 | Xem tay các bản `0.12.x` còn nợ sẽ bị thay | Chỉ kiểm phần còn giữ (dạy, chấm, dịch vụ ngoài) |
 | PDF đang có lỗi mất dữ liệu khi sửa (mất mạng, hai nơi) mà xếp thứ 5 | Vá sớm hoặc đưa PDF lên trước (mục 6) |
 
-## 6. Cần bạn quyết
+## 6. Quyết định (2–6 đã duyệt theo cột "Đề xuất"; 1 chờ)
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
 | 1 | Màn xem rộng 1024 làm khung nhỏ | Dưới 1280 thì panel tự thu gọn |

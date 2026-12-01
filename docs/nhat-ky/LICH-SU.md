@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt kế hoạch chuẩn UX, mục 2–6 (01/12/2026; chỉ tài liệu)
+- Người dùng: "Các mục 2-6 thì duyệt. Nhưng mục 1 tôi cần minh họa để xác định". Đã gửi hình so sánh panel mở / thu ở 1024 và 1280 (chụp từ bản phác).
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): thanh đầu mới áp cho mọi màn ngay, kể cả loại chưa chuyển (khác §11.8 "loại chưa chuyển giữ hành vi cũ"); lỗi mất dữ liệu của PDF vá trong đợt N1.
+- 01/12/2026 `0.12.116` (không đổi) · duyệt kế hoạch mục 2–6; chỉ tài liệu.
+
 ## Kế hoạch tổng thể đồng bộ UI/UX (01/12/2026; chỉ tài liệu)
 - Người dùng: "lên kế hoạch tổng thể các việc cần làm để tôi xem". Viết `docs/KE-HOACH-CHUAN-UX.md` (đề xuất, chờ duyệt; 6 điểm cần quyết ở mục 6).
 - 01/12/2026 `0.12.116` (không đổi) · kế hoạch tổng thể; chỉ tài liệu.
