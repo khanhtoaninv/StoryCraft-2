@@ -108,8 +108,24 @@
 }
 .setp__quiz {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-2);
+  gap: var(--ui-space-1);
+}
+.setp__quiz > .ui-input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding-inline: var(--ui-space-1);
+}
+/* Thanh định dạng Content: một hàng. */
+.setp__content [role='toolbar'] {
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.setp__content [role='toolbar'] .ui-btn {
+  justify-content: center;
+  min-width: var(--ui-ctlH);
+  height: var(--ui-ctlH);
+  padding: 0;
 }
 .setp__map {
   height: 170px;

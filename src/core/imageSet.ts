@@ -31,6 +31,7 @@ import {
   readFile,
   readImage,
   speechText,
+  youtubeOf,
   type ImageInteractive,
   type ImageQuestion,
   type PinFile,
@@ -150,7 +151,7 @@ function checkSound(v: unknown, at: string): Checked<PinSound> {
   return { ok: true, value: out };
 }
 
-function checkPin(v: unknown, at: string, seen: Set<string>): Checked<SetPin> {
+function checkPin(v: unknown, at: string, seen: Set<string>, draft?: boolean): Checked<SetPin> {
   if (!isObj(v) || typeof v.id !== 'string' || !ID.test(v.id) || seen.has(v.id))
     return bad(`${at}: mã icon không hợp lệ.`);
   seen.add(v.id);
@@ -166,7 +167,10 @@ function checkPin(v: unknown, at: string, seen: Set<string>): Checked<SetPin> {
   };
   if (kind === 'info') {
     // Âm đọc, ảnh / video, Title, Content: cùng phép kiểm của icon Thông tin.
-    const info = checkInfo(v.info, at, true);
+    // Bản đang sửa: link YouTube đang gõ dở thì chưa ghi media (màn sửa chặn áp dụng).
+    const raw = v.info as { media?: { type?: unknown; url?: unknown } } | undefined;
+    const typing = draft && raw?.media?.type === 'youtube' && !youtubeOf(String(raw.media.url));
+    const info = checkInfo(typing ? { ...raw, media: null } : v.info, at, true);
     if (!info.ok) return info;
     pin.info = info.value;
     const crop = readFraming(v.crop);
@@ -218,7 +222,7 @@ export function checkSet(v: unknown, opts: { draft?: boolean } = {}): Checked<Im
     const crop = readFraming(m.crop);
     if (crop) picture.crop = crop;
     for (const [i, p] of m.pins.entries()) {
-      const pin = checkPin(p, `${name}, icon ${i + 1}`, seen);
+      const pin = checkPin(p, `${name}, icon ${i + 1}`, seen, opts.draft);
       if (!pin.ok) return pin;
       picture.pins.push(pin.value);
     }

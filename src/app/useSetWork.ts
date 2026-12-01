@@ -137,6 +137,8 @@ export function useSetWork({
       pin: pid,
       field,
       card: card && p.kind !== 'map',
+      // Mở thẻ của icon Map là vào chọn vị trí.
+      ...(card && p.kind === 'map' ? { mapPick: pid } : {}),
       quick: true,
       open: s.open.includes(pid) ? s.open : [...s.open, pid],
       moves: s.moves + 1,

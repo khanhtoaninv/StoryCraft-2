@@ -9,7 +9,7 @@ import {
   type QuestionType,
 } from './audioKit';
 import { clampPinX, clampPinY, readFraming, type Framing } from './imageFraming';
-import type { ImageQuestion, PinFile } from './imageKit';
+import { youtubeOf, type ImageQuestion, type PinFile } from './imageKit';
 import {
   allPins,
   emptySound,
@@ -241,7 +241,10 @@ export function firstBlock(s: ImageSet): { image: number; pin?: string; text: st
   const empty = s.images.findIndex((m) => !m.file);
   if (empty >= 0) return { image: empty, text: `Ảnh ${empty + 1} chưa có tệp ảnh` };
   for (const p of allPins(s)) {
-    const missing = p.kind === 'quiz' ? quizMissing(s, p.id) : null;
+    const media = p.info?.media;
+    const badLink = media?.type === 'youtube' && !!media.url.trim() && !youtubeOf(media.url);
+    const missing =
+      p.kind === 'quiz' ? quizMissing(s, p.id) : badLink ? 'Link YouTube chưa đúng.' : null;
     if (!missing) continue;
     const image = imageOf(s, p.id);
     const where = s.images.length > 1 ? `Ảnh ${image + 1}, ` : '';

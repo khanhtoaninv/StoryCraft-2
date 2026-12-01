@@ -4972,3 +4972,14 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - 02/12/2026 `0.12.134` · bước 7 lần 2: khung dạy Hình ảnh mới (nhiều ảnh, vừa ngang khung, icon đứng yên, menu, thẻ Info phóng ảnh được, mỗi câu một icon); build, lint đạt; chưa chạy test.
 - 02/12/2026 `0.12.135` · bước 7 lần 3: thẻ Audio khi dạy; màn sửa Hình ảnh mới (khung, phần Ảnh, Info, chữ định dạng H1–H3, B I U, nút màu), chưa bật; build, lint đạt; chưa chạy test.
 - 02/12/2026 `0.12.136` · bước 7 lần 4: màn sửa Hình ảnh đủ Audio, Quiz, Map; bật cách mới (tự lưu, áp dụng, màn xem, Toàn màn hình, Dạy); bỏ màn sửa cũ; build, lint đạt; chưa chạy test.
+- 02/12/2026 `0.12.137` · bước 7 lần 5: đối chiếu bản phác bằng ảnh chụp (1366, 1024, tối), sửa thẻ câu hỏi khi dạy, thanh định dạng, hàng chọn Quiz, viền chỉnh khung, mở bản đồ từ icon, link YouTube gõ dở; build, lint đạt; chưa chạy test.
+
+## Đợt 0.12.133–0.12.137: bước 7 chuẩn UX, Hình ảnh (02/12/2026; lệnh "code hết tất cả các lần")
+- `.133` dữ liệu `v:2` (nhiều ảnh, đổi bài cũ, lệnh sửa), máy chủ; gỡ biểu tượng ngôi sao và "Tạo lại câu này" ở quick menu Audio.
+- `.134` khung khi dạy mới. `.135` thẻ Audio; phần đầu màn sửa mới. `.136` màn sửa đủ bốn loại icon, bật tự lưu, màn xem, Toàn màn hình và Dạy theo màn chung; bỏ màn sửa cũ.
+- `.137` đối chiếu bản phác `chuan-ux/hinh-anh.html` bằng ảnh chụp (1366, 1024, tối; không có khóa AI). Sửa: hàng đầu và hàng nút của thẻ câu hỏi khi dạy; thanh định dạng một hàng; ba ô chọn Quiz một hàng; viền khi chỉnh khung; mở thẻ icon Map là vào chọn vị trí; link YouTube gõ dở làm tự lưu lỗi.
+- Đã đọc: `SPEC.md` §11.7 "Ảnh tương tác", §11.8.
+- Viết lại `e2e/m12-anh.spec.ts`, `imageFrame.test.ts`, thêm `imageSet.test.ts`: **chưa chạy**.
+- Chưa kiểm bằng ảnh hay thao tác: kéo icon, tải tệp, dịch vụ AI thật, phóng ảnh trong thẻ Info, chụm hai ngón, Unikey trong ô Content, bài cũ thật, đủ đường bàn phím.
+- **Tự quyết** (chờ duyệt): (1) bật bản đang sửa cho Hình ảnh ở lần 4 thay vì lần 1, để màn sửa cũ không hỏng giữa chừng; (2) ô giọng đọc giữ tên giọng của app, không "Giọng nữ / nam"; (3) "Gen" của icon Audio tạo âm rồi canh dòng bằng dịch vụ chép lời; canh không được thì giữ âm, báo lỗi; (4) thẻ câu hỏi ở màn sửa là thành phần riêng; (5) H1–H3 áp cho dòng đang đứng hoặc phần bôi đen; (6) bài cũ đổi dạng khi mở màn sửa, chỉ ghi khi người dùng sửa; (7) bấm icon Map trên khung màn sửa là mở chọn vị trí; (8) link YouTube gõ dở không ghi vào bản đang sửa, chặn áp dụng; (9) `#/im` ngoài buổi học là "Toàn màn hình", không ghi sự kiện học, như Audio, Video; (10) icon Audio chưa đặt tên hiện "Audio 1…" trên thẻ.
+- **Đề nghị sửa đặc tả:** (11), (12) ở mục trên, người dùng đã duyệt kế hoạch (02/12/2026); chưa sửa `SPEC.md`.

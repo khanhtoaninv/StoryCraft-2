@@ -2590,9 +2590,13 @@ div.lt-lesson__title {
   right: 0;
   z-index: 1;
 }
-/* Chừa chỗ cho ✕ cạnh câu hỏi. */
+/* Hàng đầu: hộp "Q1" và câu hỏi cùng hàng, chừa chỗ cho ✕. */
+.lt-pinquiz:has(.is-corner) .lq-main {
+  padding-top: var(--lc-pad);
+}
 .lt-pinquiz:has(.is-corner) .lq-prompt {
-  padding-right: 2.6em;
+  min-height: 2.2em;
+  padding-right: 2.8em;
 }
 .lt-pinpop__body {
   display: flex;
@@ -2797,9 +2801,6 @@ div.lt-lesson__title {
 .lt-pinquiz .lq-q,
 .lt-pinquiz .lq-opts {
   flex: none;
-}
-.lt-pinquiz .lq-foot > [data-testid='quiz-submit'] {
-  order: -1;
 }
 .lt-pinquiz .lq-foot > .lq-fb {
   flex: 1;
