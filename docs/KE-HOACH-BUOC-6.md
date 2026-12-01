@@ -1,6 +1,6 @@
 # Kế hoạch bước 6: chuyển Video sang chuẩn UX (§11.8)
 
-> **Chờ duyệt** (lập 01/12/2026, app `0.12.128`). Căn cứ: `SPEC.md` §11.8 (bản 3.19); `KE-HOACH-CHUAN-UX.md`; `BAN-GIAO-CHUAN-UX.md`.
+> **Đã duyệt cả 8 đề xuất ở mục 6** (01/12/2026, app `0.12.128`). Chặng A đã vẽ: `docs/ban-phac/chuan-ux/video.html`, **chờ duyệt**; chưa code. Căn cứ: `SPEC.md` §11.8 (bản 3.19); `KE-HOACH-CHUAN-UX.md`; `BAN-GIAO-CHUAN-UX.md`.
 > Đã đọc: `SPEC.md` §11.7 (cơ chế chung; Audio: tạo và sửa, khi dạy, theo §11.8; Video: tạo và sửa, mốc, khi dạy), §11.8 (mọi mục), §12.4; bản phác `khung-chung.html` (`TYPES`, `content`, `work`, `panelEdit`); `KE-HOACH-BUOC-4.md` (phạm vi).
 > Mã đã xem: `VideoEditor.tsx`, `videoKit.ts`, `draftKit.ts`, `libDraft.ts`, một phần `VideoQuizEditor.tsx`, `VideoCueBoard.tsx`, `VideoScriptPanel.tsx`, `videoFrame.ts`, `AudioEdit.tsx`. Chưa đọc kỹ: `videoSync.ts`, `VideoCaptions.tsx`, `StageVideo.tsx`, `PinPopup.tsx`, `ResourceView.tsx`: cỡ việc dưới đây là ước lượng.
 > Mở bước này sau khi người dùng xem tay bước 5 và trả lời "ok rồi" (hiểu là duyệt mẫu). Chưa nghe kết quả 2–3 giáo viên thử.
@@ -58,7 +58,7 @@
 
 Xem tay: Unikey, video thật dung lượng lớn, tạo script bằng khóa thật, máy chiếu.
 
-## 6. Cần bạn quyết
+## 6. Quyết định (đã duyệt theo cột "Đề xuất")
 | # | Câu hỏi | Đề xuất | Lý do |
 |---|---|---|---|
 | 1 | Phụ đề CC đặt đâu? | Trong thẻ **Video**, công tắc "Câu · Phụ đề CC" trên danh sách; chọn CC thì video hiện phụ đề | §11.8: thứ thuộc một phần không thành thẻ riêng |
@@ -70,4 +70,4 @@ Xem tay: Unikey, video thật dung lượng lớn, tạo script bằng khóa th�
 | 7 | Nút xóa mốc nhỏ (✕ trên thanh thời gian, cạnh "◆ Mốc N") | Thay bằng quick menu của mốc: **Câu trước · Câu sau · Thêm câu · Xóa (thùng rác)**; vẫn xóa được ở panel; vẫn hỏi | Một cách xóa chung mọi loại |
 | 8 | Chia 1 chặng bản phác + 5 lần code? | Đồng ý; mỗi lần bạn ra lệnh "code", hoặc "code cả 5 lần" | Lần 3 là chỗ nên dừng xem tay |
 
-Quyết định 2, 7 đổi so với §11.7, §11.8: duyệt thì ghi vào "Đề nghị sửa đặc tả".
+Quyết định 2, 7 đổi so với §11.7, §11.8: đã ghi vào "Đề nghị sửa đặc tả" (`LICH-SU.md`).

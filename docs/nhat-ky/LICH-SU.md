@@ -4899,3 +4899,9 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Người dùng xem tay bước 5, trả lời "ok rồi" (hiểu là duyệt mẫu); chưa nghe kết quả giáo viên thử. Mười điểm tự quyết của đợt `0.12.125`–`.128` chưa được nói riêng.
 - Viết `docs/KE-HOACH-BUOC-6.md`: một chặng bản phác, năm lần code, 8 điểm cần quyết. Chưa sửa mã.
 - 01/12/2026 `0.12.128` · lập kế hoạch bước 6 (Video); chờ duyệt.
+
+## Duyệt kế hoạch bước 6, bản phác màn sửa Video (01/12/2026, app `0.12.128`; chỉ tài liệu)
+- Người dùng duyệt cả 8 đề xuất của `KE-HOACH-BUOC-6.md` ("ok"). Vẽ `docs/ban-phac/chuan-ux/video.html` (kiểu nền chép từ `khung-chung.html`; dữ liệu, phát, tải tệp, AI giả lập). Đã bấm thử và chụp 1366, 1024: không lỗi chạy, không tràn ngang. Chưa vẽ: chế độ tối, cảm ứng, "Xem thử", màn xem.
+- **Đề nghị sửa đặc tả** (đã duyệt qua kế hoạch, chờ đưa vào `SPEC.md`): (1) §11.8 "màn sửa": Video chọn, kéo mốc ngay trên thanh phát ở hàng chân (quy tắc riêng của Video). (2) §11.7 "Mốc của Video": bỏ ✕ trên thanh thời gian và cạnh "◆ Mốc N"; quick menu của mốc: Câu trước · Câu sau · Thêm câu · Xóa; vẫn hỏi.
+- **Tự quyết khi vẽ** (chờ duyệt cùng bản phác): (a) khi soạn, thanh phát nổi trên popup để đổi mốc bằng một lần bấm; (b) chọn câu chưa chọn mốc thì vẫn mở popup kèm dải "không hiện khi dạy"; (c) phụ đề CC sửa được ngay trên video, quick menu Nghe · Ngắt · Nối; (d) thêm icon "‹", "›" cho Câu trước, Câu sau; (e) Quiz riêng khi soạn mở "Chung màn".
+- 01/12/2026 `0.12.128` · duyệt kế hoạch bước 6, bản phác màn sửa Video chờ duyệt.
