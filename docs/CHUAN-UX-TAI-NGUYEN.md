@@ -1,0 +1,67 @@
+# Chuẩn UX tài nguyên (mẫu: PDF tương tác)
+
+> **Bản nháp, chờ duyệt** (01/12/2026). Chưa code, chưa sửa `SPEC.md`. Bản phác: `docs/ban-phac/chuan-ux/pdf-chuan.html` (mở bằng trình duyệt).
+
+## 1. Căn cứ
+- ISO 9241-110 (nguyên tắc tương tác), 10 nguyên tắc Nielsen, WCAG 2.2 AA, đếm bước theo KLM.
+- Quy tắc app: `SPEC.md` §8.8, §9, §11.6. Người dùng đã chọn **tự lưu** (01/12/2026).
+
+## 2. Quy tắc chung (loại nào cũng theo)
+
+### Tạo
+- C1. "+ Tạo mới" chia nhóm: Soạn trong app · Từ tệp · Từ link, gói; mỗi loại một dòng giải thích.
+- C2. Chọn loại (và tệp nếu cần) là vào thẳng màn sửa. Không có màn trung gian.
+- C3. Tên điền sẵn theo tệp, sửa ngay ở đầu màn. Bỏ dở mục trống thì hỏi có bỏ không.
+- C4. Gợi ý tự động chỉ áp dụng khi người dùng bấm.
+
+### Sửa
+- S1. Đầu màn: `← nơi vừa đến · Tên · trạng thái lưu | Hoàn tác · Làm lại · ▶ Xem thử`.
+- S2. Thân: vùng làm việc (thanh công cụ trên, điều hướng dưới) và khung phải 320 px.
+- S3. Tự lưu 3 giây sau khi ngừng sửa; trạng thái: Chưa lưu, Đang lưu, Đã lưu, Lưu lỗi (có Thử lại, tự thử lại).
+- S4. Máy chủ kiểm phiên bản; bản đã đổi nơi khác thì hỏi, không đè.
+- S5. Dữ liệu chưa hợp lệ: nói chỗ sai và có nút tới đúng chỗ.
+- S6. Mọi thay đổi hoàn tác được (Ctrl+Z, Ctrl+Y). Ctrl+S lưu ngay.
+- S7. Khung phải: thuộc tính của mục đang chọn ở trên, danh sách ở dưới. Xóa hàng loạt ở cuối danh sách, có hỏi.
+- S8. Chưa có gì: nói bước đầu tiên và có nút làm bước đó.
+- S9. Không đặt văn bản hướng dẫn thử nghiệm trong sản phẩm.
+
+### Xem và dạy
+- X1. Tên cố định: **Xem** (nhanh, hộp giữa màn), **Chi tiết** (quản lý), **Dạy**; trong màn sửa là **Xem thử**.
+- X2. Thẻ, hộp Xem, Chi tiết cùng bộ nút: Dùng cho buổi (chính, với người dạy) · Dạy · Sửa · ⋯ (hộp Xem xếp nút chính ở góc phải chân hộp).
+- X3. Xem trước dùng đúng bộ vẽ của khung dạy.
+- X4. Màn dạy: một nút chính ("Tiếp" nếu có bước); tùy chọn ít đổi gom vào "Hiển thị"; nút không dùng được thì ẩn; Thoát về nơi vừa đến.
+- X5. Không có quyền đổi thì chỉ hiện trạng thái, không hiện ô bị khóa.
+
+### Chung
+- G1. Mỗi vùng tối đa một nút chính; hàng lặp lại dùng nút phụ.
+- G2. Không phần tử nào đè nhau ở 1024 và 1366 px.
+- G3. Vùng bấm ≥ 24 px; làm được bằng bàn phím; tiêu điểm thấy rõ.
+- G4. Đang tải, trống, lỗi đều nói bước tiếp theo.
+
+## 3. Riêng cho PDF
+- Tải xong: nếu tìm thấy chỗ trống thì hiện gợi ý "Thêm N ô" / "Bỏ qua".
+- Thanh công cụ: Chọn, Điền, Đánh dấu, Che, Nối, Tô màu, Vùng nhìn, Media, "Tìm chỗ trống". Hẹp hơn 1100 px thì ẩn phím tắt, công cụ được xuống dòng.
+- Khung phải: Đáp án, Vùng chọn, Media, Trang (kèm số lượng).
+- Dạy: Lùi, Tiếp, Bước, Trang | Hiện hết, Bút, Hiển thị, Phím, Thoát.
+
+## 4. Nghiệm thu
+| Việc | Đạt khi | Hiện nay (đo 0.12.116) |
+|---|---|---|
+| Tạo PDF đến màn đặt ô | 2 lần bấm + chọn tệp | 5 + chọn tệp |
+| Thêm các ô gợi ý | thêm 1 lần bấm | chưa đo |
+| Thẻ đến màn Dạy | 1 lần bấm | 2 (⋯, Dạy; theo mã) |
+| Thẻ đến màn sửa file | 1 lần bấm | 3 (⋯, Sửa, Sửa file) |
+| Đưa vào buổi | 2 lần bấm | 2 |
+| Soát Nielsen | không lỗi mức ≥ 2 | còn lỗi |
+| 1024 và 1366 px | không đè, không cuộn ngang | thanh công cụ đè nút ở 1366 |
+
+Mục tiêu số bấm là đề xuất, chưa thử với giáo viên.
+
+## 5. Khác bản phác PDF và đặc tả hiện tại (cần duyệt)
+1. Bỏ màn trung gian "Sửa tài nguyên" của PDF; tên sửa ở đầu màn, mô tả và tag ở Chi tiết.
+2. "Dạy ▶" trong màn sửa đổi thành "▶ Xem thử" và là nút chính.
+3. Tự lưu 3 giây (đang 0,8 giây), thêm kiểm phiên bản. Loại khác đổi từ nút Lưu sang tự lưu (§11.6, §11.7).
+4. "Xóa ô trống", "Dán đáp án" rời thanh công cụ vào khung Đáp án ("Xóa ô trống" gộp vào "Xóa hết trang này…" và nút xóa từng ô).
+5. Gộp Audio, Video, Ảnh thành công cụ "Media".
+6. Màn dạy gom tùy chọn vào "Hiển thị"; khi đã hiện hết thì nút "Hiện hết" đổi thành "Ẩn hết"; "Xóa nét" chỉ hiện khi dùng Bút.
+7. Bỏ khung "Thử nhanh".

@@ -9,21 +9,22 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.116`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
+- **Chuẩn UX tài nguyên** (`LICH-SU.md` "Thảo luận chuẩn UX"): bản nháp `CHUAN-UX-TAI-NGUYEN.md`, `ban-phac/chuan-ux/pdf-chuan.html` **chờ duyệt**; duyệt xong mới lập kế hoạch, đưa vào đặc tả. Đã chọn **tự lưu**, chưa code. Lỗi chờ sửa: lưu đè không báo, quá ~45 tệp, PDF "Đang lưu…", nút đè ở màn PDF.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
 - **`0.12.88`, HTML `0.12.86`:** chờ xem tay (`LICH-SU.md` "Đợt 0.12.88").
-- **Thư mục Thư viện `0.12.90`** (`LICH-SU.md` "Đợt 0.12.90"): code đợt 0–5; đạt mức 3. Kế: xem tay màn thư mục (SPEC 3.15, tự quyết đã duyệt).
-- **PDF tương tác `0.12.89`** (SPEC 3.14; `LICH-SU.md` "Đợt 0.12.89"): đạt mức 2; chưa e2e riêng, chưa thử phiếu thật. Kế: e2e PDF, mức 3, xem tay, đối chiếu bản phác, duyệt tự quyết.
+- **Thư mục `0.12.90`** (SPEC 3.15): đạt mức 3; kế: xem tay.
+- **PDF `0.12.89`** (SPEC 3.14): chờ xem tay, đối chiếu bản phác, duyệt tự quyết.
 - **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13; `0.12.82`, `0.12.83`): đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md`); chấm tay ~10 bài.
-- **Ảnh, in / PDF bài đọc** (SPEC 3.11): code đủ 5 đợt `0.12.81`, đạt mức 2; chờ xem tay, duyệt tự quyết.
+- **Ảnh, in / PDF bài đọc** (SPEC 3.11, `0.12.81`): đạt mức 2; chờ xem tay, duyệt tự quyết.
 - **Reading** (SPEC 3.9, 3.10; `0.12.79`, `0.12.80`): đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết.
-- **`0.12.77`–`0.12.78`** (Hoàn tác, mốc, Gen Quiz, khung Script): đạt mức 2; chờ xem tay (cả cảm ứng), duyệt.
+- **`0.12.77`–`0.12.78`**: đạt mức 2; chờ xem tay (cả cảm ứng), duyệt.
 - **Video** `0.12.75` (SPEC 3.7): xem màn thật. Chưa chốt giới hạn tải 50 MB.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật).
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
-2. **Xem trên màn thật** (`0.12.50`–`0.12.59`): Lịch dạy, Trang buổi, Thư viện, Giáo trình, hộp chọn. Di chuyển mới: `sys/0012`, `0013`; `sch/0014`, `0015`.
+2. **Xem trên màn thật** `0.12.50`–`0.12.59`. Di chuyển: `sys/0012`, `0013`; `sch/0014`, `0015`.
 3. **Chụp, chấm lại 18 màn** (1280, 1440) theo `KE-HOACH-UI-MOC-12-DAT-8-5.md`; người dùng tự chấm màn 2, 5, 9. Chuẩn đã duyệt: TB ≥ 8,5, không màn < 8.
 4. **Kiểm tay** `KIEM-TAY-MOC-12.md` (viết cho `0.12.41`, **cần cập nhật theo SPEC 3.3** trước khi dùng; demo `DEMO.md`), diễn tập bước 6, chấm 4 vai (GV, VH ≥ 7.5; HV, Admin ≥ 7.0), duyệt mốc 12.
 - E2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`; 5173/8787 của người dùng. Không commit `*.tam.config.ts`.
@@ -58,4 +59,4 @@
 - Chưa so phiên 36–54.
 
 ## Git
-- Đã đẩy `main` tới `0.12.116`.
+- Đã đẩy `main` tới `0.12.116` (01/12/2026, gồm tài liệu chuẩn UX).

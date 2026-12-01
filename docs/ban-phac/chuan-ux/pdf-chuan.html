@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuẩn UX: PDF tương tác</title>
+<style>
+:root{--bg:#f4f4f5;--sf:#fff;--alt:#f0f0f2;--hv:#e7e7ea;--bd:#e4e4e7;--bds:#d4d4d8;--tx:#18181b;--mu:#6b6b74;--pr:#18181b;--on:#fff;--ac:#0b8ce9;--sel:#e9e9ec;--dg:#dc2626;--dgs:#fef2f2;--ok:#15803d}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);font-weight:500;cursor:pointer;white-space:nowrap}
+.b:hover{background:var(--alt)}
+.b.p{background:var(--pr);border-color:var(--pr);color:var(--on)}
+.b.g{background:transparent;border-color:transparent}
+.b.g:hover{background:var(--alt)}
+.b.on{background:var(--pr);color:var(--on);border-color:var(--pr)}
+.b.d{color:var(--dg)}
+.b[disabled]{opacity:.4;cursor:not-allowed}
+.b.i{width:32px;padding:0}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+kbd{font:11px/1 inherit;border:1px solid var(--bds);border-radius:4px;padding:2px 4px;color:var(--mu)}
+.b.on kbd{color:var(--on);border-color:#71717a}
+.mu{color:var(--mu)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px}
+.row{display:flex;align-items:center;gap:8px}
+.grow{flex:1;min-width:0}
+/* khung bản phác */
+.nav{display:flex;gap:4px;padding:6px 8px;background:#27272a;color:#fff;flex-wrap:wrap;align-items:center}
+.nav b{margin-right:8px}
+.nav button{background:transparent;border:0;color:#d4d4d8;padding:6px 10px;border-radius:8px;cursor:pointer}
+.nav button[aria-pressed=true]{background:#fff;color:#18181b;font-weight:600}
+.why{background:#fffbeb;border-bottom:1px solid #fde68a;padding:6px 12px;font-size:12px;color:#713f12}
+.scr{display:none;flex:1;min-height:0;position:relative}
+.scr.show{display:flex;flex-direction:column}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:200px 1fr;gap:8px;padding:8px}
+.side{padding:12px}
+.side div{padding:6px 10px;border-radius:8px}
+.side .cur{background:var(--pr);color:var(--on)}
+.main{overflow:auto;min-width:0}
+h1{font-size:18px;margin-bottom:10px}
+h2{font-size:14px;margin-bottom:8px}
+/* thư viện */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.tile{padding:14px;display:flex;flex-direction:column;gap:8px}
+.thumb{height:110px;background:var(--alt);border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.mini{width:62px;height:88px;background:#fff;border:1px solid var(--bds);padding:7px;display:flex;flex-direction:column;gap:5px}
+.mini i{height:3px;background:var(--bds)}
+.mini i.a{background:var(--ac);width:55%}
+.menu{position:absolute;right:20px;top:148px;width:280px;padding:6px;box-shadow:0 8px 24px #0002;z-index:3}
+.menu h3{font-size:12px;color:var(--mu);font-weight:500;padding:8px 10px 2px}
+.menu button{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:0;background:transparent;padding:6px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.menu button:hover,.menu button.hl{background:var(--sel)}
+.menu small{color:var(--mu)}
+/* sửa */
+.head{margin:8px 8px 0;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.name{border:1px solid transparent;border-radius:10px;padding:5px 8px;font-weight:600;font-size:14px;width:230px;background:transparent}
+.name:hover{border-color:var(--bds)}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.edit{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:8px;padding:8px}
+.work{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tools{display:flex;flex-wrap:wrap;gap:2px;padding:6px;border-bottom:1px solid var(--bd)}
+.tools .b{padding:0 10px}
+.sep{width:1px;background:var(--bd);margin:4px 6px}
+.stage{flex:1;min-height:0;background:var(--alt);overflow:auto;display:flex;flex-direction:column;align-items:center;padding:12px;gap:10px}
+.page{width:min(430px,92%);aspect-ratio:600/848;background:#fff;box-shadow:0 1px 6px #0002;padding:26px 30px;font-size:13px;position:relative;flex:none}
+.page p{margin:0 0 14px}
+.blank{display:inline-block;min-width:74px;border-bottom:1px solid #000;text-align:center;vertical-align:bottom;color:var(--ac);font-weight:600}
+.blank.box{outline:2px dashed var(--ac);outline-offset:1px;background:#0b8ce914}
+.banner{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--ac);background:#fff;border-radius:12px;width:min(560px,100%)}
+.foot{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;border-top:1px solid var(--bd)}
+.panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--bd)}
+.tabs button{flex:1;white-space:nowrap;font-size:12px;border:0;background:transparent;padding:10px 2px;cursor:pointer;color:var(--mu);border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--tx);font-weight:600;border-color:var(--pr)}
+.pbody{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;min-height:32px}
+.item:hover{background:var(--alt)}
+.item input{flex:1;min-width:0;border:0;background:var(--alt);border-radius:8px;padding:5px 8px}
+.empty{border:1px dashed var(--bds);border-radius:12px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+/* dạy */
+.teach{flex:1;min-height:0;background:#0b0b0c;display:flex;justify-content:center;align-items:center;padding:12px}
+.teach .page{height:100%;width:auto}
+.bar{background:#0b0b0c;border-top:1px solid #2e2e33;color:#fafafa;display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+.bar .b{background:#27272a;border-color:#27272a;color:#fafafa}
+.bar .b.p{background:#fafafa;color:#18181b}
+.bar .mu{color:#a1a1aa}
+.pop{position:absolute;bottom:58px;right:150px;background:#18181b;color:#fafafa;border:1px solid #3f3f46;border-radius:12px;padding:10px 14px;display:none;flex-direction:column;gap:8px;z-index:3}
+.pop.show{display:flex}
+/* xem nhanh, trạng thái */
+.scrim{position:absolute;inset:0;background:#09090b5c;display:grid;place-items:center;z-index:4}
+.dlg{width:min(760px,94%);max-height:92%;display:flex;flex-direction:column;overflow:hidden;border-radius:16px}
+.dlg header,.dlg footer{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--bd)}
+.dlg footer{border:0;border-top:1px solid var(--bd);justify-content:flex-end}
+.dlg .body{background:var(--alt);padding:12px;overflow:auto;display:flex;justify-content:center}
+.dlg .page{width:340px}
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:12px;overflow:auto}
+.states .card{padding:14px;display:flex;flex-direction:column;gap:8px}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--bd);padding:7px 10px;text-align:left}
+@media (max-width:1100px){.app{grid-template-columns:150px 1fr}.edit{grid-template-columns:minmax(0,1fr) 270px}.tools kbd{display:none}.name{width:150px}}
+</style>
+</head>
+<body>
+<div class="nav" role="toolbar" aria-label="Màn của bản phác"><b>Bản phác chuẩn · PDF</b>
+<button data-s="s1" aria-pressed="true">1 Tạo</button>
+<button data-s="s2">2 Sửa: lần đầu</button>
+<button data-s="s3">3 Sửa: đang làm</button>
+<button data-s="s4">4 Xem nhanh</button>
+<button data-s="s5">5 Dạy</button>
+<button data-s="s6">6 Trạng thái</button>
+</div>
+
+<!-- 1 TẠO -->
+<section class="scr show" id="s1">
+<div class="why">Chuẩn: bấm <b>+ Tạo mới</b> → <b>PDF</b> → chọn tệp → vào thẳng màn sửa. Menu chia nhóm, mỗi loại có một dòng giải thích.</div>
+<div class="app"><div class="card side"><div class="mu">Giảng dạy</div><div>Lịch dạy</div><div>Lớp của tôi</div><div class="cur">Thư viện</div></div>
+<div class="main"><h1>Thư viện</h1>
+<div class="row"><button class="b g">Chung</button><button class="b on">Của tôi</button><input class="grow" placeholder="Tìm theo tên hoặc #tag" style="border:0;background:var(--sf);border-radius:999px;padding:8px 14px"><button class="b p">+ Tạo mới</button></div>
+<div class="cards">
+<div class="card tile"><div class="thumb" data-go="s4" title="Xem nhanh"><div class="mini"><i></i><i class="a"></i><i></i><i class="a"></i><i></i></div></div><b>Present Perfect</b><span class="mu">PDF · 2 trang · 8 đáp án · Riêng tư</span><div class="row"><button class="b p">Dùng cho buổi</button><button class="b" data-go="s5">Dạy</button><button class="b" data-go="s3">Sửa</button><button class="b i" aria-label="Thao tác khác">⋯</button></div></div>
+</div></div></div>
+<div class="card menu">
+<h3>Soạn trong app</h3><button>Bài giảng<small>slide, task, trò chơi</small></button><button>Reading<small>bài đọc theo cấp độ</small></button><button>Map tour<small>tham quan trên bản đồ</small></button>
+<h3>Từ tệp</h3><button class="hl" data-go="s2">PDF<small>phiếu bài tập có ô đáp án</small></button><button>Audio, Video, Hình ảnh<small>nghe, xem, bấm vào ảnh</small></button>
+<h3>Từ link, gói</h3><button>Link, trang HTML<small>mở trang có sẵn</small></button>
+</div>
+</section>
+
+<!-- 2 SỬA LẦN ĐẦU -->
+<section class="scr" id="s2">
+<div class="why">Vừa tải xong: tên lấy theo tệp, app <b>gợi ý</b> ô đáp án nhưng chỉ thêm khi bạn bấm. Chưa có gì thì khung bên phải chỉ ra bước đầu tiên.</div>
+<div class="card head"><button class="b g">← Thư viện</button><input class="name" value="Present Perfect" aria-label="Tên"><span class="state"><i class="dot"></i>Đã lưu</span><span class="grow"></span><button class="b" disabled>Hoàn tác</button><button class="b" disabled>Làm lại</button><button class="b p" data-go="s5">▶ Xem thử</button></div>
+<div class="edit">
+<div class="card work">
+<div class="tools"></div>
+<div class="stage"><div class="banner"><div class="grow"><b>Tìm thấy 4 chỗ trống</b><br><span class="mu">Thêm thành ô Điền? Bạn gõ đáp án sau.</span></div><button class="b">Bỏ qua</button><button class="b on" data-go="s3">Thêm 4 ô</button></div>
+<div class="page" data-page="empty"></div></div>
+<div class="foot"><button class="b i" disabled aria-label="Trang trước">‹</button><span>Trang 1 / 2</span><button class="b i" aria-label="Trang sau">›</button></div>
+</div>
+<div class="card panel"><div class="tabs"><button aria-pressed="true">Đáp án 0</button><button>Vùng chọn 0</button><button>Media 0</button><button>Trang 2</button></div>
+<div class="pbody"><div class="empty"><b>Chưa có ô đáp án</b><span class="mu">Để app tìm chỗ trống, hoặc chọn công cụ Điền rồi kéo trên trang.</span><button class="b" data-go="s3">Tìm chỗ trống</button><button class="b g">Chọn công cụ Điền <kbd>F</kbd></button></div></div></div>
+</div>
+</section>
+
+<!-- 3 SỬA ĐANG LÀM -->
+<section class="scr" id="s3">
+<div class="why">Tự lưu 3 giây sau khi ngừng sửa. Không có nút Lưu. Thuộc tính của ô đang chọn hiện ngay đầu khung phải; việc xóa hàng loạt nằm cuối danh sách, không nằm trên thanh công cụ.</div>
+<div class="card head"><button class="b g" data-go="s1">← Thư viện</button><input class="name" value="Present Perfect" aria-label="Tên"><span class="state" id="st"><i class="dot"></i>Đã lưu</span><span class="grow"></span><button class="b">Hoàn tác</button><button class="b" disabled>Làm lại</button><button class="b p" data-go="s5">▶ Xem thử</button></div>
+<div class="edit">
+<div class="card work">
+<div class="tools"></div>
+<div class="stage"><div class="page" data-page="edit"></div></div>
+<div class="foot"><button class="b i" disabled aria-label="Trang trước">‹</button><span>Trang 1 / 2</span><button class="b i" aria-label="Trang sau">›</button><span class="sep"></span><button class="b on">1 trang</button><button class="b">2 trang</button><span class="sep"></span><button class="b i" aria-label="Thu nhỏ">−</button><span>100%</span><button class="b i" aria-label="Phóng to">+</button></div>
+</div>
+<div class="card panel"><div class="tabs"><button aria-pressed="true">Đáp án 4</button><button>Vùng chọn 0</button><button>Media 0</button><button>Trang 2</button></div>
+<div class="pbody">
+<h2>Ô đang chọn · bước 1</h2>
+<label class="item">Đáp án<input id="ans" value="has lived"></label>
+<div class="row"><span class="mu">Cỡ</span><button class="b on">S</button><button class="b">M</button><button class="b">L</button><span class="grow"></span><button class="b d">Xóa ô</button></div>
+<hr style="border:0;border-top:1px solid var(--bd)">
+<div class="row"><h2 class="grow" style="margin:0">Các bước dạy</h2><button class="b g">Dán đáp án</button></div>
+<div class="item" style="background:var(--sel)"><b>1</b><span class="grow">has lived</span></div>
+<div class="item"><b>2</b><span class="grow">haven't finished</span></div>
+<div class="item"><b>3</b><span class="grow">have visited</span></div>
+<div class="item"><b>4</b><span class="grow mu">Chưa có đáp án</span></div>
+<div class="row"><button class="b g">Sắp theo vị trí</button><span class="grow"></span><button class="b g d">Xóa hết trang này…</button></div>
+</div></div>
+</div>
+</section>
+
+<!-- 4 XEM NHANH -->
+<section class="scr" id="s4">
+<div class="why">Xem bằng đúng bộ vẽ của app (thấy ô đáp án), không dùng trình xem PDF của trình duyệt. Nút cùng thứ tự với thẻ; "Chi tiết" để quản lý chia sẻ, mô tả, nơi dùng.</div>
+<div class="scrim"><div class="card dlg">
+<header><div class="grow"><b style="font-size:14px">Present Perfect</b><div class="mu">PDF · 2 trang · 8 đáp án · Riêng tư</div></div><button class="b g">Chi tiết</button><button class="b" data-go="s1">Đóng <kbd>Esc</kbd></button></header>
+<div class="body"><div class="page" data-page="view"></div></div>
+<footer><label class="row grow"><input type="checkbox" id="show"> Hiện đáp án</label><button class="b">‹ Trang 1/2 ›</button><button class="b" data-go="s3">Sửa</button><button class="b" data-go="s5">Dạy</button><button class="b p">Dùng cho buổi</button></footer>
+</div></div>
+</section>
+
+<!-- 5 DẠY -->
+<section class="scr" id="s5">
+<div class="why">Một nút chính là "Tiếp". Tùy chọn ít đổi gom vào "Hiển thị". Nút không dùng được thì ẩn. Thoát đưa về đúng màn vừa đến.</div>
+<div class="teach"><div class="page" data-page="teach"></div></div>
+<div class="bar">
+<button class="b" id="prev" aria-label="Lùi">‹ Lùi</button><button class="b p" id="next">Tiếp ›</button><span id="step">Bước 0 / 4</span><span class="mu">· Trang 1 / 2</span><span class="grow"></span>
+<button class="b" id="all">Hiện hết</button><button class="b">Bút</button><button class="b" id="disp" aria-expanded="false">Hiển thị ▾</button><button class="b">Phím</button><button class="b" data-go="back">Thoát <kbd>Esc</kbd></button>
+</div>
+<div class="pop" id="pop"><label><input type="radio" name="p" checked> Trang đơn</label><label><input type="radio" name="p"> Trang đôi</label><label><input type="checkbox" checked> Chỉ chiếu vùng nhìn</label><label><input type="checkbox"> Làm nổi chỗ đang nói</label></div>
+</section>
+
+<!-- 6 TRẠNG THÁI -->
+<section class="scr" id="s6">
+<div class="why">Mọi loại tài nguyên dùng cùng bộ trạng thái và cùng câu chữ này.</div>
+<div class="states">
+<div class="card"><b>Trạng thái lưu (cạnh tên)</b><span class="state"><i class="dot" style="background:var(--bds)"></i>Chưa lưu</span><span class="state"><i class="dot" style="background:var(--ac)"></i>Đang lưu…</span><span class="state"><i class="dot"></i>Đã lưu</span><span class="state" style="color:var(--dg)"><i class="dot" style="background:var(--dg)"></i>Lưu lỗi: mất mạng. <button class="b">Thử lại</button></span></div>
+<div class="card"><b>Rời màn khi chưa lưu được</b><span class="mu">3 thay đổi chưa lên máy chủ. Rời bây giờ sẽ mất.</span><div class="row"><button class="b d">Bỏ thay đổi</button><button class="b p">Ở lại</button></div></div>
+<div class="card"><b>Bản trên máy chủ đã đổi</b><span class="mu">Bài vừa được sửa ở nơi khác lúc 10:42.</span><div class="row"><button class="b">Lưu thành bản sao</button><button class="b p">Tải bản mới</button></div></div>
+<div class="card"><b>Chưa lưu được vì dữ liệu</b><span style="color:var(--dg)">Ô ở bước 4 chưa có đáp án.</span><button class="b">Tới ô đó</button></div>
+<div class="card"><b>Đang tải tệp</b><span class="mu">Phieu.pdf · 62%</span><progress value="62" max="100"></progress><button class="b g">Hủy</button></div>
+<div class="card"><b>Tệp không dùng được</b><span class="mu">Tệp PDF có khóa bảo vệ. Gỡ khóa rồi tải lại.</span><button class="b">Chọn tệp khác</button></div>
+<div class="card"><b>Mục đang chia sẻ</b><span class="mu">2 lớp đang dùng. Khóa lại để sửa; xong thì chia sẻ lại.</span><div class="row"><button class="b">Thôi</button><button class="b p">Khóa và sửa</button></div></div>
+</div>
+</section>
+
+<script>
+(function(){
+var q=function(s,e){return (e||document).querySelector(s)},all=function(s){return [].slice.call(document.querySelectorAll(s))};
+var tools=[['Chọn','V'],['Điền','F'],['Đánh dấu','R'],['Che','C'],['Nối','N'],['Tô màu','T'],['Vùng nhìn','W'],['Media','H']];
+all('.tools').forEach(function(t){t.innerHTML=tools.map(function(x,i){return '<button class="b '+(i?'g':'on')+'" title="'+x[0]+' ('+x[1]+')"><span>'+x[0]+'</span> <kbd>'+x[1]+'</kbd></button>'}).join('')+'<i class="sep"></i><button class="b">Tìm chỗ trống</button>'});
+var A=['has lived',"haven't finished",'have visited',''],step=0,cur='s1',from='s1';
+function page(el){var k=el.dataset.page;var s=['She (live) %b in Hanoi since 2015.','They (not finish) %b the project yet.','We (visit) %b Hue three times.','He (just / leave) %b the office.'];
+el.innerHTML='<p><b>Present Perfect</b></p>'+s.map(function(t,i){var c='blank',v='';
+if(k==='edit'){c+=' box';v=A[i]}else if(k==='view'&&q('#show').checked){v=A[i]}else if(k==='teach'&&i<step){v=A[i]||'has just left'}
+return '<p>'+(i+1)+'. '+t.replace('%b','<span class="'+c+'">'+(v||'&nbsp;')+'</span>')+'</p>'}).join('')}
+function draw(){all('[data-page]').forEach(page);q('#step').textContent='Bước '+step+' / 4';q('#prev').disabled=!step;q('#next').disabled=step===4}
+function go(s){if(s==='back')s=from;if(s==='s5'&&cur!=='s5')from=cur;cur=s;all('.scr').forEach(function(x){x.classList.toggle('show',x.id===s)});all('.nav button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===s)});q('#pop').classList.remove('show')}
+document.addEventListener('click',function(e){var n=e.target.closest('.nav button');if(n)return go(n.dataset.s);var g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);
+if(e.target.closest('#next')){step++;draw()}if(e.target.closest('#prev')){step--;draw()}if(e.target.closest('#all')){step=4;draw()}if(e.target.closest('#disp'))q('#pop').classList.toggle('show')});
+q('#show').onchange=draw;
+var t;q('#ans').oninput=function(){A[0]=this.value;draw();q('#st').innerHTML='<i class="dot" style="background:var(--bds)"></i>Chưa lưu';clearTimeout(t);t=setTimeout(function(){q('#st').innerHTML='<i class="dot" style="background:var(--ac)"></i>Đang lưu…';t=setTimeout(function(){q('#st').innerHTML='<i class="dot"></i>Đã lưu'},700)},3000)};
+draw();
+if(location.hash)go(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

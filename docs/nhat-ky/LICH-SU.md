@@ -2,6 +2,18 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận chuẩn UX tài nguyên, chọn tự lưu (01/12/2026; chỉ tài liệu, chưa code)
+- **Đã bàn rồi gác:** ảnh 360° trong Map tour (nên, chưa lúc này; cần nguồn ảnh); lấy ảnh trên mạng để trình chiếu (đề xuất tìm Wikimedia Commons, người dùng chọn; người dùng "Thôi bỏ").
+- **Người dùng chọn tự lưu** ("Tôi chọn tự lưu"). Chưa code, chưa sửa đặc tả.
+- **Chi phí** (đọc mã, bảng giá Cloudflare; chưa đo thật): 10 giáo viên × 2 tài liệu / ngày, tự lưu khoảng 200 lần mỗi tài liệu, giả định 20 tệp, 200 dòng `library_flags`: yêu cầu, dòng ghi khoảng 4% mức miễn phí; dòng đọc khoảng 18% (mỗi lần lưu đọc cả bảng `library_flags`); `R2.head` khoảng 24% mức tháng.
+- **Vấn đề thấy khi đọc mã (chưa tái hiện):** (1) lưu phần tương tác không kiểm phiên bản, bản sau đè bản trước; (2) mỗi tệp một truy vấn D1 khi lưu, từ khoảng 45 tệp vượt 50 truy vấn / yêu cầu của gói miễn phí (PDF nhiều âm, Map tour nhiều điểm); (3) PDF lưu lỗi vẫn hiện "Đang lưu…", chỉ thử lại khi sửa tiếp.
+- **Lỗi thấy trên app thử `0.12.116`** (cổng 5273 / 8987): ở 1366 px màn sửa file PDF, "Xóa ô trống" đè "Tìm chỗ trống"; khung "Thử nhanh" của bản phác có trong sản phẩm; Ctrl+S không lưu ở Audio, Ảnh, Video, Reading, Map tour, Link; Audio, Video, Reading đổi xong thì "Xem khi dạy" khóa.
+- **Chấm UX** (một người đánh giá, 10 nguyên tắc Nielsen, trừ điểm theo mức nặng 1–3, vai giáo viên, dữ liệu gần trống, chưa chấm WCAG, chưa tính hai lỗi PDF ở trên): Tạo 9,0 · Sửa 7,2 · Xem, dạy 8,7. Thấp nhất: Sửa ở "Nhất quán" 4, "Ít tốn công" 4; Xem ở "Gọn" 5. Bộ 15 quy tắc nêu lúc đầu là tự đề xuất, thay bằng bản dưới.
+- **Bản nháp chuẩn UX lấy PDF làm mẫu** (người dùng yêu cầu; **chờ duyệt**): `docs/CHUAN-UX-TAI-NGUYEN.md`, `docs/ban-phac/chuan-ux/pdf-chuan.html` (6 màn; đã chụp 1366, 1024).
+- **Tự quyết trong bản nháp** (chờ duyệt): tự lưu sau 3 giây; menu tạo ba nhóm; "Xem thử" là nút chính màn sửa; gợi ý ô đáp án chỉ thêm khi bấm; mục tiêu số lần bấm; 5 điểm khác bản phác PDF, đặc tả (tài liệu mục 5).
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.6, §11.7 đổi "một nút Lưu" thành tự lưu cho mọi loại, kèm kiểm phiên bản, chỉ kiểm tệp mới, chỉ đọc trạng thái của mục đang lưu, báo "Lưu lỗi" và tự thử lại; các điểm ở mục 5 của tài liệu chuẩn.
+- 01/12/2026 `0.12.116` (không đổi) · thảo luận, bản phác chuẩn UX; đóng phiên.
+
 ## Đợt 0.12.116: Map tour, cả ba đợt (01/12/2026; người dùng "Code tất cả các đợt")
 - Loại mục `maptour` (không tệp): dữ liệu `core/mapTourKit.ts`, máy chủ (tạo, lưu, đọc tệp điểm, âm, `/map-quiz`), khung dạy (`mapTourFrame.ts`, `MapTourStage.tsx`, `map/TourMap.tsx`), màn sửa (`MapTourEditor.tsx`), các đường mở trong Thư viện, buổi, Kiểm duyệt, hộp chọn; Cài đặt › Bản đồ báo nguồn không có dữ liệu nhà.
 - Dữ liệu course: `formatVersion` 14 (thêm loại đối tượng `mapTour`), hàm chuyển 13 → 14, schema, khóa schema, bài mẫu. Không cần di chuyển D1.
