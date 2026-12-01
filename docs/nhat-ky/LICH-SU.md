@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác: khung Audio vẽ lại theo app thật (01/12/2026; chỉ tài liệu)
+- Người dùng: Audio có chế độ 1 màn và 2 màn (khi có quiz); xem lại cấu trúc thật để làm bản phác cho chuẩn.
+- Chạy app thật trên cổng riêng 5273 / 8987 (dữ liệu demo tạm, dịch vụ ngoài giả), chụp khung Audio ở các trạng thái; đã xóa tệp cấu hình tạm.
+- **Cấu trúc thật** (sân khấu 1920 × 1080): header (tên, menu, đường kẻ y 118) · thân x 40, y 142, 1840 × 818 · hàng chân y 984. **1 màn:** thẻ script / quiz rộng 1840, chữ và câu hỏi ở cột giữa; ảnh Normal cao 280 nằm giữa, không có nền; Fit ngang 908 × tối đa 400. **2 màn:** hai bên 908, cách 24: trái ảnh trên, script dưới; phải quiz.
+- Sửa `khung-chung.html` (xem, xem thử, toàn màn hình, dạy, xem trước ở bộ chọn): một sân khấu 16:9 theo số đo và lệnh của `audioFrame.ts`; icon thật (rùa, người đi bộ, thỏ); quiz một nút Submit, điểm, hai lượt, "Từng câu" có ‹ ›; chấm chuyển trang; bấm ảnh phóng to. Màn sửa không đổi.
+- Thử 978 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab); không lỗi trang. Chưa phát âm, chưa tô chữ.
+- **Chờ quyết** (app thật đang vậy, bản phác giữ nguyên): (1) ở 1 màn, ảnh (373 hoặc 908) nằm ngoài thẻ script rộng 1840, trái nguyên tắc khung; (2) màn xem có panel nên khung thu nhỏ, ở 1024 nút menu còn khoảng 20 px, chữ khó đọc.
+- Đề xuất "một sân khấu có khung đơn 908" ở lượt trước chưa duyệt, chưa vẽ.
+- 01/12/2026 `0.12.116` (không đổi) · khung Audio theo app thật; chỉ tài liệu.
+
 ## Bản phác: nút thao tác vào panel của phần (01/12/2026; chỉ tài liệu)
 - Người dùng: nút của phần nào phải nằm trong panel phần đó; không có phần "Script" vì script thuộc Âm thanh; header phụ chỉ khi rất nhiều thao tác (như PDF).
 - Sửa `khung-chung.html`: bỏ header phụ ở màn sửa trừ PDF; Audio còn ba thẻ **Âm thanh** (Đổi tệp, tạo / dán script, canh giờ, dòng đang chọn), **Ảnh** (chọn, đổi, gỡ), **Quiz** (thêm câu, dạng, số câu, độ khó, gợi ý); Video gộp tương tự (Video, Mốc, Quiz); Reading, Map tour chuyển nút vào panel; panel giữ chỗ cuộn khi vẽ lại.

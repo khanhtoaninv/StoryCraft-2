@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.116`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX** (`LICH-SU.md` "Bản phác: nút thao tác vào panel"): `CHUAN-UX-TAI-NGUYEN.md` mục 0; mẫu **Audio** trong `khung-chung.html`, nút đã vào panel; chờ xem, duyệt tự quyết (cả đợt vẽ Audio); kế: kế hoạch code, chờ lệnh "code", rồi đại trà. Chưa code. Điểm: `DANH-GIA-UX-9-LOAI.md`. Thêm lỗi: quá ~45 tệp.
+- **Chuẩn UX** (`LICH-SU.md` "Bản phác: khung Audio vẽ lại theo app thật"): `CHUAN-UX-TAI-NGUYEN.md` mục 0; mẫu **Audio** trong `khung-chung.html`; chờ quyết khung 1 màn, cỡ khung ở màn xem, duyệt tự quyết; kế: kế hoạch code, chờ lệnh "code", rồi đại trà. Chưa code. Điểm: `DANH-GIA-UX-9-LOAI.md`. Thêm lỗi: quá ~45 tệp.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.

@@ -121,25 +121,66 @@ select{height:32px;border:1px solid var(--bds);border-radius:10px;background:var
 .radio input,.opt input[type=checkbox]{width:24px;height:24px;accent-color:var(--pr);flex:none}
 input[type=range]{width:100%;height:28px;accent-color:var(--pr)}
 .warn{color:var(--dg);font-size:12px}
-/* Audio: khung khi xem, xem thử, dạy */
-.menu{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.seg{display:flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
-.seg button{border:0;background:var(--sf);min-width:32px;height:30px;padding:0 6px;display:grid;place-items:center;font-weight:600}
-.seg button:hover:enabled{background:var(--alt)}
-.seg button[aria-pressed=true]{background:var(--sel)}
-.frame{width:100%;flex:1;min-height:0;display:flex;gap:16px;justify-content:center;align-items:flex-start}
-.col{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:0;width:min(620px,100%)}
-.frame .script,.frame .q{width:100%}
-.frame .script .obj,.frame .q button,.frame .q div{font-size:inherit}
-.frame .script .obj{display:block}
-.mask{display:inline-block;min-height:24px;background:var(--tx);color:transparent;border-radius:4px;border:0;min-width:24px;font:inherit;cursor:pointer}
-.sound{width:120px;height:120px;border-radius:50%;background:var(--sf);border:1px solid var(--bds);display:grid;place-items:center;margin:auto}
-.qn{display:inline-block;background:var(--pr);color:#fff;border-radius:4px;padding:0 6px;margin-right:8px;font-size:max(12px,.85em)}
-.mark{display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--tx);border-radius:50%;margin-right:8px;font-size:12px;font-weight:600}
-.mark.sq{border-radius:5px}
-.q .o[aria-pressed=true] .mark{background:var(--pr);color:#fff}
-.q .o.right{border:2px solid #15803d;background:#f0fdf4}
-.q .o.wrong{border:2px solid var(--dg);background:var(--dgs)}
+/* Audio: khung khi xem, xem thử, dạy. Sân khấu 1920 × 1080 như app thật, thu theo chỗ trống. */
+.work.framed{background:var(--bg)}
+.work.framed .stage{padding:0;gap:0;overflow:hidden;background:var(--bg)}
+.fit{position:relative;width:100%;flex:1;min-height:0;overflow:hidden;background:var(--bg)}
+.sb .fit{flex:none;aspect-ratio:16/9}
+.lt{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:#18181b;font-size:28px;line-height:1.45}
+.lt button{font:inherit;color:inherit}
+.lt svg{display:block}
+.at{position:absolute}
+.lt-title{left:40px;top:36px;height:46px;max-width:1090px;font-size:35px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lt-line{left:40px;top:118px;width:1840px;height:2px;background:#e4e4e7}
+.lt-menu{right:40px;top:30px;display:flex;gap:8px}
+.lt-seg{display:flex;background:#fff;border-radius:999px;box-shadow:0 0 0 2px #e4e4e7;height:56px}
+.lt-seg button{border:0;background:none;width:56px;height:56px;display:grid;place-items:center;font-size:26px;font-weight:600}
+.lt-seg button.t{width:62px}
+.lt-seg button+button{border-left:2px solid #e4e4e7}
+.lt-seg button:first-child{border-radius:999px 0 0 999px}
+.lt-seg button:last-child{border-radius:0 999px 999px 0}
+.lt-seg button[aria-pressed=true]{background:#18181b;color:#fff}
+.lt button:disabled{opacity:1}
+.lt-seg button:disabled>svg,.lt-pager button:disabled,.lt .lq-nav:disabled{opacity:.4}
+.lt-seg button.t:disabled{color:#a1a1aa}
+.lt-bar{left:40px;top:984px;height:56px;display:flex;gap:16px}
+.lt-pill{flex:1;display:flex;align-items:center;gap:14px;background:#fff;border-radius:999px;box-shadow:0 0 0 2px #e4e4e7;padding-right:20px}
+.lt-pill button{width:56px;height:56px;border-radius:50%;border:2px solid #e4e4e7;background:#fff;display:grid;place-items:center;flex:none}
+.lt-pill button.go{background:#18181b;border-color:#18181b;color:#fff}
+.lt-track{flex:1;height:8px;border-radius:8px;background:#e4e4e7;position:relative}
+.lt-track::before{content:"";position:absolute;left:0;top:-4px;width:16px;height:16px;border-radius:50%;background:#c4c4c9}
+.lt-clock{font-size:26px;font-variant-numeric:tabular-nums}
+.lt-bar .lt-seg button{width:69px}
+.lt-pager{left:1697px;top:984px;width:183px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.lt-pager button{width:56px;height:56px;border-radius:50%;border:2px solid #e4e4e7;background:#fff;font-size:30px}
+.lt-pager i{width:14px;height:14px;border-radius:50%;background:#d4d4d8}
+.lt-pager i.on{background:#18181b}
+.lt-pic{border:0;padding:0;border-radius:28px;overflow:hidden;cursor:zoom-in;background:none}
+.lt-script{background:#fff;border-radius:20px;box-shadow:0 0 0 2px #e4e4e7;overflow:auto;padding:20px}
+.lt-script>div{margin:0 auto 12px;max-width:868px;padding:8px 12px;border-radius:8px;font-size:calc(28px * var(--z))}
+.lt-quiz{background:#fff;border:2px solid #e4e4e7;border-radius:23px;box-shadow:0 6px 18px rgba(24,24,27,.1);display:flex;flex-direction:column;align-items:center;padding:24px 0}
+.lq-score{width:857px;text-align:right;font-size:24px;font-weight:600;color:#52525b;flex:none}
+.lq-body{flex:1;min-height:0;overflow:auto;width:880px;padding:16px 11px 8px;font-size:calc(28px * var(--z))}
+.lq-q{display:flex;align-items:center;gap:24px;font-weight:600;font-size:1.28em;margin:8px 0 18px}
+.lq-q+*{margin-top:0}
+.lq-tag{background:#18181b;color:#fff;border-radius:8px;padding:2px 12px;font-size:.72em}
+.lt .lq-opt{display:flex;align-items:center;gap:21px;width:100%;text-align:left;background:#fff;border:2px solid #e4e4e7;border-radius:9px;min-height:76px;padding:11px 24px;margin-bottom:23px}
+.lq-letter{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid #e4e4e7;background:#f4f4f5;display:grid;place-items:center;font-weight:700;font-size:.9em}
+.lq-letter.sq{border-radius:10px}
+.lq-opt[aria-pressed=true] .lq-letter{background:#18181b;border-color:#18181b;color:#fff}
+.lt .lq-opt.right{border-color:#2f7d55;box-shadow:0 0 0 4px #2f7d55}
+.lt .lq-opt.wrong{border-color:#b54848;box-shadow:0 0 0 4px #b54848}
+.lq-foot{width:857px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:23px;min-height:76px;padding-top:14px;border-top:2px solid #e4e4e7}
+.lq-fb{flex:1;min-height:56px;border-radius:12px;color:#fff;font-weight:700;display:flex;align-items:center;padding:0 26px;background:#b54848}
+.lq-fb.ok{background:#2f7d55}
+.lt .lq-btn{height:60px;min-width:161px;border-radius:999px;border:0;background:#18181b;color:#fff;font-weight:700}
+.lt .lq-btn:disabled{opacity:.45}
+.lt .lq-nav{height:64px;width:86px;border-radius:999px;border:2px solid #e4e4e7;background:#fff;font-weight:700}
+.mask{display:inline-block;background:#b8b8b8;color:transparent;border-radius:8px;border:0;font:inherit;cursor:pointer;padding:0 4px}
+.lt-empty{left:840px;top:420px;width:240px;height:240px}
+.lt-big{inset:0;background:#18181b;display:grid;place-items:center}
+.lt-big svg{width:1440px;height:1080px}
+.lt .lt-big button{position:absolute;right:40px;top:30px;width:72px;height:72px;border-radius:50%;border:0;background:#fff;font-size:34px}
 
 /* thư viện, buổi học */
 .page{padding:20px;overflow:auto;flex:1}
@@ -223,7 +264,9 @@ let upload = null;
 let job = null, paste = null;
 const gen = { count: 5, level: 'Vừa' };
 const au = {};
-function resetFrame() { Object.assign(au, { script: false, quiz: false, mask: true, split: false, one: false, reveal: false, zoom: 100, speed: 1, page: 0, qi: 0, picked: {}, sent: {}, opened: {} }); }
+function resetQuiz() { Object.assign(au, { qi: 0, picked: {}, res: {}, last: null }); }
+/* mặc định như app: chỉ thanh phát và ảnh, che chữ trong ngoặc, Lần lượt, tốc độ Vừa */
+function resetFrame() { Object.assign(au, { script: false, quiz: false, mask: false, split: false, one: false, reveal: false, zoom: 100, speed: 1, page: 0, big: false, opened: {} }); resetQuiz(); }
 resetFrame();
 /* lỗi của một câu hỏi Audio (như app thật) */
 function qError(x) {
@@ -472,6 +515,7 @@ function drawPicker() {
     const keep = [S.id, S.type, S.screen]; open(pick.preview); S.screen = 'view'; S.showQuiz = false;
     au.script = true; const body = content(false), title = esc(live[pick.preview].title); [S.id, S.type, S.screen] = keep;
     show(top_(title) + `<div class="sb stage">${body}</div><div class="sf">${sbtn('list', '← Danh sách')}</div>`);
+    fitFrames();
     return sheet().querySelector('[data-s=list]').focus();
   }
   show(top_('Thêm vào Buổi 12') + `<div class="sf2"><div class="row" role="group" aria-label="Nguồn">${['Chung', 'Của tôi', 'Của lớp'].map((t) => sbtn('src', t, pick.tab === t ? 'on' : '', `data-k="${t}" aria-pressed="${pick.tab === t}"`)).join('')}</div><div class="row"><input id="find" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên" value="${esc(pick.q)}"><select id="ftype" aria-label="Lọc theo loại"><option value="">Mọi loại</option>${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${pick.type === k ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div></div><div class="sb" id="found">${rows()}</div><div class="sf" id="bar">${chosenBar()}</div>`);
@@ -639,72 +683,119 @@ function audioPanel() {
   return wrap(`${tools}<h3>Đang chọn: câu hỏi ${S.sel + 1}</h3><label>Câu hỏi<input id="val" value="${esc(x.t)}"></label><h3>Đáp án (đánh dấu đáp án đúng)</h3>${x.opts.map((o, k) => `<div class="opt"><input type="${many ? 'checkbox' : 'radio'}" name="ans" data-ans="${k}" aria-label="${'ABCD'[k]} là đáp án đúng" ${[x.ans].flat().includes(k) ? 'checked' : ''}><input type="text" data-opt="${k}" aria-label="Đáp án ${'ABCD'[k]}" value="${esc(o)}"></div>`).join('')}${src ? `<p class="mu">Căn cứ (${mmss(src.a)}): ${esc(src.t.replace(/[\[\]]/g, ''))}</p>` : ''}${qError(x) ? `<p class="warn">${qError(x)}</p>` : ''}<div class="row">${btn('regen', 'Tạo lại câu này', '', job || S.nokey || !d.g.script.length ? 'disabled' : '')}${btn('del', 'Xóa câu hỏi', 'd')}</div>${rows(list)}`);
 }
 
-/* khung khi xem, xem thử, toàn màn hình, dạy: mở ra chỉ có thanh phát và ảnh */
+/* khung khi xem, xem thử, toàn màn hình, dạy: số đo, bố cục và lệnh chép từ app (audioFrame.ts) */
+const HALF = 908, AREA = { x: 40, y: 142, w: 1840, h: 818 }, PIC_H = 280, WIDE_H = 400, RATIO = 4 / 3;
 function facts() {
   const d = data().g;
   const quiz = d.quiz.filter((x) => !qError(x)), img = d.image[0];
-  const hasS = d.script.length > 0, marks = d.script.some((x) => /\[[^\]]+\]/.test(x.t));
-  const script = au.script && hasS, ask = au.quiz && quiz.length > 0, listen = !!img || script;
+  const hasS = d.script.length > 0, hasQ = quiz.length > 0, marks = d.script.some((x) => /\[[^\]]+\]/.test(x.t));
+  const script = au.script && hasS, ask = au.quiz && hasQ, listen = !!img || script;
   const narrow = innerWidth < 900;
-  const split = au.split && ask && listen && !narrow;
+  const split = au.split && !narrow && ask && listen;
   const pages = ask && listen && !split ? 2 : 1;
-  return { d, quiz, img, hasS, marks, script, ask, listen, narrow, split, pages, page: pages === 2 ? au.page : ask && !listen ? 1 : 0 };
+  const page = Math.min(Math.max(0, au.page), pages - 1);
+  return { d, quiz, img, hasS, hasQ, marks, script, ask, listen, narrow, split, pages, page };
 }
-const ICON = {
-  script: 'M4 6h16M4 12h16M4 18h10', quiz: 'M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14M12 18h.01', mask: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
-  seq: 'M8 4h11v13H8zM5 8v12h11', split: 'M4 4h16v16H4zM12 4v16', all: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', one: 'M5 5h14v14H5zM9 12h6',
-  reveal: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 11c.5.4.5 1 .5 1.5h6c0-.5 0-1.1.5-1.5A6 6 0 0 0 12 3', retry: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
-  start: 'M6 5v14M19 5l-9 7 9 7z', s0: 'm9 6 6 6-6 6', s1: 'm6 6 6 6-6 6M13 6l6 6-6 6', s2: 'm4 6 5 6-5 6M10 6l5 6-5 6M16 6l5 6-5 6',
-};
-const fb = (k, label, on, off, text) => `<button type="button" data-au="${k}" title="${label}" aria-label="${label}" ${on === null ? '' : `aria-pressed="${!!on}"`} ${off ? 'disabled' : ''}>${text || svg(ICON[k])}</button>`;
-const seg = (label, ...b) => `<div class="seg" role="group" aria-label="${label}">${b.join('')}</div>`;
-function audioMenu() {
-  const f = facts(), noQ = !f.quiz.length, noText = !f.script && !f.ask;
-  return '<div class="menu" role="toolbar" aria-label="Menu khung">'
-    + seg('Hiện', fb('script', f.hasS ? 'Script' : 'Mục chưa có script', f.script, !f.hasS), fb('quiz', noQ ? 'Mục chưa có quiz' : 'Quiz', f.ask, noQ), fb('mask', f.marks ? 'Hiện chữ' : 'Script không có chữ che', f.marks && !au.mask, !f.marks))
+const contain = (r) => { const w = Math.min(r.w, r.h * RATIO), h = w / RATIO; return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }; };
+const fitWidth = (r) => ({ x: r.x + (r.w - HALF) / 2, y: r.y, w: HALF, h: Math.min(HALF / RATIO, WIDE_H) });
+function layout(f) {
+  const at = {}, wide = f.img?.fit === 'wide';
+  const quizPage = f.ask && (!f.listen || (!f.split && f.page === 1));
+  const listen = (r) => {
+    if (f.img && f.script) {
+      const pic = wide ? fitWidth(r) : contain({ ...r, h: PIC_H });
+      const taken = (wide ? Math.round(pic.h) : PIC_H) + 24;
+      at.image = pic; at.script = { ...r, y: r.y + taken, h: r.h - taken };
+    } else if (f.img) { const pic = wide ? fitWidth(r) : contain(r); at.image = { ...pic, y: r.y + (r.h - pic.h) / 2 }; } else if (f.script) at.script = r;
+  };
+  if (f.split) { listen({ ...AREA, w: HALF }); at.quiz = { ...AREA, x: AREA.x + HALF + 24, w: HALF }; } else if (quizPage) at.quiz = AREA; else listen(AREA);
+  return at;
+}
+const ICON = {"script": "<path d=\"M4 6h16M4 10h16M4 14h10M4 18h7\"></path>", "quiz": "<circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M9.200 9.200a3 3 0 0 1 5.700 1c0 2-2.900 2.600-2.900 3.800M12 17.200h.01\"></path>", "mask": "<path d=\"M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>", "seq": "<path d=\"M4 7.500h12v13H4zM8 3.500h12v13\"></path>", "split": "<path d=\"M3.500 5h17v14h-17zM12 5v14\"></path>", "all": "<path d=\"M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01\"></path>", "one": "<path d=\"M4 7h16v10H4zM8 12h8\"></path>", "reveal": "<path d=\"M9.500 18h5M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z\"></path>", "retry": "<path d=\"M5 12a7 7 0 1 0 2.500-5.400M5 4.500v4h4\"></path>", "play": "<path d=\"M8 5.500v13l11-6.500z\"></path>", "start": "<path d=\"M6 5v14M18 5.500v13L9.500 12z\"></path>", "s0": "<path d=\"M4 15.500a6.500 6.500 0 0 1 13 0zM6.500 15.500V18M14.500 15.500V18M4 15.500 2.500 16.500\"></path><path d=\"M17 14h2.500a2 2 0 0 0 0-4H19a2 2 0 0 0-2 2zM19.500 12h.01\"></path>", "s1": "<circle cx=\"13\" cy=\"4.500\" r=\"1.700\"></circle><path d=\"m12.500 8-1.500 6 3 2.500 1 4.500M11 14l-2.500 6.500M12.500 8 9 10v3M12.500 8l2.500 3.500 3 1\"></path>", "s2": "<path d=\"M12.500 9C10 7 8.500 3.500 10 3s3.500 2.500 4 5.500M14.500 8.500c0-3 1.500-6 3-5.500s.5 4-1 6\"></path><path d=\"M14 9a4 4 0 0 1 4 4c0 1.500-1.200 2.500-3 2.500 0 3-2 5-5 5H5.500c0-2 1-3 2.500-3.200C6 15 6.500 11.500 10 10.500c1.500-.5 2.800-1.500 4-1.500zM15.500 12h.01\"></path>", "sound": "<path d=\"M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11\"></path>"};
+const ico = (k, n = 30) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const fb = (k, label, on, off, text) => `<button type="button" ${text ? 'class="t"' : ''} data-au="${k}" title="${label}" aria-label="${label}" ${on === null ? '' : `aria-pressed="${!!on}"`} ${off ? 'disabled' : ''}>${text || ico(k)}</button>`;
+const seg = (label, ...b) => `<div class="lt-seg" role="group" aria-label="${label}">${b.join('')}</div>`;
+function menu(f) {
+  const noQ = !f.ask, noText = !f.script && !f.ask;
+  return '<div class="at lt-menu" role="toolbar" aria-label="Menu khung">'
+    + seg('Hiện', fb('script', f.hasS ? 'Hiện / ẩn script' : 'Mục chưa có script', f.script, !f.hasS), fb('quiz', f.hasQ ? 'Hiện / ẩn quiz' : 'Mục chưa có quiz', f.ask, !f.hasQ), fb('mask', f.marks ? 'Hiện / che chữ trong ngoặc' : 'Script không có chữ che', f.marks && au.mask, !f.marks))
     + seg('Bố cục', fb('seq', 'Lần lượt', !f.split, noQ), fb('split', f.narrow ? 'Màn hẹp: chỉ xem lần lượt' : 'Chung màn', f.split, noQ || !f.listen || f.narrow))
     + seg('Câu hỏi', fb('all', 'Tất cả', !au.one, noQ), fb('one', 'Từng câu', au.one, noQ))
     + seg('Làm bài', fb('reveal', 'Hiện đáp án', au.reveal, noQ), fb('retry', 'Làm lại', null, noQ))
     + seg('Cỡ chữ', fb('smaller', 'Chữ nhỏ hơn', null, noText || au.zoom <= 70, 'A−'), fb('normal', `Cỡ chữ mặc định (đang ${au.zoom} %)`, null, noText || au.zoom === 100, 'A'), fb('bigger', 'Chữ lớn hơn', null, noText || au.zoom >= 200, 'A+'))
     + '</div>';
 }
-function audioFoot() {
-  const f = facts();
-  return btn('own', '▶', 'i', 'aria-label="Phát"') + `<button type="button" class="b i" data-au="start" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">${svg(ICON.start)}</button><span class="track"></span><span class="mu">0:00 / 0:12</span>`
-    + seg('Tốc độ', ...['Chậm', 'Vừa', 'Nhanh'].map((n, i) => fb('s' + i, n, au.speed === i, false)))
-    + (f.pages === 2 ? seg('Trang', fb('prev', 'Trang trước', null, f.page === 0, '‹'), `<span style="padding:0 8px;align-self:center">${f.page + 1} / 2</span>`, fb('next', 'Trang sau', null, f.page === 1, '›')) : '');
+const box = (r) => `left:${Math.round(r.x)}px;top:${Math.round(r.y)}px;width:${Math.round(r.w)}px;height:${Math.round(r.h)}px`;
+const hide = (t, i) => esc(t).replace(/\[([^\]]+)\]/g, (m, w) => { const key = `${i}:${w}`; return !au.mask && !au.opened[key] ? `<span class="mask" role="button" tabindex="0" data-mask="${key}" aria-label="Chữ đang che, bấm để mở">${w}</span>` : w; });
+/* một lượt làm: nộp các câu đã chọn, sai thì còn lượt thứ hai */
+const same = (a, b) => a.length === b.length && b.every((x) => a.includes(x));
+const done = (i) => !!au.res[i]?.done;
+function submit(f) {
+  const ids = au.one ? [Math.min(au.qi, f.quiz.length - 1)] : f.quiz.map((x, i) => i);
+  let all = true, any = false;
+  ids.forEach((i) => {
+    const mine = au.picked[i] || [];
+    if (done(i) || !mine.length) return;
+    const ok = same(mine, [f.quiz[i].ans].flat()), tries = (au.res[i]?.tries || 0) + 1;
+    au.res[i] = { tries, ok, shown: true, done: ok || tries >= 2 }; any = true; all = all && ok;
+  });
+  if (any) au.last = { ok: all, q: au.one ? ids[0] : null };
 }
-const hide = (t, i) => esc(t).replace(/\[([^\]]+)\]/g, (m, w) => { const key = `${i}:${w}`; return au.mask && !au.opened[key] ? `<span class="mask" role="button" tabindex="0" data-mask="${key}" aria-label="Chữ đang che, bấm để mở">${w}</span>` : w; });
-function audioPlay() {
-  const f = facts(), many = data().qtype === 'many';
-  const script = f.script ? `<div class="card script">${f.d.script.map((x, i) => `<div class="obj">${hide(x.t, i)}</div>`).join('')}</div>` : '';
-  const left = (f.img ? picture(f.img, false) : '') + script;
-  const card = (x, i) => {
-    const mine = au.picked[i] || [], right = [x.ans].flat(), show = au.reveal || au.sent[i];
-    return `<div class="card q"><div class="qt"><span class="qn">Q${i + 1}</span>${esc(x.t)}</div>${x.opts.map((o, k) => `<button type="button" class="o ${show && right.includes(k) ? 'right' : au.sent[i] && mine.includes(k) ? 'wrong' : ''}" data-q="${i}" data-o="${k}" aria-pressed="${mine.includes(k)}"><span class="mark ${many ? 'sq' : ''}">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}<div class="row"><button type="button" class="b" data-send="${i}" ${mine.length && !au.sent[i] ? '' : 'disabled'}>Submit</button>${au.sent[i] ? `<b role="status">${mine.length === right.length && right.every((k) => mine.includes(k)) ? 'Đúng' : 'Chưa đúng'}</b>` : ''}</div></div>`;
+function quizBox(f, r) {
+  const n = f.quiz.length, qi = Math.min(au.qi, n - 1), many = data().qtype === 'many';
+  const list = au.one ? [qi] : f.quiz.map((x, i) => i);
+  const card = (i) => {
+    const x = f.quiz[i], mine = au.picked[i] || [], right = [x.ans].flat(), res = au.res[i];
+    const cls = (k) => (au.reveal && right.includes(k) ? 'right' : (au.reveal || res?.shown) && mine.includes(k) ? (right.includes(k) ? 'right' : 'wrong') : '');
+    return `<div class="lq-q"><span class="lq-tag">Q${i + 1}</span><span>${esc(x.t)}</span></div>${x.opts.map((o, k) => `<button type="button" class="lq-opt ${cls(k)}" data-q="${i}" data-o="${k}" aria-pressed="${mine.includes(k)}"><span class="lq-letter ${many ? 'sq' : ''}">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`).join('')}`;
   };
-  const n = f.quiz.length, qi = Math.min(au.qi, n - 1);
-  const quiz = !f.ask ? '' : au.one ? card(f.quiz[qi], qi) + `<div class="row">${seg('Chuyển câu', fb('qprev', 'Câu trước', null, qi === 0, '‹'), `<span style="padding:0 8px;align-self:center">Q${qi + 1} / ${n}</span>`, fb('qnext', 'Câu sau', null, qi === n - 1, '›'))}</div>` : f.quiz.map(card).join('');
-  let body;
-  if (f.split) body = `<div class="col">${left}</div><div class="col">${quiz}</div>`;
-  else if (f.page === 1) body = `<div class="col">${quiz}</div>`;
-  else body = left ? `<div class="col">${left}</div>` : `<div class="sound" role="img" aria-label="Bài nghe">${svg('M11 5 6 9H3v6h3l5 4zM15.5 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12')}</div>`;
-  return `<div class="frame" style="font-size:${(15 * au.zoom) / 100}px">${body}</div>`;
+  const pending = list.some((i) => !done(i)), can = list.some((i) => !done(i) && au.picked[i]?.length);
+  const said = au.last && (!au.one || au.last.q === qi) ? `<div class="lq-fb ${au.last.ok ? 'ok' : ''}" role="status">${au.last.ok ? 'Great!' : 'Try again!'}</div>` : '';
+  const nav = au.one ? `<button type="button" class="lq-nav" data-au="qprev" aria-label="Câu trước" ${qi ? '' : 'disabled'}>‹</button><button type="button" class="lq-nav" data-au="qnext" aria-label="Câu sau" ${qi < n - 1 ? '' : 'disabled'}>›</button>` : '';
+  const score = `Điểm ${Object.values(au.res).filter((x) => x.ok).length}/${n}${au.one ? ` · Lượt ${done(qi) ? au.res[qi].tries : (au.res[qi]?.tries || 0) + 1}/2` : ''}`;
+  const foot = au.reveal && !au.one ? '' : `<div class="lq-foot">${au.reveal ? '' : said + (pending ? `<button type="button" class="lq-btn" data-send="1" ${can ? '' : 'disabled'}>Submit</button>` : '')}${nav}</div>`;
+  return `<div class="at lt-quiz" style="${box(r)}" data-box="quiz"><div class="lq-score">${score}</div><div class="lq-body">${list.map(card).join('')}</div>${foot}</div>`;
 }
+function bar(f) {
+  const two = f.pages > 1;
+  const speeds = seg('Tốc độ', ...['Chậm (0,8×)', 'Vừa (1×)', 'Nhanh (1,2×)'].map((n, i) => fb('s' + i, n, au.speed === i, false)));
+  const pager = two ? `<div class="at lt-pager" role="group" aria-label="Trang">${fb('prev', 'Trang trước', null, f.page === 0, '‹')}<i class="${f.page ? '' : 'on'}"></i><i class="${f.page ? 'on' : ''}"></i>${fb('next', 'Trang sau', null, f.page === 1, '›')}</div>` : '';
+  return `<div class="at lt-bar" style="width:${two ? 1596 : 1840}px"><div class="lt-pill"><button type="button" class="go" data-act="own" aria-label="Phát">${ico('play')}</button><button type="button" data-au="start" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">${ico('start')}</button><span class="lt-track"></span><span class="lt-clock">0:00 / 0:12</span></div>${speeds}</div>${pager}`;
+}
+function audioPlay() {
+  const f = facts(), at = layout(f);
+  const pic = (m) => PIC.replace('class="pic"', `class="pic" ${m.fit === 'wide' ? `style="${picStyle(m)}"` : ''}`);
+  const body = (at.image ? `<button type="button" class="at lt-pic" style="${box(at.image)}" data-au="big" aria-label="Phóng to ảnh">${pic(f.img)}</button>` : '')
+    + (at.script ? `<div class="at lt-script" style="${box(at.script)}" data-box="script">${f.d.script.map((x, i) => `<div>${hide(x.t, i)}</div>`).join('')}</div>` : '')
+    + (at.quiz ? quizBox(f, at.quiz) : '')
+    + (!f.img && !f.script && !f.ask ? `<div class="at lt-empty" role="img" aria-label="Bài nghe">${ico('sound', 240)}</div>` : '');
+  const big = au.big && f.img ? `<div class="at lt-big">${pic(f.img)}<button type="button" data-au="close" aria-label="Đóng ảnh">✕</button></div>` : '';
+  return `<div class="fit"><div class="lt" style="--z:${au.zoom / 100}"><div class="at lt-title">${esc(data().title)}</div>${menu(f)}<div class="at lt-line"></div>${body}${bar(f)}${big}</div></div>`;
+}
+/* thu sân khấu vừa chỗ trống, giữ 16:9 */
+function fitFrames() {
+  document.querySelectorAll('.fit').forEach((el) => {
+    const k = Math.min(el.clientWidth / 1920, el.clientHeight / 1080);
+    el.firstElementChild.style.transform = `translate(${(el.clientWidth - 1920 * k) / 2}px,${(el.clientHeight - 1080 * k) / 2}px) scale(${k})`;
+  });
+}
+addEventListener('resize', () => (S.type === 'audio' && !browsing() && S.screen !== 'edit' ? render() : fitFrames()));
 function frameClick(k) {
   const f = facts();
-  if (k === 'script') { au.script = !f.script; au.page = 0; }
-  else if (k === 'quiz') { au.quiz = !f.ask; au.page = au.quiz ? 1 : 0; }
+  if (k === 'script') { au.script = !au.script; au.page = 0; }
+  else if (k === 'quiz') { au.quiz = !au.quiz; au.page = au.quiz && f.listen ? 1 : 0; if (!au.quiz) au.reveal = false; }
   else if (k === 'mask') { au.mask = !au.mask; au.opened = {}; }
-  else if (k === 'seq' || k === 'split') { au.split = k === 'split'; au.quiz = true; au.page = 0; }
-  else if (k === 'all' || k === 'one') { au.one = k === 'one'; au.quiz = true; au.page = 1; }
-  else if (k === 'reveal') { au.reveal = !au.reveal; au.quiz = true; au.page = 1; }
-  else if (k === 'retry') { au.picked = {}; au.sent = {}; au.reveal = false; au.qi = 0; }
+  else if (k === 'seq') au.split = false;
+  else if (k === 'split') { au.split = true; au.page = 0; }
+  else if (k === 'all' || k === 'one') au.one = k === 'one';
+  else if (k === 'reveal') au.reveal = !au.reveal;
+  else if (k === 'retry') { au.reveal = false; resetQuiz(); }
   else if (k === 'smaller') au.zoom -= 10;
   else if (k === 'bigger') au.zoom += 10;
   else if (k === 'normal') au.zoom = 100;
   else if (k === 'prev' || k === 'next') au.page = k === 'next' ? 1 : 0;
-  else if (k === 'qprev' || k === 'qnext') au.qi += k === 'next' || k === 'qnext' ? 1 : -1;
+  else if (k === 'qprev' || k === 'qnext') au.qi += k === 'qnext' ? 1 : -1;
+  else if (k === 'big' || k === 'close') au.big = k === 'big';
   else if (k === 'start') return toast('Nghe lại từ đầu.');
   else au.speed = +k.slice(1);
   render();
@@ -779,13 +870,13 @@ function work(edit) {
   const on = S.showQuiz ? 'on' : '';
   const own = { video: ['quiz'], reading: ['quiz'], pdf: ['Trang đôi', 'Bút', 'Hiện hết'], map: ['quiz', 'Tự tham quan'] }[k];
   let tools = '';
-  if (!edit) tools = k === 'audio' ? audioMenu() : own.map((x) => (x === 'quiz' ? btn('quiz', 'Quiz', on, `aria-pressed="${S.showQuiz}"`) : btn('own', x))).join('');
+  if (!edit) tools = k === 'audio' ? '' : own.map((x) => (x === 'quiz' ? btn('quiz', 'Quiz', on, `aria-pressed="${S.showQuiz}"`) : btn('own', x))).join('');
   else if (k === 'pdf') {
     const g = grp();
     tools = (g.add ? btn('add', g.add) : '') + (g.key === 'ans' ? btn('own', 'Tìm chỗ trống') : '') + `<span class="grow"></span><span class="row file">${fileName()}${swapBtn()}</span>`;
   }
   let foot;
-  if (k === 'audio') foot = edit ? btn('own', '▶', 'i', 'aria-label="Phát"') + '<span class="track"></span><span class="mu">0:00 / 0:12</span>' : audioFoot();
+  if (k === 'audio') foot = edit ? btn('own', '▶', 'i', 'aria-label="Phát"') + '<span class="track"></span><span class="mu">0:00 / 0:12</span>' : '';
   else if (k === 'video') foot = btn('own', '▶', 'i', 'aria-label="Phát"') + '<span class="track"></span>' + d.cue.map((c, i) => {
     const sel = edit && ((grp().key === 'cue' && S.sel === i) || (grp().key === 'quiz' && d.quiz[S.sel]?.cue === i));
     return `<button type="button" class="cue" data-cue="${i}" aria-current="${sel}" aria-label="Mốc ${i + 1} ở ${esc(c.t)}">${i + 1}</button>`;
@@ -793,7 +884,7 @@ function work(edit) {
   else if (k === 'pdf') foot = btn('own', '‹', 'i', 'aria-label="Trang trước"') + `<span>Trang 1 / ${d.page.length}</span>` + btn('own', '›', 'i', 'aria-label="Trang sau"');
   else if (k === 'map') foot = btn('own', '‹', 'i', 'aria-label="Điểm trước"') + `<span>${d.stop.length} điểm</span>` + btn('own', '›', 'i', 'aria-label="Điểm sau"');
   else foot = `<span class="mu">${words(d.text[0]?.t)} từ</span>`;
-  return `<main class="work card">${tools ? `<div class="tools">${tools}</div>` : ''}<div class="stage">${content(edit)}</div><div class="foot">${foot}</div></main>`;
+  return `<main class="work card ${k === 'audio' && !edit ? 'framed' : ''}">${tools ? `<div class="tools">${tools}</div>` : ''}<div class="stage">${content(edit)}</div>${foot ? `<div class="foot">${foot}</div>` : ''}</main>`;
 }
 const tablist = (label, list, current) => `<div class="tabs" role="tablist" aria-label="${label}">${list.map(([key, n]) => `<button type="button" role="tab" data-tab="${key}" aria-selected="${String(key) === String(current)}" tabindex="${String(key) === String(current) ? 0 : -1}">${n}</button>`).join('')}</div>`;
 function panelView() {
@@ -861,6 +952,7 @@ function render() {
   const at = `${S.id}/${S.screen}/${S.grp}`, scrolled = at === panelAt ? document.querySelector('.panel')?.scrollTop : 0;
   panelAt = at;
   const key = describe(document.activeElement);
+  const kept = [...document.querySelectorAll('#app [data-box]')].map((el) => [el.dataset.box, (el.querySelector('.lq-body') || el).scrollTop]);
   const was = document.activeElement, caret = was?.matches?.('#app input[type=text]') ? [was.selectionStart, was.selectionEnd] : null;
   const s = S.screen;
   let html;
@@ -879,6 +971,8 @@ function render() {
   }
   $('app').innerHTML = html;
   if (scrolled) document.querySelector('.panel').scrollTop = scrolled;
+  fitFrames();
+  kept.forEach(([name, top]) => { const el = document.querySelector(`#app [data-box="${name}"]`); if (el) (el.querySelector('.lq-body') || el).scrollTop = top; });
   lock();
   paintState();
   const mb = (a, label, on) => `<button type="button" ${a} aria-pressed="${on}">${label}</button>`;
@@ -897,12 +991,14 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (d.au) return frameClick(d.au);
   if (d.q !== undefined) {
-    if (au.sent[d.q]) return;
+    if (done(d.q) || au.reveal) return;
     const k = +d.o, mine = au.picked[d.q] || [];
     au.picked[d.q] = data().qtype === 'many' ? (mine.includes(k) ? mine.filter((x) => x !== k) : [...mine, k]) : [k];
+    if (au.res[d.q]) au.res[d.q].shown = false;
+    au.last = null;
     return render();
   }
-  if (d.send !== undefined) { au.sent[d.send] = true; return render(); }
+  if (d.send !== undefined) { submit(facts()); return render(); }
   if (d.start) { return leave(() => { S.from = S.screen = d.start; S.depth = deepest(d.start); }); }
   if (d.kind) { return leave(() => { open(d.kind); if (S.screen === 'edit' || S.screen === 'full') S.screen = 'view'; }); }
   if (d.mock === 'net') { S.offline = !S.offline; if (!S.offline) for (const k in save) if (save[k] === 'bad') { attempt(k); toast('Đã lưu lại được.'); } }
@@ -1022,7 +1118,7 @@ document.addEventListener('keydown', (e) => {
   }
   const typing = e.target.matches('input[type=text],input:not([type]),textarea');
   const k = e.key.toLowerCase();
-  if (e.key === 'Escape') { e.preventDefault(); return typing ? e.target.blur() : exit(); }
+  if (e.key === 'Escape') { e.preventDefault(); if (au.big) { au.big = false; return render(); } return typing ? e.target.blur() : exit(); }
   if (S.screen !== 'edit') return;
   if (e.ctrlKey && k === 's') { e.preventDefault(); if (typing) e.target.blur(); if (save[S.id] !== 'ok') attempt(S.id); }
   else if (!typing && e.ctrlKey && (k === 'z' || k === 'y')) { e.preventDefault(); step(k === 'z' && !e.shiftKey); }
