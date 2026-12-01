@@ -331,10 +331,18 @@ const SAMPLE = () => ({
   ],
 });
 
+// Icon đứng yên trên khung: vị trí tính theo % của khung khi dạy (1836 × 894), canh giữa theo chiều dọc;
+// thu phóng, dời ảnh không làm icon dời. Giữ trọn icon trong khung.
+const PH = 894;
+const inX = (n) => Math.round(Math.min(97, Math.max(3, n)) * 100) / 100;
+const inY = (n) => Math.round(Math.min(95, Math.max(5, n)) * 100) / 100;
+const pinTop = (y) => (SH - PH) / 2 + (y / 100) * PH;
 let S, doc, past, future, last, nid = 20;
 const reset = () => {
   S = { screen: 'edit', img: 0, tab: 'info', pin: null, field: null, card: false, open: new Set(['p1']), adding: null, qm: true, tmp: null, cropping: false, min: false, nokey: false, count: 5, level: 'Vừa', dirty: false, applied: true, vtab: 'Thông tin', play: null, pop: null, draft: null };
-  doc = SAMPLE(); past = []; future = []; last = JSON.stringify(doc);
+  doc = SAMPLE();
+  for (const p of doc.imgs.flatMap((m) => m.pins)) { p.x = inX(p.x); p.y = inY(((p.y / 100) * 1224 - (1224 - PH) / 2) / PH * 100); }
+  past = []; future = []; last = JSON.stringify(doc);
 };
 const img = () => doc.imgs[S.img];
 const allPins = () => doc.imgs.flatMap((m) => m.pins);
@@ -431,7 +439,7 @@ function frameHtml() {
   const pins = img().file ? img().pins.map((p) => {
     const done = playing() && (p.kind === 'quiz' ? pl.sent[p.id] : pl.seen.has(p.id));
     const name = p.kind === 'quiz' ? label(p) : p.name;
-    return `<button type="button" class="pin ${p.kind}" data-pin="${p.id}" ${edit && S.pin === p.id ? 'data-on' : ''} aria-label="${label(p)} ${esc(p.kind === 'quiz' ? p.t : p.name)}" style="left:${x + (p.x / 100) * w}px;top:${y + (p.y / 100) * h}px;width:${size}px;height:${size}px;font-size:${size * 0.42}px"><i><u style="text-decoration:none">${MARK[p.kind]}</u></i>${p.kind === 'map' ? '' : `<sup>${noOf(p)}</sup>`}${done ? '<sup class="done">✓</sup>' : ''}${edit && pinBad(p) ? '<sup class="bad" title="Chưa đủ">!</sup>' : ''}${(edit || pl.names) && name ? `<small>${esc(name)}</small>` : ''}</button>`;
+    return `<button type="button" class="pin ${p.kind}" data-pin="${p.id}" ${edit && S.pin === p.id ? 'data-on' : ''} aria-label="${label(p)} ${esc(p.kind === 'quiz' ? p.t : p.name)}" style="left:${(p.x / 100) * 1836}px;top:${pinTop(p.y)}px;width:${size}px;height:${size}px;font-size:${size * 0.42}px"><i><u style="text-decoration:none">${MARK[p.kind]}</u></i>${p.kind === 'map' ? '' : `<sup>${noOf(p)}</sup>`}${done ? '<sup class="done">✓</sup>' : ''}${edit && pinBad(p) ? '<sup class="bad" title="Chưa đủ">!</sup>' : ''}${(edit || pl.names) && name ? `<small>${esc(name)}</small>` : ''}</button>`;
   }).join('') : '';
   const picture = img().file ? `<svg viewBox="0 0 600 400" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${park(img().v).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`
     : edit ? `<button type="button" class="drop" data-act="load-img">${icon('up', 90)}Tải ảnh lên</button>` : '';
@@ -932,8 +940,8 @@ document.addEventListener('pointermove', (e) => {
   if (mdrag) { const v = mapNow(), k = spanDeg(v.z) / d.r.width; v.lng = d.v.lng - dx * k; v.lat = Math.max(-80, Math.min(80, d.v.lat + dy * k)); return drawFrame(); }
   if (d.id && S.screen === 'edit') {
     S.card = false;
-    const p = pinOf(d.id), c = (n) => Math.round(Math.min(100, Math.max(0, n)) * 100) / 100;
-    p.x = c(d.from.x + (dx / scale / geom().w) * 100); p.y = c(d.from.y + (dy / scale / geom().h) * 100); S.pin = d.id; S.tab = p.kind; S.qm = false;
+    const p = pinOf(d.id);
+    p.x = inX(d.from.x + (dx / scale / 1836) * 100); p.y = inY(d.from.y + (dy / scale / PH) * 100); S.pin = d.id; S.tab = p.kind; S.qm = false;
   } else if (!d.id && (playing() || S.cropping)) setView(view().z, d.px + dx / scale, d.py + dy / scale);
   drawFrame();
 });
@@ -963,9 +971,8 @@ document.addEventListener('pointerup', (e) => {
   }
   if (S.screen !== 'edit' || S.cropping) return;
   if (!S.adding) { drop(); return render(); }
-  const g = geom(), x = ((lx - g.x) / g.w) * 100, y = ((ly - g.y) / g.h) * 100;
-  if (x < 0 || x > 100 || y < 0 || y > 100) return toast('Bấm vào trong ảnh.');
-  const kind = S.adding, p = { id: `n${++nid}`, kind, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, name: '', ...(kind === 'info' ? { media: '', title: '', content: '', voice: 'Nữ', audio: false } : {}), ...(kind === 'audio' ? { mode: '', file: '', text: '', made: '', voice: 'Nữ', lines: [], paste: null } : {}), ...(kind === 'quiz' ? { t: '', opts: ['', '', '', ''], ans: [] } : {}) };
+  const x = (lx / 1836) * 100, y = ((ly - (SH - PH) / 2) / PH) * 100;
+  const kind = S.adding, p = { id: `n${++nid}`, kind, x: inX(x), y: inY(y), name: '', ...(kind === 'info' ? { media: '', title: '', content: '', voice: 'Nữ', audio: false } : {}), ...(kind === 'audio' ? { mode: '', file: '', text: '', made: '', voice: 'Nữ', lines: [], paste: null } : {}), ...(kind === 'quiz' ? { t: '', opts: ['', '', '', ''], ans: [] } : {}) };
   img().pins.push(p); select(p.id, { card: false }); commit(); render(); reveal();
 });
 document.addEventListener('wheel', (e) => {
@@ -999,8 +1006,8 @@ document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.pop [data-act]:not(button)')) { e.preventDefault(); return e.target.click(); }
   if (pin && S.screen === 'edit' && e.key.startsWith('Arrow')) {
     e.preventDefault();
-    const p = pinOf(pin), c = (n) => Math.min(100, Math.max(0, n));
-    p.x = c(p.x + ({ ArrowLeft: -1, ArrowRight: 1 }[e.key] || 0)); p.y = c(p.y + ({ ArrowUp: -1, ArrowDown: 1 }[e.key] || 0));
+    const p = pinOf(pin);
+    p.x = inX(p.x + ({ ArrowLeft: -1, ArrowRight: 1 }[e.key] || 0)); p.y = inY(p.y + ({ ArrowUp: -1, ArrowDown: 1 }[e.key] || 0));
     S.pin = pin; commit(); render(); return $(`[data-pin="${pin}"]`)?.focus();
   }
   if (e.key !== 'Escape') return;
