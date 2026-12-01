@@ -166,19 +166,19 @@ export function SetPanel({
         <h3 className="acc-h3">Ảnh</h3>
         <p className="acc-row">
           {picture.file ? (
-            <>
-              <span className="setp__file" data-testid="image-name">
-                {picture.file.name}
-              </span>
-              <IconButton
-                icon="close"
-                label="Gỡ ảnh này"
-                data-testid="image-remove"
-                onClick={() => void work.removeImage()}
-              />
-            </>
+            <span className="setp__file" data-testid="image-name">
+              {picture.file.name}
+            </span>
           ) : (
             <span className="acc-muted">Chưa có ảnh</span>
+          )}
+          {(picture.file || draft.images.length > 1) && (
+            <IconButton
+              icon="close"
+              label="Gỡ ảnh này"
+              data-testid="image-remove"
+              onClick={() => void work.removeImage()}
+            />
           )}
           <span className="aud-grow" />
           <button

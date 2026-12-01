@@ -166,7 +166,7 @@
 }
 .lt-pinpop [data-on],
 .lt-pinquiz [data-on] {
-  outline: 3px solid var(--pin-select, #0b8ce9);
+  outline: 3px solid var(--pin-select, currentColor);
   outline-offset: 2px;
 }
 .lt-pinpop__wipe {
