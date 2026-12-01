@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Kế hoạch bước 5 chuẩn UX (01/12/2026, app `0.12.124`; chỉ tài liệu)
+- Lệnh: "Lập kế hoạch triển khai bước 5". Viết `docs/KE-HOACH-BUOC-5.md`: màn sửa Audio trên khung, quiz 2–4 đáp án, bốn lần code (`.125`–`.128`), 5 điểm cần quyết. Chưa sửa mã.
+- Thấy khi đọc mã: ngắt / gộp dòng script không dời dòng căn cứ của câu hỏi (đưa vào lần 1).
+- 01/12/2026 `0.12.124` · lập kế hoạch bước 5; chưa duyệt.
+
 ## Sửa đặc tả bản 3.19: nút mã buổi ở thanh đầu màn dạy (01/12/2026; chỉ tài liệu)
 - Người dùng: "Duyệt đề nghị" (đề nghị của đợt `0.12.124`). `SPEC.md` §11.8 "Vận hành: thanh đầu và đường dẫn": dòng "Dạy" thêm mã buổi; thêm một gạch đầu dòng về nút mã buổi và mã QR.
 - Chưa duyệt (không nằm trong đề nghị): tự quyết của `0.12.122`–`0.12.124` (gồm mã QR đóng sẵn).
