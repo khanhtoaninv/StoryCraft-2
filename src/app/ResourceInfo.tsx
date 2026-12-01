@@ -26,9 +26,12 @@ export function ResourceInfoForm({
   lib,
   item,
   onSaved,
+  noTitle,
 }: {
   lib: LibApi;
   item: ItemInfo;
+  /** Loại lưu theo bản đang sửa: tên chỉ đổi ở màn sửa, để không đè bản đang sửa. */
+  noTitle?: boolean;
   onSaved: () => void;
 }) {
   const start = formOf(item);
@@ -47,9 +50,13 @@ export function ResourceInfoForm({
     setBusy(true);
     await guard(async () => {
       // Tên, địa chỉ trước: máy chủ từ chối thì chưa đổi gì khác.
-      const patch: { title?: string; url?: string } = {};
+      const patch: { title?: string; url?: string; editRev?: number } = {};
       if (!course && changed('title')) patch.title = v.title.trim();
-      if (item.kind === 'link' && !urlLocked && changed('url')) patch.url = v.url.trim();
+      if (item.kind === 'link' && !urlLocked && changed('url')) {
+        patch.url = v.url.trim();
+        // Bản đã đổi nơi khác thì máy chủ không cho đè.
+        patch.editRev = item.editRev;
+      }
       if (Object.keys(patch).length) await lib.patchItem(item.id, patch);
       if (changed('description') || changed('grade') || changed('topic') || changed('minutes'))
         await lib.setInfo(item.id, {
@@ -87,7 +94,7 @@ export function ResourceInfoForm({
 
   return (
     <form className="res-edit" data-testid="res-edit" onSubmit={(e) => void save(e)}>
-      {field('title', 'Tên', { max: 200, off: course })}
+      {!noTitle && field('title', 'Tên', { max: 200, off: course })}
       {course && <p className="acc-muted">Tên bài app đổi trong trình soạn.</p>}
       {item.kind === 'link' && field('url', 'Địa chỉ link', { off: urlLocked })}
       {item.kind === 'link' && urlLocked && (

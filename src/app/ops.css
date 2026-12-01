@@ -3501,6 +3501,107 @@ button.vid-group__head {
   width: min(1180px, 100%);
   margin-inline: auto;
 }
+/* "Dùng cho buổi": mỗi buổi một hàng chọn. */
+.use-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-height: var(--ui-rowH);
+  cursor: pointer;
+}
+.use-row:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+.use-row input {
+  width: var(--ui-space-4);
+  height: var(--ui-space-4);
+  accent-color: var(--ui-primary);
+}
+.use-foot {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+/* Màn xem (SPEC §11.8): giữa là khung, phải là panel ba thẻ; thu thì còn dải hẹp. */
+.acc--bare > .acc__main:has(> .rview) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+  height: calc(100vh - var(--ui-gap) * 2);
+  padding: 0;
+}
+.acc--bare > .acc__main > .rview {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--ui-gap);
+  width: 100%;
+  min-height: 0;
+}
+.acc--bare > .acc__main > .rview--slim {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+.acc--bare > .acc__main:has(> .rview) > .pending-banner {
+  width: 100%;
+}
+.rview__stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.rview__wait {
+  margin: auto;
+}
+.rview__panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  font-size: var(--ui-size-md);
+}
+.rview--slim .rview__panel {
+  align-items: center;
+  padding-top: var(--ui-space-2);
+}
+.rview__phead {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2) var(--ui-space-2) 0 var(--ui-space-3);
+}
+.rview__phead > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.rview__body,
+.rview__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+.rview__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--ui-space-3);
+}
+.rview__body > * {
+  flex: none;
+}
+.rview__body h3,
+.rview__body p {
+  margin: 0;
+}
+
 /* Trong hộp giữa màn: thanh đầu liền mép trên của hộp. */
 .ops-drawer__panel > .shead {
   border-width: 0 0 1px;

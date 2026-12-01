@@ -40,7 +40,8 @@ test('KB1b.2 Dùng cho buổi…: chọn buổi → mục hiện ở thẻ buổ
   await first.waitFor();
   const title = (await first.locator('.lib-card__title').textContent()) ?? '';
   await first.getByTestId('kho-use').click();
-  await page.getByTestId('use-session').first().getByRole('button').click();
+  await page.getByTestId('use-session').first().getByRole('radio').check();
+  await page.getByTestId('use-add').click();
   // Chờ ghi xong rồi mới rời trang (rời sớm thì lượt thêm bị bỏ dở).
   await expect(page.getByText(/Đã gắn .* vào buổi/)).toBeVisible();
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);

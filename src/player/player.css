@@ -1,4 +1,11 @@
 /* Khung của trình dạy (không phải nội dung bài giảng): dùng token UI của app. */
+.pl.pl--inline {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  flex: 1;
+  min-height: 0;
+}
 .pl {
   position: fixed;
   inset: 0;

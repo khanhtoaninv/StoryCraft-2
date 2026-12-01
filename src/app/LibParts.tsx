@@ -86,6 +86,122 @@ const Grip = () => (
   </svg>
 );
 
+/** Mục cha và các mục con: chọn để xem; chủ mục cha kéo (hoặc phím lên, xuống) xếp thứ tự, "Bỏ" khỏi set. */
+export function SetTree({
+  lib,
+  item,
+  set,
+  setSet,
+  own,
+  current,
+  onPick,
+  onChanged,
+}: {
+  lib: LibApi;
+  item: LibEntry;
+  set: SetInfo;
+  setSet: (f: (s: SetInfo | null) => SetInfo | null) => void;
+  own: boolean;
+  /** Mục đang xem trong cây. */
+  current: string;
+  onPick: (id: string) => void;
+  onChanged: () => void;
+}) {
+  const dragged = useRef<string | null>(null);
+  const kids = set.children;
+  if (!kids.length) return null;
+  const list: Pick<SetBrief, 'id' | 'originId' | 'kind' | 'title' | 'ownerName' | 'visibility'>[] =
+    [{ ...item, ownerName: '' }, ...kids];
+  const save = (order: string[]) =>
+    void guard(async () => {
+      await lib.setChildren(item.id, order, clientId());
+      onChanged();
+    });
+  /** Chuyển mục con tới vị trí `to` trong danh sách mục con. */
+  const move = (origin: string, to: number) => {
+    const order = kids.map((k) => k.originId).filter((o) => o !== origin);
+    order.splice(Math.max(0, Math.min(to, order.length)), 0, origin);
+    setSet((s) =>
+      s ? { ...s, children: order.map((o) => kids.find((k) => k.originId === o)!) } : s,
+    );
+    save(order);
+  };
+  return (
+    <>
+      <h3 className="acc-h3">Mục cha và {kids.length} mục con</h3>
+      {own && (
+        <p className="acc-muted">
+          Kéo nút 6 chấm để xếp thứ tự (hoặc chọn nút rồi bấm mũi tên lên, xuống).
+        </p>
+      )}
+      <ul className="lib-set lib-set--tree" data-testid="lib-set">
+        {list.map((x, i) => {
+          const movable = own && i > 0;
+          return (
+            <li
+              key={x.id}
+              draggable={movable}
+              onDragStart={() => (dragged.current = x.originId)}
+              onDragOver={(e) => movable && e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const from = dragged.current;
+                dragged.current = null;
+                if (movable && from && from !== x.originId) move(from, i - 1);
+              }}
+              data-testid="lib-set-row"
+            >
+              {movable && (
+                <button
+                  type="button"
+                  className="lib-grip"
+                  aria-label={`Đổi thứ tự: ${x.title}`}
+                  onKeyDown={(e) => {
+                    const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+                    if (!step) return;
+                    e.preventDefault();
+                    move(x.originId, i - 1 + step);
+                  }}
+                >
+                  <Grip />
+                </button>
+              )}
+              <button
+                type="button"
+                className="lib-set__item"
+                aria-current={x.id === current ? 'true' : undefined}
+                onClick={() => onPick(x.id)}
+              >
+                <b>{x.title}</b>
+                <span className="acc-muted">
+                  {[
+                    i === 0 ? 'Mục cha' : null,
+                    KIND_NAME[x.kind],
+                    x.ownerName || null,
+                    x.visibility === 'private' ? 'đang khóa' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </button>
+              {movable && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  aria-label={`Bỏ khỏi set: ${x.title}`}
+                  onClick={() => save(kids.map((k) => k.originId).filter((o) => o !== x.originId))}
+                >
+                  Bỏ
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
 /** Ngăn xem: ô xem thử, tag, set (mục cha / con), "Dùng cho buổi", "Chi tiết". */
 export function LibDrawer({
   lib,
@@ -125,7 +241,6 @@ export function LibDrawer({
   const [set, setSet] = useState<SetInfo | null>(null);
   const [classes, setClasses] = useState<number | null>(null);
   const [pick, setPick] = useState(item.id);
-  const dragged = useRef<string | null>(null);
   useEffect(() => {
     let stale = false;
     void lib.setOf(item.id).then(
@@ -146,21 +261,6 @@ export function LibDrawer({
   const list: Pick<SetBrief, 'id' | 'originId' | 'kind' | 'title' | 'ownerName' | 'visibility'>[] =
     [{ ...item, ownerName: '' }, ...kids];
   const cur = list.find((x) => x.id === pick) ?? list[0];
-  const save = (order: string[]) =>
-    void guard(async () => {
-      await lib.setChildren(item.id, order, clientId());
-      onChanged();
-    });
-  /** Chuyển mục con tới vị trí `to` trong danh sách mục con. */
-  const move = (origin: string, to: number) => {
-    const order = kids.map((k) => k.originId).filter((o) => o !== origin);
-    order.splice(Math.max(0, Math.min(to, order.length)), 0, origin);
-    setSet((s) =>
-      s ? { ...s, children: order.map((o) => kids.find((k) => k.originId === o)!) } : s,
-    );
-    save(order);
-  };
-
   return (
     <Drawer
       title={item.title}
@@ -205,81 +305,17 @@ export function LibDrawer({
       <div className="lib-preview">
         <ReviewPreview key={cur.id} item={cur} />
       </div>
-      {kids.length > 0 && (
-        <>
-          <h3 className="acc-h3">Mục cha và {kids.length} mục con</h3>
-          {own && (
-            <p className="acc-muted">
-              Kéo nút 6 chấm để xếp thứ tự (hoặc chọn nút rồi bấm mũi tên lên, xuống).
-            </p>
-          )}
-          <ul className="lib-set lib-set--tree" data-testid="lib-set">
-            {list.map((x, i) => {
-              const movable = own && i > 0;
-              return (
-                <li
-                  key={x.id}
-                  draggable={movable}
-                  onDragStart={() => (dragged.current = x.originId)}
-                  onDragOver={(e) => movable && e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const from = dragged.current;
-                    dragged.current = null;
-                    if (movable && from && from !== x.originId) move(from, i - 1);
-                  }}
-                  data-testid="lib-set-row"
-                >
-                  {movable && (
-                    <button
-                      type="button"
-                      className="lib-grip"
-                      aria-label={`Đổi thứ tự: ${x.title}`}
-                      onKeyDown={(e) => {
-                        const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
-                        if (!step) return;
-                        e.preventDefault();
-                        move(x.originId, i - 1 + step);
-                      }}
-                    >
-                      <Grip />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="lib-set__item"
-                    aria-current={x.id === cur.id ? 'true' : undefined}
-                    onClick={() => setPick(x.id)}
-                  >
-                    <b>{x.title}</b>
-                    <span className="acc-muted">
-                      {[
-                        i === 0 ? 'Mục cha' : null,
-                        KIND_NAME[x.kind],
-                        x.ownerName || null,
-                        x.visibility === 'private' ? 'đang khóa' : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </button>
-                  {movable && (
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      aria-label={`Bỏ khỏi set: ${x.title}`}
-                      onClick={() =>
-                        save(kids.map((k) => k.originId).filter((o) => o !== x.originId))
-                      }
-                    >
-                      Bỏ
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </>
+      {set && (
+        <SetTree
+          lib={lib}
+          item={item}
+          set={set}
+          setSet={setSet}
+          own={own}
+          current={cur.id}
+          onPick={setPick}
+          onChanged={onChanged}
+        />
       )}
       {!!set?.hidden && <p className="acc-muted">{set.hidden} mục con đang khóa nên không hiện.</p>}
       {own && !item.hasParent && (

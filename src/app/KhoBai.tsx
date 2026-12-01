@@ -45,11 +45,12 @@ import { DRAG_ITEMS, FolderStrip, MoveDialog } from './LibFolders';
 import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './LibParts';
 import { ACCEPT, FILE_MSG, kindOfFile, uploadFileItem } from './libUpload';
 import { TOUR_TEMP_NAME } from '../core/mapTourKit';
+import { usesDraft } from '../core/draftKit';
 import { MoreMenu } from './OpsKit';
 import { PendingBanner } from './PendingBanner';
 import type { Picked } from './ResourcePicker';
 import { editEntry, editHash } from './editEntry';
-import { cloneCourse, editItemInfo, guard, newRevision } from './resourceActions';
+import { cloneCourse, editItemInfo, guard, newRevision, resourceHash } from './resourceActions';
 import { HtmlAddDialog, type HtmlAdd } from './HtmlAddDialog';
 import { readHtmlPack, readStorylineZip, uploadStoryline } from './storylineUpload';
 import { UseForSession } from './UseForSession';
@@ -276,8 +277,14 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   };
   const openItem = (id: string) =>
     void guard(async () => {
-      if (!all?.some((x) => x.id === id)) setExtra(fromMine(await lib.item(id)));
-      setOpen(id);
+      let found = all?.find((x) => x.id === id);
+      if (!found) {
+        found = fromMine(await lib.item(id));
+        setExtra(found);
+      }
+      // Loại đã chuyển sang §11.8: bấm thẻ là vào màn xem (không còn hộp "Xem").
+      if (usesDraft(found.kind)) go(resourceHash(id));
+      else setOpen(id);
     });
   const use = (x: LibCard) => {
     setOpen(null);
@@ -676,14 +683,16 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
               Dùng cho buổi
             </button>
           )}
-          <button
-            type="button"
-            className={usable(x) ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
-            data-testid="kho-view"
-            onClick={() => openItem(x.id)}
-          >
-            Xem
-          </button>
+          {!usesDraft(x.kind) && (
+            <button
+              type="button"
+              className={usable(x) ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
+              data-testid="kho-view"
+              onClick={() => openItem(x.id)}
+            >
+              Xem
+            </button>
+          )}
           {menu(x)}
         </>
       }

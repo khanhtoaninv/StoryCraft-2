@@ -16,7 +16,8 @@ export const ratioOf = (src: string) =>
     img.src = src;
   });
 
-async function build(lib: LibApi, id: string) {
+/** Course tạm của bản đang dùng (dạy, xem trước, màn xem). */
+export async function buildAudio(lib: LibApi, id: string) {
   const v = await lib.audio(id);
   return audioCourse(
     {
@@ -32,5 +33,5 @@ async function build(lib: LibApi, id: string) {
 }
 
 export function AudioPlay(props: { id: string; embedded?: boolean; onExit?: () => void }) {
-  return <InteractivePlay {...props} frame="audio" name="Audio" build={build} />;
+  return <InteractivePlay {...props} frame="audio" name="Audio" build={buildAudio} />;
 }

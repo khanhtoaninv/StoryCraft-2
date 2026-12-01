@@ -1,5 +1,5 @@
-// "Dùng cho buổi…" từ Thư viện (S1b phiên 47): chọn lớp (chủ nhiệm hoặc đang dạy thay) → buổi sắp tới → mục
-// được gắn vào thẻ buổi.
+// "Dùng cho buổi" (Thư viện, màn xem; SPEC §11.8): chọn lớp (chủ nhiệm hoặc đang dạy thay) rồi một buổi sắp
+// tới; buổi đã có mục thì mờ, ghi "Đã có". Thêm xong ở lại màn đang đứng.
 import { useEffect, useState } from 'react';
 import { api, type Me } from '../core/apiClient';
 import { toast } from '../ui/overlay';
@@ -27,6 +27,8 @@ export function UseForSession({
   const [classes, setClasses] = useState<Klass[] | null>(null);
   const [cls, setCls] = useState<Klass | null>(null);
   const [journey, setJourney] = useState<Journey | null>(null);
+  const [chosen, setChosen] = useState('');
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     void (async () => {
       const out: Klass[] = [];
@@ -50,19 +52,42 @@ export function UseForSession({
       (s.status === 'planned' && (s.scheduledAt ?? 0) >= journey!.now - 3_600_000) ||
       s.status === 'live',
   );
-  const use = async (seid: string) => {
+  const use = async () => {
+    setBusy(true);
     const r = await api<{ added?: number }>(
       'POST',
-      `/schools/${cls!.sid}/classes/${cls!.id}/sessions/${seid}/items`,
+      `/schools/${cls!.sid}/classes/${cls!.id}/sessions/${chosen}/items`,
       { kind: item.kind, ref: item.ref, title: item.title },
     );
+    setBusy(false);
+    // Lỗi (cả mất mạng): giữ hộp và lựa chọn.
     if (!r.ok) return toast(r.message, 'error');
     const more = r.data.added ? ` cùng ${r.data.added} mục con của set` : '';
     toast(`Đã gắn "${item.title}"${more} vào buổi của lớp ${cls!.name}.`);
     onClose();
   };
   return (
-    <Drawer title={`Dùng "${item.title}" cho buổi…`} onClose={onClose} testId="use-for-session">
+    <Drawer
+      title={`Dùng "${item.title}" cho buổi`}
+      onClose={onClose}
+      testId="use-for-session"
+      footer={
+        <span className="acc-row use-foot">
+          <button type="button" className="ui-btn ui-btn--line" onClick={onClose}>
+            Thôi
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            data-testid="use-add"
+            disabled={!chosen || busy}
+            onClick={() => void use()}
+          >
+            Thêm vào buổi
+          </button>
+        </span>
+      }
+    >
       {classes === null && <p className="acc-muted">Đang tải…</p>}
       {classes?.length === 0 && (
         <Empty
@@ -79,6 +104,7 @@ export function UseForSession({
             value={cls ? `${cls.sid}|${cls.id}` : ''}
             onChange={(e) => {
               setJourney(null);
+              setChosen('');
               setCls(classes.find((k) => `${k.sid}|${k.id}` === e.target.value) ?? null);
             }}
           >
@@ -95,20 +121,27 @@ export function UseForSession({
       {cls && journey && upcoming.length === 0 && <Empty title="Lớp không còn buổi sắp tới" />}
       {cls && journey && (
         <ul className="ops-list">
-          {upcoming.slice(0, 12).map((s) => (
-            <li key={s.id} data-testid="use-session">
-              <span>
-                <b>{whenText(s.scheduledAt)}</b> <span className="acc-muted">{lessonText(s)}</span>
-              </span>
-              <button
-                type="button"
-                className="ui-btn ui-btn--primary"
-                onClick={() => void use(s.id)}
-              >
-                Gắn vào buổi này
-              </button>
-            </li>
-          ))}
+          {upcoming.slice(0, 12).map((s) => {
+            const had = s.items.some((x) => x.ref === item.ref);
+            return (
+              <li key={s.id} data-testid="use-session">
+                <label className="use-row">
+                  <input
+                    type="radio"
+                    name="use-session"
+                    disabled={had}
+                    checked={chosen === s.id}
+                    onChange={() => setChosen(s.id)}
+                  />
+                  <span>
+                    <b>{whenText(s.scheduledAt)}</b>{' '}
+                    <span className="acc-muted">{lessonText(s)}</span>
+                  </span>
+                </label>
+                {had && <span className="acc-muted">Đã có</span>}
+              </li>
+            );
+          })}
         </ul>
       )}
     </Drawer>

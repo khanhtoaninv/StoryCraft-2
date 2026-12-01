@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.120: bước 3 lần 2, màn xem Audio và "Dùng cho buổi" (01/12/2026)
+- Cùng lệnh "code cả 3 lần". Đã đọc: như đợt `0.12.119`.
+- Màn xem Audio (`ResourceView.tsx`) thay hộp "Xem" và trang "Chi tiết": bản đang dùng vẽ bằng khung dạy, panel Thông tin · Chia sẻ · Nơi dùng (hẹp hơn 1280 thì thu sẵn), thanh đầu ⋯ · Dùng cho buổi · Sửa · Toàn màn hình. Thẻ Audio ở Thư viện bỏ nút "Xem". "Dùng cho buổi" (mọi loại): chọn lớp, buổi, "Đã có", "Thêm vào buổi". Đổi địa chỉ link ở thẻ "Thông tin" gửi kèm số phiên bản.
+- **Tự quyết** (chờ duyệt): khung ở màn xem không có thanh công cụ dạy; Esc đóng lớp trong khung trước, không còn lớp nào thì "Thoát"; "Toàn màn hình" mở màn dạy hiện có (thanh đầu riêng làm ở bước 4); "⋯" chỉ có Nhân bản, Chuyển vào thư mục, Xóa (việc Hệ thống vẫn ở "⋯" của thẻ); bấm mục trong cây set mở màn xem của mục đó; người không được đổi chỉ thấy chế độ hiển thị.
+- 01/12/2026 `0.12.120` · bước 3 lần 2: màn xem Audio, "Dùng cho buổi"; chưa chạy test.
+
 ## Đợt 0.12.119: bước 3 lần 1, thanh đầu và đường dẫn (01/12/2026)
 - Lệnh: "code cả 3 lần". Đã đọc: `SPEC.md` §9.2, §11.3, §11.6 (gồm Thư mục), §11.8 (thanh đầu, màn xem, tạo mới, lưu, mục chưa đủ, AI, màn sửa, khai báo theo loại), §16.1.
 - Thanh đầu chung (`ScreenHead.tsx`): "← Thoát", đường dẫn, lệnh bên phải ở Thư viện (cả thư mục), Trang buổi, trang Chi tiết, các màn sửa. "+ Tạo mới" thành "+ Tạo" trên thanh đầu. Màn xem, sửa ẩn thanh trên và thanh bên. Audio đang sửa: ô tên ở đường dẫn, bỏ thẻ "Thông tin", Hoàn tác / Làm lại chỉ icon.

@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.18**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.119` (chưa chạy test). Mức 3 (`0.12.116`): đạt (16 ca e2e chạy lại mới đạt).
+- **Phiên bản app:** `0.12.120` (chưa chạy test). Mức 3 (`0.12.116`): đạt (16 ca e2e chạy lại mới đạt).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.119`; chờ kiểm tay, duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.120`; chờ kiểm tay, duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 - **Chuẩn UX** (`SPEC.md` §11.8; `LICH-SU.md` "Duyệt §11.8 phổ quát"): đặc tả và mẫu Audio đã duyệt; `KE-HOACH-CHUAN-UX.md` (13 bước), `KE-HOACH-BUOC-1-2.md` đã duyệt; bước 1, 2 đã code (`sys/0020`: sao lưu trước khi lên dữ liệu thật). Đạt mức 2, **đã duyệt** (`LICH-SU.md` "Duyệt bước 1, 2"). `KE-HOACH-BUOC-3.md` đã duyệt; lần 1 đã code. Lỗi cũ: quá ~45 tệp.

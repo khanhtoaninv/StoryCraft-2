@@ -101,6 +101,7 @@ export function Player({
   notes,
   log,
   frame: frameType,
+  inline,
 }: {
   course: Course;
   startSlideId?: string | null;
@@ -114,6 +115,8 @@ export function Player({
   log?: SessionLog;
   /** Khung tương tác của tài nguyên (SPEC §11.7): menu khung, bố cục đổi khi dạy. */
   frame?: FrameType;
+  /** Đặt trong trang (màn xem, §11.8): không phủ màn, không thanh công cụ. */
+  inline?: boolean;
 }) {
   const { rt, sound, links, events } = useMemo(() => {
     const sound = new Sound();
@@ -398,11 +401,13 @@ export function Player({
         return;
       }
       if (e.key === 'Escape' && imgOpen.current) {
+        e.preventDefault();
         if (imgFull.current) setImgZ((v) => v && { ...v, full: false });
         else setImgZ(null);
         return;
       }
       if (e.key === 'Escape' && bzOpen.current) {
+        e.preventDefault();
         setBz(null);
         return;
       }
@@ -410,12 +415,15 @@ export function Player({
       if (e.key === 'Escape' && frameNow.current) {
         const back = frameKind?.escape?.(frameNow.current);
         if (back) {
+          e.preventDefault();
           frameNow.current = back;
           setFrameState(back);
           return;
         }
       }
       if (e.key === 'Escape') {
+        // Báo cho nơi khác biết phím đã dùng để đóng một lớp của khung.
+        let used = true;
         if (rt.getState().quick) {
           if (quickFull && (!note || noteBig) && quickKey) setFullOf({ id: quickKey, full: false });
           else closeQuick();
@@ -428,7 +436,11 @@ export function Player({
           // Đã đóng Task chung đang mở.
         } else if (rt.curLesson() && rt.focusOn(rt.curLesson()!.id)) {
           rt.setFocus(rt.curLesson()!.id, false);
-        } else if (mode === 'preview') onExit();
+        } else {
+          used = false;
+          if (mode === 'preview') onExit();
+        }
+        if (used) e.preventDefault();
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1067,14 +1079,14 @@ export function Player({
 
   return (
     <div
-      className="pl"
+      className={inline ? 'pl pl--inline' : 'pl'}
       ref={rootRef}
       tabIndex={-1}
       data-testid="player"
       data-mode={mode}
       data-slide={st.slideId}
-      role="dialog"
-      aria-label={mode === 'preview' ? 'Xem trước' : 'Dạy'}
+      role={inline ? 'region' : 'dialog'}
+      aria-label={inline ? 'Nội dung' : mode === 'preview' ? 'Xem trước' : 'Dạy'}
     >
       <div className="pl__stage" ref={fitRef}>
         <div className="pl__fit" style={{ width: w * scale, height: h * scale }}>
@@ -1315,43 +1327,50 @@ export function Player({
           </div>
         </div>
       </div>
-      <div className="pl__bar" data-testid="play-bar" role="toolbar" aria-label="Thanh công cụ dạy">
-        {mode === 'preview' && <span className="pl__tag">Xem trước</span>}
-        {/* Khung tương tác chuyển trang ở hàng chân của khung. */}
-        {!framed && (
-          <>
-            <button
-              type="button"
-              className="ui-btn"
-              disabled={nav.at <= 0}
-              onClick={() => step('prev')}
-            >
-              ‹ Trước
-            </button>
-            <span className="pl__count" data-testid="play-count">
-              {nav.at + 1} / {nav.count}
+      {!inline && (
+        <div
+          className="pl__bar"
+          data-testid="play-bar"
+          role="toolbar"
+          aria-label="Thanh công cụ dạy"
+        >
+          {mode === 'preview' && <span className="pl__tag">Xem trước</span>}
+          {/* Khung tương tác chuyển trang ở hàng chân của khung. */}
+          {!framed && (
+            <>
+              <button
+                type="button"
+                className="ui-btn"
+                disabled={nav.at <= 0}
+                onClick={() => step('prev')}
+              >
+                ‹ Trước
+              </button>
+              <span className="pl__count" data-testid="play-count">
+                {nav.at + 1} / {nav.count}
+              </span>
+              <button
+                type="button"
+                className="ui-btn"
+                disabled={nav.at >= nav.count - 1}
+                onClick={() => step('next')}
+              >
+                Sau ›
+              </button>
+            </>
+          )}
+          <span className="pl__name">{slide.name}</span>
+          <span className="pl__spacer" />
+          {tools.map((t) => (
+            <span key={t.id} title={t.label}>
+              {t.render({ slideId: slide.id })}
             </span>
-            <button
-              type="button"
-              className="ui-btn"
-              disabled={nav.at >= nav.count - 1}
-              onClick={() => step('next')}
-            >
-              Sau ›
-            </button>
-          </>
-        )}
-        <span className="pl__name">{slide.name}</span>
-        <span className="pl__spacer" />
-        {tools.map((t) => (
-          <span key={t.id} title={t.label}>
-            {t.render({ slideId: slide.id })}
-          </span>
-        ))}
-        <button type="button" className="ui-btn" onClick={onExit}>
-          {exitLabel ?? (mode === 'preview' ? 'Thoát (Esc)' : 'Thoát')}
-        </button>
-      </div>
+          ))}
+          <button type="button" className="ui-btn" onClick={onExit}>
+            {exitLabel ?? (mode === 'preview' ? 'Thoát (Esc)' : 'Thoát')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

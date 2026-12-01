@@ -31,22 +31,13 @@ import { UseForSession } from './UseForSession';
 import { ScreenHead } from './ScreenHead';
 import { goPlace, placeCrumbs } from './libPlace';
 import { useLibPlace } from './useLibPlace';
+import { day, size, VISIBILITY_HINT, type LessonPlace } from './resourceText';
+import { ResourceView } from './ResourceView';
+import { usesDraft } from '../core/draftKit';
 import './ops.css';
 
-const day = (t: number) => new Date(t).toLocaleDateString('vi-VN');
-const size = (n: number) =>
-  n >= 1_048_576 ? `${(n / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
-
-interface Place {
-  key: string;
-  text: string;
-  href: string;
-  /** Tài nguyên trên cùng của lesson hay mục sau. */
-  top: boolean;
-}
-
 /** Mọi lesson trỏ tới dòng bài. */
-export function lessonPlaces(list: Curriculum[], originId: string): Place[] {
+export function lessonPlaces(list: Curriculum[], originId: string): LessonPlace[] {
   return list.flatMap((c) =>
     c.units.flatMap((u) =>
       u.lessons.flatMap((k, li) =>
@@ -71,7 +62,7 @@ export function ResourceDetail({ id }: { id: string }) {
   const me = account.status === 'in' ? account.me : null;
   const [item, setItem] = useState<ItemInfo | null>(null);
   const [usage, setUsage] = useState<ItemUsage | null>(null);
-  const [places, setPlaces] = useState<Place[] | null>(null);
+  const [places, setPlaces] = useState<LessonPlace[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [using, setUsing] = useState<Picked | null>(null);
   const [pickVis, setPickVis] = useState<Visibility | ''>('');
@@ -106,6 +97,20 @@ export function ResourceDetail({ id }: { id: string }) {
         )}
         <a href="#/kho">Về Thư viện</a>
       </Shell>
+    );
+
+  // Loại đã chuyển sang §11.8: màn xem chung thay trang Chi tiết.
+  if (usesDraft(item.kind))
+    return (
+      <ResourceView
+        key={item.id}
+        lib={lib}
+        me={me}
+        item={item}
+        usage={usage}
+        places={places}
+        reload={load}
+      />
     );
 
   const manager = !!me && (me.user.academic || me.user.sysAdmin);
@@ -446,9 +451,3 @@ export function ResourceDetail({ id }: { id: string }) {
     </Shell>
   );
 }
-
-const VISIBILITY_HINT: Record<Visibility, string> = {
-  private: 'chỉ chủ bài, cho lớp mình dạy',
-  curriculum: 'lớp được gán giáo trình chứa bài',
-  public: 'mọi giáo viên',
-};
