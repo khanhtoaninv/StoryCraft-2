@@ -382,8 +382,8 @@ export function checkVideoScript(v: unknown): Checked<VideoScript | null> {
   return { ok: true, value: { ...script, lines } };
 }
 
-/** Kiểm toàn bộ phần tương tác của Video trước khi ghi; bỏ khóa lạ. */
-export function checkVideo(v: unknown): Checked<VideoInteractive> {
+/** Kiểm toàn bộ phần tương tác của Video trước khi ghi; bỏ khóa lạ. `draft`: bản đang sửa, nhận câu chưa đủ. */
+export function checkVideo(v: unknown, opts: { draft?: boolean } = {}): Checked<VideoInteractive> {
   if (!isObj(v) || v.v !== 1) return bad('Dữ liệu tương tác không đúng dạng.');
   const out: VideoInteractive = { ...emptyVideo() };
   if (v.quizMode === 'separate') out.quizMode = 'separate';
@@ -427,7 +427,7 @@ export function checkVideo(v: unknown): Checked<VideoInteractive> {
     }
   }
   if (cues.length) out.cues = sortCues(cues);
-  const quiz = checkQuiz(v.quiz);
+  const quiz = checkQuiz(v.quiz, opts);
   if (!quiz.ok) return quiz;
   const qtype = v.qtype === 'one' || v.qtype === 'many' ? v.qtype : quizType(quiz.value);
   out.qtype = qtype;
@@ -436,7 +436,9 @@ export function checkVideo(v: unknown): Checked<VideoInteractive> {
       return bad('Quiz "Chọn một" không nhận câu có nhiều đáp án đúng.');
     const raw = v.quiz as Record<string, unknown>[];
     out.quiz = quiz.value.map((q, i) => {
-      const x: VideoQuestion = { ...q, answer: asType(q.answer, qtype) };
+      // Câu chưa chọn đáp án đúng (chỉ có ở bản đang sửa) giữ nguyên là chưa chọn.
+      const answer = [q.answer].flat().length ? asType(q.answer, qtype) : q.answer;
+      const x: VideoQuestion = { ...q, answer };
       const cue = raw[i].cue;
       if (typeof cue === 'string' && cues.some((c) => c.id === cue)) x.cue = cue;
       const pos = raw[i].pos;

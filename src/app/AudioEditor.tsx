@@ -1,15 +1,7 @@
 // Màn sửa nội dung của mục Audio (SPEC §11.7, §11.8): khung "Xem thử" ở giữa để chọn, sửa tại chỗ; panel ba thẻ ở
 // phải. Ảnh, script, quiz đều tùy chọn và chỉ tải / tạo khi người dùng bấm; mọi thay đổi nằm trong bản đang sửa.
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from 'react';
-import type { AudioView, LibApi } from '../core/serverLib';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AudioView } from '../core/serverLib';
 import type { Theme } from '../core/types';
 import { audioCourse } from '../lecture/frame/audioFrame';
 import { assetSrc } from '../lecture/ObjectView';
@@ -20,32 +12,14 @@ import type { AudioDraft } from './audioDraft';
 import { useLineCommands } from './audioLines';
 import { AudioPanel } from './AudioPanel';
 import { AudioStageEdit } from './AudioStageEdit';
+import type { DraftEditorProps } from './DraftEdit';
 import { EditShell } from './EditShell';
 import { ACCEPT } from './libUpload';
 import { systemTheme } from './systemTheme';
 import { AUDIO_TABS, useAudioWork } from './useAudioWork';
 import './audioEdit.css';
 
-/** Phần "Xem thử" mở sẵn. */
-export type PreviewStart = { script?: boolean; quiz?: boolean; page?: number };
-
-interface Props {
-  lib: LibApi;
-  id: string;
-  /** Bản đã lưu. */
-  view: AudioView;
-  title: string;
-  draft: AudioDraft;
-  setDraft: Dispatch<SetStateAction<AudioDraft>>;
-  locked: boolean;
-  /** Màn đang nghe phím (không có "Xem thử" phủ lên, không đang rời màn). */
-  listening: boolean;
-  /** "Xem thử" đang phủ lên. */
-  previewing: boolean;
-  onPreviewStart: (start: PreviewStart) => void;
-  /** Bấm tên trên khung: sang ô tên ở thanh đầu. */
-  onName: () => void;
-}
+type Props = DraftEditorProps<AudioView, AudioDraft>;
 
 export function AudioEditor(props: Props) {
   const [theme, setTheme] = useState<Theme | null>(null);

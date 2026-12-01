@@ -16,7 +16,20 @@ describe('bản đang sửa', () => {
   it('vẫn từ chối dữ liệu sai dạng và loại chưa chuyển', () => {
     expect(checkDraftData('audio', { v: 2 }).ok).toBe(false);
     expect(checkDraftData('audio', { v: 1, quiz: [{ id: 'sai id' }] }).ok).toBe(false);
-    expect(checkDraftData('video', { v: 1 }).ok).toBe(false);
+    expect(checkDraftData('reading', { v: 1 }).ok).toBe(false);
+  });
+  it('Video: nhận câu chưa đủ; ảnh bìa của bản đang sửa vẫn được tính là tệp đang dùng', () => {
+    const cover = { hash: h('c'), name: 'bia.png', mime: 'image/png', size: 1 };
+    const data = {
+      v: 1,
+      cover,
+      cues: [{ id: 'c1', t: 2 }],
+      quiz: [{ id: 'q1', q: '', options: ['a', ''], answer: [], cue: 'c1' }],
+    };
+    const r = checkDraftData('video', data);
+    expect(r.ok && r.value).toMatchObject({ quiz: [{ cue: 'c1', answer: [] }] });
+    const list = filesOf('video', JSON.stringify(f('a')), JSON.stringify(data));
+    expect(list.map((x) => x.hash)).toEqual([h('a'), h('c')]);
   });
   it('tệp của một bản: tệp chính và ảnh', () => {
     const image = { hash: h('b'), name: 'a.png', mime: 'image/png', size: 1 };

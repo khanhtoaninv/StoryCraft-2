@@ -5,16 +5,22 @@ import { imageFiles, readImage } from './imageKit';
 import { readTour, tourFiles } from './mapTourKit';
 import { pdfFiles, readPdf } from './pdfKit';
 import { readReading, readingFiles } from './readingKit';
-import { readVideo } from './videoKit';
+import { checkVideo, readVideo, type VideoInteractive } from './videoKit';
 
 /** Loại tài nguyên đã lưu theo bản đang sửa (chuyển từng loại một). */
 export const DRAFT_KINDS: ReadonlySet<string> = new Set(['audio']);
 export const usesDraft = (kind: string) => DRAFT_KINDS.has(kind);
 
+/** Loại máy chủ nhận bản đang sửa; Video chưa bật ở app (`DRAFT_KINDS`). */
+export const takesDraft = (kind: string) => kind === 'audio' || kind === 'video';
+
 /** Kiểm bản đang sửa của một loại: đúng dạng, đúng cỡ; mục chưa đủ (câu hỏi thiếu đáp án) vẫn nhận. */
-export function checkDraftData(kind: string, v: unknown): Checked<AudioInteractive> {
-  if (kind !== 'audio') return { ok: false, error: 'Loại này chưa lưu theo bản đang sửa.' };
-  return checkInteractive(v, { draft: true });
+export function checkDraftData(
+  kind: string,
+  v: unknown,
+): Checked<AudioInteractive | VideoInteractive> {
+  if (!takesDraft(kind)) return { ok: false, error: 'Loại này chưa lưu theo bản đang sửa.' };
+  return kind === 'video' ? checkVideo(v, { draft: true }) : checkInteractive(v, { draft: true });
 }
 
 export interface FileRef {
@@ -56,8 +62,10 @@ export function filesOf(
     // Bản đang sửa có thể còn câu chưa đủ: đọc bằng phép kiểm của bản đang sửa.
     const draft = checkInteractive(parse(interactive), { draft: true });
     add(draft.ok ? draft.value.image : readInteractive(interactive).image);
-  } else if (kind === 'video') add(readVideo(interactive).cover);
-  else if (kind === 'pdf') pdfFiles(readPdf(interactive)).forEach(add);
+  } else if (kind === 'video') {
+    const draft = checkVideo(parse(interactive), { draft: true });
+    add(draft.ok ? draft.value.cover : readVideo(interactive).cover);
+  } else if (kind === 'pdf') pdfFiles(readPdf(interactive)).forEach(add);
   else if (kind === 'image') imageFiles(readImage(interactive)).forEach(add);
   else if (kind === 'maptour') tourFiles(readTour(interactive)).forEach(add);
   else if (kind === 'reading') readingFiles(readReading(interactive)).forEach(add);

@@ -142,6 +142,13 @@ export type VideoView = Omit<AudioView, 'audio' | 'data'> & {
   data: VideoInteractive;
 };
 
+/** Bản người sửa đang thấy của mục Video; đã gỡ video thì không có tệp. */
+export type VideoDraftView = Omit<AudioDraftView, 'audio' | 'data' | 'file'> & {
+  video: AudioView['audio'] | null;
+  file: AudioDraftView['file'] | null;
+  data: VideoInteractive;
+};
+
 /** Phần tương tác của một mục PDF: tệp là PDF, dữ liệu là các trang đã soạn (SPEC §11.7 "PDF"). */
 export type PdfView = Omit<AudioView, 'audio' | 'data' | 'imageUrl'> & {
   pdf: AudioView['audio'];
@@ -746,8 +753,8 @@ export class LibApi {
     must(await this.call('PUT', `/lib/items/${enc(id)}/interactive`, { data }));
   }
   // ----- Bản đang sửa (SPEC §11.8); ghi kèm số phiên bản, bản đã đổi nơi khác thì `StaleItem` -----
-  async draft(id: string): Promise<AudioDraftView> {
-    return must(await this.call<AudioDraftView>('GET', `/lib/items/${enc(id)}/draft`));
+  async draft<V = AudioDraftView>(id: string): Promise<V> {
+    return must(await this.call<V>('GET', `/lib/items/${enc(id)}/draft`));
   }
   async putDraft(
     id: string,
@@ -755,7 +762,7 @@ export class LibApi {
       editRev: number;
       title?: string;
       file?: { hash: string; size: number; name: string; mime: string } | null;
-      data?: AudioInteractive;
+      data?: AudioInteractive | VideoInteractive;
     },
   ) {
     return must(
