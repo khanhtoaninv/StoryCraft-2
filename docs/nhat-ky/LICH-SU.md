@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt kế hoạch bước 3 chuẩn UX (01/12/2026, app `0.12.118`)
+- Người dùng: "duyệt cả 8 đề xuất" (`KE-HOACH-BUOC-3.md` mục 7). Chưa ra lệnh "code".
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): Trang buổi giữ hộp giữa màn, thanh đầu nằm trong hộp; màn xem, sửa ẩn thanh bên; không có trang gốc "Thư viện" riêng; thanh đầu khi Dạy, Toàn màn hình, Xem thử làm ở bước 4; thẻ "Thông tin" cho người quản mục sửa tại chỗ (trừ tên); thẻ Thư viện của Audio bỏ "Xem", giữ "Dùng cho buổi", khóa, ⋯; giữ nút "Thư mục mới" cạnh "+ Tạo", "Nhập từ JSON" và "Đưa vào Hệ thống" ở chân hộp "+ Tạo".
+- 01/12/2026 `0.12.118` · duyệt kế hoạch bước 3 (chỉ tài liệu).
+
 ## Kế hoạch bước 3 chuẩn UX (01/12/2026, app `0.12.118`)
 - Lệnh: "Ừ, lập kế hoạch bước 3". `KE-HOACH-BUOC-3.md`: ba lần code, 8 điểm chờ duyệt. Chưa code.
 - 01/12/2026 `0.12.118` · kế hoạch bước 3 (chỉ tài liệu).

@@ -1,6 +1,6 @@
 # Kế hoạch bước 3: thanh đầu, màn xem, tạo mới, thêm vào buổi
 
-> **Chờ duyệt** (01/12/2026, app `0.12.118`). Chưa code. Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`.
+> **Đã duyệt**, cả 8 đề xuất ở mục 7 (01/12/2026, app `0.12.118`). Chưa code. Căn cứ: `SPEC.md` §11.8 (bản 3.18); `KE-HOACH-CHUAN-UX.md`.
 > Đã đọc: `SPEC.md` §9.2, §11.3, §11.5, §11.6 (gồm Thư mục), §11.7 (cơ chế chung, Audio), §11.8, §16.1; bản phác `khung-chung.html` (đầu màn, rời màn, màn xem, hộp "+ Tạo", bộ chọn, "Dùng cho buổi").
 > Mã đã xem: `AccountShell.tsx`, `accountRoutes.ts`, `KhoBai.tsx` (menu tạo, thẻ), `LibParts.tsx` (ngăn xem), `ResourceDetail.tsx`, `UseForSession.tsx`, `ResourcePicker.tsx`, `SessionPanel.tsx`, `SessionContent.tsx`, `libUpload.ts`, `TeachShell.tsx` (đầu tệp).
 
@@ -67,7 +67,7 @@ Mỗi lần: đối chiếu ảnh chụp với bản phác ở 1024 và 1366. Ch
 - Một thời gian Audio có màn xem mới, loại khác còn hộp "Xem" và "Chi tiết".
 - Cột mới ở dữ liệu: sao lưu trước khi lên dữ liệu thật (cùng `sys/0020`).
 
-## 7. Cần duyệt (đặc tả hoặc bản phác chưa nói, hoặc lệch nhau)
+## 7. Quyết định (đặc tả hoặc bản phác chưa nói, hoặc lệch nhau; đã duyệt theo cột "Đề xuất")
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
 | 1 | Trang buổi đang là **hộp giữa màn** (§9.2 điểm 15), bản phác vẽ là **một màn** có đường dẫn | Giữ hộp, đặt thanh đầu trong hộp (← Thoát · Lớp 3A › buổi · + Thêm tài nguyên). Đổi thành màn riêng để sau |
