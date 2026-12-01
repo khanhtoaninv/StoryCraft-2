@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Bản phác Audio đầy đủ (01/12/2026; chỉ tài liệu)
+- Người dùng: "Duyệt 7 điểm và chọn Audio làm mẫu" (hết mục "Tự quyết" chờ duyệt ở đợt dưới).
+- Vẽ theo §11.7, §12.4 và mã `AudioEditor.tsx`, `partsEdit.tsx`: thẻ Ảnh (chọn, đổi, gỡ, Normal / Fit ngang, kéo dời tâm, phóng, Đặt lại); thẻ Script (tạo tự động, dán chữ rồi canh giờ, Enter ngắt, Backspace gộp, không xóa dòng); thẻ Quiz (dạng cả quiz, số câu, độ khó, gợi ý, tạo lại từng câu, câu căn cứ, báo câu chưa đủ); hỏi gửi dịch vụ ngoài, hủy, chưa có khóa; "Đổi tệp" bỏ cả ảnh; khung khi xem, xem thử, dạy (menu khung, che chữ, hai bố cục, từng câu, chấm, cỡ chữ, tốc độ).
+- Thử 916 phép kiểm ở 1366, 1024: 1 phép sai do kỳ vọng sai (phím Tab); không lỗi trang. Âm, tải ảnh, AI chỉ giả lập; icon tốc độ vẽ tạm (đặc tả: rùa, người, thỏ); thanh phát chưa phát, chưa tô chữ theo giờ. Chưa chấm lại điểm.
+- **Tự quyết** (chờ duyệt): (1) câu hỏi chưa đủ thì vẫn tự lưu nhưng không áp dụng: Thoát hỏi "Ở lại sửa" / "Rời màn, chưa áp dụng"; (2) bỏ nhãn "Nháp" nên "Tạo lại câu này" có ở mọi câu, không hỏi, hoàn tác được; (3) rời màn khi AI đang chạy thì hủy; (4) kết quả AI là một bước hoàn tác; vẫn hỏi trước khi tạo lại cả script, cả quiz.
+- **Lưu ý khi code:** máy chủ đang từ chối quiz có câu chưa đủ (`checkQuiz`), bản đang sửa phải nhận được.
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.7 bỏ câu "Nháp", "bấm Lưu mới dùng khi dạy", nút "Lưu", "Xem khi dạy"; thêm cách xử lý câu chưa đủ.
+- 01/12/2026 `0.12.116` (không đổi) · bản phác Audio đầy đủ; chỉ tài liệu.
+
 ## Bản phác đợt 1: tạo mới, thêm vào buổi (01/12/2026; chỉ tài liệu)
 - Người dùng: đồng ý đợt 1; đợt 2 chọn một loại làm mẫu trước khi đại trà; đợt sau Claude tự xếp.
 - Sửa `khung-chung.html`: "+ Tạo" (menu 3 nhóm; Reading, Map tour vào thẳng màn sửa; Audio, Video, PDF chọn tệp, tải rồi vào màn sửa); "+ Thêm tài nguyên" (bộ chọn: nguồn, tìm, lọc loại, "Đã có", xem trước, mục đã chọn ghim đáy, "+ Tạo mới"); "Dùng cho buổi" (chọn buổi).
