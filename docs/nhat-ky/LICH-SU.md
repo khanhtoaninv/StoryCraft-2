@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Duyệt 6 điểm đi kèm mô hình lưu (01/12/2026; chỉ tài liệu)
+- Người dùng: "Duyệt cả 6" (nội dung: `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0). Hết các điểm "Chờ duyệt" ở mục dưới.
+- **Chưa vẽ** trong `khung-chung.html`: bản đang sửa, "Áp dụng" / "Bỏ" ở màn xem, "Đổi tệp".
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.3, §11.6, §11.7 bỏ câu "Nháp", nút "Lưu", hỏi "Khóa lại để sửa?" và "Chia sẻ lại?"; thêm "Áp dụng" / "Bỏ" và nhịp tự lưu.
+- 01/12/2026 `0.12.116` (không đổi) · duyệt mô hình lưu; chỉ tài liệu.
+
 ## Chốt bản đang sửa / bản đang dùng (01/12/2026; chỉ tài liệu)
 - Người dùng: tự lưu áp dụng tất, kể cả quiz AI; hỏi cách các app tương tự, "Sao không để tự động chia sẻ lại", nêu cách hiểu "người đang dùng giữ bản cũ, mở lại nhận bản mới"; yêu cầu so với cách khóa cập nhật khi có người dùng. **"Chốt, giữ tệp 24 giờ"** (nội dung: `docs/CHUAN-UX-TAI-NGUYEN.md` mục 0). Liên quan điểm (4) đã duyệt trước (quiz "Nháp"): cách bỏ Nháp còn chờ duyệt.
 - Đọc mã (chưa chạy thử): khung dạy nạp chữ, quiz một lần khi mở; tệp chỉ tải khi cần. Đổi tệp lúc người khác đang mở thì đường tệp âm, video trả tệp mới; ảnh, tệp của Reading, PDF, Map tour, Hình ảnh đã thay thì không đọc được. Lưu hiện ghi đè một dòng, không kiểm phiên bản.

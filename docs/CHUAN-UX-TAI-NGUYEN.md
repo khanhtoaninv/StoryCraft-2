@@ -14,6 +14,7 @@
 - **Duyệt (mẫu khung chung):** `docs/ban-phac/chuan-ux/khung-chung.html` ("Duyệt cả 4"); phần chưa vẽ chưa duyệt. Bốn điểm chốt: (1) có trang gốc "Thư viện" (Chung, Của tôi) và trang lớp, để đường dẫn bấm được; (2) **"Dạy" chỉ có khi mở từ buổi học**; (3) mở một bài ở hai thẻ thì thẻ mở sau chỉ xem; (4) quiz tự lưu cả câu "Nháp", không có nút Lưu riêng (cách chuyển Nháp thành dùng được: chưa chốt).
 - **Người dùng nêu (tự lưu):** tự lưu áp dụng cho tất cả, **kể cả quiz do AI tạo**.
 - **Chốt (bản đang sửa / bản đang dùng):** (1) tự lưu vào **bản đang sửa**, người dùng chưa thấy; (2) bấm **"Thoát"** thì bản đó thành bản đang dùng; (3) người đang mở dùng tiếp bản cũ, mở lại nhận bản mới; máy chủ **giữ tệp cũ 24 giờ**. Không khóa cập nhật khi có người đang dùng. Mục bị xóa hoặc Vô hiệu vẫn bị chặn như hiện nay.
+- **Duyệt (6 điểm đi kèm, thay S3, S4 và điểm (4) về quiz "Nháp" khi khác):** (1) bỏ trạng thái **"Nháp"** của quiz; (2) bỏ hỏi **"Khóa lại để sửa?"** và **"Chia sẻ lại?"**, mục giữ nguyên trạng thái chia sẻ; (3) đóng ngang khi đang sửa thì màn xem hiện **"Áp dụng"** và **"Bỏ"** (bỏ thì hỏi lại); (4) **"Đổi tệp"** nằm trong bản đang sửa, hoàn tác được khi còn ở màn sửa; (5) lưu trên máy sau 0,5 giây; lên máy chủ khi ngừng sửa 3 giây, hai lần cách nhau ít nhất 10 giây, sửa liên tục thì 30 giây một lần; "Thoát" gửi ngay; (6) **không làm "bản trước lần sửa"** (đã áp dụng thì không quay lại bản trước).
 - **Chưa kiểm:** thao tác thêm, chọn, dời, xóa mục trong từng loại có giống nhau không.
 
 ## 1. Căn cứ
