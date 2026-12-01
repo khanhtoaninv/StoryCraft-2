@@ -13,7 +13,6 @@ const full = () =>
       title: 'Bài <nghe> & đọc',
       audioUrl: '/a.mp3',
       imageUrl: '/a.png',
-      imageRatio: 2,
       data: {
         v: 1,
         image: { hash: 'a'.repeat(64), name: 'a.png', mime: 'image/png', size: 1 },
@@ -46,12 +45,21 @@ describe('course tạm của Audio', () => {
     expect(AUDIO_FRAME.empty(base(bare()), INITIAL, false)).toBe(true);
     expect(migrateCourse({ formatVersion: 10 })).toEqual({ formatVersion: 14 });
   });
-  it('mặc định: chỉ thanh phát và ảnh, một trang; ảnh giữ tỉ lệ', () => {
+  it('mặc định: chỉ thanh phát và ảnh, một trang; ảnh 4:3 giữa khung dài; câu hỏi Từng câu', () => {
     const l = view(base(full()), INITIAL);
     expect(ids(l)).toEqual([AUDIO_IDS.bar, AUDIO_IDS.image].sort());
-    const img = box(l, AUDIO_IDS.image);
-    expect(img.w / img.h).toBeCloseTo(2, 1);
+    // Cột 908 giữa khung 1840, lề trong 24; ảnh rộng 860, giữa khung theo chiều cao.
+    expect(box(l, AUDIO_IDS.image)).toMatchObject({ x: 530, y: 229, w: 860, h: 645 });
+    expect(AUDIO_FRAME.panels!(base(full()), INITIAL, false)).toEqual([
+      { x: 40, y: 142, w: 1840, h: 818 },
+    ]);
     expect(AUDIO_FRAME.pages(base(full()), INITIAL, false)).toEqual({ page: 0, count: 1 });
+    expect(INITIAL.oneByOne).toBe(true);
+    expect(
+      AUDIO_FRAME.commands(base(full()), INITIAL, false)
+        .filter((c) => c.group === 'qmode')
+        .map((c) => c.id),
+    ).toEqual(['one', 'all']);
   });
   it('lệnh chưa dùng được thì mờ', () => {
     const off = AUDIO_FRAME.commands(base(bare()), INITIAL, false)
@@ -69,15 +77,16 @@ describe('course tạm của Audio', () => {
     s = AUDIO_FRAME.goPage(s, 0);
     expect(ids(view(layer, s))).toContain(AUDIO_IDS.script);
     expect(ids(view(layer, s))).not.toContain(AUDIO_IDS.quiz);
-    // Một màn: rộng bằng mép ngoài của hai nửa.
-    expect(box(view(layer, s), AUDIO_IDS.script)).toMatchObject({ x: 40, w: 1840 });
+    // Một màn: nội dung nằm trong cột giữa khung dài.
+    expect(box(view(layer, s), AUDIO_IDS.script)).toMatchObject({ x: 530, w: 860 });
     s = run(layer, s, 'split');
     const l = view(layer, s);
-    expect(box(l, AUDIO_IDS.script).w).toBe(908);
+    expect(box(l, AUDIO_IDS.script)).toMatchObject({ x: 64, w: 860 });
     expect(box(l, AUDIO_IDS.quiz)).toMatchObject({ x: 972, w: 908 });
-    expect(box(l, AUDIO_IDS.quiz).x).toBeGreaterThan(
-      box(l, AUDIO_IDS.script).x + box(l, AUDIO_IDS.script).w - 1,
-    );
+    // Chung màn: hai khung 908 cách 24 (khung quiz tự vẽ nền).
+    expect(AUDIO_FRAME.panels!(layer, s, false)).toEqual([{ x: 40, y: 142, w: 908, h: 818 }]);
+    // Trang quiz ở Lần lượt: chỉ có khung quiz.
+    expect(AUDIO_FRAME.panels!(layer, run(layer, INITIAL, 'quiz'), false)).toEqual([]);
     expect(AUDIO_FRAME.pages(layer, s, false).count).toBe(1);
     expect(AUDIO_FRAME.pages(layer, s, true).count).toBe(2);
     expect(AUDIO_FRAME.commands(layer, s, true).find((c) => c.id === 'split')!.disabled).toBe(true);
@@ -88,7 +97,7 @@ describe('course tạm của Audio', () => {
       expect(o.y + o.h).toBeLessThanOrEqual(1080);
     }
   });
-  it('Fit ngang: ảnh rộng bằng nửa khung, cao tối đa 400 ở mọi bố cục, mang tâm đã chọn', () => {
+  it('ảnh có chữ đi kèm cao tối đa 400, chữ ở dưới trong cùng khung, mang tâm đã chọn', () => {
     const crop = { x: 20, y: 30, zoom: 1.5 };
     const course = audioCourse(
       {
@@ -96,7 +105,6 @@ describe('course tạm của Audio', () => {
         title: 'Rộng',
         audioUrl: '/a.mp3',
         imageUrl: '/a.png',
-        imageRatio: 1.6,
         data: {
           v: 1,
           image: {
@@ -114,12 +122,10 @@ describe('course tạm của Audio', () => {
     );
     expect(validateCourse(course).ok).toBe(true);
     const layer = base(course);
-    const alone = AUDIO_FRAME.layer(course, layer, INITIAL, false);
-    expect(box(alone, AUDIO_IDS.image)).toMatchObject({ x: 506, w: 908, h: 400 });
     const l = AUDIO_FRAME.layer(course, layer, run(layer, INITIAL, 'script'), false);
-    expect(box(l, AUDIO_IDS.image)).toMatchObject({ x: 506, y: 142, w: 908, h: 400 });
-    expect(box(l, AUDIO_IDS.script)).toMatchObject({ y: 566, w: 1840 });
-    expect(AUDIO_FRAME.picture(l)).toMatchObject({ id: AUDIO_IDS.image, w: 908, h: 400 });
+    expect(box(l, AUDIO_IDS.image)).toMatchObject({ x: 530, y: 166, w: 860, h: 400 });
+    expect(box(l, AUDIO_IDS.script)).toMatchObject({ x: 530, y: 582, w: 860, h: 362 });
+    expect(AUDIO_FRAME.picture(l)).toMatchObject({ id: AUDIO_IDS.image, w: 860, h: 400 });
     expect(box(l, AUDIO_IDS.image).img?.items?.[0].crop).toEqual(crop);
   });
   it('ảnh ở trên script; thanh phát ở hàng chân, chừa chỗ cho nút chuyển trang', () => {

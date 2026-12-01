@@ -7,7 +7,6 @@ import { audioCourse } from '../lecture/frame/audioFrame';
 import { DEFAULT_THEME } from '../lecture/theme';
 import { Player } from '../player/Player';
 import { draftData, type AudioDraft } from './AudioEditor';
-import { ratioOf } from './AudioPlay';
 import { notes } from './ctx';
 import { systemTheme } from './systemTheme';
 
@@ -31,10 +30,7 @@ export function AudioPreview({
     const base = `/api/v1/lib/items/${encodeURIComponent(id)}`;
     const data = draftData(d);
     if (data.quiz) data.quiz = data.quiz.filter((q) => !questionError(q));
-    void Promise.all([
-      d.imageUrl ? ratioOf(d.imageUrl) : Promise.resolve(undefined),
-      systemTheme(),
-    ]).then(([imageRatio, theme]) => {
+    void systemTheme().then((theme) => {
       if (stale) return;
       setCourse(
         audioCourse(
@@ -43,7 +39,6 @@ export function AudioPreview({
             title: start.title,
             audioUrl: `${base}/file?v=${d.file!.hash.slice(0, 12)}`,
             imageUrl: d.imageUrl,
-            imageRatio,
             data,
           },
           theme ?? DEFAULT_THEME,

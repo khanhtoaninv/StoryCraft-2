@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.122: bước 4 lần 1, khung Audio 1920 × 1080 (01/12/2026)
+- Lệnh: "Code tất cả các đợt đi" (hai lần của `KE-HOACH-BUOC-4.md`). Đã đọc: `SPEC.md` §11.8 (thanh đầu, màn xem, mục chưa đủ, màn sửa, khung hiển thị, ảnh trong khung); bản phác `khung-chung.html`.
+- Khung dài 1840 và khung đôi 908 cùng kiểu khung quiz (`FramePanels.tsx`); ảnh rộng 860, khung 4:3, có script thì cao 400; script không còn nền riêng; "Từng câu" đứng trước, là mặc định; icon một trang, hai trang. Màn sửa bỏ "Normal / Fit ngang". Chỉ Audio đổi.
+- **Tự quyết** (chờ duyệt): dữ liệu ảnh giữ trường `fit` / `crop` cũ (có tâm, độ phóng thì ghi `fit: wide` để máy chủ giữ; "Đặt lại" bỏ cả hai); bài chỉ có tệp âm vẫn vẽ khung dài quanh biểu tượng (như bản phác).
+- 01/12/2026 `0.12.122` · bước 4 lần 1: khung Audio; build, lint đạt; chưa chạy test.
+
 ## Kế hoạch bước 4 chuẩn UX (01/12/2026, app `0.12.121`; chỉ tài liệu)
 - Lệnh: "mở phiên, đọc BAN-GIAO-CHUAN-UX.md rồi lập kế hoạch bước 4". Viết `docs/KE-HOACH-BUOC-4.md` (hai lần code, 5 điểm cần quyết). Chưa sửa mã.
 - Mở phiên: doc đợt dùng thử không đọc được từ phiên này (không có quyền), chưa so `sinceRev`.

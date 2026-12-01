@@ -267,6 +267,7 @@ export function AudioEditor({
         <AudioPicture
           image={draft.image}
           url={draft.imageUrl}
+          withText={!!draft.script?.lines.length}
           disabled={!idle}
           onChange={(p) => setDraft((d) => (d.image ? { ...d, image: { ...d.image, ...p } } : d))}
         />

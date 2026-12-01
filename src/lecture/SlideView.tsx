@@ -107,6 +107,7 @@ export function LayerView({
   paused,
   clip,
   shift = 0,
+  under,
   children,
 }: {
   layer: Layer;
@@ -120,6 +121,8 @@ export function LayerView({
   clip?: { box: Box; radius?: number };
   /** A− / A+ của Task chung: dời mật độ bao nhiêu bậc (dương = thoáng hơn). */
   shift?: number;
+  /** Vẽ dưới các đối tượng, trên nền của layer (khung nền của khung tương tác). */
+  under?: ReactNode;
   /** Phần thêm của layer: media theo loại, nút ✕. */
   children?: ReactNode;
 }) {
@@ -179,6 +182,7 @@ export function LayerView({
       )}
       {scene && <SceneView scene={scene} theme={theme} />}
       {layer.base && ctx.play && ctx.ambient && <Ambient course={ctx.course} />}
+      {under}
       {box && ctx.play ? (
         <div
           className="lt-layer__clip"

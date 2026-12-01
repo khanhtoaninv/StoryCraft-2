@@ -76,6 +76,14 @@ export interface FramePicture {
   h: number;
 }
 
+/** Một vùng theo đơn vị logic của khung. */
+export interface FrameRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export interface FrameKind<S> {
   /** Trạng thái mặc định; mở lại khung thì về đây (không lưu). */
   initial: S;
@@ -100,6 +108,8 @@ export interface FrameKind<S> {
   zoom: (s: S) => number;
   /** Ảnh bấm được trong layer đang vẽ (`layer` trả về); không có thì null. */
   picture: (layer: Layer) => FramePicture | null;
+  /** Khung nền chứa nội dung (cùng kiểu khung quiz), vẽ dưới các đối tượng của layer nền. */
+  panels?: (layer: Layer, s: S, narrow: boolean) => FrameRect[];
   /** Quiz đang phải hiện đáp án. */
   reveal: (s: S, layer?: Layer) => string[];
 

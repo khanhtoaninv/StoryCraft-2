@@ -3735,7 +3735,6 @@ button.vid-group__head {
   align-items: flex-start;
   gap: var(--ui-space-2);
 }
-.aud-fit,
 .aud-zoom {
   display: inline-flex;
   align-items: center;

@@ -45,6 +45,7 @@ import {
 import { LevelProbe } from '../lecture/SlideView';
 import { CuePopup } from '../lecture/frame/CuePopup';
 import { FrameMenu } from '../lecture/frame/FrameMenu';
+import { FramePanels } from '../lecture/frame/FramePanels';
 import { PinPopup } from '../lecture/frame/PinPopup';
 import { FRAMES, type FrameType } from '../lecture/frame/registry';
 import type { FrameKind } from '../lecture/frame/types';
@@ -1181,6 +1182,15 @@ export function Player({
                       ctx={playCtx}
                       pass={float || (!l.base && l.props?.blockBelow === false)}
                       paused={l.base && paused}
+                      under={
+                        l.base &&
+                        framed?.panels && (
+                          <FramePanels
+                            course={course}
+                            rects={framed.panels(baseLayerNow!, frameState!, narrow)}
+                          />
+                        )
+                      }
                     >
                       {media}
                       {!float && hasCloseButton(l) && (

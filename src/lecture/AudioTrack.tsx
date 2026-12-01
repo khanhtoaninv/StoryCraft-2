@@ -222,16 +222,22 @@ export function ScriptObjView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const type = typeOf(theme) ?? DEFAULT_TYPE;
   const fontSize = roleSize(type, 'body', ctx.density ?? 1) * u * (ctx.textZoom ?? 1);
   const pad = theme.tokens.space.md * u;
+  /** Nằm trong khung chung (khung Audio): không tự vẽ nền, viền. */
+  const plain = !!obj.config?.plain;
   return (
     <div
       className="lt-scriptbox"
       data-testid="script-box"
       style={{
-        background: colorOf(theme, 'card'),
         color: colorOf(theme, 'ink'),
         fontFamily: fontFamily(theme.tokens.font.body),
-        borderRadius: (theme.tokens.radius.card ?? 0) * u,
-        boxShadow: `0 0 0 ${2 * u}px ${colorOf(theme, 'line')}`,
+        ...(plain
+          ? {}
+          : {
+              background: colorOf(theme, 'card'),
+              borderRadius: (theme.tokens.radius.card ?? 0) * u,
+              boxShadow: `0 0 0 ${2 * u}px ${colorOf(theme, 'line')}`,
+            }),
       }}
     >
       {script?.lines.length ? (
@@ -244,7 +250,9 @@ export function ScriptObjView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           mask={ctx.scriptMask}
           // Khung rộng hơn một nửa thì chữ nằm ở cột giữa.
           // Trừ đệm của card: chữ ở một màn rộng đúng bằng ở nửa khung.
-          padding={`${pad}px max(${pad}px, calc((100% - ${HALF_W * u}px) / 2 + ${pad}px))`}
+          padding={
+            plain ? '0' : `${pad}px max(${pad}px, calc((100% - ${HALF_W * u}px) / 2 + ${pad}px))`
+          }
           lineHeight={type.roles.body.line}
           onJump={track ? (t) => track.jump(t) : undefined}
           testId="script-box-body"

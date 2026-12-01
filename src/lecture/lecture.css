@@ -2294,6 +2294,16 @@ div.lt-lesson__title {
   opacity: 0.6;
 }
 
+/* Khung nền chứa nội dung của khung tương tác (SPEC §11.8), cùng kiểu khung quiz. */
+.lt-framepanel {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--lc-fill);
+  border: var(--lc-border) solid var(--lc-line);
+  border-radius: var(--lc-radius);
+  box-shadow: var(--lc-shadow);
+}
+
 /* Header của khung tương tác (SPEC §11.7): tên bên trái, menu bên phải, đường kẻ ngang bên dưới. */
 .lt-framehead {
   position: absolute;

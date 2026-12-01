@@ -11,7 +11,7 @@ import { newCourse } from '../../core/courseOps';
 import { hasMarks } from '../../core/scriptMask';
 import type { Course, Layer, Obj, Theme } from '../../core/types';
 import type { QuizData } from '../card/quiz';
-import type { FrameCommand, FrameKind } from './types';
+import type { FrameCommand, FrameKind, FrameRect } from './types';
 
 export const AUDIO_IDS = {
   bar: 'au_bar',
@@ -29,8 +29,6 @@ export interface AudioSource {
   title: string;
   audioUrl: string;
   imageUrl?: string | null;
-  /** Tỉ lệ rộng / cao của ảnh (để đặt ảnh gọn, không cắt); chưa biết thì 4:3. */
-  imageRatio?: number;
   data: AudioInteractive;
 }
 
@@ -108,17 +106,14 @@ export function audioCourse(src: AudioSource, theme: Theme): Course {
             { src: 'asset:au_picture', ...(data.image?.crop ? { crop: data.image.crop } : {}) },
           ],
         },
-        config: {
-          ratio: src.imageRatio && src.imageRatio > 0 ? src.imageRatio : 4 / 3,
-          ...(data.image?.fit ? { wide: true } : {}),
-        },
       }),
     );
   if (data.script) {
     const masks = data.script.lines.some((l) => hasMarks(l.html));
     objects.push(
       box(AUDIO_IDS.script, 'script', 'Script', {
-        config: { src: sound, ...(masks ? { masks } : {}) },
+        // `plain`: nằm trong khung chung với ảnh, không tự vẽ nền.
+        config: { src: sound, plain: true, ...(masks ? { masks } : {}) },
       }),
     );
   }
@@ -156,7 +151,7 @@ export const INITIAL: AudioState = {
   quiz: false,
   split: false,
   page: 0,
-  oneByOne: false,
+  oneByOne: true,
   zoom: 100,
   reveal: false,
   mask: false,
@@ -181,7 +176,7 @@ function facts(objs: Obj[], s: AudioState, narrow: boolean) {
   return { image, hasScript, hasQuiz, script, quiz, listen, split, pages, page, marks };
 }
 
-type Rect = { x: number; y: number; w: number; h: number };
+type Rect = FrameRect;
 const W = 1920;
 const M = 40;
 /** Mật độ chữ của khung (Gọn, SPEC §11.7). */
@@ -198,21 +193,50 @@ const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BAR_Y - TOP - 24 };
 /** Khe giữa hai nửa ở Chung màn; mỗi nửa rộng `HALF_W`. */
 export const GAP = 24;
 export const HALF_W = (AREA.w - GAP) / 2;
-/** Chiều cao ảnh khi đứng trên script. */
-const PIC_H = 280;
-/** Fit ngang: ảnh rộng bằng một nửa khung (bằng khung script ở Chung màn), cao tối đa chừng này ở mọi bố cục. */
+/** Lề trong của khung nghe. */
+const PAD = 24;
+/** Ảnh trong cột một màn: rộng bằng cột, tỉ lệ 4:3; có chữ đi kèm thì cao tối đa `WIDE_H`. */
+export const IMG_W = HALF_W - PAD * 2;
+export const IMG_RATIO = 4 / 3;
 export const WIDE_H = 400;
+/** Khe giữa ảnh và chữ, lề dưới của chữ. */
+const TEXT_GAP = 16;
 
-/** Ảnh nằm gọn giữa vùng `r`, giữ tỉ lệ. */
-function contain(r: Rect, ratio: number): Rect {
-  const w = Math.min(r.w, r.h * ratio);
-  const h = w / ratio;
-  return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h };
-}
-
-/** Fit ngang: rộng `HALF_W`, giữa vùng `r`; cao theo tỉ lệ, quá `WIDE_H` thì cắt (khung cắt của ảnh). */
-function fitWidth(r: Rect, ratio: number): Rect {
-  return { x: r.x + (r.w - HALF_W) / 2, y: r.y, w: HALF_W, h: Math.min(HALF_W / ratio, WIDE_H) };
+/**
+ * Chỗ của từng phần theo bố cục (SPEC §11.8 "Vận hành: khung hiển thị"). `card`: khung chứa ảnh và script
+ * (khung dài, hoặc nửa trái ở Chung màn); nội dung nằm trong cột rộng bằng một màn đặt giữa khung. Quiz tự
+ * là một khung.
+ */
+function places(objs: Obj[], s: AudioState, narrow: boolean) {
+  const f = facts(objs, s, narrow);
+  const at = new Map<string, Rect>();
+  at.set(AUDIO_IDS.bar, {
+    x: M,
+    y: BAR_Y,
+    w: W - M * 2 - (f.pages > 1 ? PAGER_W + 24 : 0),
+    h: BAR_H,
+  });
+  const quizPage = f.quiz && (!f.listen || (!f.split && f.page === 1));
+  let card: Rect | null = null;
+  /** Ảnh ở trên, script chiếm phần còn lại; chỉ có ảnh thì ảnh ở giữa khung. */
+  const listen = (r: Rect) => {
+    card = r;
+    const x = r.x + (r.w - HALF_W) / 2 + PAD;
+    let y = r.y + PAD;
+    if (f.image) {
+      const h = Math.min(IMG_W / IMG_RATIO, f.script ? WIDE_H : r.h - PAD * 2);
+      const top = f.script ? y : r.y + (r.h - h) / 2;
+      at.set(AUDIO_IDS.image, { x, y: top, w: IMG_W, h });
+      y = top + h + TEXT_GAP;
+    }
+    if (f.script) at.set(AUDIO_IDS.script, { x, y, w: IMG_W, h: r.y + r.h - TEXT_GAP - y });
+  };
+  if (f.split) {
+    listen({ ...AREA, w: HALF_W });
+    at.set(AUDIO_IDS.quiz, { ...AREA, x: AREA.x + HALF_W + GAP, w: HALF_W });
+  } else if (quizPage) at.set(AUDIO_IDS.quiz, AREA);
+  else listen(AREA);
+  return { at, card: card as Rect | null };
 }
 
 /**
@@ -227,35 +251,7 @@ export function layoutAudio(
   keep = false,
 ): Obj[] {
   void course;
-  const f = facts(objs, s, narrow);
-  const at = new Map<string, Rect>();
-  at.set(AUDIO_IDS.bar, {
-    x: M,
-    y: BAR_Y,
-    w: W - M * 2 - (f.pages > 1 ? PAGER_W + 24 : 0),
-    h: BAR_H,
-  });
-  const ratio = Number(find(objs, AUDIO_IDS.image)?.config?.ratio) || 4 / 3;
-  const wide = !!find(objs, AUDIO_IDS.image)?.config?.wide;
-  const quizPage = f.quiz && (!f.listen || (!f.split && f.page === 1));
-  /** Ảnh ở trên, script chiếm phần còn lại; chỉ có ảnh thì ảnh lớn ở giữa. */
-  const listen = (r: Rect) => {
-    if (f.image && f.script) {
-      const pic = wide ? fitWidth(r, ratio) : contain({ ...r, h: PIC_H }, ratio);
-      // Normal: chỗ của ảnh luôn cao `PIC_H`; Fit ngang: script bắt đầu ngay dưới ảnh.
-      const taken = (wide ? Math.round(pic.h) : PIC_H) + 24;
-      at.set(AUDIO_IDS.image, pic);
-      at.set(AUDIO_IDS.script, { ...r, y: r.y + taken, h: r.h - taken });
-    } else if (f.image) {
-      const pic = wide ? fitWidth(r, ratio) : contain(r, ratio);
-      at.set(AUDIO_IDS.image, { ...pic, y: r.y + (r.h - pic.h) / 2 });
-    } else if (f.script) at.set(AUDIO_IDS.script, r);
-  };
-  if (f.split) {
-    listen({ ...AREA, w: HALF_W });
-    at.set(AUDIO_IDS.quiz, { ...AREA, x: AREA.x + HALF_W + GAP, w: HALF_W });
-  } else if (quizPage) at.set(AUDIO_IDS.quiz, AREA);
-  else listen(AREA);
+  const { at } = places(objs, s, narrow);
   return objs.flatMap((o) => {
     const r = at.get(o.id);
     if (!r) return keep ? [o] : [];
@@ -309,7 +305,7 @@ function commands(layer: Layer, s: AudioState, narrow: boolean): FrameCommand[] 
     {
       id: 'seq',
       label: 'Lần lượt',
-      icon: 'pages',
+      icon: 'onePage',
       group: 'layout',
       active: !f.split,
       disabled: !f.quiz,
@@ -317,19 +313,11 @@ function commands(layer: Layer, s: AudioState, narrow: boolean): FrameCommand[] 
     {
       id: 'split',
       label: 'Chung màn',
-      icon: 'split',
+      icon: 'twoPages',
       group: 'layout',
       active: f.split,
       disabled: !f.quiz || !f.listen || narrow,
       title: narrow ? 'Màn hẹp: chỉ xem lần lượt' : 'Chung màn',
-    },
-    {
-      id: 'all',
-      label: 'Tất cả',
-      icon: 'list',
-      group: 'qmode',
-      active: !s.oneByOne,
-      disabled: !f.quiz,
     },
     {
       id: 'one',
@@ -337,6 +325,14 @@ function commands(layer: Layer, s: AudioState, narrow: boolean): FrameCommand[] 
       icon: 'single',
       group: 'qmode',
       active: s.oneByOne,
+      disabled: !f.quiz,
+    },
+    {
+      id: 'all',
+      label: 'Tất cả',
+      icon: 'list',
+      group: 'qmode',
+      active: !s.oneByOne,
       disabled: !f.quiz,
     },
     {
@@ -428,6 +424,10 @@ export const AUDIO_FRAME: FrameKind<AudioState> = {
   goPage: (s, page) => ({ ...s, page }),
   commands,
   run: runAudio,
+  panels: (layer, s, narrow) => {
+    const { card } = places(layer.objects, s, narrow);
+    return card ? [card] : [];
+  },
   empty: (layer, s, narrow) => {
     const f = facts(layer.objects, s, narrow);
     return !f.image && !f.script && !f.quiz;

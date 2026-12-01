@@ -223,6 +223,9 @@ test('soạn ảnh, script, quiz rồi dạy: tô chữ theo tốc độ, đổi
   const before = (await audioState(page))!.t;
   await page.getByTestId('frame-quiz').click();
   await expect(page.getByTestId('play-count')).toHaveText('2 / 2');
+  // Mặc định "Từng câu".
+  await expect(page.locator('.lq-q')).toHaveCount(1);
+  await page.getByTestId('frame-all').click();
   await expect(page.locator('.lq-q')).toHaveCount(2);
   await expect(page.getByTestId('quiz-qtag')).toHaveText(['Q1', 'Q2']);
   await expect(page.locator('.lq-num, .lq-icon')).toHaveCount(0);
@@ -398,4 +401,40 @@ test('Enter ngắt, Backspace gộp dòng; chữ trong ngoặc bị che; bấm d
       }),
     )
     .toBe(true);
+});
+
+test('khung 1920 × 1080 đúng vị trí ở ba cỡ cửa sổ', async ({ page }) => {
+  const s = await freshSchool();
+  await fakeServices(page);
+  const { id } = await upload(page, s.teacher.email);
+  await page
+    .getByTestId('audio-image-file')
+    .setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByTestId('audio-image')).toBeVisible();
+  await leave(page);
+  await page.goto(`/#/au/${id}`);
+  for (const [width, height] of [
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    // Đo theo đơn vị logic của khung.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const fr = document.querySelector('[data-testid="play-frame"]')!.getBoundingClientRect();
+          const k = 1920 / fr.width;
+          const box = (sel: string) => {
+            const r = document.querySelector(sel)!.getBoundingClientRect();
+            return [r.x - fr.x, r.y - fr.y, r.width, r.height].map((v) => Math.round(v * k));
+          };
+          return {
+            panel: box('[data-testid="frame-panel"]'),
+            image: box('[data-oid="au_image"]'),
+          };
+        }),
+      )
+      .toEqual({ panel: [40, 142, 1840, 818], image: [530, 229, 860, 645] });
+  }
 });

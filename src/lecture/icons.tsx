@@ -122,6 +122,11 @@ export const LECTURE_ICONS: Record<string, ReactNode> = {
   nametag: <path d="M3.500 6h10.500l6.500 6-6.500 6H3.500zM7.500 12h5" />,
   fit: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9h6v6H9z" />,
   pages: <path d="M4 7.500h12v13H4zM8 3.500h12v13" />,
+  // Bố cục khung (SPEC §11.8): một trang, hai trang, cao bằng nhau.
+  onePage: <path d="M6.500 5h11v14h-11zM9.500 9h5M9.500 12.500h5M9.500 16h3" />,
+  twoPages: (
+    <path d="M2.500 5H11v14H2.500zM13 5h8.500v14H13zM5 9h3.500M5 12.500h3.500M15.500 9H19M15.500 12.500H19" />
+  ),
   split: <path d="M3.500 5h17v14h-17zM12 5v14" />,
   list: <path d="M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01" />,
   single: <path d="M4 7h16v10H4zM8 12h8" />,
