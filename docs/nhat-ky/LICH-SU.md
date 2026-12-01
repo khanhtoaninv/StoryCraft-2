@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Kế hoạch tổng thể đồng bộ UI/UX (01/12/2026; chỉ tài liệu)
+- Người dùng: "lên kế hoạch tổng thể các việc cần làm để tôi xem". Viết `docs/KE-HOACH-CHUAN-UX.md` (đề xuất, chờ duyệt; 6 điểm cần quyết ở mục 6).
+- 01/12/2026 `0.12.116` (không đổi) · kế hoạch tổng thể; chỉ tài liệu.
+
 ## Duyệt §11.8 phổ quát (01/12/2026; chỉ tài liệu)
 - Người dùng: "Duyệt cả 4" (4 điểm tự quyết ở mục dưới). `SPEC.md` §11.8 không còn điểm chờ duyệt; còn mục "Vận hành: còn mở" (khung nhỏ ở màn xem rộng 1024) và thẻ panel các loại ngoài Audio (đề xuất, chốt khi làm từng loại).
 - 01/12/2026 `0.12.116` (không đổi) · duyệt đặc tả; chỉ tài liệu.
