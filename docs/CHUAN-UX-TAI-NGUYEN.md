@@ -3,6 +3,8 @@
 > **Bản nháp, chờ duyệt** (01/12/2026). Chưa code, chưa sửa `SPEC.md`. Bản phác: `docs/ban-phac/chuan-ux/pdf-chuan.html` (mở bằng trình duyệt).
 
 ## 0. Đã chốt trong thảo luận 01/12/2026 (thắng các mục dưới khi khác)
+> Từ 01/12/2026 nội dung đã chốt nằm ở `SPEC.md` §11.8 (bản 3.18); khi khác thì đặc tả thắng. Tệp này giữ làm ghi chép thảo luận.
+
 - **Mục tiêu:** người mới được hướng dẫn một lần là tự làm được ở các lần sau và với tài nguyên khác.
 - **Phải giống nhau, nhất quán hành động:** lệnh chung, bố cục chế độ xem, vị trí panel, cách thao tác breadcrumb, tên gọi. **Được khác:** màn thao tác của từng tài nguyên.
 - Sau khi sửa, bấm thoát thì về cùng một màn xem. Chữ dùng là **"Xem thử"**, không phải "Dạy".

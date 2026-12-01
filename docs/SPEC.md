@@ -1,4 +1,4 @@
-# StoryCraft · Đặc tả sản phẩm · bản 3.17 (30/11/2026: Map tour, mục §11.7 "Map tour", chưa code; bản 3.16 cùng ngày: Ảnh tương tác, mục §11.7 "Ảnh tương tác", chưa code; bản 3.15 29/11/2026: thư mục Thư viện, §11.6 "Thư mục"; bản 3.14 29/11/2026: PDF tương tác, mục §11.7 "PDF"; bản 3.13 28/11/2026: giao diện Reading bám sát bản phác, chưa code; bản 3.12 cùng ngày: chấm điểm bài đọc, viết lại, Cài đặt › Dạng bài, cách viết câu hỏi của Reading, chưa code; bản 3.11 cùng ngày: ảnh trong bài đọc thao tác trực tiếp, in / PDF bài đọc, chưa code; bản 3.10 cùng ngày: Reading từ tư liệu, soạn bài đọc, tiêu chí do Admin đặt, ảnh minh họa, code ở `0.12.80`; bản 3.9 cùng ngày: tài nguyên tương tác Reading; bản 3.8 cùng ngày: Hoàn tác ở màn sửa Audio và Video, xóa mốc ba nơi, Gen Quiz thay cả quiz, bỏ xóa dòng và xóa script ở hai màn đó; bản 3.7 cùng ngày: màn sửa Video hai khối, mốc ở cuối câu, script theo câu trọn, khung ảnh Audio; bản 3.6 ngày 27/11/2026: Video tương tác, một dạng câu cho cả quiz của Audio và Video; bản 3.5 cùng ngày: khung Audio sau kiểm tay: cỡ chữ Gọn, bố cục hai nửa, menu chỉ icon, số câu Q; bản 3.4 cùng ngày: sửa tài nguyên, hộp giữa màn, khung Audio, khóa dịch vụ và theme chung do Admin cài đặt; bản 3.3 cùng ngày: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, Audio tương tác; bản 3.2 duyệt 25/11/2026)
+# StoryCraft · Đặc tả sản phẩm · bản 3.18 (01/12/2026: vận hành chung của tài nguyên, mẫu Audio, mục §11.8, chưa code; bản 3.17 30/11/2026: Map tour, mục §11.7 "Map tour", chưa code; bản 3.16 cùng ngày: Ảnh tương tác, mục §11.7 "Ảnh tương tác", chưa code; bản 3.15 29/11/2026: thư mục Thư viện, §11.6 "Thư mục"; bản 3.14 29/11/2026: PDF tương tác, mục §11.7 "PDF"; bản 3.13 28/11/2026: giao diện Reading bám sát bản phác, chưa code; bản 3.12 cùng ngày: chấm điểm bài đọc, viết lại, Cài đặt › Dạng bài, cách viết câu hỏi của Reading, chưa code; bản 3.11 cùng ngày: ảnh trong bài đọc thao tác trực tiếp, in / PDF bài đọc, chưa code; bản 3.10 cùng ngày: Reading từ tư liệu, soạn bài đọc, tiêu chí do Admin đặt, ảnh minh họa, code ở `0.12.80`; bản 3.9 cùng ngày: tài nguyên tương tác Reading; bản 3.8 cùng ngày: Hoàn tác ở màn sửa Audio và Video, xóa mốc ba nơi, Gen Quiz thay cả quiz, bỏ xóa dòng và xóa script ở hai màn đó; bản 3.7 cùng ngày: màn sửa Video hai khối, mốc ở cuối câu, script theo câu trọn, khung ảnh Audio; bản 3.6 ngày 27/11/2026: Video tương tác, một dạng câu cho cả quiz của Audio và Video; bản 3.5 cùng ngày: khung Audio sau kiểm tay: cỡ chữ Gọn, bố cục hai nửa, menu chỉ icon, số câu Q; bản 3.4 cùng ngày: sửa tài nguyên, hộp giữa màn, khung Audio, khóa dịch vụ và theme chung do Admin cài đặt; bản 3.3 cùng ngày: Lịch dạy, Trang buổi, Thư viện, Giáo trình, Kiểm duyệt, bộ chọn, Audio tương tác; bản 3.2 duyệt 25/11/2026)
 
 Tài liệu giao cho đội phát triển **viết mới toàn bộ app bằng React**, bắt đầu từ trắng; nguồn duy nhất là các tài liệu trong gói này. Đặc tả mô tả **hành vi, hợp đồng dữ liệu và tiêu chí nghiệm thu**; dev được tự chọn kiến trúc và thư viện (trừ chỗ ghi PHẢI).
 
@@ -948,7 +948,7 @@ Một thành phần chung cho ba nội dung. Khung nằm **ngoài layer** (khôn
 - Vòng đời (bản 2.x, dùng khi chạy cục bộ): **Nháp** → "Hoàn thành" → bài vào Kho bài, **bị khóa** (không sửa, không hoàn tác), dạy được ngay → "Mở khóa" về nháp, hoặc "Bản mới" (tạo course mới `rev + 1`, `from` = id bản trước).
 - Danh sách Kho bài: tên, bản, ngày hoàn thành; Dạy, Mở, Bản mới.
 - **Trên máy chủ (bản 3.0, sửa bản 3.3): một thư viện chung cho mọi trường.** Giáo viên soạn bài trong **"Của tôi"** (bằng app, hoặc đưa nội dung / link từ ngoài theo §10.3); bài dùng được ngay cho lớp mình.
-- **Chia sẻ bằng khóa:** khóa đóng = **Riêng tư** (chỉ chủ mục thấy, dùng cho lớp mình dạy; mặc định của mục mới, kể cả mục Học vụ và Vận hành tạo); khóa mở = **Công khai** (mọi người thấy ở "Chung"). Chủ mục tự chia sẻ **không cần duyệt**; mở khóa thì hỏi một lần, nhắc không chia sẻ tệp có ảnh hoặc tên học sinh. Khóa lại mục lớp khác đang dùng thì hỏi kèm số lớp; buổi đã thêm vẫn mở được. Bài app đã chia sẻ thì khóa nội dung: bấm **"Sửa"** (§11.6, bản 3.4) để khóa lại rồi sửa; mục Hệ thống sửa bằng "Bản mới" (lớp dùng bản mới nhất; buổi và báo cáo cũ vẫn ghi `rev` đã dùng).
+- **Chia sẻ bằng khóa:** khóa đóng = **Riêng tư** (chỉ chủ mục thấy, dùng cho lớp mình dạy; mặc định của mục mới, kể cả mục Học vụ và Vận hành tạo); khóa mở = **Công khai** (mọi người thấy ở "Chung"). Chủ mục tự chia sẻ **không cần duyệt**; mở khóa thì hỏi một lần, nhắc không chia sẻ tệp có ảnh hoặc tên học sinh. Khóa lại mục lớp khác đang dùng thì hỏi kèm số lớp; buổi đã thêm vẫn mở được. (**Bản 3.18:** loại đã chuyển sang §11.8 không còn khóa để sửa.) Bài app đã chia sẻ thì khóa nội dung: bấm **"Sửa"** (§11.6, bản 3.4) để khóa lại rồi sửa; mục Hệ thống sửa bằng "Bản mới" (lớp dùng bản mới nhất; buổi và báo cáo cũ vẫn ghi `rev` đã dùng).
 - **Theo giáo trình:** mục nằm trong lesson thì lớp được gán giáo trình thấy dù mục đang khóa (§11.5).
 - **Trình duyệt (tùy chọn):** giáo viên gửi bài để đưa vào Hệ thống (ví dụ theo yêu cầu của Học vụ); chỉ trình ở mục cha, cả set đi theo. Hộp hỏi ghi rõ mục ẩn ngay và số buổi bị ảnh hưởng. Đang chờ: chỉ Học vụ, Admin dùng được; tác giả xem và rút lại được, không sửa; không ai đổi khóa. Học vụ **Duyệt** (ô "Công khai ngay" không tick sẵn) hoặc **Trả lại** kèm ghi chú bắt buộc (mục ở lại "Của tôi", sửa rồi gửi lại). Vận hành không có nút Trình duyệt. **Reading (bản 3.12):** chưa có điểm hoặc điểm cũ thì hộp hỏi nhắc, **không chặn** (§11.7).
 - **Tài nguyên Hệ thống:** mục được duyệt, được đưa vào lesson, hoặc Học vụ tự đưa vào mục của mình. Mục rời "Của tôi" của người tạo, vẫn ghi tên tác giả. Chỉ Học vụ, Admin đổi tên, gắn tag, quản set, đổi quyền, sửa nội dung (kể cả bài app; Storyline thì tải lại thay thế), xóa, khôi phục. Giáo viên "Xem" và, với bài app mình thấy được, "Nhân bản về Của tôi" (bản gốc không đổi). Muốn sửa mục của giáo viên đang ở Chung, Học vụ nhân bản vào Hệ thống rồi sửa. **Cho phép tác giả sửa:** chỉ khi mục không còn ở lesson nào; mục về "Của tôi" của tác giả, đang khóa.
@@ -984,6 +984,8 @@ Người dùng lưu Content Card, Quiz Card, Task đã chỉnh làm mẫu (trong
 - Trang Giáo trình của Học vụ có tab **Soạn giáo trình** và **Đang chạy** (số lớp dùng, unit và buổi hiện tại của từng lớp, lớp gần hết bài, tín hiệu "hết bài" của Vận hành).
 
 ### 11.6 Thư viện tài nguyên
+> **Bản 3.18:** với loại đã chuyển sang §11.8, màn xem, thanh đầu, tạo mới, "Sửa", cách lưu và chia sẻ khi sửa theo §11.8 (thay phần khác của mục này).
+
 **Thư viện (bản 3.3)** dùng một bố cục cho mọi tài khoản; thiếu quyền thì ẩn nút, phần khác giữ vị trí.
 | Tab | Chứa gì | Ai thấy |
 |---|---|---|
@@ -1030,6 +1032,8 @@ Panel / hộp "Thư viện" của course: ảnh, âm, video đã dùng; tải l�
 - **Giao diện:** dải đường dẫn và thẻ thư mục trước lưới thẻ; "+ Tạo mới › Thư mục mới"; chuyển bằng "⋯ › Chuyển vào thư mục…" (hộp giữa màn), chọn nhiều, kéo thả (thả lên thẻ thư mục hoặc đường dẫn); đang tìm hoặc lọc thì quét mọi thư mục và thẻ ghi đường dẫn; bộ chọn chung lọc theo thư mục, có "Chọn cả thư mục" (chỉ mục ngay trong thư mục).
 
 ### 11.7 Tài nguyên tương tác (thêm 27/11/2026; mốc 12, code ở `0.12.60`)
+
+> **Bản 3.18:** vận hành (xem, sửa, lưu, khung, quick menu, khối ảnh, dòng chữ, câu hỏi) theo §11.8 với loại đã chuyển; §11.8 thắng khi khác. Hiện chưa loại nào được code theo §11.8.
 
 #### Cơ chế chung
 - Đưa một tệp lên là có ngay tài nguyên dạy học (riêng **Reading**, bản 3.9, bắt đầu từ chữ, và **Map tour**, bản 3.17, bắt đầu từ bản đồ; hai loại này không cần tải tệp). Mỗi loại tệp có thể có **khung tương tác** riêng cho một mục đích hẹp, ghép từ thành phần sẵn có. Mọi tài khoản tạo được mục loại đó đều tạo và sửa phần tương tác như nhau, bằng biểu mẫu, không mở trình soạn.
@@ -1503,6 +1507,143 @@ Nội dung mặc định có sẵn trong app.
 - Câu hỏi có đúng 4 đáp án; câu đầu tổng quan, các câu giữa chi tiết, câu cuối phản biện.
 - Định dạng kết quả AI trả về; chữ trong bài và tư liệu là dữ liệu, không phải lệnh.
 
+### 11.8 Vận hành chung của tài nguyên (bản 3.18; mốc 12, chưa code)
+
+Bản phác chuẩn: `docs/ban-phac/chuan-ux/khung-chung.html`, loại mẫu **Audio** (mở bằng trình duyệt; đặc tả thắng khi lệch; phát âm, tải tệp, mạng và AI trong bản phác chỉ giả lập).
+
+#### Vận hành: mục tiêu, phạm vi, thứ tự áp dụng
+- **Mục tiêu:** người mới được hướng dẫn một lần là tự làm được ở các lần sau và với loại tài nguyên khác.
+- **Phải giống nhau ở mọi loại, nhất quán hành động:** lệnh chung, thanh đầu và đường dẫn, bố cục màn xem, vị trí panel, cách lưu, cách chọn và sửa, quick menu, tên gọi. **Được khác:** nội dung vùng làm việc và các phần riêng của từng loại.
+- **Tên cố định:** "Sửa", "Thoát", **"Xem thử"** (chỉ ở màn sửa), **"Toàn màn hình"** (màn xem), "Dạy" (chỉ khi mở từ buổi học), "Dùng cho buổi", "Áp dụng", "Bỏ".
+- **Thứ bậc:** khi khác §11.3, §11.6, §11.7 thì mục này thắng (riêng các điểm ở "Vận hành: còn mở" chưa chốt), **với loại đã chuyển sang mục này**. Loại chưa chuyển giữ hành vi cũ.
+- **Thứ tự áp dụng:** Audio làm trước làm mẫu; xem xét xong mới áp dụng đại trà, mỗi loại một đợt do người dùng chỉ định.
+- Chỗ ghi ***(chờ duyệt)*** đã vẽ trong bản phác nhưng người dùng chưa duyệt riêng: hỏi lại trước khi code.
+
+#### Vận hành: thanh đầu và đường dẫn
+- Một thanh đầu cho mọi màn (thư viện, thư mục, buổi học, xem, sửa, dạy). Trái: **"← Thoát"** luôn ở góc trái, lùi một bước, ở cấp gốc thì mờ nhưng giữ chỗ; **Esc** làm như "Thoát" sau khi đã đóng hết lớp đang mở.
+- **Đường dẫn:** cấp cha màu xám bấm được, cấp cuối đậm. Thư viện có trang gốc "Thư viện" và buổi học có trang lớp để mọi cấp bấm được. Ở màn sửa, cấp cuối là **ô tên** sửa tại chỗ.
+- **Lệnh của màn ở bên phải:**
+
+| Màn | Lệnh (nút chính in đậm) |
+|---|---|
+| Thư viện, thư mục | **+ Tạo** (không có ở cấp gốc) |
+| Buổi học | **+ Thêm tài nguyên** |
+| Xem | ⋯ · **Dùng cho buổi** · Sửa · Toàn màn hình |
+| Sửa | trạng thái lưu · Hoàn tác · Làm lại (chỉ icon) · **Xem thử** |
+| Xem thử, Toàn màn hình | nhãn "Đang xem thử" / "Toàn màn hình" |
+| Dạy | nhãn "Đang dạy" · Toàn màn hình |
+
+#### Vận hành: màn xem
+- Hộp "Xem" và trang "Chi tiết" **gộp thành một màn xem**: bấm thẻ ở Thư viện là mở. Giữa là nội dung đúng như khi dạy (cùng bộ vẽ, cùng menu khung); phải là panel ba thẻ **Thông tin · Chia sẻ · Nơi dùng**.
+- Đường dẫn về đúng thư mục đã mở. **Mở từ buổi học** thì vào thẳng màn dạy; "Thoát" về buổi.
+- Màn xem hiện **bản đang dùng**. Chủ mục còn thay đổi chưa áp dụng thì thấy dải **"Có thay đổi chưa áp dụng"** kèm **"Áp dụng"** và **"Bỏ"** (bỏ thì hỏi); thẻ ở Thư viện ghi cùng câu đó. Bấm "Sửa" mới thấy bản đang sửa.
+- **"Dùng cho buổi"** (chỉ hiện cho người dạy, §11.6): chọn một buổi (buổi đã có thì mờ, ghi "Đã có"), thêm xong ở lại màn xem. Bài mới chưa áp dụng lần nào thì nút mờ.
+- Không có quyền đổi thì chỉ hiện trạng thái, không hiện ô bị khóa.
+
+#### Vận hành: tạo mới, thêm vào buổi
+- **"+ Tạo"** mở hộp chia nhóm, mỗi loại một dòng giải thích: **Soạn trong app** (Bài soạn, Reading, Map tour) · **Từ tệp** (Audio, Video, PDF, Hình ảnh) · **Từ link, gói** (Link, HTML; Storyline xếp vào đâu *(chờ duyệt)*).
+- Chọn loại (loại từ tệp thì chọn tệp, hiện "Đang tải lên…", hủy được) là **vào thẳng màn sửa**, ô tên được chọn sẵn; tên điền theo tệp. Tải lỗi hoặc hủy thì **không tạo bài**.
+- Bài mới chưa đến ai tới khi **"Thoát"**; sau đó ở màn xem, riêng tư, tại thư mục đang mở.
+- Bài không có tệp mà chưa thêm gì thì "Thoát" hỏi **"Bỏ tài nguyên trống?"**. Bài từ tệp được giữ.
+- Bài mới bị đóng ngang: màn xem có "Áp dụng" / "Bỏ" (bỏ là xóa, hỏi trước); chưa áp dụng thì chưa dùng cho buổi được.
+- **"+ Thêm tài nguyên"** (từ buổi học) mở bộ chọn chung §11.3; chỉ liệt kê bài đã áp dụng; mục đã có ghi "Đã có"; xem trước trong hộp; mục đã chọn ghim đáy; mất mạng thì báo và giữ lựa chọn.
+- Tạo mới từ bộ chọn: bài lưu ở **Của tôi**; "Thoát" thì về buổi và bài đã được thêm vào buổi.
+
+#### Vận hành: lưu, bản đang sửa và bản đang dùng
+Thay nút "Lưu", trạng thái "Nháp" của quiz, hai câu hỏi "Khóa lại để sửa?" và "Chia sẻ lại?" (§11.3, §11.6, §11.7).
+- Mọi thay đổi **tự lưu vào bản đang sửa**, người dùng chưa thấy. Áp cho tất cả, **kể cả quiz do AI tạo**.
+- Nhịp lưu: trên máy sau 0,5 giây; lên máy chủ khi ngừng sửa 3 giây, hai lần cách nhau ít nhất 10 giây, sửa liên tục thì 30 giây một lần; "Thoát" gửi ngay; **Ctrl+S** lưu ngay.
+- **"Thoát" áp dụng:** bản đang sửa thành bản đang dùng, báo "Đã áp dụng. Người đang mở nhận bản mới khi mở lại." Rời màn sửa bằng đường dẫn cũng như "Thoát". Mục giữ nguyên trạng thái chia sẻ. Không làm "bản trước lần sửa".
+- Người đang mở dùng tiếp bản cũ, mở lại nhận bản mới; máy chủ **giữ tệp cũ 24 giờ**. Không khóa cập nhật khi có người đang dùng. Mục bị xóa hoặc Vô hiệu vẫn bị chặn như §11.3.
+- **Trạng thái ở thanh đầu:** "Đã tự lưu · Thoát để áp dụng", "Đã tự lưu", "Đang lưu…", "Chưa lưu: tên đang trống", "Mất mạng · đã giữ trên máy" (có "Thử lại"; có mạng thì tự lưu lại), báo bản đã đổi nơi khác.
+- **Một cửa rời màn** (Thoát, Esc, đường dẫn) kiểm lần lượt: bài trống thì hỏi bỏ; còn chữ đang gõ thì ghi nhận trước; tên trống thì "Ở lại" hoặc dùng lại tên cũ rồi rời; bản đã đổi nơi khác thì hỏi như dưới; mất mạng thì "Ở lại" hoặc "Rời màn" (không tự áp dụng khi có mạng lại, người sửa bấm "Áp dụng" ở màn xem); phần chưa đủ để áp dụng thì xem "Khối câu hỏi".
+- **Bản đã đổi nơi khác** (máy chủ kiểm phiên bản, không đè bản mới): còn phần chưa lưu thì hỏi **"Tải bản mới"** (bỏ phần chưa lưu) hoặc **"Lưu thành bản sao"**; không có phần chưa lưu thì chỉ có nút "Tải bản mới" ở thanh đầu. Tab chỉ tải về bản mới rồi thoát thì không tự áp dụng. Không làm màn so sánh hai bản.
+- **Hai thẻ cùng mở:** thẻ mở sau cùng bố cục, chỉ xem, ghi "Đang sửa ở thẻ khác".
+- **Hoàn tác / Làm lại** (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z) cho mọi thay đổi, kể cả đổi tên, dùng được khi còn ở màn sửa. Đang gõ trong ô thì Ctrl+Z hoàn tác chữ như ô nhập thường.
+- **"Đổi tệp"** nằm trong bản đang sửa: hỏi trước (nêu phần bị bỏ theo tệp cũ), tải xong mới thay, hoàn tác được; tải lỗi thì giữ tệp cũ; rời màn khi đang tải thì dừng tải.
+
+#### Vận hành: màn sửa
+- **Vùng giữa là đúng màn "Xem thử"** (cùng khung, cùng menu khung), chọn và sửa tại chỗ. **Panel bên phải** có đủ mọi thuộc tính và lệnh.
+- **Quy tắc 1:** bấm là **chọn**; muốn làm thử thì "Xem thử". "Xem thử" mở khung với mặc định khi dạy (đang ở thẻ nào thì mở phần đó), thoát về thì giữ nguyên cách nhìn của màn sửa.
+- **Quy tắc 2:** nút menu khung chỉ đổi cách nhìn, không lưu; lệnh làm bài ("Hiện đáp án", "Làm lại") mờ; đáp án đúng luôn được đánh dấu; chữ che hiện sẵn kèm dấu cho biết đang là chữ che.
+- **Quy tắc 3:** quick menu chỉ có thao tác hay dùng; panel có đủ.
+- **Quy tắc 4:** khung **hiện theo dữ liệu đang có**, tự bố trí lại khi một phần vừa có hoặc vừa hết dữ liệu (giữa hai lần đó giữ cách nhìn đã chọn); không vẽ ô trống, nút tạo nằm ở panel. Xem thử, dạy giữ mặc định của loại. Rời màn sửa thì khung về mặc định.
+- **Liên kết hai chiều:** chọn trên khung thì panel mở đúng thẻ, đúng mục, cuộn tới ô; chọn ở panel (thẻ, mục trong danh sách, ô nhập) thì khung bật đúng phần, đúng trang, đúng câu, cuộn tới và tô viền. Gõ ở một bên thì bên kia đổi theo ngay; rời ô là một bước hoàn tác. Sửa được ở cả hai bên.
+- **Panel:** chia thẻ theo **phần của tài nguyên**; thứ thuộc một phần không thành thẻ riêng. Nút thao tác của phần nào nằm trong thẻ phần đó, **không đặt ở header phụ** phía trên vùng giữa; header phụ chỉ khi rất nhiều thao tác (PDF). Trong thẻ, từ trên xuống: nút của phần, mục đang chọn, danh sách; thẻ xếp theo thứ tự tạo bài và "Sửa" mở vào thẻ đầu ***(chờ duyệt)***.
+- **Thu gọn panel:** có ở cả màn xem và màn sửa; thu thì còn một dải hẹp có nút mở lại, khung rộng thêm.
+- Chữ trong ô đang gõ trên khung tối thiểu 14 px trên màn hình (khung có thu nhỏ). Giao diện theo Soft Mono (§9).
+
+#### Vận hành: khung hiển thị
+- **Nguyên tắc:** khung là nơi hiển thị nội dung; nội dung thuộc khung nào thì nằm trong khung đó, cân đối và nhất quán với khung.
+- Sân khấu 16:9, số đo chuẩn 1920 × 1080, thu vừa chỗ trống: header (tên, menu khung, đường kẻ ngang) · thân x 40, y 142, rộng 1840, cao 818 · hàng chân từ y 984.
+- **Ba cỡ khung:** **khung đôi** (hai khung rộng 908, cách 24, mỗi bên một khung) · **khung một màn** (rộng bằng một bên) · **khung dài** (rộng 1840, bằng cả hai bên). Một màn dùng khung dài, nội dung nằm trong **cột rộng bằng một màn** đặt giữa.
+- Icon bố cục: **một trang** ("Lần lượt") và **hai trang** ("Chung màn"), cao bằng nhau. Chế độ câu hỏi: **"Từng câu"** đứng trước và là mặc định, rồi "Tất cả".
+- Màn hẹp thì "Chung màn" tự về "Lần lượt". Loại có khung riêng (bản đồ, trang PDF) giữ khung của loại, vẫn theo header, hàng chân và nguyên tắc trên.
+
+#### Vận hành: chọn và quick menu
+- Mục đang chọn có viền màu nhấn. **Quick menu** (viên thuốc, **chỉ icon**, tên hiện khi rê hoặc dùng bàn phím) hiện cạnh mục vừa chọn trên khung. Với **mục chữ** thì đặt ngay dưới mục, phần dưới lùi xuống để không che; với **ảnh, tệp** thì nổi phía trên. Mục cuộn khuất thì menu ẩn. Chọn từ panel chỉ tô viền.
+- **Esc** lùi từng lớp: đóng media phóng to, rời ô đang gõ, thoát chế độ chỉnh, đóng quick menu, rồi mới "Thoát". Bấm lại mục đang chọn thì menu hiện lại.
+- **Một bộ icon dùng chung cho mọi loại** (thêm lệnh mới thì thêm vào bảng, không đổi nghĩa icon cũ):
+
+| Thao tác | Icon |
+|---|---|
+| Tải / đổi tệp, ảnh | mũi tên lên khay |
+| Đặt lại | mũi tên vòng |
+| Gỡ khỏi bài (giữ tệp gốc) | × |
+| Xóa mục | thùng rác |
+| Nghe từ đây | tam giác phát |
+| Che chữ | khối gạch chéo |
+| Ngắt / gộp dòng | mũi tên xuống giữa hai vạch / mũi tên lên |
+| Tạo lại bằng AI | ngôi sao lấp lánh |
+| Thu nhỏ / phóng to / xong | − / + / dấu tích |
+
+- Mọi thao tác xóa mục, gỡ ảnh đều hỏi xác nhận (§8.8).
+
+#### Khối dùng chung: ảnh trong khung
+Áp cho ảnh minh họa đặt trong khung. Ảnh là chính nội dung tương tác (Ảnh tương tác) và bản đồ giữ quy tắc thu phóng riêng ở §11.7.
+- Ảnh **luôn vừa ngang khung, không bao giờ nhỏ hơn khung**; ảnh gốc giữ nguyên, chỉ lưu tâm và độ phóng. Ảnh mới thì tâm giữa, 100 %.
+- Quick menu: **Tải ảnh · Đặt lại · Gỡ (×)**. Panel: Tải ảnh, Gỡ ảnh, thanh "Phóng", "Đặt lại".
+- **Nháy đúp** ảnh (hoặc Enter khi đang chọn) vào chế độ chỉnh: kéo hoặc phím mũi tên để dời, lăn chuột hoặc phím + / − để phóng 100–250 %; quick menu thành **− · + · Đặt lại · Xong**; có dòng gợi ý trên ảnh. Esc hoặc "Xong" để thoát. Ngoài chế độ này kéo ảnh không dời. Một lần kéo, một đợt lăn là một bước hoàn tác. Thao tác trên cảm ứng chốt khi triển khai.
+
+#### Khối dùng chung: chữ theo dòng
+- Bấm dòng là chọn và sửa chữ tại chỗ; ngắt, gộp, che chữ theo §12.4.
+- Quick menu: **Nghe dòng này · Che chữ · Ngắt dòng tại con trỏ · Gộp với dòng trên**. Panel: ô "Chữ của dòng" và nút Nghe dòng này, Che chữ, Gộp dòng trên; danh sách dòng.
+
+#### Khối dùng chung: câu hỏi
+- Mỗi câu **2 đến 4 đáp án**; "+ Thêm đáp án" khi chưa đủ 4 (thay "4 đáp án" ở §11.7 với loại đã chuyển; dữ liệu và kiểm ở máy chủ đổi theo).
+- Bấm câu hoặc đáp án là sửa tại chỗ. Cuối ô câu hỏi và ô đáp án có **dấu × mờ** xóa nhanh chữ trong ô (là sửa chữ: không hỏi, hoàn tác được).
+- **Xóa đáp án** (thùng rác ở đáp án đang chọn và ở panel): hỏi trước, các đáp án sau dồn lên; xóa mất đáp án đúng duy nhất thì phải chọn lại; còn 2 đáp án thì nút mờ.
+- **Đánh dấu đúng:** bấm chữ A–D của đáp án đang chọn; ở panel dùng ô tròn (Chọn một) hoặc ô vuông (Chọn nhiều). Dạng câu đặt một lần cho cả quiz như §11.7.
+- **Quick menu chỉ hiện ở tiêu đề câu:** Tạo lại câu này · Xóa câu hỏi. **Đáp án không có quick menu.** Panel có ô câu hỏi, các đáp án, câu căn cứ (nếu có), danh sách câu.
+- **Câu chưa đủ** (thiếu câu hỏi, còn đáp án trống, đáp án trùng, chưa chọn đáp án đúng): vẫn hiện ở màn sửa kèm cảnh báo, không hiện khi dạy. Bài vẫn tự lưu nhưng **chưa áp dụng được**: "Thoát" hỏi "Ở lại sửa" hoặc "Rời màn, chưa áp dụng" ***(chờ duyệt)***.
+- **AI** (§12.4): chỉ chạy khi bấm; lần đầu hỏi gửi nội dung ra ngoài; hủy được; lỗi thì giữ nguyên phần đang có; thiếu dữ liệu nguồn hoặc Admin chưa nhập khóa thì nút mờ kèm lý do. Tạo lại cả quiz, cả script thì hỏi trước, chỉ thay khi kết quả đã về. Câu mới dùng được khi áp dụng, không có trạng thái Nháp. Kết quả là một bước hoàn tác; "Tạo lại câu này" có ở mọi câu, không hỏi; rời màn sửa thì hủy việc đang chạy ***(chờ duyệt)***.
+
+#### Audio theo mục này (loại mẫu)
+- **Panel:** **Âm thanh** (tên tệp, "Đổi tệp"; Script: "Tạo script tự động", "Dán chữ có sẵn", dòng đang chọn, danh sách) · **Ảnh** · **Quiz** ("+ Thêm câu", Dạng cả quiz, Số câu, Độ khó, "Gợi ý câu hỏi từ script", câu đang chọn, danh sách). Không có thẻ Script riêng. Dán chữ thì ô dán nằm trên khung, kèm "Canh thời gian theo âm". "Đổi tệp" bỏ ảnh, script và quiz.
+- **Khung theo dữ liệu (màn sửa):** chỉ có âm: biểu tượng loa giữa khung dài · thêm ảnh: ảnh trong khung dài · thêm script: ảnh trên, script dưới, một màn · thêm quiz: hai màn (trái ảnh và script, phải quiz).
+- **Bố cục:** ảnh và script chung **một khung trắng** cùng kiểu khung quiz. Cột nội dung rộng 908, lề 24, ảnh rộng 860 (tỉ lệ 4:3); có script thì ảnh cao tối đa 400, script ở dưới và cuộn trong khung; chỉ có ảnh thì ảnh 860 × 645 giữa khung. Bỏ lựa chọn Normal / Fit ngang.
+- **Chọn tệp âm:** bấm biểu tượng loa (khi chưa có ảnh, chữ) hoặc mở thẻ Âm thanh. Thanh phát chỉ để phát. Quick menu của tệp: Đổi tệp âm.
+- **Khi dạy:** menu khung, thanh phát, tốc độ, cỡ chữ, nội dung dài như §11.7 "Audio: khi dạy"; khác ở khung, icon bố cục và "Từng câu" mặc định. Bấm ảnh vẫn phóng to như §11.7.
+
+#### Áp dụng cho các loại khác
+Khối dùng chung và mọi quy tắc "Vận hành" áp nguyên; cột "Thẻ panel" là **đề xuất theo bản phác** (chỉ Audio đã duyệt), chốt khi làm loại đó, kèm vẽ bản phác màn sửa của loại và được duyệt trước khi code.
+
+| Loại | Thẻ panel | Khối dùng chung | Cần chốt khi làm |
+|---|---|---|---|
+| Video | Video (tệp, ảnh bìa, script, CC) · Mốc · Quiz | chữ theo dòng, câu hỏi, ảnh (ảnh bìa) | mốc trên khung, liên kết mốc ↔ câu ↔ script (§11.7) |
+| Reading | Bài đọc · Âm · Từ mới · Quiz | câu hỏi, ảnh | bốn bước soạn và giao diện §11.7, chấm bài |
+| PDF | Đáp án · Vùng nhìn · Media · Trang | không | giữ header phụ cho công cụ; thao tác xóa nhanh §11.7 "Lệch §8.8" |
+| Hình ảnh | chưa vẽ | câu hỏi | icon trên ảnh; thu phóng riêng |
+| Map tour | Điểm · Quiz | câu hỏi, ảnh | công cụ bản đồ (tọa độ, xoay, nghiêng, 3D) đặt ở panel hay trên bản đồ |
+| Link, HTML, Storyline | chưa vẽ | không | không có vùng sửa trên khung: chỉ tên, thông tin, "Đổi tệp" / địa chỉ |
+| Bài app | giữ trình soạn (§8) | không | chỉ theo thanh đầu, màn xem, tên gọi; cách lưu và áp dụng của trình soạn |
+
+**Một loại coi là đã chuyển khi:** đủ thanh đầu, màn xem, tạo mới, lưu và áp dụng, màn sửa (4 quy tắc, liên kết hai chiều), thẻ panel, quick menu đúng bộ icon, khối dùng chung; không phần tử đè nhau ở 1024 và 1366; làm được bằng bàn phím.
+
+#### Vận hành: còn mở
+- Màn xem có panel làm khung thu nhỏ: ở rộng 1024, nút menu khung còn khoảng 20 px (dưới §9.2 điểm 8), chữ khó đọc.
+- Chưa vẽ: Ảnh tương tác, HTML, Link, bài app, kéo thả, chế độ tối, cảm ứng.
+- Chưa chốt khi bỏ "khóa để sửa": mục đang chờ duyệt (§11.6 đang cấm sửa), mục người đó không được đổi khóa (theo giáo trình, set của Học vụ), mục bị từ chối, và việc hiện lại ở Kiểm duyệt (§11.3) tính từ lúc nào (đề xuất: giữ cấm sửa khi chờ duyệt; các mục còn lại sửa theo quyền hiện có; tính lúc áp dụng).
 
 ---
 

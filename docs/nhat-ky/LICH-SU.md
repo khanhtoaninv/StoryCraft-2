@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Sửa đặc tả bản 3.18: vận hành chung của tài nguyên (01/12/2026; chỉ tài liệu)
+- Người dùng: "duyệt" (màn sửa Audio cùng 5 tự quyết đã nêu và điểm (6) của đợt trước: thẻ Âm thanh có ô sửa chữ dòng, Nghe, Che chữ, Gộp); "căn cứ vào bản phác thảo chuẩn là Audio này, hãy viết thành đặc tả để áp dụng cho các tài nguyên khác".
+- Thêm `SPEC.md` §11.8; ghi chú trỏ tới ở §11.3, §11.6, §11.7. Gộp các "Đề nghị sửa đặc tả" của loạt chuẩn UX bên dưới vào §11.8. Đã đọc: §8.7, §8.8, §9.2, §11.3, §11.5–§11.7 (cơ chế chung, Audio, Video, PDF, Ảnh, Map tour), §12.4; mã bản phác. Chưa đọc phần Reading chi tiết của §11.7.
+- **Tự quyết** (chờ duyệt, ghi ngay trong §11.8): (1) các điểm đã vẽ nhưng chưa duyệt riêng, đánh dấu "(chờ duyệt)": thứ tự thẻ panel và thứ tự trong thẻ; câu chưa đủ tự lưu nhưng chưa áp dụng; "Tạo lại câu này" không hỏi, kết quả AI một bước hoàn tác, rời màn thì hủy; Storyline trong "+ Tạo"; (2) dấu × xóa chữ không hỏi; (3) thẻ panel của các loại ngoài Audio chỉ là đề xuất; (4) bài app chỉ theo thanh đầu, màn xem, tên gọi; (5) loại chưa chuyển giữ hành vi cũ.
+- **Chờ quyết:** mục "Vận hành: còn mở" của §11.8 (khung nhỏ ở màn xem rộng 1024; quyền sửa khi bỏ "khóa để sửa").
+- Khi code: máy chủ kiểm phiên bản, nhận quiz chưa đủ ở bản đang sửa (`checkQuiz`), quiz 2 đến 4 đáp án, giữ tệp cũ 24 giờ.
+- 01/12/2026 `0.12.116` (không đổi) · đặc tả 3.18; chỉ tài liệu.
+
 ## Bản phác: khung theo dữ liệu, đáp án, quick menu icon, chỉnh ảnh (01/12/2026; chỉ tài liệu)
 - Người dùng trả lời 6 tự quyết của đợt dưới: (1) khung hiện theo dữ liệu; (2) đồng ý, thêm xóa đáp án và dấu × xóa chữ; (3) đồng ý, quick menu dùng icon, ảnh còn Tải / Đặt lại / Gỡ, câu hỏi chỉ hiện ở tiêu đề; (4) "xem giải thích mục 1"; (5) đồng ý. Thêm: nháy đúp chỉnh ảnh (không nhỏ hơn khung); icon một trang cao bằng icon hai trang. Điểm (6) chưa trả lời.
 - Sửa `khung-chung.html` theo các ý trên.
