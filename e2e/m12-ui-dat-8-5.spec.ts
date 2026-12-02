@@ -49,8 +49,11 @@ test('C màn 2: hàng đầu trang có nút, không còn thẻ "Thao tác"; "Đa
   await expect(page.getByTestId('res-head')).toBeVisible();
   await expect(page.getByTestId('res-head').getByTestId('kho-use')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Thao tác', exact: true })).toHaveCount(0);
+  // Panel ba thẻ: buổi đã thêm nằm ở "Nơi dùng", chế độ hiển thị ở "Chia sẻ".
+  await page.getByRole('tab', { name: 'Nơi dùng' }).click();
   await expect(page.getByTestId('res-session')).toHaveCount(1);
   await expect(page.getByTestId('res-session')).toContainText('thêm vào buổi');
+  await page.getByRole('tab', { name: 'Chia sẻ' }).click();
   // Chủ bài không đổi chế độ: thẻ chọn tắt, có câu giải thích.
   await expect(page.getByTestId('res-vis-public')).toBeDisabled();
   await expect(page.getByTestId('res-vis-apply')).toHaveCount(0);
@@ -62,8 +65,10 @@ test('C màn 2: Học vụ chọn thẻ chế độ rồi mới xác nhận', as
   const first = page.getByTestId('kho-item').first();
   await first.or(page.getByText(/Chưa có mục nào/)).waitFor();
   test.skip(!(await first.count()), 'thư viện trống');
+  // Bấm thẻ là vào thẳng trang chi tiết (loại chưa chuyển trang vẫn qua ngăn xem nhanh).
   await first.getByTestId('kho-open').click();
-  await page.getByTestId('lib-detail').click();
+  await page.getByTestId('lib-detail').click({ timeout: 2000 }).catch(() => undefined);
+  await page.getByRole('tab', { name: 'Chia sẻ' }).click();
   const apply = page.getByTestId('res-vis-apply');
   await expect(apply).toBeDisabled();
   const other = page
