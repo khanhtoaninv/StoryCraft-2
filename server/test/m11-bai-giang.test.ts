@@ -193,7 +193,7 @@ describe('bài giảng trên máy chủ', () => {
     expect((await au.get(`/lib/courses/${cur.id}`)).data.seq).toBe(0);
   });
 
-  it('quyền (bảng 12.4): giáo viên chỉ thấy và sửa bài của mình; Vận hành, Học vụ không soạn bài', async () => {
+  it('quyền (bảng 12.4): giáo viên chỉ thấy và sửa bài của mình; Vận hành không soạn bài, Học vụ soạn bài của mình', async () => {
     const au = await login(srv, A.users.teacher2);
     const gv = await login(srv, A.users.teacher);
     const qt = await login(srv, A.users.ops);
@@ -212,8 +212,10 @@ describe('bài giảng trên máy chủ', () => {
       const theirs = await c.get('/lib/mine');
       expect(theirs.status).toBe(200);
       expect(theirs.data.map((m: any) => m.id)).not.toContain(own.id);
-      expect((await put(c, A.id, fresh('Không được soạn'))).status).toBe(403);
     }
+    // Vận hành không soạn; Học vụ soạn được bài của mình (bản 0.12.155).
+    expect((await put(qt, A.id, fresh('Không được soạn'))).status).toBe(403);
+    expect((await put(hv, A.id, fresh('Học vụ soạn'))).status).toBe(200);
     // Bài chưa trình: Học vụ đọc được (lướt Tài nguyên mới), Vận hành thì không.
     expect((await hv.get(`/lib/courses/${own.id}`)).status).toBe(200);
     expect((await qt.get(`/lib/courses/${own.id}`)).status).toBe(404);
