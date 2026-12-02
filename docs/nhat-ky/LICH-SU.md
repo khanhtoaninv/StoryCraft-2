@@ -4983,3 +4983,11 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Chưa kiểm bằng ảnh hay thao tác: kéo icon, tải tệp, dịch vụ AI thật, phóng ảnh trong thẻ Info, chụm hai ngón, Unikey trong ô Content, bài cũ thật, đủ đường bàn phím.
 - **Tự quyết** (chờ duyệt): (1) bật bản đang sửa cho Hình ảnh ở lần 4 thay vì lần 1, để màn sửa cũ không hỏng giữa chừng; (2) ô giọng đọc giữ tên giọng của app, không "Giọng nữ / nam"; (3) "Gen" của icon Audio tạo âm rồi canh dòng bằng dịch vụ chép lời; canh không được thì giữ âm, báo lỗi; (4) thẻ câu hỏi ở màn sửa là thành phần riêng; (5) H1–H3 áp cho dòng đang đứng hoặc phần bôi đen; (6) bài cũ đổi dạng khi mở màn sửa, chỉ ghi khi người dùng sửa; (7) bấm icon Map trên khung màn sửa là mở chọn vị trí; (8) link YouTube gõ dở không ghi vào bản đang sửa, chặn áp dụng; (9) `#/im` ngoài buổi học là "Toàn màn hình", không ghi sự kiện học, như Audio, Video; (10) icon Audio chưa đặt tên hiện "Audio 1…" trên thẻ.
 - **Đề nghị sửa đặc tả:** (11), (12) ở mục trên, người dùng đã duyệt kế hoạch (02/12/2026); chưa sửa `SPEC.md`.
+
+## Test mức 3 của 0.12.137 và đóng phiên (02/12/2026; lệnh "Test mức 3 và tự sửa lỗi")
+- Lượt đầu: đơn vị 1023/1025; máy chủ 213/213; trình duyệt 774 đạt, 24 đỏ, 3 bỏ qua.
+- **Lỗi thật đã sửa (2):** `src/lecture/pinStage.css` có màu dự phòng viết cứng (`#0b8ce9`) trong lớp bài giảng (làm đỏ `tokensScan.test.ts`, `tokens.test.ts`), nay `currentColor`; ảnh chưa có tệp không có nút gỡ nên `m12-anh` "nhiều ảnh" đỏ, nay ảnh thứ 2 trở đi luôn có nút gỡ (`SetPanel.tsx`).
+- 23 ca đỏ khác (trường học, Vận hành, đăng nhập): đăng nhập hỏng do dữ liệu cũ trong thư mục lưu tạm của máy chủ thử; thư mục mới chạy lại 60/60 đạt (57 đạt, 3 bỏ qua). Không chạy lại cả bộ trình duyệt sau sửa.
+- Commit `ab6391b`, gộp fast-forward vào `main` cục bộ (thư mục `main` chưa đồng bộ, xem `BAN-GIAO-BUOC-7.md` mục 5).
+- 02/12/2026 `0.12.137` · test mức 3 đạt, sửa 2 lỗi; biên bản `BAN-GIAO-BUOC-7.md`.
+

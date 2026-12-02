@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.19**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.137`, build, lint đạt, chưa chạy test (`.128` đạt mức 3).
+- **Phiên bản app:** `0.12.137`, build, lint, **test mức 3 đạt** (02/12/2026).
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.137`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`) **chờ xem tay, duyệt**. Bước 5 xem tay "ok rồi". Bước 6 (`.129`–`.132`): xem tay. Bước 7 Hình ảnh (`.133`–`.137`): đã code, **chờ lệnh test mức 3**, xem tay, duyệt tự quyết (`LICH-SU.md` "Đợt 0.12.133–0.12.137"). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
+- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`) **chờ xem tay**. Bước 6 (`.129`–`.132`): xem tay. Bước 7 Hình ảnh (`.133`–`.137`): đạt mức 3; **biên bản `BAN-GIAO-BUOC-7.md`**; chờ xem tay, duyệt. Kế: bước 8 Map tour (vẽ bản phác trước). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
@@ -23,7 +23,7 @@
 - **Video** `0.12.75` (SPEC 3.7): xem màn thật. Chưa chốt giới hạn tải 50 MB.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật).
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
-   - Xem tay: khung Audio so bản phác, thử khóa thật (mô hình `gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn ở 1280 / 1440, sáng / tối.
+   - Xem tay: khung Audio, khóa thật (`gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn 1280 / 1440, sáng / tối.
 2. **Xem trên màn thật** `0.12.50`–`0.12.59`. Di chuyển: `sys/0012`, `0013`; `sch/0014`, `0015`.
 3. **Chụp, chấm lại 18 màn** (1280, 1440) theo `KE-HOACH-UI-MOC-12-DAT-8-5.md`; người dùng tự chấm màn 2, 5, 9. Chuẩn đã duyệt: TB ≥ 8,5, không màn < 8.
 4. **Kiểm tay** `KIEM-TAY-MOC-12.md` (viết cho `0.12.41`, **cần cập nhật theo SPEC 3.3** trước khi dùng; demo `DEMO.md`), diễn tập bước 6, chấm 4 vai (GV, VH ≥ 7.5; HV, Admin ≥ 7.0), duyệt mốc 12.
@@ -56,7 +56,6 @@
 
 ## Đợt dùng thử theo đối tượng
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
-- Chưa so phiên 36–54.
 
 ## Git
-- Đã đẩy tới `.121`. `main` cục bộ: `.132`, **chưa đẩy**.
+- Đã đẩy tới `.121`. `main` cục bộ: `.137` (`ab6391b`), **chưa đẩy**; thư mục `main` chưa đồng bộ (biên bản mục 5).

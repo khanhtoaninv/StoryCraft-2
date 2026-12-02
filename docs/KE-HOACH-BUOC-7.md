@@ -1,6 +1,6 @@
 # Kế hoạch bước 7: chuyển Hình ảnh sang chuẩn UX (§11.8)
 
-> **Đã duyệt** 02/12/2026 cùng 5 đề xuất ở mục 10; **đã code** `.133`–`.137`, chưa test (lập 02/12/2026, app `0.12.132`). Bản phác **đã duyệt** 02/12/2026: `docs/ban-phac/chuan-ux/hinh-anh.html` (12 lần góp ý). Căn cứ: `SPEC.md` §11.8, §11.7 "Ảnh tương tác"; `BAN-GIAO-CHUAN-UX.md`.
+> **Đã duyệt** 02/12/2026 cùng 5 đề xuất ở mục 10; **đã code** `.133`–`.137`, đạt test mức 3 (02/12/2026) (lập 02/12/2026, app `0.12.132`). Bản phác **đã duyệt** 02/12/2026: `docs/ban-phac/chuan-ux/hinh-anh.html` (12 lần góp ý). Căn cứ: `SPEC.md` §11.8, §11.7 "Ảnh tương tác"; `BAN-GIAO-CHUAN-UX.md`.
 > Đã đọc: `SPEC.md` §11.7 "Ảnh tương tác" (mọi mục), §11.8 (mọi mục).
 > Mã đã xem: `imageKit.ts`, `draftKit.ts`, `libDraft.ts`, `imageFrame.ts`, `pinView.ts`, `imageDraft.ts`, `rich.ts`, `AudioEdit.tsx`, `VideoEdit.tsx`; một phần `DraftEdit.tsx`, `PinStage.tsx`, `ResourceView.tsx`, `library.ts`, `audio.ts`, `libItems.ts`, `useAudioWork.ts`. Chưa đọc kỹ: `ImageEditor.tsx`, `ImagePinForm.tsx`, `CardFields.tsx`, `RichField.tsx`, `ImageMapPicker.tsx`, `PinPopup.tsx`, `CountryPanel.tsx`, `MapView.tsx`: cỡ việc là ước lượng.
 

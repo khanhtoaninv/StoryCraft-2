@@ -21,7 +21,7 @@ Cho phiên mới. Viết khi đóng phiên 01/12/2026, app `0.12.121`. Đặc t�
 | 4 | Khung 1920 × 1080 cho dạy, Xem thử, Toàn màn hình | **chưa lập kế hoạch** (việc kế) |
 | 5 | Màn sửa Audio mới | `0.12.125`–`.128`, đạt mức 3, gộp `main`; người dùng xem tay "ok rồi" (01/12/2026) |
 | 6 | Video | `.129`–`.132` (kèm chỉnh Audio), đã code; **chờ xem tay, duyệt** |
-| 7 | Hình ảnh | `.133`–`.137` theo `KE-HOACH-BUOC-7.md`, đã code, **chưa test; chờ xem tay, duyệt** |
+| 7 | Hình ảnh | `.133`–`.137` theo `KE-HOACH-BUOC-7.md`, đã code, **đạt mức 3** (02/12/2026), gộp `main` cục bộ; **chờ xem tay, duyệt**. Biên bản: `BAN-GIAO-BUOC-7.md` |
 | 8–12 | Map tour, Reading, PDF, Link/HTML/Storyline, Bài soạn | chưa; mỗi loại: bản phác → duyệt → kế hoạch → "code" |
 | 13 | Nghiệm thu chung | chưa |
 
