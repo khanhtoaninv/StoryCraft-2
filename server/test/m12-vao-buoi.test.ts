@@ -77,8 +77,6 @@ describe('mã buổi', () => {
     const code = st.data.joinCode as string;
     expect(code).toMatch(/^[1-9]\d{5}$/);
     expect(st.data.session.status).toBe('live');
-    // Mỗi lớp một buổi đang dạy.
-    expect((await gv.post(`${base}/${list[2].id}/start`)).status).toBe(409);
     const roster = await dev().get(`/hoc/buoi/${code}`);
     expect(roster.status).toBe(200);
     expect(roster.data.students.map((x: any) => x.id)).toEqual([
@@ -104,6 +102,25 @@ describe('mã buổi', () => {
     const after = ((await gv.get(`${base}`)).data as any[]).find((x) => x.id === list[1].id);
     expect(after.status).toBe('done');
     expect(after.joinCode).toBeNull();
+  });
+
+  it('bắt đầu buổi mới khi buổi trước còn đang dạy: buổi cũ tự kết thúc, mã cũ hết', async () => {
+    const { list, base } = await scheduled('Vào buổi thay');
+    const gv = await login(srv, A.users.teacher);
+    expect(
+      (await gv.call('PATCH', `${base}/${list[0].id}`, { liveMode: 'live_course' })).status,
+    ).toBe(200);
+    const first = await gv.post(`${base}/${list[0].id}/start`);
+    expect(first.status, first.text).toBe(200);
+    const code = first.data.joinCode as string;
+    // Buổi sau bắt đầu được dù buổi trước chưa kết thúc.
+    const second = await gv.post(`${base}/${list[2].id}/start`);
+    expect(second.status, second.text).toBe(200);
+    const all = (await gv.get(base)).data as any[];
+    expect(all.find((x) => x.id === list[0].id).status).toBe('done');
+    expect(all.find((x) => x.id === list[2].id).status).toBe('live');
+    expect(all.filter((x) => x.status === 'live')).toHaveLength(1);
+    expect((await dev().get(`/hoc/buoi/${code}`)).status).toBe(404);
   });
 
   it('học sinh không có tên trong buổi, học sinh trường khác không vào được; vào xong có điểm danh', async () => {

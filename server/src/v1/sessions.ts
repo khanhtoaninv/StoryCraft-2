@@ -309,17 +309,18 @@ export async function sessionIn(c: Ctx): Promise<SessionRow> {
 /**
  * Bắt đầu buổi (`planned` → `live`; mốc 12 đợt 6): cấp mã vào buổi 6 số duy nhất trên mọi trường (K13, bản
  * chính ở `sys.join_codes`), ghi người dạy, giờ bắt đầu, và ghi cố định lesson đang khớp của buổi (buổi sau
- * không dời được bài đã dạy). Mỗi lớp một buổi `live`.
+ * không dời được bài đã dạy). Mỗi lớp một buổi `live`: buổi `live` cũ của lớp tự kết thúc.
  */
 export async function startSession(c: Ctx, s: SessionRow): Promise<SessionRow> {
   if (s.status !== 'planned') throw fail(409, 'status', 'Buổi này không ở trạng thái chưa dạy.');
   const store = c.db!;
   if (s.class_id) {
-    const other = await store.first<{ id: string }>(
-      "SELECT id FROM sessions WHERE class_id = ? AND status = 'live' AND id != ?",
+    // Bắt đầu buổi mới thì buổi đang dạy trước đó của lớp tự kết thúc (không chặn giáo viên).
+    const others = await store.all<SessionRow>(
+      "SELECT * FROM sessions WHERE class_id = ? AND status = 'live' AND id != ?",
       [s.class_id, s.id],
     );
-    if (other) throw fail(409, 'live', 'Lớp đang có buổi khác. Kết thúc buổi đó trước.');
+    for (const o of others) await endSession(c, o, 'replaced');
   }
   let lesson = s.lesson_ref;
   if (!lesson && s.class_id) {
