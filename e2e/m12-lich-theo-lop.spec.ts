@@ -53,3 +53,39 @@ test('lịch tuần theo lớp: tên lớp, khung nổi đóng về lịch, dấ
   await page.getByTestId('week-class').click();
   await expect(page).toHaveURL(new RegExp(`#/truong/${s.sid}/lop/${s.classId}`));
 });
+
+test('thanh lịch: nút icon trước / sau, chip tháng có tên lớp bên trái và giờ bên phải', async ({
+  page,
+}) => {
+  const s = await freshSchool();
+  const qt = await as(s.admin.email);
+  await qt.put(`/schools/${s.sid}/classes/${s.classId}/schedules`, {
+    schedules: [
+      {
+        weekday: weekday(),
+        start: '23:50',
+        minutes: 45,
+        branchIds: [],
+        mode: 'onsite',
+        fromDate: today(),
+        toDate: today(),
+      },
+    ],
+  });
+  await qt.dispose();
+  await loginPage(page, s.teacher.email);
+  await page.goto('/#/hom-nay');
+  await expect(page.getByTestId('cal-prev')).toHaveAccessibleName('Tuần trước');
+  await expect(page.getByTestId('cal-next')).toHaveAccessibleName('Tuần sau');
+  await expect(page.getByTestId('cal-prev')).toHaveText('');
+  await page.getByRole('button', { name: 'Tháng', exact: true }).click();
+  const chip = page.getByTestId('month-item');
+  await expect(chip).toHaveCount(1);
+  const cls = chip.locator('.cal-chip__cls');
+  const time = chip.locator('.cal-chip__open');
+  await expect(cls).toBeVisible();
+  const [c, t, box] = await Promise.all([cls.boundingBox(), time.boundingBox(), chip.boundingBox()]);
+  expect(c!.x).toBeLessThan(t!.x);
+  expect(c!.x - box!.x).toBeLessThan(12);
+  expect(box!.x + box!.width - (t!.x + t!.width)).toBeLessThan(30);
+});

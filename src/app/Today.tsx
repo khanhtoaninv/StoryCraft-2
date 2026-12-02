@@ -14,6 +14,7 @@ import {
   MODE_NAME,
   WEEKDAY_NAME,
 } from '../core/schedule';
+import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
 import { NeedLogin, Shell } from './AccountShell';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
@@ -321,8 +322,15 @@ function Calendar({ today }: { today: string }) {
               </button>
             ))}
           </span>
-          <button type="button" className="ui-btn ui-btn--line" onClick={() => step(-1)}>
-            {unit} trước
+          <button
+            type="button"
+            className="ui-btn ui-btn--line cal-nav"
+            aria-label={`${unit} trước`}
+            title={`${unit} trước`}
+            data-testid="cal-prev"
+            onClick={() => step(-1)}
+          >
+            <Icon name="chevronLeft" />
           </button>
           <button
             type="button"
@@ -334,8 +342,15 @@ function Calendar({ today }: { today: string }) {
           >
             {unit} này
           </button>
-          <button type="button" className="ui-btn ui-btn--line" onClick={() => step(1)}>
-            {unit} sau
+          <button
+            type="button"
+            className="ui-btn ui-btn--line cal-nav"
+            aria-label={`${unit} sau`}
+            title={`${unit} sau`}
+            data-testid="cal-next"
+            onClick={() => step(1)}
+          >
+            <Icon name="chevronRight" />
           </button>
         </span>
       </div>
@@ -404,6 +419,9 @@ function Calendar({ today }: { today: string }) {
                   data-state={stateKey(s)}
                   title={`${lessonText(s)} · ${stateText(s)}`}
                 >
+                  <a className="cal-chip__cls" href={classHash(s.schoolId, s.classId)}>
+                    {s.className}
+                  </a>
                   <button
                     type="button"
                     className="cal-chip__open"
@@ -412,9 +430,6 @@ function Calendar({ today }: { today: string }) {
                   >
                     {localTime(s.scheduledAt!)}
                   </button>
-                  <a className="cal-chip__cls" href={classHash(s.schoolId, s.classId)}>
-                    {s.className}
-                  </a>
                   <StatusMark status={s.status} />
                 </span>
               ))}

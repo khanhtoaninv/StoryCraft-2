@@ -87,7 +87,8 @@ function InfoFields({
   onSave: (key: keyof LessonInfo, value: string) => void;
 }) {
   const has = !!(info && (info.objective || info.content || info.activities));
-  const [open, setOpen] = useState(has);
+  // Mở sẵn (kể cả khi trống): các ô nhập luôn thấy ngay.
+  const [open, setOpen] = useState(true);
   if (!canEdit && !has) return <p className="acc-muted">Chưa có thông tin.</p>;
   return (
     <details
@@ -138,6 +139,8 @@ export function GiaoTrinh() {
   const [picking, setPicking] = useState<{ ui: number; li: number | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
+  /** Tài nguyên đang kéo trong danh sách (Unit `li` null, hoặc lesson). */
+  const [dragRes, setDragRes] = useState<{ ui: number; li: number | null; i: number } | null>(null);
   const [used, setUsed] = useState<{
     id: string;
     rows: { school: string; name: string; done: number }[];
@@ -520,8 +523,35 @@ export function GiaoTrinh() {
               key={ref}
               className={i ? 'gt-row gt-row--sub' : 'gt-row'}
               data-testid={`${testId}-item`}
+              {...(canEdit
+                ? {
+                    draggable: true,
+                    onDragStart: (e: DragEvent) => {
+                      e.dataTransfer.setData('text/plain', ref);
+                      e.dataTransfer.effectAllowed = 'move';
+                      setDragRes({ ui, li, i });
+                    },
+                    onDragEnd: () => setDragRes(null),
+                    onDragOver: (e: DragEvent) => {
+                      if (dragRes && dragRes.ui === ui && dragRes.li === li) e.preventDefault();
+                    },
+                    onDrop: (e: DragEvent) => {
+                      if (!dragRes || dragRes.ui !== ui || dragRes.li !== li) return;
+                      e.preventDefault();
+                      const from = dragRes.i;
+                      setDragRes(null);
+                      setItems(ui, li, move(items, from, i));
+                    },
+                  }
+                : {})}
             >
+              {canEdit && (
+                <span className="gt-grip" data-testid="gt-grip" aria-hidden="true" title="Kéo để đổi chỗ">
+                  <Icon name="grip" />
+                </span>
+              )}
               <ResourceLine
+                creator
                 kind={it?.kind}
                 title={it?.title ?? 'Mục không còn'}
                 by={it?.ownerName}
@@ -535,18 +565,6 @@ export function GiaoTrinh() {
                 )}
                 {canEdit && (
                   <>
-                    <IconButton
-                      icon="up"
-                      label={`Đưa ${it?.title ?? 'mục'} lên`}
-                      disabled={i === 0}
-                      onClick={() => setItems(ui, li, move(items, i, i - 1))}
-                    />
-                    <IconButton
-                      icon="down"
-                      label={`Đưa ${it?.title ?? 'mục'} xuống`}
-                      disabled={i === items.length - 1}
-                      onClick={() => setItems(ui, li, move(items, i, i + 1))}
-                    />
                     <IconButton
                       icon="close"
                       label={`Gỡ ${it?.title ?? 'mục'} khỏi ${li === null ? 'Unit' : 'lesson'}`}
@@ -675,6 +693,8 @@ export function GiaoTrinh() {
               sel={sel}
               onSelect={(s) => select(s)}
               onAddUnit={canEdit ? () => void addUnit() : undefined}
+              onMoveUnit={canEdit ? moveUnit : undefined}
+              onMoveLesson={canEdit ? moveLesson : undefined}
             />
             <div className="gt-pane" data-testid="gt-pane">
               {(sel.k === 'gt' || unitIndex < 0) && (
@@ -955,23 +975,26 @@ export function GiaoTrinh() {
                           />
                         )}
                       </div>
-                      {sectionHead(
-                        `Bài giảng (${k.items.length} mục)`,
-                        addContentButton(ui, li, true, 'gt-set-add'),
-                      )}
-                      <p className="acc-muted" data-testid="gt-lesson-hint">
-                        Thêm lesson vào buổi là thêm đủ các mục này; sửa ở đây thì mọi buổi đã thêm
-                        đổi theo.
-                      </p>
-                      {itemsList(ui, li, k.items, 'gt-set')}
-                      <InfoFields
-                        key={k.id}
-                        idKey={k.id}
-                        info={k.info}
-                        canEdit={canEdit}
-                        onSave={(key, value) => setInfo(ui, li, key, value)}
-                      />
-                      {usersList('gt-lesson-users')}
+                      <section className="gt-card" data-testid="gt-lesson-lecture">
+                        {sectionHead(
+                          `Bài giảng (${k.items.length} mục)`,
+                          addContentButton(ui, li, true, 'gt-set-add'),
+                        )}
+                        <p className="acc-muted" data-testid="gt-lesson-hint">
+                          Thêm lesson vào buổi là thêm đủ các mục này; sửa ở đây thì mọi buổi đã thêm
+                          đổi theo.
+                        </p>
+                        {itemsList(ui, li, k.items, 'gt-set')}
+                      </section>
+                      <section className="gt-card" data-testid="gt-lesson-infocard">
+                        <InfoFields
+                          key={k.id}
+                          idKey={k.id}
+                          info={k.info}
+                          canEdit={canEdit}
+                          onSave={(key, value) => setInfo(ui, li, key, value)}
+                        />
+                      </section>
                     </div>
                   );
                 })}

@@ -2,7 +2,7 @@
 // của Unit (số lesson vượt định mức thì cảnh báo kèm chữ). Unit không có lesson là lá (không có nút gập); số mục
 // riêng của Unit nằm ở huy hiệu cạnh định mức. Chọn một mục thì cột phải hiện chi tiết; mục đang chọn
 // nằm trên địa chỉ để quay lại đúng chỗ.
-import { useState } from 'react';
+import { useState, type DragEvent } from 'react';
 import type { Curriculum } from '../core/serverLib';
 import { Icon } from '../ui/Icon';
 import { Badge } from './OpsKit';
@@ -28,16 +28,27 @@ export function CurriculumTree({
   sel,
   onSelect,
   onAddUnit,
+  onMoveUnit,
+  onMoveLesson,
 }: {
   cur: Curriculum;
   sel: GtSel;
   onSelect: (s: GtSel) => void;
   /** Có thì hiện nút "+ Unit…" (người soạn giáo trình). */
   onAddUnit?: () => void;
+  /** Có thì kéo Unit đổi chỗ (người soạn). */
+  onMoveUnit?: (from: number, to: number) => void;
+  /** Có thì kéo lesson đổi chỗ, kể cả sang Unit khác. */
+  onMoveLesson?: (ui: number, from: number, toUi: number, to: number) => void;
 }) {
   const [q, setQ] = useState('');
   const [closed, setClosed] = useState<Set<string>>(new Set());
+  const [drag, setDrag] = useState<
+    { k: 'unit'; ui: number } | { k: 'lesson'; ui: number; li: number } | null
+  >(null);
+  const [hot, setHot] = useState<string | null>(null);
   const needle = norm(q.trim());
+  const canDrag = !!onMoveUnit && !!onMoveLesson && !needle;
   const toggle = (id: string) => {
     const n = new Set(closed);
     if (n.has(id)) n.delete(id);
@@ -52,6 +63,50 @@ export function CurriculumTree({
       : lessons.filter((l) => norm(`${l.k.code} ${l.k.name}`).includes(needle));
     return { u, lessons: shown, hit: unitHit || shown.length > 0 };
   });
+  /** Thuộc tính kéo của một dòng (Unit hoặc lesson). */
+  const grab = (d: NonNullable<typeof drag>) =>
+    canDrag
+      ? {
+          draggable: true,
+          onDragStart: (e: DragEvent) => {
+            e.stopPropagation();
+            e.dataTransfer.setData('text/plain', 'gt');
+            e.dataTransfer.effectAllowed = 'move';
+            setDrag(d);
+          },
+          onDragEnd: () => {
+            setDrag(null);
+            setHot(null);
+          },
+        }
+      : {};
+  /** Thả lên Unit `ui` (`li` null) hoặc lên lesson `li` của nó. */
+  const land = (key: string, ui: number, li: number | null) =>
+    canDrag
+      ? {
+          onDragOver: (e: DragEvent) => {
+            if (!drag || (li !== null && drag.k !== 'lesson')) return;
+            e.preventDefault();
+            if (hot !== key) setHot(key);
+          },
+          onDragLeave: () => setHot((h) => (h === key ? null : h)),
+          onDrop: (e: DragEvent) => {
+            if (!drag || (li !== null && drag.k !== 'lesson')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const d = drag;
+            setDrag(null);
+            setHot(null);
+            if (d.k === 'unit') onMoveUnit?.(d.ui, ui);
+            else onMoveLesson?.(d.ui, d.li, ui, li ?? cur.units[ui].lessons.length);
+          },
+        }
+      : {};
+  const grip = canDrag && (
+    <span className="gt-grip" data-testid="gt-grip" aria-hidden="true" title="Kéo để đổi chỗ">
+      <Icon name="grip" />
+    </span>
+  );
   const lessonCount = cur.units.reduce((n, u) => n + u.lessons.length, 0);
   return (
     <nav className="gt-tree" aria-label="Cây giáo trình" data-testid="gt-tree">
@@ -82,7 +137,13 @@ export function CurriculumTree({
           const over = !!r.u.quota && r.u.lessons.length > r.u.quota;
           return (
             <div key={r.u.id} className="gt-branch">
-              <span className="gt-node-row">
+              <span
+                className={hot === `u${r.u.id}` ? 'gt-node-row gt-node-row--hot' : 'gt-node-row'}
+                data-testid="gt-unit-row"
+                {...grab({ k: 'unit', ui: cur.units.indexOf(r.u) })}
+                {...land(`u${r.u.id}`, cur.units.indexOf(r.u), null)}
+              >
+                {grip}
                 {hasLessons ? (
                   <button
                     type="button"
@@ -127,25 +188,35 @@ export function CurriculumTree({
               {hasLessons &&
                 open &&
                 r.lessons.map((l) => (
-                  <button
+                  <span
                     key={l.k.id}
-                    type="button"
-                    className="gt-node gt-node--lesson"
-                    aria-current={
-                      sel.k === 'lesson' && sel.uid === r.u.id && sel.li === l.li
-                        ? 'true'
-                        : undefined
+                    className={
+                      hot === `l${l.k.id}` ? 'gt-node-row gt-node-row--hot' : 'gt-node-row'
                     }
-                    data-testid="gt-node-lesson"
-                    title={`${l.k.code} · ${l.k.name}`}
-                    onClick={() => onSelect({ k: 'lesson', uid: r.u.id, li: l.li })}
+                    data-testid="gt-lesson-row"
+                    {...grab({ k: 'lesson', ui: cur.units.indexOf(r.u), li: l.li })}
+                    {...land(`l${l.k.id}`, cur.units.indexOf(r.u), l.li)}
                   >
-                    <span className="gt-node__code">{l.k.code}</span>
-                    <span className="gt-node__name">{l.k.name}</span>
-                    <span className="gt-node__count" data-testid="gt-node-count">
-                      {l.k.items.length}
-                    </span>
-                  </button>
+                    {grip}
+                    <button
+                      type="button"
+                      className="gt-node gt-node--lesson"
+                      aria-current={
+                        sel.k === 'lesson' && sel.uid === r.u.id && sel.li === l.li
+                          ? 'true'
+                          : undefined
+                      }
+                      data-testid="gt-node-lesson"
+                      title={`${l.k.code} · ${l.k.name}`}
+                      onClick={() => onSelect({ k: 'lesson', uid: r.u.id, li: l.li })}
+                    >
+                      <span className="gt-node__code">{l.k.code}</span>
+                      <span className="gt-node__name">{l.k.name}</span>
+                      <span className="gt-node__count" data-testid="gt-node-count">
+                        {l.k.items.length}
+                      </span>
+                    </button>
+                  </span>
                 ))}
             </div>
           );

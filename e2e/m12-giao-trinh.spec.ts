@@ -76,7 +76,10 @@ test('Học vụ: tạo giáo trình, thêm Unit, lesson, tài nguyên Hệ th�
   await picker.getByTestId('pick-add').click();
   const items = page.getByTestId('gt-set-item');
   await expect(items).toHaveCount(2);
-  await page.getByRole('button', { name: `Đưa Bài hai ${tag} lên` }).click();
+  // Mỗi mục có tay nắm kéo; không còn mục "Lớp đang dùng" ở trang lesson; kéo mục hai lên đầu.
+  await expect(page.getByTestId('gt-grip').first()).toBeVisible();
+  await expect(page.getByTestId('gt-lesson-users')).toHaveCount(0);
+  await items.nth(1).dragTo(items.nth(0));
   await expect(items.first()).toContainText(`Bài hai ${tag}`);
   // Gỡ tài nguyên luôn hỏi; Thôi thì giữ.
   const drop = page.getByRole('button', { name: `Gỡ Bài một ${tag} khỏi lesson` });

@@ -1304,7 +1304,7 @@ a.acc-sumcard:hover {
 }
 .gt-two {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 350px minmax(0, 1fr);
   gap: var(--ui-space-3);
   /* Phần trên khung: tiêu đề, tab "Soạn / Đang chạy", dòng giải thích, tab giáo trình. */
   height: max(360px, calc(100vh - 330px));
@@ -1386,8 +1386,11 @@ a.acc-sumcard:hover {
   font-weight: 500;
 }
 .gt-node--lesson {
-  flex: none;
-  margin-left: 32px;
+  flex: 1;
+  margin-left: 4px;
+}
+.gt-node-row:has(.gt-node--lesson) {
+  margin-left: 20px;
 }
 .gt-node__code {
   flex: none;
@@ -2454,14 +2457,14 @@ button.brief-card:hover {
 .cal-view {
   display: inline-flex;
   padding: 2px;
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-pill);
   background: var(--ui-surfaceAlt);
 }
 .cal-view button {
   min-height: var(--ui-rowH);
-  padding: 0 var(--ui-space-3);
+  padding: 0 var(--ui-space-4);
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-pill);
   background: transparent;
   color: var(--ui-text);
   font: inherit;
@@ -2546,7 +2549,7 @@ button.brief-card:hover {
   align-items: center;
   gap: 4px;
   min-width: 0;
-  padding: 2px 22px 2px var(--ui-space-1);
+  padding: 2px var(--ui-space-2);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-sm);
   background: var(--ui-surfaceAlt);
@@ -4476,28 +4479,72 @@ button.vid-group__head {
   color: var(--ui-danger);
 }
 .cal-chip .sess-mark {
-  top: 50%;
-  right: 3px;
+  position: static;
+  flex: none;
   width: 16px;
   height: 16px;
-  font-size: 12px;
-  transform: translateY(-50%);
 }
-.cal-chip__open {
+.acc .cal-chip .cal-chip__cls {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  text-overflow: ellipsis;
+}
+.acc .cal-chip .cal-chip__cls:hover {
+  text-decoration: underline;
+}
+.cal-chip .cal-chip__open {
+  flex: none;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
+  font-weight: 300;
+  opacity: 0.8;
   cursor: pointer;
 }
-.cal-chip__cls {
-  overflow: hidden;
-  color: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  text-overflow: ellipsis;
+.cal-nav {
+  padding-right: var(--ui-space-2);
+  padding-left: var(--ui-space-2);
 }
-.cal-chip__cls:hover {
-  text-decoration: underline;
+
+/* Giáo trình: khối nội dung, avatar người tạo, tay nắm kéo (sáu chấm). */
+.gt-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.gt-grip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  color: var(--ui-textMuted);
+  cursor: grab;
+}
+.gt-node-row[draggable='true'],
+li[draggable='true'] {
+  cursor: default;
+}
+.gt-node-row--hot {
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surfaceHover);
+  box-shadow: inset 0 0 0 1px var(--ui-borderStrong);
+}
+.res-line__by {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+.gt-row .gt-grip {
+  margin-right: var(--ui-space-1);
 }
