@@ -7,7 +7,8 @@ import { InteractivePlay } from './InteractivePlay';
 import { mapStyleUrl } from './imageSources';
 import { systemTheme } from './systemTheme';
 
-async function build(lib: LibApi, id: string) {
+/** Course tạm của bản đang dùng (dạy, màn xem). */
+export async function buildMapTour(lib: LibApi, id: string) {
   const v = await lib.mapTour(id);
   const [mapUrl, theme] = await Promise.all([mapStyleUrl(), systemTheme()]);
   return mapTourCourse(
@@ -23,5 +24,5 @@ async function build(lib: LibApi, id: string) {
 }
 
 export function MapTourPlay(props: { id: string; embedded?: boolean; onExit?: () => void }) {
-  return <InteractivePlay {...props} frame="maptour" name="Map tour" build={build} />;
+  return <InteractivePlay {...props} frame="maptour" name="Map tour" build={buildMapTour} />;
 }

@@ -7,11 +7,26 @@ import { Player } from '../player/Player';
 import { buildAudio } from './AudioPlay';
 import { notes } from './ctx';
 import { buildImage } from './ImagePlay';
+import { buildMapTour } from './MapTourPlay';
+import { buildReading } from './ReadingPlay';
 import { buildVideo } from './VideoPlay';
 
 /** Loại phát bằng khung dạy. */
-export type MediaKind = 'audio' | 'video' | 'image';
-const BUILD = { audio: buildAudio, video: buildVideo, image: buildImage };
+export type MediaKind = 'audio' | 'video' | 'image' | 'reading' | 'maptour';
+const BUILD = {
+  audio: buildAudio,
+  video: buildVideo,
+  image: buildImage,
+  reading: buildReading,
+  maptour: buildMapTour,
+};
+const WAIT: Record<MediaKind, string> = {
+  audio: 'audio',
+  video: 'video',
+  image: 'ảnh',
+  reading: 'bài đọc',
+  maptour: 'map tour',
+};
 
 export function MediaStage({
   lib,
@@ -42,8 +57,7 @@ export function MediaStage({
         Không mở được: {got}
       </p>
     );
-  if (!got)
-    return <p className="acc-muted rview__wait">Đang mở {kind === 'image' ? 'ảnh' : kind}…</p>;
+  if (!got) return <p className="acc-muted rview__wait">Đang mở {WAIT[kind]}…</p>;
   const exit = () => {
     // Hộp hoặc menu đang mở trên màn: Esc là của chúng.
     if (!document.querySelector('[aria-modal="true"], [role="alertdialog"], .ops-more__list'))

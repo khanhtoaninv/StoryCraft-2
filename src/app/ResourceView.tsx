@@ -14,10 +14,12 @@ import {
   type Visibility,
 } from '../core/serverLib';
 import { isWebKind } from '../core/draftKit';
+import { HashStage } from './HashStage';
+import { ReadingGradeBox } from './ReadingGradeBox';
 import { IconButton } from '../ui/IconButton';
 import { toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
-import { go } from './accountRoutes';
+import { go, printHash } from './accountRoutes';
 import { MediaStage } from './MediaStage';
 import { canAuthor } from './ctx';
 import { editEntry } from './editEntry';
@@ -28,7 +30,14 @@ import { MoveDialog } from './LibFolders';
 import { LibStatusBadge } from './libTabs';
 import { ChoiceCards, MoreMenu, Tabs } from './OpsKit';
 import { PendingBanner } from './PendingBanner';
-import { editItemInfo, guard, resourceHash } from './resourceActions';
+import {
+  cloneCourse,
+  editCourse,
+  editItemInfo,
+  guard,
+  newRevision,
+  resourceHash,
+} from './resourceActions';
 import { ResourceInfoForm } from './ResourceInfo';
 import type { Picked } from './ResourcePicker';
 import { ScreenHead } from './ScreenHead';
@@ -58,7 +67,15 @@ export function ResourceView({
   reload: () => void;
 }) {
   const place = useLibPlace(lib, me, item);
-  const media = item.kind === 'video' || item.kind === 'image' ? item.kind : 'audio';
+  const media =
+    item.kind === 'video' ||
+    item.kind === 'image' ||
+    item.kind === 'reading' ||
+    item.kind === 'maptour'
+      ? item.kind
+      : 'audio';
+  /** PDF, Bài app: màn chạy riêng nhúng trong khung. */
+  const hashAt = item.kind === 'pdf' ? 'pf' : item.kind === 'course' ? 'play' : null;
   /** Link, HTML: khung xem riêng (trang web, khung chạy bài). */
   const web = isWebKind(item.kind);
   const [tab, setTab] = useState<PanelTab>('thong-tin');
@@ -105,6 +122,21 @@ export function ResourceView({
   const canUse = teacher && !waiting && item.rejected == null;
   const canMove = keeper && !item.hasParent && place.tab !== 'sys';
   const shelf = place.tab === 'system' ? 'system' : 'mine';
+  const isCourse = item.kind === 'course';
+  /** Bài app Hệ thống đang dùng: chỉ mở xem trong trình soạn, sửa qua "Bản mới". */
+  const viewOnly = isCourse && item.system && !item.fresh && item.libStatus === 'approved';
+  const canClone = isCourse && !mine && author;
+  const canRev =
+    isCourse && keeper && (author || manager) && !waiting && item.libStatus === 'approved';
+  /** Khung của mục: một chỗ chọn cho giữa màn và "Toàn màn hình". */
+  const stageOf = (onEscape: () => void, key?: string) =>
+    hashAt ? (
+      <HashStage key={key} at={hashAt} id={item.id} title={item.title} />
+    ) : web ? (
+      <WebStage key={key} lib={lib} id={item.id} onEscape={onEscape} />
+    ) : (
+      <MediaStage key={key} lib={lib} id={item.id} kind={media} onEscape={onEscape} />
+    );
 
   const setVisibility = (v: Visibility) =>
     guard(async () => {
@@ -143,6 +175,17 @@ export function ResourceView({
             <p className="acc-muted">{item.tags.map((t) => `#${t}`).join(' ')}</p>
           )}
         </>
+      )}
+      {item.kind === 'reading' && (
+        <div className="rview__block" data-testid="res-grade">
+          <h3 className="acc-h3">Đánh giá</h3>
+          <ReadingGradeBox
+            key={`${item.id}:${item.updatedAt}`}
+            lib={lib}
+            id={item.id}
+            canRun={(keeper || manager) && !(waiting && !manager)}
+          />
+        </div>
       )}
       {manager && !keeper && item.libStatus === 'approved' && (
         <button
@@ -348,45 +391,71 @@ export function ResourceView({
       head={
         <ScreenHead back={back} esc={false} crumbs={placeCrumbs(place)} leaf={item.title} version>
           <span className="shead__acts" data-testid="res-head">
-            {keeper && !waiting && (
+            {(canClone || canRev || (keeper && !waiting)) && (
               <MoreMenu label={`Thao tác khác: ${item.title}`}>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="res-copy"
-                  disabled={fresh}
-                  onClick={() =>
-                    void guard(async () => {
-                      const made = await lib.copyItem(item.id);
-                      toast(`Đã nhân bản "${item.title}".`);
-                      go(resourceHash(made.id));
-                    })
-                  }
-                >
-                  Nhân bản
-                </button>
-                {canMove && (
+                {canClone && (
                   <button
                     type="button"
                     className="ui-btn ui-btn--line"
-                    data-testid="res-move"
-                    onClick={() => void guard(async () => setMoving(await lib.folders(shelf)))}
+                    data-testid="kho-clone"
+                    onClick={() => void guard(() => cloneCourse(item))}
                   >
-                    Chuyển vào thư mục…
+                    Nhân bản về Của tôi
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--danger-line"
-                  data-testid="res-delete"
-                  onClick={() =>
-                    void guard(async () => {
-                      if (await trashEntry(lib, { ...entry, id: item.id })) back();
-                    })
-                  }
-                >
-                  Xóa…
-                </button>
+                {canRev && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    data-testid="res-rev"
+                    onClick={() => void guard(() => newRevision(item))}
+                  >
+                    Bản mới (để sửa)
+                  </button>
+                )}
+                {keeper && !waiting && (
+                  <>
+                    {!isCourse && (
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--line"
+                        data-testid="res-copy"
+                        disabled={fresh}
+                        onClick={() =>
+                          void guard(async () => {
+                            const made = await lib.copyItem(item.id);
+                            toast(`Đã nhân bản "${item.title}".`);
+                            go(resourceHash(made.id));
+                          })
+                        }
+                      >
+                        Nhân bản
+                      </button>
+                    )}
+                    {canMove && (
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--line"
+                        data-testid="res-move"
+                        onClick={() => void guard(async () => setMoving(await lib.folders(shelf)))}
+                      >
+                        Chuyển vào thư mục…
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--danger-line"
+                      data-testid="res-delete"
+                      onClick={() =>
+                        void guard(async () => {
+                          if (await trashEntry(lib, { ...entry, id: item.id })) back();
+                        })
+                      }
+                    >
+                      Xóa…
+                    </button>
+                  </>
+                )}
               </MoreMenu>
             )}
             {canUse && (
@@ -410,12 +479,18 @@ export function ResourceView({
                 data-testid="res-edit-open"
                 onClick={() =>
                   void guard(async () => {
-                    if (await editEntry(lib, me, item.id)) reload();
+                    if (viewOnly) await editCourse(item.id);
+                    else if (await editEntry(lib, me, item.id)) reload();
                   })
                 }
               >
-                Sửa
+                {viewOnly ? 'Mở soạn' : 'Sửa'}
               </button>
+            )}
+            {item.kind === 'reading' && (
+              <a className="ui-btn ui-btn--line" data-testid="res-print" href={printHash(item.id)}>
+                In / PDF
+              </a>
             )}
             <button
               type="button"
@@ -446,23 +521,7 @@ export function ResourceView({
       <div className={slim ? 'rview rview--slim' : 'rview'} data-testid="resource-detail">
         <div className="rview__stage" data-testid="res-preview">
           {/* Đang toàn màn hình thì bỏ khung bên dưới: không để hai trình chiếu cùng nghe phím. */}
-          {!full &&
-            (web ? (
-              <WebStage
-                key={`${item.id}:${item.updatedAt}`}
-                lib={lib}
-                id={item.id}
-                onEscape={back}
-              />
-            ) : (
-              <MediaStage
-                key={`${item.id}:${item.updatedAt}`}
-                lib={lib}
-                id={item.id}
-                kind={media}
-                onEscape={back}
-              />
-            ))}
+          {!full && stageOf(back, `${item.id}:${item.updatedAt}`)}
         </div>
         <aside className="rview__panel" aria-label="Về tài nguyên">
           {slim ? (
@@ -509,11 +568,7 @@ export function ResourceView({
           fullscreen
           onExit={() => setFull(false)}
         >
-          {web ? (
-            <WebStage lib={lib} id={item.id} onEscape={() => setFull(false)} />
-          ) : (
-            <MediaStage lib={lib} id={item.id} kind={media} onEscape={() => setFull(false)} />
-          )}
+          {stageOf(() => setFull(false))}
         </ShowScreen>
       )}
       {using && me && (

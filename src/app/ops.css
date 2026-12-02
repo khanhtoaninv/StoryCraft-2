@@ -3999,3 +3999,10 @@ button.vid-group__head {
   opacity: 0.4;
   cursor: not-allowed;
 }
+.rview__hash {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--ui-surface);
+}

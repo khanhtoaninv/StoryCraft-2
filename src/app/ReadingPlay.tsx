@@ -6,7 +6,8 @@ import { DEFAULT_THEME } from '../lecture/theme';
 import { InteractivePlay } from './InteractivePlay';
 import { systemTheme } from './systemTheme';
 
-async function build(lib: LibApi, id: string) {
+/** Course tạm của bản đang dùng (dạy, màn xem). */
+export async function buildReading(lib: LibApi, id: string) {
   const v = await lib.reading(id);
   return readingCourse(
     {
@@ -20,5 +21,5 @@ async function build(lib: LibApi, id: string) {
 }
 
 export function ReadingPlay(props: { id: string; embedded?: boolean; onExit?: () => void }) {
-  return <InteractivePlay {...props} frame="reading" name="Reading" build={build} />;
+  return <InteractivePlay {...props} frame="reading" name="Reading" build={buildReading} />;
 }

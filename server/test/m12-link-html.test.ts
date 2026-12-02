@@ -37,11 +37,11 @@ async function blob(c: V1, path: string, text: string) {
   return { path, hash: sha(b), size: b.length };
 }
 let n = 0;
-async function link(c: V1, url: string | undefined = 'https://example.com/a', fresh = false) {
+async function link(c: V1, url: string | null = 'https://example.com/a', fresh = false) {
   const r = await c.post('/lib/items', {
     kind: 'link',
     title: `Link ${++n}`,
-    ...(url === undefined ? {} : { url }),
+    ...(url === null ? {} : { url }),
     ...(fresh ? { fresh: true } : {}),
   });
   expect(r.status).toBe(200);
@@ -137,7 +137,7 @@ describe('bản đang sửa của Link', () => {
   it('Link mới chưa có địa chỉ: chưa đến ai; "Bỏ" xóa hẳn bài', async () => {
     const gv = await login(srv, A.users.teacher);
     const other = await login(srv, B.users.teacher);
-    const id = await link(gv, undefined, true);
+    const id = await link(gv, null, true);
     expect((await draft(gv, id)).data).toMatchObject({ url: '', fresh: true, pending: true });
     expect((await apply(gv, id, 0)).status).toBe(422);
     expect((await drop(gv, id, 0)).data).toMatchObject({ removed: true });
@@ -147,7 +147,7 @@ describe('bản đang sửa của Link', () => {
 
   it('Link mới nhập địa chỉ rồi áp dụng thì thành bài thường', async () => {
     const gv = await login(srv, A.users.teacher);
-    const id = await link(gv, undefined, true);
+    const id = await link(gv, null, true);
     await put(gv, id, { editRev: 0, url: 'https://example.com/ok' });
     expect((await apply(gv, id, 1)).data).toMatchObject({ applied: true });
     const now = (await item(gv, id)).data;

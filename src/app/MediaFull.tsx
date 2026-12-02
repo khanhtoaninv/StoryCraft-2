@@ -47,7 +47,13 @@ function Show({ lib, id, kind }: { lib: LibApi; id: string; kind: MediaKind }) {
 
 export function MediaFull({ id, kind }: { id: string; kind: MediaKind }) {
   const lib = libApi();
-  const name = { audio: 'Audio', video: 'Video', image: 'Ảnh' }[kind];
+  const name = {
+    audio: 'Audio',
+    video: 'Video',
+    image: 'Ảnh',
+    reading: 'Reading',
+    maptour: 'Map tour',
+  }[kind];
   if (!lib) return <NeedSchool title={name} />;
   return <Show lib={lib} id={id} kind={kind} />;
 }

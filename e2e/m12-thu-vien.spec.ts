@@ -73,12 +73,11 @@ test('bài chia sẻ: người khác Xem và Nhân bản; chủ bài "Bản mớ
   await home(page, b.teacher.email);
   await page.goto('/#/kho');
   await page.getByTestId('lib-search').fill(title);
-  await item(page, title).getByTestId('kho-view').click();
-  await expect(page.getByTestId('lib-drawer')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await item(page, title).getByTestId('more').click();
-  await expect(page.getByTestId('lib-act-clone')).toBeVisible();
-  await expect(page.getByTestId('lib-act-rev')).toHaveCount(0);
+  await item(page, title).getByTestId('kho-open').click();
+  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await page.getByRole('button', { name: /Thao tác khác/ }).click();
+  await expect(page.getByTestId('kho-clone')).toBeVisible();
+  await expect(page.getByTestId('res-rev')).toHaveCount(0);
   await page.context().clearCookies();
   await home(page, a.teacher.email);
   await act(page, title, 'rev');

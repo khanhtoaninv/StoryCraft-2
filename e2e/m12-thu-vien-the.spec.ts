@@ -24,10 +24,12 @@ test('KB0.1 bài của người khác: Xem, Nhân bản về Của tôi (không 
   await page.goto('/#/kho');
   await page.getByTestId('lib-search').fill(id);
   const card = page.locator(`[data-testid="kho-item"][data-id="${id}"]`);
-  await expect(card.getByTestId('kho-view')).toBeVisible();
-  await expect(card.getByRole('link', { name: 'Mở' })).toHaveCount(0);
-  await card.getByTestId('more').click();
-  await page.getByTestId('lib-act-clone').click();
+  // Bài Bài app: bấm thẻ vào màn xem chung; nhân bản ở menu ⋯ của màn đó (không có Mở).
+  await card.getByTestId('kho-open').click();
+  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Mở', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: /Thao tác khác/ }).click();
+  await page.getByTestId('kho-clone').click();
   await expect(page).toHaveURL(/#\/c\//);
 });
 

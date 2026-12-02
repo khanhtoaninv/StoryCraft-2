@@ -322,7 +322,8 @@ function Screen<V extends DraftBase, D>({
   }, [id, own]);
   const [leaving, setLeaving] = useState(false);
   const edited = history.past.length + history.future.length > 0;
-  const noApply = reloaded && !edited;
+  // Mục mới chưa áp dụng thì vẫn phải qua cửa rời màn (hỏi bỏ bài khi còn trống).
+  const noApply = reloaded && !edited && !view.fresh;
 
   const change = (f: (s: Snap<D>) => Snap<D>) => {
     const at = Date.now();
@@ -418,7 +419,7 @@ function Screen<V extends DraftBase, D>({
         if (inSession) {
           dropSessionLink(id);
           location.hash = inSession.back;
-        } else goPlace(place);
+        } else goPlace({ ...place, tab: 'mine' }); // bài mới luôn của người dùng
         return;
       }
       const bad = kind.missing(snap.d);

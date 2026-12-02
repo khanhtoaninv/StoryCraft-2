@@ -45,7 +45,7 @@ import { LibTabs, type LibTab } from './libTabs';
 import { DRAG_ITEMS, FolderStrip, MoveDialog } from './LibFolders';
 import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './LibParts';
 import { TOUR_TEMP_NAME } from '../core/mapTourKit';
-import { usesDraft } from '../core/draftKit';
+import { usesDraft, usesView } from '../core/draftKit';
 import { MoreMenu } from './OpsKit';
 import { PendingBanner } from './PendingBanner';
 import type { Picked } from './ResourcePicker';
@@ -285,7 +285,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         setExtra(found);
       }
       // Loại đã chuyển sang §11.8: bấm thẻ là vào màn xem (không còn hộp "Xem").
-      if (usesDraft(found.kind)) go(resourceHash(id));
+      if (usesView(found.kind)) go(resourceHash(id));
       else setOpen(id);
     });
   const use = (x: LibCard) => {
@@ -575,7 +575,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     }
     // Loại đã chuyển sang §11.8: "Dạy" chỉ từ buổi học; ở Thư viện là "Toàn màn hình".
     if (isFramed(x.kind) && author)
-      add('teach', usesDraft(x.kind) ? 'Toàn màn hình' : 'Dạy', () => teach(x));
+      add('teach', usesView(x.kind) ? 'Toàn màn hình' : 'Dạy', () => teach(x));
     if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null && !x.fresh)
       add('submit', 'Trình duyệt', () => act(() => submitEntry(lib, x)));
     if (mineOnly && waiting) add('withdraw', 'Rút lại', () => act(() => withdrawEntry(lib, x)));
@@ -693,7 +693,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
               Dùng cho buổi
             </button>
           )}
-          {!usesDraft(x.kind) && (
+          {!usesView(x.kind) && (
             <button
               type="button"
               className={usable(x) ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}

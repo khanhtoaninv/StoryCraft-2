@@ -16,6 +16,16 @@ export const DRAFT_KINDS: ReadonlySet<string> = new Set([
   'storyline',
 ]);
 export const usesDraft = (kind: string) => DRAFT_KINDS.has(kind);
+/** Loại bấm thẻ ở Thư viện là vào màn xem chung (có panel Thông tin · Chia sẻ · Nơi dùng). Gồm loại đã lưu theo bản
+ *  đang sửa và loại còn lưu cách cũ (Reading, PDF, Map tour, Bài app): màn sửa của chúng không đổi. */
+export const VIEW_KINDS: ReadonlySet<string> = new Set([
+  ...DRAFT_KINDS,
+  'reading',
+  'pdf',
+  'maptour',
+  'course',
+]);
+export const usesView = (kind: string) => VIEW_KINDS.has(kind);
 /** Loại không có tệp chính hay phần tương tác: bản đang sửa chỉ gồm tên, địa chỉ (`url`) và gói tệp (`pack`). */
 export const isWebKind = (kind: string) => kind === 'link' || kind === 'storyline';
 

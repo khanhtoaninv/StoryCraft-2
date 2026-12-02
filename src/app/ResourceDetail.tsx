@@ -33,7 +33,7 @@ import { goPlace, placeCrumbs } from './libPlace';
 import { useLibPlace } from './useLibPlace';
 import { day, size, VISIBILITY_HINT, type LessonPlace } from './resourceText';
 import { ResourceView } from './ResourceView';
-import { usesDraft } from '../core/draftKit';
+import { usesView } from '../core/draftKit';
 import './ops.css';
 
 /** Mọi lesson trỏ tới dòng bài. */
@@ -100,7 +100,7 @@ export function ResourceDetail({ id }: { id: string }) {
     );
 
   // Loại đã chuyển sang §11.8: màn xem chung thay trang Chi tiết.
-  if (usesDraft(item.kind))
+  if (usesView(item.kind))
     return (
       <ResourceView
         key={item.id}

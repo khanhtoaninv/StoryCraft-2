@@ -88,6 +88,9 @@ test('HTML: "Đổi tệp" đặt gói mới chưa áp dụng; "Thoát" thì bà
   await page.getByTestId('edit-exit').click();
   await expect(page.getByTestId('resource-detail')).toBeVisible();
   const sl = (await mine(s.teacher.email)).find((x) => x.kind === 'storyline');
-  expect(sl.entry).toBe('moi.html');
+  const gv = await as(s.teacher.email);
+  const detail = (await gv.get(`/lib/items/${sl.id}`)) as any;
+  await gv.dispose();
+  expect(detail.entry).toBe('moi.html');
   await expect(page.frameLocator('[data-testid="web-frame"]').locator('p')).toHaveText('mới');
 });
