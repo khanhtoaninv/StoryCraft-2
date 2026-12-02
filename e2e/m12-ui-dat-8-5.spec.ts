@@ -29,7 +29,7 @@ test('C màn 1: một hàng tab, loại bài là chip, lưới 4 cột, tối đ
     .getByTestId('kho-list')
     .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
   expect(cols).toBe(4);
-  expect(await page.getByTestId('kho-item').count()).toBeLessThanOrEqual(24);
+  expect(await page.getByTestId('kho-item').count()).toBeLessThanOrEqual(25);
   await page.getByTestId('lib-kind-course').click();
   await expect(page.getByTestId('lib-kind-course')).toHaveAttribute('aria-pressed', 'true');
   for (const k of await page

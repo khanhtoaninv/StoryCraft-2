@@ -11,6 +11,8 @@ import { KindCover } from './resourceActions';
 export const KINDS = Object.keys(KIND_NAME) as ItemKind[];
 /** Số thẻ hiện đầu tiên, mỗi lần "Xem thêm" mở thêm bấy nhiêu. */
 export const PAGE = 24;
+/** Số thẻ mỗi trang ở Thư viện (chọn được), mặc định đầu tiên. */
+export const PAGE_SIZES = [25, 50, 100] as const;
 export type LibSort = 'new' | 'name' | 'kind';
 export type LibView = 'grid' | 'list';
 
@@ -70,6 +72,9 @@ export function LibBar({
   onSort,
   view,
   onView,
+  bulk,
+  pageSize,
+  onPageSize,
 }: {
   kind: ItemKind | '';
   onKind: (k: ItemKind | '') => void;
@@ -77,10 +82,35 @@ export function LibBar({
   onSort: (s: LibSort) => void;
   view: LibView;
   onView: () => void;
+  /** Chọn nhiều: ô tick chọn hết trang (trước chip "Tất cả") và ô thao tác với mục đã chọn. */
+  bulk?: {
+    checked: boolean;
+    some: boolean;
+    onToggle: () => void;
+    count: number;
+    actions: ReactNode;
+  };
+  /** Số thẻ mỗi trang (25 / 50 / 100), đặt trước ô sắp xếp. */
+  pageSize?: number;
+  onPageSize?: (n: number) => void;
 }) {
   const label = view === 'grid' ? 'Xem dạng hàng' : 'Xem dạng lưới';
   return (
     <div className="lib-bar">
+      {bulk && (
+        <input
+          type="checkbox"
+          className="lib-bar__all"
+          aria-label="Chọn tất cả mục đang hiển thị"
+          title="Chọn tất cả mục đang hiển thị"
+          checked={bulk.checked}
+          ref={(el) => {
+            if (el) el.indeterminate = bulk.some && !bulk.checked;
+          }}
+          data-testid="lib-pick-all"
+          onChange={bulk.onToggle}
+        />
+      )}
       <div className="acc-chips lib-kinds" role="group" aria-label="Loại" data-testid="lib-kind">
         {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
           <button
@@ -96,6 +126,22 @@ export function LibBar({
         ))}
       </div>
       <span className="lib-bar__right">
+        {bulk?.actions}
+        {pageSize && onPageSize && (
+          <select
+            className="ui-input"
+            aria-label="Số mục mỗi trang"
+            value={pageSize}
+            onChange={(e) => onPageSize(Number(e.target.value))}
+            data-testid="lib-page-size"
+          >
+            {PAGE_SIZES.map((n) => (
+              <option key={n} value={n}>
+                {n} mục
+              </option>
+            ))}
+          </select>
+        )}
         <select
           className="ui-input"
           aria-label="Sắp xếp"
@@ -228,6 +274,48 @@ export function LibCardBox({
       )}
       <span className="kho-card__acts">{actions}</span>
     </article>
+  );
+}
+
+/** Chia trang của Thư viện: Trước / Sau và khoảng đang xem. */
+export function LibPager({
+  page,
+  size,
+  total,
+  onPage,
+}: {
+  page: number;
+  size: number;
+  total: number;
+  onPage: (p: number) => void;
+}) {
+  const pages = Math.max(1, Math.ceil(total / size));
+  if (total <= size) return null;
+  return (
+    <div className="acc-row lib-more" data-testid="lib-pager">
+      <button
+        type="button"
+        className="ui-btn ui-btn--line"
+        data-testid="lib-prev"
+        disabled={page <= 0}
+        onClick={() => onPage(page - 1)}
+      >
+        Trước
+      </button>
+      <span className="acc-muted">
+        Trang {page + 1} / {pages} · {page * size + 1}–{Math.min(total, (page + 1) * size)} / {total}{' '}
+        mục
+      </span>
+      <button
+        type="button"
+        className="ui-btn ui-btn--line"
+        data-testid="lib-next"
+        disabled={page >= pages - 1}
+        onClick={() => onPage(page + 1)}
+      >
+        Sau
+      </button>
+    </div>
   );
 }
 

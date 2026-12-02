@@ -2779,6 +2779,12 @@ button.brief-card:hover {
   justify-content: space-between;
   gap: var(--ui-space-2) var(--ui-space-3);
 }
+.lib-bar__all {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 var(--ui-space-1);
+}
 .lib-bar__right {
   display: inline-flex;
   gap: var(--ui-space-2);

@@ -197,6 +197,31 @@ export async function trashEntry(lib: LibApi, it: LibEntry) {
   return true;
 }
 
+/** Xóa nhiều mục vào Thùng rác: một hộp xác nhận ghi số mục và số buổi đang dùng. */
+export async function trashMany(lib: LibApi, list: LibEntry[]) {
+  if (!list.length) return false;
+  const uses = await Promise.all(list.map((it) => lib.usage(it.id).catch(() => null)));
+  const sessions = uses.reduce((n, u) => n + (u?.sessionCount ?? 0), 0);
+  const r = await confirmDialog({
+    title: `Xóa ${list.length} mục đã chọn?`,
+    body: [
+      `Các mục vào Thùng rác, giữ ${TRASH_DAYS} ngày rồi mới bị xóa hẳn.`,
+      sessions ? `Đang dùng ở ${sessions} buổi; các buổi đó sẽ không mở được những mục này.` : '',
+      list.some((it) => it.allChildren || it.parent)
+        ? 'Mục con vẫn còn, chỉ mất liên kết với mục cha đã xóa.'
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    confirmLabel: `Xóa ${list.length} mục`,
+    danger: true,
+  });
+  if (!r.ok) return false;
+  for (const it of list) await lib.deleteItem(it.id, clientId());
+  toast(`Đã chuyển ${list.length} mục vào Thùng rác.`);
+  return true;
+}
+
 export async function renameEntry(lib: LibApi, it: LibEntry) {
   const r = await confirmDialog({
     title: 'Đổi tên',

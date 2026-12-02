@@ -25,7 +25,7 @@ test('tạo thư mục, chuyển mục bằng menu, mở thư mục, đường d
   const b = await mk(`Bài B ${tag}`);
   await page.goto('/#/kho/cua-toi');
   await expect(card(page, a.id)).toBeVisible();
-  // Tạo thư mục từ "+ Tạo mới".
+  // Tạo thư mục từ "+ Thư mục".
   await page.getByTestId('lib-create-folder').click();
   await page.getByRole('alertdialog').getByRole('textbox').fill(`Unit ${tag}`);
   await page.getByRole('alertdialog').getByRole('button', { name: 'Tạo' }).click();
@@ -81,8 +81,8 @@ test('kéo thẻ thả lên thư mục; chọn nhiều rồi chuyển; ra gốc 
   // Chọn nhiều (B, C) rồi chuyển bằng hộp.
   await card(page, b.id).getByTestId('lib-pick').check();
   await card(page, c.id).getByTestId('lib-pick').check();
-  await expect(page.getByTestId('lib-pickbar')).toContainText('Đã chọn 2 mục');
-  await page.getByTestId('lib-pick-move').click();
+  await expect(page.getByTestId('lib-bulk')).toContainText('Đã chọn 2 mục');
+  await page.getByTestId('lib-bulk').selectOption('move');
   await page
     .getByTestId('folder-move-row')
     .filter({ hasText: `Kệ ${tag}` })

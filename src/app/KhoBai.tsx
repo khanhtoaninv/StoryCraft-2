@@ -26,6 +26,7 @@ import {
   renameEntry,
   submitEntry,
   trashEntry,
+  trashMany,
   withdrawEntry,
   type LibEntry,
 } from './libActions';
@@ -34,9 +35,9 @@ import {
   LibBar,
   LibCardBox,
   libDay as day,
-  LibMore,
+  LibPager,
   matcher,
-  PAGE,
+  PAGE_SIZES,
   sortCards,
   useLibView,
   type LibSort,
@@ -164,8 +165,9 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const [filter, setFilter] = useState<string[]>([]);
   const [sort, setSort] = useState<LibSort>('new');
   const [view, toggleView] = useLibView();
-  // Hiện 24 thẻ đầu, "Xem thêm" mở thêm 24.
-  const [limit, setLimit] = useState(PAGE);
+  // Chia trang: 25 / 50 / 100 thẻ mỗi trang, mặc định 25.
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState<number>(PAGE_SIZES[0]);
   const [using, setUsing] = useState<Picked | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [extra, setExtra] = useState<LibCard | null>(null);
@@ -205,6 +207,11 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       tab,
       ids: typeof f === 'function' ? f(s0.tab === tab ? s0.ids : []) : f,
     }));
+  /** Đổi bộ lọc, tìm, thư mục: về trang đầu và bỏ chọn (không xóa nhầm mục không nhìn thấy). */
+  const rewind = () => {
+    setPage(0);
+    setPicked([]);
+  };
   const [moving, setMoving] = useState<
     { kind: 'items'; ids: string[] } | { kind: 'folder'; f: FolderInfo } | null
   >(null);
@@ -285,7 +292,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     setFilter((f) => (f.includes(t) ? f : [...f, t]));
     setKind('');
     setOpen(null);
-    setLimit(PAGE);
+    rewind();
   };
   const openItem = (id: string) =>
     void guard(async () => {
@@ -311,8 +318,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const rootName = TAB_NAME[tab];
   const openFolder = (id: string | null) => {
     setOpenAt(id);
-    setPicked([]);
-    setLimit(PAGE);
+    rewind();
   };
   /** Đường dẫn: Thư viện › tab › thư mục đang mở; mọi cấp trên bấm được và nhận kéo thả. */
   const path = folderPath(folders, here);
@@ -329,6 +335,10 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     ...inPath.map((f) => level(f.id, f.name, 'lib-crumb')),
   ];
   const up = here ? () => openFolder(path.at(-2)?.id ?? null) : null;
+  const movableId = (id: string) => {
+    const c = all?.find((x) => x.id === id);
+    return !!c && movable(c);
+  };
   /** Mục chuyển được: của mình (hoặc Hệ thống với Học vụ), không phải mục con của set. */
   const movable = (x: LibCard) => foldersOn && !x.hasParent && ownsEntry(me, x);
   const newFolder = () =>
@@ -392,6 +402,27 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   };
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  // Trang đang hiển thị và chọn nhiều (mọi thẻ đều có ô tick).
+  const pages = Math.max(1, Math.ceil((shown?.length ?? 0) / size));
+  const cur = Math.min(page, pages - 1);
+  const onPage = (shown ?? []).slice(cur * size, (cur + 1) * size);
+  const pickedCards = picked
+    .map((id) => all?.find((x) => x.id === id))
+    .filter((x): x is LibCard => !!x);
+  const allOn = onPage.length > 0 && onPage.every((x) => picked.includes(x.id));
+  const toggleAll = () => setPicked(allOn ? [] : onPage.map((x) => x.id));
+  const canDelete = (x: LibCard) => ownsEntry(me, x) && x.submit !== 'wait';
+  const moveOk = foldersOn && pickedCards.every(movable);
+  const delOk = pickedCards.every(canDelete);
+  const bulkRun = (v: string) => {
+    if (v === 'move' && moveOk) setMoving({ kind: 'items', ids: picked });
+    else if (v === 'delete' && delOk)
+      act(async () => {
+        if (!(await trashMany(lib, pickedCards))) return false;
+        setPicked([]);
+      });
+    else if (v === 'clear') setPicked([]);
+  };
 
   const act = (fn: () => Promise<boolean | void>) =>
     void guard(async () => {
@@ -698,13 +729,11 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       onOpen={() => openItem(x.id)}
       onOpenParent={openItem}
       onTag={addTag}
-      pick={
-        movable(x) ? { checked: picked.includes(x.id), onToggle: () => toggle(x.id) } : undefined
-      }
+      pick={{ checked: picked.includes(x.id), onToggle: () => toggle(x.id) }}
       onDrag={
         movable(x)
           ? (e) => {
-              const ids = picked.includes(x.id) ? picked : [x.id];
+              const ids = picked.includes(x.id) ? picked.filter((id) => !!all && movableId(id)) : [x.id];
               e.dataTransfer.setData(DRAG_ITEMS, JSON.stringify(ids));
               e.dataTransfer.effectAllowed = 'move';
             }
@@ -798,7 +827,17 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
               data-testid="lib-create-folder"
               onClick={newFolder}
             >
-              Thư mục mới
+              + Thư mục
+            </button>
+          )}
+          {hasMine && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="lib-create-open"
+              onClick={() => setCreateOpen(true)}
+            >
+              + Tạo
             </button>
           )}
         </ScreenHead>
@@ -814,7 +853,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
-            setLimit(PAGE);
+            rewind();
           }}
           data-testid="lib-search"
         />
@@ -847,12 +886,47 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         kind={kind}
         onKind={(k) => {
           setKind(k);
-          setLimit(PAGE);
+          rewind();
         }}
         sort={sort}
-        onSort={setSort}
+        onSort={(s) => {
+          setSort(s);
+          rewind();
+        }}
         view={view}
         onView={toggleView}
+        pageSize={size}
+        onPageSize={(n) => {
+          setSize(n);
+          rewind();
+        }}
+        bulk={{
+          checked: allOn,
+          some: picked.length > 0,
+          onToggle: toggleAll,
+          count: picked.length,
+          actions: (
+            <select
+              className="ui-input"
+              aria-label="Thao tác với mục đã chọn"
+              value=""
+              disabled={!picked.length}
+              data-testid="lib-bulk"
+              onChange={(e) => bulkRun(e.target.value)}
+            >
+              <option value="">
+                {picked.length ? `Đã chọn ${picked.length} mục` : 'Thao tác với mục chọn'}
+              </option>
+              <option value="move" disabled={!moveOk}>
+                Chuyển vào thư mục…{moveOk ? '' : ' (không áp dụng cho mục đã chọn)'}
+              </option>
+              <option value="delete" disabled={!delOk}>
+                Xóa…{delOk ? '' : ' (có mục không có quyền xóa)'}
+              </option>
+              <option value="clear">Bỏ chọn</option>
+            </select>
+          ),
+        }}
       />
       {foldersOn && !searching && (
         <FolderStrip
@@ -866,22 +940,6 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           onRemove={removeFolder}
         />
       )}
-      {picked.length > 0 && (
-        <div className="lib-pickbar" role="status" data-testid="lib-pickbar">
-          <b>Đã chọn {picked.length} mục</b>
-          <button
-            type="button"
-            className="ui-btn ui-btn--primary"
-            data-testid="lib-pick-move"
-            onClick={() => setMoving({ kind: 'items', ids: picked })}
-          >
-            Chuyển vào thư mục…
-          </button>
-          <button type="button" className="ui-btn ui-btn--line" onClick={() => setPicked([])}>
-            Bỏ chọn
-          </button>
-        </div>
-      )}
       {filter.length > 0 && (
         <div className="lib-filter" data-testid="lib-filter">
           <b>Đang lọc theo tag:</b>
@@ -891,13 +949,20 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
               type="button"
               className="lib-tag"
               aria-label={`Bỏ lọc tag ${t}`}
-              onClick={() => setFilter(filter.filter((x) => x !== t))}
+              onClick={() => {
+                setFilter(filter.filter((x) => x !== t));
+                rewind();
+              }}
             >
               #{t} ✕
             </button>
           ))}
           <span className="acc-muted">{shown?.length ?? 0} mục</span>
-          <button type="button" className="ui-btn ui-btn--line" onClick={() => setFilter([])}>
+          <button type="button" className="ui-btn ui-btn--line" onClick={() => {
+              setFilter([]);
+              rewind();
+            }}
+          >
             Bỏ lọc
           </button>
         </div>
@@ -932,11 +997,19 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           data-testid="kho-list"
           data-view={view}
         >
-          {shown.slice(0, limit).map(card)}
+          {onPage.map(card)}
         </div>
       )}
       {shown && (
-        <LibMore limit={limit} total={shown.length} onMore={() => setLimit(limit + PAGE)} />
+        <LibPager
+          page={cur}
+          size={size}
+          total={shown.length}
+          onPage={(p) => {
+            setPage(p);
+            setPicked([]);
+          }}
+        />
       )}
       {tab !== 'sys' && (
         <section aria-label="Thùng rác" data-testid="lib-trash">
