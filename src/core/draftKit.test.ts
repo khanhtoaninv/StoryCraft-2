@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { checkDraftData, filesOf, KEEP_FILE_MS, livePrev, nextPrev } from './draftKit';
+import {
+  checkDraftData,
+  filesOf,
+  isWebKind,
+  isWebUrl,
+  KEEP_FILE_MS,
+  livePrev,
+  nextPrev,
+  usesDraft,
+} from './draftKit';
 
 const h = (c: string) => c.repeat(64);
 const f = (c: string) => ({ hash: h(c), mime: 'audio/mpeg' });
@@ -36,6 +45,29 @@ describe('bản đang sửa', () => {
     const list = filesOf('audio', JSON.stringify(f('a')), JSON.stringify({ v: 1, image }));
     expect(list.map((x) => x.hash)).toEqual([h('a'), h('b')]);
     expect(filesOf('link', null, null)).toEqual([]);
+  });
+  it('Link, HTML chuyển sang bản đang sửa; tệp của gói HTML được tính', () => {
+    expect(usesDraft('link') && usesDraft('storyline')).toBe(true);
+    expect(isWebKind('link') && isWebKind('storyline') && !isWebKind('audio')).toBe(true);
+    // Phần tương tác của hai loại này không đi qua `checkDraftData` (chỉ có tên, địa chỉ, gói).
+    expect(checkDraftData('link', { v: 1 }).ok).toBe(false);
+    const pack = {
+      'index.html': { hash: h('a'), mime: 'text/html', size: 1 },
+      'css/a.css': { hash: h('b'), mime: 'text/css', size: 1 },
+      'copy.html': { hash: h('a'), mime: 'text/html', size: 1 },
+    };
+    expect(filesOf('storyline', JSON.stringify(pack), null).map((x) => x.hash)).toEqual([
+      h('a'),
+      h('b'),
+    ]);
+    // HTML nguồn link không có tệp.
+    expect(filesOf('storyline', null, null)).toEqual([]);
+  });
+  it('địa chỉ trang web hợp lệ', () => {
+    expect(isWebUrl('https://example.com/a?b=1')).toBe(true);
+    expect(isWebUrl(' http://x.vn ')).toBe(true);
+    for (const bad of ['', 'example.com', 'ftp://x.vn', 'https://a b', 'javascript:alert(1)'])
+      expect(isWebUrl(bad)).toBe(false);
   });
 });
 

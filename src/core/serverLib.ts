@@ -390,6 +390,37 @@ export interface StorylineInfo {
   isLink: boolean;
 }
 
+/** Bản đang sửa của Link, HTML (SPEC §11.8): tên, địa chỉ, gói tệp. */
+export interface WebDraftView {
+  id: string;
+  kind: 'link' | 'storyline';
+  title: string;
+  liveTitle: string;
+  editRev: number;
+  pending: boolean;
+  fresh?: boolean;
+  /** Địa chỉ trang (Link, HTML nguồn link); gói HTML thì rỗng. */
+  url: string;
+  /** HTML nguồn gói (zip, tệp lẻ). */
+  packed: boolean;
+  pack: {
+    count: number;
+    entry: string;
+    size: number;
+    /** Gói mới chưa áp dụng. */
+    changed: boolean;
+    files?: StorylineFile[];
+  } | null;
+  /** Đường chiếu bản đang dùng của gói HTML. */
+  launchUrl: string | null;
+}
+
+/** Gói HTML gửi lên bản đang sửa. */
+export interface PackBody {
+  files: StorylineFile[];
+  entry: string;
+}
+
 export interface NewItem {
   kind: Exclude<ItemKind, 'course' | 'storyline'>;
   title: string;
@@ -771,6 +802,10 @@ export class LibApi {
       title?: string;
       file?: { hash: string; size: number; name: string; mime: string } | null;
       data?: AudioInteractive | VideoInteractive | ImageSet;
+      /** Link, HTML: địa chỉ. */
+      url?: string;
+      /** HTML gói: gói mới (`null` = về gói đang dùng). */
+      pack?: PackBody | null;
     },
   ) {
     return must(
@@ -970,23 +1005,26 @@ export class LibApi {
   async deleteCurriculum(id: string) {
     must(await this.call('DELETE', `/curricula/${enc(id)}`));
   }
-  async createStoryline(title: string, files: StorylineFile[], entry?: string) {
+  async createStoryline(title: string, files: StorylineFile[], entry?: string, fresh = false) {
     return must(
       await this.call<{ id: string; entry: string; launchUrl: string }>('POST', '/lib/items', {
         kind: 'storyline',
         title,
         files: files.map(({ path, hash, size }) => ({ path, hash, size })),
         ...(entry ? { entry } : {}),
+        // Bài mới của app: vào thẳng màn sửa, chưa đến ai tới khi "Thoát".
+        ...(fresh ? { fresh: true } : {}),
       }),
     );
   }
   /** Mục HTML nguồn link: khung chiếu mở thẳng địa chỉ (trang không cho nhúng thì không hiện được). */
-  async createHtmlLink(title: string, url: string) {
+  async createHtmlLink(title: string, url: string, fresh = false) {
     return must(
       await this.call<{ id: string; launchUrl: string }>('POST', '/lib/items', {
         kind: 'storyline',
         title,
         url,
+        ...(fresh ? { fresh: true } : {}),
       }),
     );
   }

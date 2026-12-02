@@ -434,25 +434,18 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       added(made.title);
       go(editHash(made.id));
     });
+  /** Bài mới của app (Link, HTML): nằm ở thư mục đang mở, vào thẳng màn sửa, ô tên chọn sẵn (§11.8). */
+  const enterNew = async (id: string) => {
+    await shelve(id);
+    if (here && tab === (systemNew ? 'system' : 'mine')) await lib.moveToFolder([id], here);
+    selectNameNext(id);
+    go(editHash(id));
+  };
+  /** Link mới chưa có địa chỉ: nhập ở màn sửa; để trống rồi "Thoát" thì hỏi bỏ bài. */
   const addLink = () =>
     void guard(async () => {
-      const d = await confirmDialog({
-        title: 'Thêm link',
-        fields: [
-          { label: 'Tên', value: '' },
-          { label: 'Link (https://…)', value: '' },
-        ],
-        confirmLabel: 'Thêm',
-      });
-      if (!d.ok) return;
-      const [title, url] = d.values ?? [];
-      await lib.createItem({
-        kind: 'link',
-        title: title ?? '',
-        url: url ?? '',
-        system: systemNew,
-      });
-      added(title ?? '');
+      const made = await lib.createItem({ kind: 'link', title: 'Link mới', fresh: true });
+      await enterNew(made.id);
     });
   /** Thêm bài HTML từ hộp thoại: link, hoặc gói (zip, tệp lẻ) đã đọc kèm tệp khởi chạy đã chọn. */
   const addHtml = (v: HtmlAdd) => {
@@ -462,15 +455,19 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       try {
         const made =
           'url' in v
-            ? await lib.createHtmlLink(v.title, v.url)
-            : await uploadStoryline(lib, v.title, v.pack, (d, n) =>
-                setBusy(n ? `Đang tải lên ${d}/${n} tệp…` : 'Đang ghi…'),
+            ? await lib.createHtmlLink(v.title, v.url, true)
+            : await uploadStoryline(
+                lib,
+                v.title,
+                v.pack,
+                (d, n) => setBusy(n ? `Đang tải lên ${d}/${n} tệp…` : 'Đang ghi…'),
+                undefined,
+                true,
               );
-        await shelve(made.id);
+        await enterNew(made.id);
       } finally {
         setBusy(null);
       }
-      added(v.title);
     });
   };
   /** Đường tắt: thả thẳng một tệp zip hoặc .html (có tên chuẩn); nhiều tệp HTML thì dùng hộp "Thêm bài HTML". */
@@ -489,12 +486,13 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           title,
           { files: pack.files, entry: pack.entry },
           (d, n) => setBusy(n ? `Đang tải lên ${d}/${n} tệp…` : 'Đang ghi…'),
+          undefined,
+          true,
         );
-        await shelve(made.id);
+        await enterNew(made.id);
       } finally {
         setBusy(null);
       }
-      added(title);
     });
   const importJson = (f: File) =>
     void guard(async () => {

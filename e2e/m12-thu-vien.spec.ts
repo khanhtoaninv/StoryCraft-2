@@ -166,7 +166,12 @@ test('bài Storyline: tải zip mẫu → vào "Của tôi", xem thử mở đú
     mimeType: 'application/zip',
     buffer: STORY_ZIP,
   });
-  await expect(page.getByText(/Đã thêm "Bai Storyline mau"/)).toBeVisible();
+  // Bài HTML mới vào thẳng màn sửa (§11.8); "Thoát" áp dụng rồi về Thư viện.
+  await expect(page.getByTestId('edit-title')).toHaveValue('Bai Storyline mau');
+  await expect(page.getByTestId('web-pack')).toContainText('story.html');
+  await page.getByTestId('edit-exit').click();
+  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await page.goto('/#/kho/cua-toi');
   const card = item(page, 'Bai Storyline mau');
   await expect(card).toHaveAttribute('data-kind', 'storyline');
   const gv = await as(s.teacher.email);
@@ -247,10 +252,13 @@ test('"+ Tạo mới": thêm link, thêm ảnh; mục mới đang khóa', async 
   await home(page, s.teacher.email);
   await page.getByTestId('lib-create').click();
   await page.getByTestId('lib-create-link').click();
-  const dlg = page.getByRole('alertdialog');
-  await dlg.getByLabel('Tên').fill('Wordwall: Family');
-  await dlg.getByLabel('Link (https://…)').fill('https://wordwall.net/vi/resource/1');
-  await dlg.getByRole('button', { name: 'Thêm' }).click();
+  // Link mới vào thẳng màn sửa (§11.8): nhập tên, địa chỉ; "Thoát" áp dụng.
+  await page.getByTestId('edit-title').fill('Wordwall: Family');
+  await page.getByTestId('web-url').fill('https://wordwall.net/vi/resource/1');
+  await expect(page.getByTestId('edit-state')).toContainText('Thoát để áp dụng');
+  await page.getByTestId('edit-exit').click();
+  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await page.goto('/#/kho/cua-toi');
   const row = item(page, 'Wordwall: Family');
   await expect(row).toHaveAttribute('data-kind', 'link');
   await expect(row.getByTestId('lib-lock')).toHaveAttribute('data-state', 'lock');

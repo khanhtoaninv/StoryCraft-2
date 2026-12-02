@@ -30,10 +30,12 @@ test('giáo viên: mục của mình đang khóa, mở khóa ở trang Chi tiế
   await page.getByTestId('lib-view').click();
   await expect(page.getByTestId('kho-list')).toHaveAttribute('data-view', 'list');
   const card = page.getByTestId('kho-item').filter({ hasText: title });
-  await card.getByTestId('kho-view').click();
-  await page.getByTestId('lib-detail').click();
-  await expect(page.getByTestId('res-vis-public')).toBeDisabled();
+  // Link đã chuyển sang màn xem chung (§11.8): bấm thẻ là vào màn xem; thẻ "Chia sẻ" có nút khóa.
+  await card.getByTestId('kho-open').click();
+  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await page.getByRole('tab', { name: 'Chia sẻ' }).click();
+  await expect(page.getByTestId('res-visibility')).toContainText('Riêng tư');
   await page.getByTestId('res-visibility').getByTestId('lib-lock').click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Chia sẻ' }).click();
-  await expect(page.getByTestId('res-head')).toContainText('Công khai');
+  await expect(page.getByTestId('res-visibility')).toContainText('Công khai');
 });

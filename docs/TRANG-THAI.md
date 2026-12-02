@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.19**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.139`, build, lint; **test mức 2 đạt** (02/12/2026); chưa chạy mức 3.
+- **Phiên bản app:** `0.12.140`, build, lint; **chưa chạy test** (mức 2 gần nhất đạt ở `.139`); chưa chạy mức 3.
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.139`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.140`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`) **chờ xem tay**. Bước 6 (`.129`–`.132`): xem tay. Bước 7 Hình ảnh (`.133`–`.137`): đạt mức 3; **biên bản `BAN-GIAO-BUOC-7.md`**; chờ xem tay, duyệt. **Bước 9 Reading `.138`** và **bước 10 PDF `.139`** (phạm vi hẹp; `KE-HOACH-BUOC-9.md`, `-10.md`; `LICH-SU.md` "Đợt 0.12.138–0.12.139"): code xong, bước 10 đạt mức 2 (đơn vị đỏ cũ: `countries.test.ts` thiếu `world-atlas`); chưa mức 3, chưa chụp đối chiếu `pdf.html` (1024, 1366, 1920), chưa xem tay mất mạng / hai thẻ; PDF ⋯ chưa có Chia sẻ, Xóa. Kế: bước 8 Map tour (vẽ bản phác trước). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
+- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`) **chờ xem tay**. Bước 6 (`.129`–`.132`): xem tay. Bước 7 Hình ảnh (`.133`–`.137`): đạt mức 3; **biên bản `BAN-GIAO-BUOC-7.md`**; chờ xem tay, duyệt. **Bước 9 Reading `.138`** và **bước 10 PDF `.139`** (phạm vi hẹp; `KE-HOACH-BUOC-9.md`, `-10.md`; `LICH-SU.md` "Đợt 0.12.138–0.12.139"): code xong, bước 10 đạt mức 2; chưa mức 3, chưa chụp đối chiếu `pdf.html`, chưa xem tay mất mạng / hai thẻ; PDF ⋯ chưa có Chia sẻ, Xóa. **Bước 11 Link, HTML `.140`** (`KE-HOACH-BUOC-11.md`; `LICH-SU.md` "Đợt 0.12.140"): code xong, chưa chạy test, chưa xem tay. Kế: test mức 2; bước 8 Map tour (vẽ bản phác trước). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
@@ -36,8 +36,8 @@
 - Đề nghị, tự quyết Audio / Video đã vào SPEC 3.7 (`LICH-SU.md` "Sửa đặc tả bản 3.7"). Còn chờ: tự quyết `0.12.62`–`0.12.67`, `0.12.70`–`0.12.72` phần chưa vào SPEC.
 - Tự quyết `0.12.62` (8), `0.12.60`, `0.12.63`, `0.12.59` và đề nghị sửa đặc tả.
 - **7 điểm tự quyết đã ghi vào SPEC 3.3**, cần xác nhận (`LICH-SU.md` "Sửa đặc tả bản 3.3").
-- Tự quyết: `0.12.58` (1 và 1 ở "Bàn giao sang phiên mới"), `0.12.57` (10), `0.12.55` (8), `0.12.52` (13), `0.12.51` (12), `0.12.50` (16), `0.12.43`–`0.12.47` ("Đợt B–F").
-- Tự quyết `0.12.1`–`0.12.8`, `0.12.15`, `0.12.17`, `0.12.22`–`0.12.30`, `0.12.35`–`0.12.39`, `0.12.42`.
+- Tự quyết: `0.12.58` (1 và 1 ở "Bàn giao sang phiên mới"), `.57` (10), `.55` (8), `.52` (13), `.51` (12), `.50` (16), `.43`–`.47` ("Đợt B–F"). `.140`: "Đợt 0.12.140".
+- Tự quyết `0.12.1`–`0.12.8`, `.15`, `.17`, `.22`–`.30`, `.35`–`.39`, `.42`.
 
 ## Thảo luận chưa chốt
 - Audio từ chữ.
@@ -53,4 +53,4 @@
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Git
-- Đã đẩy tới `.121`. `main`: `.137` đã đẩy; `.138`–`.139` gộp `main` cục bộ, chưa đẩy; thư mục `main` chưa đồng bộ (biên bản mục 5).
+- Đã đẩy tới `.121`; `main` đã đẩy `.137`; `.138`–`.140` chưa đẩy (`.138`–`.139` gộp `main` cục bộ); thư mục `main` chưa đồng bộ (biên bản mục 5).

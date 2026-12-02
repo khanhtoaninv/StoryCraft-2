@@ -39,10 +39,12 @@ export function ResourceInfoForm({
   const [busy, setBusy] = useState(false);
   const waiting = item.submit === 'wait';
   const course = item.kind === 'course';
-  const urlLocked = !item.system && item.libStatus !== 'my' && item.libStatus !== 'needs_fix';
+  // Địa chỉ link sửa ở màn sửa (bản đang sửa, §11.8), không ở thẻ này.
   const changed = (k: keyof typeof start) => v[k].trim() !== start[k].trim();
-  const dirty = (Object.keys(start) as (keyof typeof start)[]).some(changed);
-  const valid = !!v.title.trim() && (item.kind !== 'link' || !!v.url.trim());
+  const dirty = (Object.keys(start) as (keyof typeof start)[]).some(
+    (k) => k !== 'url' && changed(k),
+  );
+  const valid = !!v.title.trim();
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -50,13 +52,8 @@ export function ResourceInfoForm({
     setBusy(true);
     await guard(async () => {
       // Tên, địa chỉ trước: máy chủ từ chối thì chưa đổi gì khác.
-      const patch: { title?: string; url?: string; editRev?: number } = {};
-      if (!course && changed('title')) patch.title = v.title.trim();
-      if (item.kind === 'link' && !urlLocked && changed('url')) {
-        patch.url = v.url.trim();
-        // Bản đã đổi nơi khác thì máy chủ không cho đè.
-        patch.editRev = item.editRev;
-      }
+      const patch: { title?: string } = {};
+      if (!course && !noTitle && changed('title')) patch.title = v.title.trim();
       if (Object.keys(patch).length) await lib.patchItem(item.id, patch);
       if (changed('description') || changed('grade') || changed('topic') || changed('minutes'))
         await lib.setInfo(item.id, {
@@ -96,10 +93,6 @@ export function ResourceInfoForm({
     <form className="res-edit" data-testid="res-edit" onSubmit={(e) => void save(e)}>
       {!noTitle && field('title', 'Tên', { max: 200, off: course })}
       {course && <p className="acc-muted">Tên bài app đổi trong trình soạn.</p>}
-      {item.kind === 'link' && field('url', 'Địa chỉ link', { off: urlLocked })}
-      {item.kind === 'link' && urlLocked && (
-        <p className="acc-muted">Mục đang chia sẻ: khóa lại rồi mới sửa địa chỉ.</p>
-      )}
       <label className="ops-field">
         <span className="ops-field__label">Mô tả ngắn</span>
         <textarea

@@ -13,6 +13,7 @@ import {
   type SetInfo,
   type Visibility,
 } from '../core/serverLib';
+import { isWebKind } from '../core/draftKit';
 import { IconButton } from '../ui/IconButton';
 import { toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
@@ -33,6 +34,7 @@ import type { Picked } from './ResourcePicker';
 import { ScreenHead } from './ScreenHead';
 import { enterFullscreen, ShowScreen } from './ShowScreen';
 import { UseForSession } from './UseForSession';
+import { WebStage } from './WebStage';
 import { useLibPlace } from './useLibPlace';
 import { day, size, VISIBILITY_HINT, type LessonPlace } from './resourceText';
 import './ops.css';
@@ -57,6 +59,8 @@ export function ResourceView({
 }) {
   const place = useLibPlace(lib, me, item);
   const media = item.kind === 'video' || item.kind === 'image' ? item.kind : 'audio';
+  /** Link, HTML: khung xem riêng (trang web, khung chạy bài). */
+  const web = isWebKind(item.kind);
   const [tab, setTab] = useState<PanelTab>('thong-tin');
   const [slim, setSlim] = useState(() => window.innerWidth < WIDE);
   const [using, setUsing] = useState<Picked | null>(null);
@@ -157,6 +161,14 @@ export function ResourceView({
       <dl className="ops-kv" data-testid="res-info">
         <dt>Loại</dt>
         <dd>{KIND_NAME[item.kind]}</dd>
+        {item.url && (
+          <>
+            <dt>Địa chỉ</dt>
+            <dd className="rview__url" data-testid="res-url">
+              {item.url}
+            </dd>
+          </>
+        )}
         <dt>Người tạo</dt>
         <dd>{item.ownerName || 'không rõ'}</dd>
         <dt>Sửa lần cuối</dt>
@@ -434,15 +446,23 @@ export function ResourceView({
       <div className={slim ? 'rview rview--slim' : 'rview'} data-testid="resource-detail">
         <div className="rview__stage" data-testid="res-preview">
           {/* Đang toàn màn hình thì bỏ khung bên dưới: không để hai trình chiếu cùng nghe phím. */}
-          {!full && (
-            <MediaStage
-              key={`${item.id}:${item.updatedAt}`}
-              lib={lib}
-              id={item.id}
-              kind={media}
-              onEscape={back}
-            />
-          )}
+          {!full &&
+            (web ? (
+              <WebStage
+                key={`${item.id}:${item.updatedAt}`}
+                lib={lib}
+                id={item.id}
+                onEscape={back}
+              />
+            ) : (
+              <MediaStage
+                key={`${item.id}:${item.updatedAt}`}
+                lib={lib}
+                id={item.id}
+                kind={media}
+                onEscape={back}
+              />
+            ))}
         </div>
         <aside className="rview__panel" aria-label="Về tài nguyên">
           {slim ? (
@@ -489,7 +509,11 @@ export function ResourceView({
           fullscreen
           onExit={() => setFull(false)}
         >
-          <MediaStage lib={lib} id={item.id} kind={media} onEscape={() => setFull(false)} />
+          {web ? (
+            <WebStage lib={lib} id={item.id} onEscape={() => setFull(false)} />
+          ) : (
+            <MediaStage lib={lib} id={item.id} kind={media} onEscape={() => setFull(false)} />
+          )}
         </ShowScreen>
       )}
       {using && me && (

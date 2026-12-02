@@ -8,15 +8,27 @@ import { readReading, readingFiles } from './readingKit';
 import { checkVideo, readVideo, type VideoInteractive } from './videoKit';
 
 /** Loại tài nguyên đã lưu theo bản đang sửa (chuyển từng loại một). */
-export const DRAFT_KINDS: ReadonlySet<string> = new Set(['audio', 'video', 'image']);
+export const DRAFT_KINDS: ReadonlySet<string> = new Set([
+  'audio',
+  'video',
+  'image',
+  'link',
+  'storyline',
+]);
 export const usesDraft = (kind: string) => DRAFT_KINDS.has(kind);
+/** Loại không có tệp chính hay phần tương tác: bản đang sửa chỉ gồm tên, địa chỉ (`url`) và gói tệp (`pack`). */
+export const isWebKind = (kind: string) => kind === 'link' || kind === 'storyline';
+
+/** Địa chỉ trang web hợp lệ (Link, HTML nguồn link). */
+export const isWebUrl = (u: string) => /^https?:\/\/[^\s]+$/i.test(u.trim());
 
 /** Kiểm bản đang sửa của một loại: đúng dạng, đúng cỡ; mục chưa đủ (câu hỏi thiếu đáp án) vẫn nhận. */
 export function checkDraftData(
   kind: string,
   v: unknown,
 ): Checked<AudioInteractive | VideoInteractive | StoredImage> {
-  if (!usesDraft(kind)) return { ok: false, error: 'Loại này chưa lưu theo bản đang sửa.' };
+  if (!usesDraft(kind) || isWebKind(kind))
+    return { ok: false, error: 'Loại này chưa lưu theo bản đang sửa.' };
   if (kind === 'image') return checkStored(v, { draft: true });
   return kind === 'video' ? checkVideo(v, { draft: true }) : checkInteractive(v, { draft: true });
 }
@@ -54,6 +66,13 @@ export function filesOf(
     if (f?.hash && !out.some((x) => x.hash === f.hash))
       out.push({ hash: f.hash, mime: f.mime || 'application/octet-stream' });
   };
+  // HTML dạng gói: cột `file` là bảng đường dẫn → tệp.
+  if (kind === 'storyline') {
+    const map = parse(file);
+    if (map && typeof map === 'object')
+      Object.values(map as Record<string, { hash?: string; mime?: string }>).forEach(add);
+    return out;
+  }
   if (MAIN_FILE.includes(kind)) add(parse(file) as FileRef | null);
   if (!interactive) return out;
   if (kind === 'audio') {

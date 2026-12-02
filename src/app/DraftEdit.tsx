@@ -23,7 +23,7 @@ import { record, redo, startHistory, undo, type History } from './editHistory';
 import { dropKept, readKept } from './keepLocal';
 import { useLeaveGate } from './leaveGuard';
 import { Card } from './OpsKit';
-import { placeCrumbs } from './libPlace';
+import { goPlace, placeCrumbs } from './libPlace';
 import { ScreenHead, type Crumb } from './ScreenHead';
 import { dropSessionLink, readSessionLink, takeSelectName } from './newItem';
 import { useItemPlace } from './useLibPlace';
@@ -93,9 +93,11 @@ export interface DraftKind<V extends DraftBase, D> {
   /** Phần soạn của bản đang sửa. */
   draft: (view: V) => D;
   /** Thứ gửi lên máy chủ (không gồm tên). */
-  body: (d: D) => Pick<Parameters<LibApi['putDraft']>[1], 'file' | 'data'>;
+  body: (d: D) => Pick<Parameters<LibApi['putDraft']>[1], 'file' | 'data' | 'url' | 'pack'>;
   /** Mục đầu tiên chưa đủ để áp dụng. */
   missing: (d: D) => { title: string; error: string } | null;
+  /** Bài mới còn trống (chưa có nội dung nào): "Thoát" hỏi bỏ bài thay vì để lại bài chưa áp dụng. */
+  blank?: (d: D) => { title: string; body: string } | null;
   /** Lý do chưa "Xem thử" được. */
   noPreview?: (d: D) => string | null;
   Editor: ComponentType<DraftEditorProps<V, D>>;
@@ -113,7 +115,24 @@ const bodyOf = <V extends DraftBase, D>(kind: DraftKind<V, D>, s: Snap<D>) => ({
 });
 const sigOf = <V extends DraftBase, D>(kind: DraftKind<V, D>, s: Snap<D>) => {
   const b = kind.body(s.d);
-  return JSON.stringify([s.title.trim(), b.file === null ? null : b.file?.hash, b.data]);
+  // Gói HTML có thể hàng nghìn tệp: dấu nhận biết gọn (tên khởi chạy, số tệp, tổng cỡ, tệp đầu và cuối).
+  const p = b.pack;
+  const pack = p
+    ? [
+        p.entry,
+        p.files.length,
+        p.files.reduce((n, f) => n + f.size, 0),
+        p.files[0]?.hash,
+        p.files.at(-1)?.hash,
+      ]
+    : p;
+  return JSON.stringify([
+    s.title.trim(),
+    b.file === null ? null : b.file?.hash,
+    b.data,
+    b.url,
+    pack,
+  ]);
 };
 
 /** Phần chưa lưu thành một mục mới: nhân bản mục rồi ghi phần đó làm bản đang sửa của mục mới. Trả mã mục mới. */
@@ -382,6 +401,26 @@ function Screen<V extends DraftBase, D>({
       await sync.flush({ state: snap, sig: sigOf(kind, snap), valid: true });
       const now = sync.latest();
       if (!now.pending) return out();
+      const empty = view.fresh ? kind.blank?.(snap.d) : null;
+      if (empty) {
+        const r = await confirmDialog({
+          title: empty.title,
+          body: empty.body,
+          confirmLabel: 'Bỏ bài',
+          cancelLabel: 'Ở lại',
+          danger: true,
+        });
+        if (!r.ok) return;
+        await lib.dropDraft(id, now.rev);
+        sync.drop();
+        toast('Đã bỏ bài mới.');
+        release();
+        if (inSession) {
+          dropSessionLink(id);
+          location.hash = inSession.back;
+        } else goPlace(place);
+        return;
+      }
       const bad = kind.missing(snap.d);
       if (bad) {
         const r = await confirmDialog({

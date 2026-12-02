@@ -4,6 +4,8 @@
 import {
   checkDraftData,
   filesOf,
+  isWebKind,
+  isWebUrl,
   nextPrev,
   usesDraft,
   type FileRef,
@@ -11,17 +13,38 @@ import {
 import type { AudioImage } from '../../../src/core/audioKit';
 import { randomHex } from '../secret';
 import type { Ctx, Handler } from './api';
-import { editItem, fileViews, services, type FileInfo } from './audio';
+import { canEdit, editItem, fileViews, services, type FileInfo } from './audio';
 import { fail, str } from './http';
-import { checkedInteractive, purge, registerAsset, sys, type ItemRow } from './library';
-import { readFile } from './libItems';
+import {
+  checkedInteractive,
+  itemOf,
+  notWaiting,
+  purge,
+  registerAsset,
+  sys,
+  type ItemRow,
+} from './library';
+import { launchUrl, readFile, readPack } from './libItems';
+import { owns } from './libShare';
 import { STALE } from './libVersion';
 
-/** Nội dung cột `draft`: chỉ ghi phần đã khác bản đang dùng. `file: null` = đã gỡ tệp chính (Video, Hình ảnh). */
+/** Gói HTML trong bản đang sửa: bảng tệp (cột `file` của mục), tệp khởi chạy, tổng cỡ. */
+interface PackDraft {
+  file: string;
+  entry: string;
+  size: number;
+}
+
+/**
+ * Nội dung cột `draft`: chỉ ghi phần đã khác bản đang dùng. `file: null` = đã gỡ tệp chính (Video, Hình ảnh).
+ * Link, HTML: `url` (có thể chưa đủ), `pack` (gói mới thay gói đang dùng).
+ */
 interface Draft {
   title?: string;
   file?: FileInfo | null;
   interactive?: unknown;
+  url?: string;
+  pack?: PackDraft;
 }
 
 const draftOf = (row: ItemRow): Draft | null =>
@@ -40,10 +63,39 @@ function canon(kind: string, v: unknown) {
 }
 
 async function draftItem(c: Ctx): Promise<ItemRow> {
+  const first = await itemOf(c, c.params.iid);
+  if (isWebKind(first.kind)) {
+    // Link, HTML không có tệp chính nên không qua `editItem` (chỉ dành cho mục có phần tương tác).
+    if (!(await owns(c, first))) throw fail(403, 'forbidden', 'Bạn không có quyền với mục này.');
+    await notWaiting(c, first.origin_id);
+    const why = await canEdit(c, first);
+    if (why) throw fail(409, 'done', why);
+    return first;
+  }
   const row = await editItem(c);
   if (!usesDraft(row.kind) || !row.file)
     throw fail(400, 'kind', 'Loại này chưa lưu theo bản đang sửa.');
   return row;
+}
+
+/** Địa chỉ của bản đang sửa: bản chưa đủ (trống, sai dạng) vẫn nhận, chỉ cắt cỡ. */
+const draftUrl = (v: unknown) => str(v, 2000).trim();
+
+/** Bản người sửa đang thấy của Link, HTML. */
+function webMerged(row: ItemRow) {
+  const d = draftOf(row);
+  const url = d?.url ?? row.url ?? '';
+  const pack =
+    d?.pack ??
+    (row.url || !row.file ? null : { file: row.file, entry: row.entry ?? '', size: row.size });
+  const count = pack ? Object.keys(JSON.parse(pack.file) as object).length : 0;
+  return {
+    title: d?.title ?? row.title,
+    url,
+    pack,
+    count,
+    packChanged: !!d?.pack,
+  };
 }
 
 /** Số phiên bản app gửi, bắt buộc với bản đang sửa. */
@@ -74,6 +126,46 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
   /** Bản người sửa đang thấy (bản đang sửa, chưa có thì bản đang dùng). */
   async libDraftGet(c) {
     const row = await draftItem(c);
+    if (isWebKind(row.kind)) {
+      const w = webMerged(row);
+      return {
+        id: row.id,
+        title: w.title,
+        liveTitle: row.title,
+        canEdit: true,
+        editReason: null,
+        services: await services(c),
+        updatedAt: row.updated_at,
+        editRev: row.edit_rev ?? 0,
+        pending: waiting(row),
+        ...(row.fresh ? { fresh: true } : {}),
+        kind: row.kind,
+        url: w.url,
+        /** HTML nguồn gói (zip, tệp lẻ), không phải trang dán link. */
+        packed: row.kind === 'storyline' && !row.url,
+        pack: w.pack
+          ? {
+              count: w.count,
+              entry: w.pack.entry,
+              size: w.pack.size,
+              changed: w.packChanged,
+              // Gói mới chưa áp dụng: app giữ danh sách để Hoàn tác, gửi lại đúng gói.
+              ...(w.packChanged
+                ? {
+                    files: Object.entries(
+                      JSON.parse(w.pack.file) as Record<
+                        string,
+                        { hash: string; mime: string; size: number }
+                      >,
+                    ).map(([path, f]) => ({ path, ...f })),
+                  }
+                : {}),
+            }
+          : null,
+        /** Đường chiếu bản đang dùng (xem thử khi gói chưa đổi). */
+        launchUrl: row.kind === 'storyline' && !row.url ? launchUrl(row) : null,
+      };
+    }
     const m = merged(row);
     const checked = checkDraftData(row.kind, m.interactive);
     const data = (checked.ok ? checked.value : blank(row.kind)) as object;
@@ -108,6 +200,35 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
   async libDraftPut(c) {
     const row = await draftItem(c);
     const guard = rev(c, row);
+    if (isWebKind(row.kind)) {
+      const old = draftOf(row);
+      const draft: Draft = {};
+      if (c.body.title !== undefined) {
+        const title = str(c.body.title, 200).trim();
+        if (!title) throw fail(400, 'title', 'Thiếu tên.');
+        if (title !== row.title) draft.title = title;
+      }
+      // Địa chỉ: gói HTML không có địa chỉ; trang dán link và Link thì nhận cả bản chưa đủ.
+      if (c.body.url !== undefined && (row.kind === 'link' || row.url)) {
+        const url = draftUrl(c.body.url);
+        if (url !== (row.url ?? '')) draft.url = url;
+      }
+      if (row.kind === 'storyline' && !row.url) {
+        const sent = c.body.pack as { files?: unknown; entry?: unknown } | undefined | null;
+        if (sent) {
+          const pack = await readPack(c, sent.files, sent.entry, old?.pack?.file);
+          // Trùng bản đang dùng thì không có gì đổi.
+          if (pack.file !== row.file || pack.entry !== row.entry) draft.pack = pack;
+        } else if (c.body.pack === undefined && old?.pack) draft.pack = old.pack;
+      }
+      const changed = Object.keys(draft).length > 0;
+      const done = await sys(c).run(
+        'UPDATE library_items SET draft = ?, edit_rev = edit_rev + 1 WHERE id = ? AND edit_rev = ?',
+        [changed ? JSON.stringify(draft) : null, row.id, guard],
+      );
+      if (!done) throw STALE();
+      return { ok: true, editRev: guard + 1, pending: changed || !!row.fresh };
+    }
     const live = liveFile(row)!;
     const draft: Draft = {};
     if (c.body.title !== undefined) {
@@ -159,6 +280,40 @@ export const LIB_DRAFT_H: Record<string, Handler> = {
     const row = await draftItem(c);
     if (!waiting(row)) return { ok: true, editRev: row.edit_rev ?? 0, applied: false };
     const guard = rev(c, row);
+    if (isWebKind(row.kind)) {
+      const w = webMerged(row);
+      const hasUrl = row.kind === 'link' || !!row.url;
+      if (hasUrl && !isWebUrl(w.url))
+        throw fail(422, 'invalid', 'Link phải bắt đầu bằng http:// hoặc https://.');
+      const url = hasUrl ? w.url.trim() : null;
+      const swap = row.kind === 'storyline' && !row.url ? draftOf(row)?.pack : undefined;
+      const file = swap ? swap.file : row.file;
+      const before = filesOf(row.kind, row.file, null);
+      const after = filesOf(row.kind, file, null);
+      const same = (url ?? null) === (row.url ?? null) && !swap;
+      const done = await sys(c).run(
+        `UPDATE library_items SET title = ?, url = ?, file = ?, entry = ?, size = ?, token = ?, content_mark = ?,
+         updated_at = ?, prev_files = ?, draft = NULL, fresh = 0, edit_rev = edit_rev + 1
+         WHERE id = ? AND edit_rev = ?`,
+        [
+          w.title,
+          url,
+          file,
+          swap ? swap.entry : row.entry,
+          swap ? swap.size : row.size,
+          // Gói mới: đường chiếu mới, đường cũ hết hiệu lực.
+          swap ? randomHex(16) : row.token,
+          // Chỉ đổi tên thì không hiện lại ở Kiểm duyệt.
+          same ? (row.content_mark ?? null) : `m_${randomHex(8)}`,
+          Date.now(),
+          nextPrev(row.prev_files, before, after, Date.now()),
+          row.id,
+          guard,
+        ],
+      );
+      if (!done) throw STALE();
+      return { ok: true, editRev: guard + 1, applied: true };
+    }
     const m = merged(row);
     if (!m.file)
       throw fail(

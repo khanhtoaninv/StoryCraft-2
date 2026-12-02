@@ -22,7 +22,9 @@ Cho phiên mới. Viết khi đóng phiên 01/12/2026, app `0.12.121`. Đặc t�
 | 5 | Màn sửa Audio mới | `0.12.125`–`.128`, đạt mức 3, gộp `main`; người dùng xem tay "ok rồi" (01/12/2026) |
 | 6 | Video | `.129`–`.132` (kèm chỉnh Audio), đã code; **chờ xem tay, duyệt** |
 | 7 | Hình ảnh | `.133`–`.137` theo `KE-HOACH-BUOC-7.md`, đã code, **đạt mức 3** (02/12/2026), gộp `main` cục bộ; **chờ xem tay, duyệt**. Biên bản: `BAN-GIAO-BUOC-7.md` |
-| 8–12 | Map tour, Reading, PDF, Link/HTML/Storyline, Bài soạn | chưa; mỗi loại: bản phác → duyệt → kế hoạch → "code" |
+| 9, 10 | Reading `.138`, PDF `.139` (phạm vi hẹp) | đã code; chờ test mức 3, xem tay |
+| 11 | Link, HTML | `.140` theo `KE-HOACH-BUOC-11.md`, đã code (không vẽ bản phác mới); test viết chưa chạy; chờ xem tay |
+| 8, 12 | Map tour, Bài soạn | chưa; mỗi loại: bản phác → duyệt → kế hoạch → "code" |
 | 13 | Nghiệm thu chung | chưa |
 
 **Trình tự mỗi bước:** viết `docs/KE-HOACH-BUOC-<n>.md` (đề xuất, điểm cần quyết) → người dùng duyệt → "code" → đối chiếu bản phác → đề xuất 3 mức test → chạy khi được lệnh → xem tay → duyệt.
@@ -54,7 +56,8 @@ Start-Process docs\ban-phac\chuan-ux\khung-chung.html
 ## 5. Bản đồ mã (bước 1–3)
 | Việc | Tệp |
 |---|---|
-| Loại đã chuyển: `DRAFT_KINDS` (hiện chỉ `audio`), `usesDraft` | `src/core/draftKit.ts` |
+| Loại đã chuyển: `DRAFT_KINDS` (`audio`, `video`, `image`, `link`, `storyline`), `usesDraft`, `isWebKind` | `src/core/draftKit.ts` |
+| Link, HTML (bước 11): màn sửa, xem, bản đang sửa có `url`, `pack` | `WebEdit.tsx`, `WebEditor.tsx`, `WebPreview.tsx`, `WebStage.tsx`, `webDraft.ts`; `libDraft.ts` |
 | Bản đang sửa, áp dụng, bỏ; bài mới | `server/src/v1/libDraft.ts`, `library.ts` (`notFresh`), `libItems.ts`; `sys/0020`, `sys/0021` |
 | Thanh đầu, đường dẫn | `src/app/ScreenHead.tsx`, `libPlace.ts`, `useLibPlace.ts` |
 | Màn xem | `ResourceView.tsx`, `resourceText.ts`; `src/player/Player.tsx` (`inline`) |

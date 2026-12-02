@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.140: bước 11 Link và HTML chuẩn UX (02/12/2026)
+Theo `KE-HOACH-BUOC-11.md`; người dùng chốt phạm vi (cả Link, HTML, Storyline; không vẽ bản phác mới; làm theo cách Audio) và đồng ý cả 3 điểm cần chốt. Trong mã, HTML và Storyline là một loại (`kind = 'storyline'`: zip, tệp `.html` lẻ, hoặc trang dán link). **Đã code, chưa chạy test** (có `tsc`, `eslint`, `prettier` sạch).
+- **Lõi** (`draftKit.ts`): `DRAFT_KINDS` thêm `link`, `storyline`; `isWebKind`, `isWebUrl`; `filesOf` đọc tệp của gói HTML (cột `file` là bảng đường dẫn → tệp).
+- **Máy chủ** (`libDraft.ts`, `libItems.ts`): bản đang sửa của hai loại gồm `title`, `url` (nhận cả địa chỉ chưa đúng), `pack` (gói mới: bảng tệp, tệp mở bài, cỡ). "Áp dụng" kiểm địa chỉ (422), đổi gói thì cấp `token` mới (đường chiếu cũ hết hiệu lực) và giữ tệp cũ 24 giờ; `readPack(…, known)` bỏ hỏi kho từng tệp khi gói đã kiểm. Link mới của app có thể chưa có địa chỉ (`fresh`, `url` rỗng). Không thêm cột D1, không migration.
+- **App**: `WebEdit` (khai báo cho `DraftEdit`), `WebEditor` (địa chỉ hoặc "Đổi tệp…" + thẻ Thông tin), `WebPreview`, `WebStage` (khung xem: Link là thẻ địa chỉ, HTML chạy trong khung cô lập), `webDraft.ts`. `DraftEdit` thêm `url`, `pack` vào gửi / dấu nhận biết và `blank` (bài mới trống: "Thoát" hỏi bỏ bài). `ResourceView` dùng `WebStage`. "+ Tạo › Link" tạo Link trống rồi vào thẳng màn sửa; hộp "Thêm bài HTML" và thả zip tạo bài mới rồi vào màn sửa. `ResourceInfo` bỏ ô địa chỉ link (sửa ở màn sửa).
+- **Test viết, chưa chạy:** `server/test/m12-link-html.test.ts`, `e2e/m12-link-html.spec.ts`, ca mới ở `src/core/draftKit.test.ts`; viết lại ca cũ ở `e2e/m12-thu-vien.spec.ts` (tạo link, tải zip), `m12-sua-cai-dat.spec.ts`, `m12-ui-thu-vien.spec.ts`.
+- **Tự quyết:** (1) Địa chỉ chưa đúng tự lưu được, áp dụng thì báo; (2) gói HTML mới chưa áp dụng thì tắt "Xem thử" (đường chiếu theo mã của bản đang dùng); (3) Link không nhúng được nên màn xem hiện địa chỉ và "Mở ở tab mới"; (4) mô tả, tag lưu thẳng bằng nút "Lưu" ở thẻ Thông tin, không qua bản đang sửa; (5) "Đổi tệp" của HTML không hỏi trước (không mất phần tương tác); (6) "Tải gói mới thay thế…" của mục Hệ thống (KD-9) giữ nguyên.
+- **Đề nghị sửa đặc tả** (chưa vào `SPEC.md`): §11.8, §11.6 bảng "Sửa": Link, HTML đã chuyển sang bản đang sửa; mục chưa đủ của Link là địa chỉ trống hoặc sai; bài Link mới trống mà "Thoát" thì hỏi bỏ bài; gói HTML mới chỉ xem được sau khi áp dụng; mục đang chia sẻ sửa không cần khóa.
+- **Chưa làm / nợ:** nhánh Link, Storyline cũ trong `ResourceEdit.tsx` (`OtherEdit`) chưa gỡ (bước 13); chưa đối chiếu bản phác (không có bản phác riêng, dùng `khung-chung.html`); chưa xem tay (mất mạng, hai thẻ, gói lớn, trang không cho nhúng).
+
 ## Kế hoạch bước 5 chuẩn UX (01/12/2026, app `0.12.124`; chỉ tài liệu)
 - Lệnh: "Lập kế hoạch triển khai bước 5". Viết `docs/KE-HOACH-BUOC-5.md`: màn sửa Audio trên khung, quiz 2–4 đáp án, bốn lần code (`.125`–`.128`), 5 điểm cần quyết. Chưa sửa mã.
 - Thấy khi đọc mã: ngắt / gộp dòng script không dời dòng căn cứ của câu hỏi (đưa vào lần 1).

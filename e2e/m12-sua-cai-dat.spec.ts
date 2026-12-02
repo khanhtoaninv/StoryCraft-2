@@ -1,11 +1,13 @@
-// SPEC §11.6, §15, §7.6: "Sửa" mục đang chia sẻ (khóa lại, chia sẻ lại), màn sửa mục Link; Cài đặt của Admin: khóa
+// SPEC §11.6, §11.8, §15, §7.6: "Sửa" Link đang chia sẻ (sửa thẳng, "Thoát" áp dụng); Cài đặt của Admin: khóa
 // dịch vụ chỉ hiện 4 ký tự cuối, theme chung đổi mọi bài.
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc */
 import { expect, test } from './fixtures';
 import { createCourse } from './helpers';
 import { as, freshSchool, loginPage } from './m11Kit';
 
-test('Sửa mục đang chia sẻ: khóa lại, sửa, Lưu, chia sẻ lại', async ({ page }) => {
+test('Sửa Link đang chia sẻ: sửa thẳng không khóa, "Thoát" áp dụng, vẫn đang chia sẻ', async ({
+  page,
+}) => {
   const s = await freshSchool();
   const gv = await as(s.teacher.email);
   const title = `Link chia sẻ ${Math.random().toString(36).slice(2, 8)}`;
@@ -20,16 +22,18 @@ test('Sửa mục đang chia sẻ: khóa lại, sửa, Lưu, chia sẻ lại', a
   const card = page.getByTestId('kho-item').filter({ hasText: title });
   await card.getByTestId('more').click();
   await page.getByTestId('lib-act-edit').click();
-  const dialog = page.getByRole('alertdialog');
-  await expect(dialog).toContainText('Khóa lại để sửa?');
-  await dialog.getByRole('button', { name: 'Khóa và sửa' }).click();
+  // Loại đã chuyển sang bản đang sửa (§11.8): không hỏi khóa lại.
   await expect(page).toHaveURL(new RegExp(`#/thu-vien/${item.id}/sua$`));
-  await page.getByTestId('edit-url').fill('https://example.com/b');
-  await page.getByTestId('edit-save').click();
-  await expect(dialog).toContainText('Chia sẻ lại');
-  await dialog.getByRole('button', { name: 'Chia sẻ lại' }).click();
-  await expect.poll(async () => (await gv.get(`/lib/items/${item.id}`)).visibility).toBe('public');
-  expect((await gv.get(`/lib/items/${item.id}`)).url).toBe('https://example.com/b');
+  await page.getByTestId('web-url').fill('https://example.com/b');
+  await expect(page.getByTestId('edit-state')).toContainText('Thoát để áp dụng');
+  // Chưa áp dụng thì bản đang dùng vẫn là link cũ.
+  expect((await gv.get(`/lib/items/${item.id}`)).url).toBe('https://example.com/a');
+  await page.getByTestId('edit-exit').click();
+  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await expect
+    .poll(async () => (await gv.get(`/lib/items/${item.id}`)).url)
+    .toBe('https://example.com/b');
+  expect((await gv.get(`/lib/items/${item.id}`)).visibility).toBe('public');
   await gv.dispose();
 });
 

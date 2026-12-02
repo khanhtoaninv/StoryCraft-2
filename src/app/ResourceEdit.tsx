@@ -49,6 +49,7 @@ import { Card } from './OpsKit';
 import { editCourse, guard, resourceHash } from './resourceActions';
 import { ReviewPreview } from './ReviewPreview';
 import { VideoEdit } from './VideoEdit';
+import { WebEdit } from './WebEdit';
 import './ops.css';
 
 const tagList = (t: string) =>
@@ -118,6 +119,8 @@ export function ResourceEdit({ id }: { id: string }) {
   if (got.kind === 'audio') return <AudioEdit key={id} lib={lib} id={id} />;
   if (got.kind === 'video') return <VideoEdit key={id} lib={lib} id={id} />;
   if (got.kind === 'image') return <ImageEdit key={id} lib={lib} id={id} />;
+  if (got.kind === 'link' || got.kind === 'storyline')
+    return <WebEdit key={id} lib={lib} id={id} />;
   return <OtherEdit key={id} id={id} />;
 }
 
@@ -793,35 +796,35 @@ function Form({
           {kind !== 'link' && kind !== 'storyline' && (
             <>
               <Card title="Tệp" testId="edit-file-card">
-                  <ReviewPreview item={item} bare />
-                  <p className="acc-row">
-                    {file && (
-                      <span>
-                        Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      disabled={busy !== null}
-                      data-testid="edit-replace"
-                      onClick={() => picker.current?.click()}
-                    >
-                      {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
-                    </button>
-                    <input
-                      ref={picker}
-                      type="file"
-                      hidden
-                      accept={ACCEPT[kind]}
-                      data-testid="edit-replace-file"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        e.target.value = '';
-                        if (f) replace(f);
-                      }}
-                    />
-                  </p>
+                <ReviewPreview item={item} bare />
+                <p className="acc-row">
+                  {file && (
+                    <span>
+                      Tệp mới: <b data-testid="edit-file-name">{file.name}</b>
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--line"
+                    disabled={busy !== null}
+                    data-testid="edit-replace"
+                    onClick={() => picker.current?.click()}
+                  >
+                    {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
+                  </button>
+                  <input
+                    ref={picker}
+                    type="file"
+                    hidden
+                    accept={ACCEPT[kind]}
+                    data-testid="edit-replace-file"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      if (f) replace(f);
+                    }}
+                  />
+                </p>
               </Card>
             </>
           )}

@@ -118,9 +118,26 @@ export async function uploadStoryline(
   onProgress?: (done: number, total: number) => void,
   /** Mã mục Storyline Hệ thống được thay nội dung (không tạo mục mới). */
   replaceId?: string,
+  /** Bài mới của app: vào thẳng màn sửa, chưa đến ai tới khi "Thoát" (§11.8). */
+  fresh = false,
 ): Promise<{ id: string; entry: string; uploaded: number }> {
-  const missing = new Set(await lib.missing([...new Set(zip.files.map((f) => f.hash))]));
-  const todo = zip.files.filter((f, i, all) => {
+  const uploaded = await uploadFiles(lib, zip.files, onProgress);
+  if (replaceId) {
+    await lib.replaceStoryline(replaceId, zip.files, zip.entry);
+    return { id: replaceId, entry: zip.entry, uploaded };
+  }
+  const r = await lib.createStoryline(title, zip.files, zip.entry, fresh);
+  return { id: r.id, entry: r.entry, uploaded };
+}
+
+/** Tải lên kho các tệp máy chủ chưa có (theo mã băm); trả số tệp đã tải. Màn sửa dùng khi "Đổi tệp". */
+export async function uploadFiles(
+  lib: LibApi,
+  files: UnzipResult['files'],
+  onProgress?: (done: number, total: number) => void,
+): Promise<number> {
+  const missing = new Set(await lib.missing([...new Set(files.map((f) => f.hash))]));
+  const todo = files.filter((f, i, all) => {
     if (!missing.has(f.hash)) return false;
     // Hai tệp cùng nội dung: tải một lần.
     return all.findIndex((g) => g.hash === f.hash) === i;
@@ -131,10 +148,5 @@ export async function uploadStoryline(
     await lib.putBlob(f.hash, f.bytes);
     onProgress?.(++done, todo.length);
   }
-  if (replaceId) {
-    await lib.replaceStoryline(replaceId, zip.files, zip.entry);
-    return { id: replaceId, entry: zip.entry, uploaded: todo.length };
-  }
-  const r = await lib.createStoryline(title, zip.files, zip.entry);
-  return { id: r.id, entry: r.entry, uploaded: todo.length };
+  return todo.length;
 }

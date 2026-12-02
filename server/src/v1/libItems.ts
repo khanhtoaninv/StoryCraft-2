@@ -126,8 +126,11 @@ function readSlFiles(v: unknown): StorylineFile[] {
   return out;
 }
 
-/** Gói Storyline đã tải lên: danh sách tệp (theo đường dẫn), tệp khởi chạy, tổng cỡ. */
-async function readPack(c: Ctx, v: unknown, chosen?: unknown) {
+/**
+ * Gói Storyline đã tải lên: danh sách tệp (theo đường dẫn), tệp khởi chạy, tổng cỡ. `known`: bảng tệp đã kiểm
+ * (bản đang sửa đã ghi); trùng thì không hỏi lại kho từng tệp.
+ */
+export async function readPack(c: Ctx, v: unknown, chosen?: unknown, known?: string | null) {
   const files = readSlFiles(v);
   const given = typeof chosen === 'string' ? cleanPath(chosen) : null;
   // Người tải chọn tệp khởi chạy khi gói không có tên chuẩn: phải là tệp HTML có trong gói.
@@ -136,12 +139,14 @@ async function readPack(c: Ctx, v: unknown, chosen?: unknown) {
       ? given
       : findEntry(files.map((f) => f.path));
   if (!entry) throw fail(422, 'entry', NO_ENTRY_MSG);
-  for (const h of new Set(files.map((f) => f.hash)))
-    if (!(await c.env.R2.head(`assets/${h}`)))
-      throw fail(422, 'blob', 'Còn tệp chưa tải lên xong. Thử tải lại bài.');
   const map: Record<string, Omit<StorylineFile, 'path'>> = {};
   for (const f of files) map[f.path] = { hash: f.hash, mime: f.mime, size: f.size };
-  return { file: JSON.stringify(map), entry, size: files.reduce((n, f) => n + f.size, 0) };
+  const file = JSON.stringify(map);
+  if (file !== known)
+    for (const h of new Set(files.map((f) => f.hash)))
+      if (!(await c.env.R2.head(`assets/${h}`)))
+        throw fail(422, 'blob', 'Còn tệp chưa tải lên xong. Thử tải lại bài.');
+  return { file, entry, size: files.reduce((n, f) => n + f.size, 0) };
 }
 
 /** Đường chiếu bài Storyline (không cần cookie): `/api/v1/sl/<mục>/<mã>/<tệp khởi chạy>`. */
@@ -300,7 +305,9 @@ export const LIB_ITEM_H: Record<string, Handler> = {
     const title = readTitle(c.body.title);
     const id = `it_${randomHex(8)}`;
     const base: Partial<ItemRow> = { url: null, file: null, entry: null, token: null, size: 0 };
-    if (kind === 'link') base.url = readUrl(c.body.url);
+    // Link mới của app: chưa có địa chỉ, nhập ở màn sửa (bài chưa đến ai tới khi "Thoát").
+    if (kind === 'link')
+      base.url = c.body.fresh === true && c.body.url === undefined ? null : readUrl(c.body.url);
     else if (Object.hasOwn(FILE_KINDS, kind)) {
       const f = await readFile(c, kind as FileKind, c.body.file);
       base.file = JSON.stringify(f);
