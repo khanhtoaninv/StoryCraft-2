@@ -181,11 +181,13 @@ const W = 1920;
 const M = 40;
 /** Mật độ chữ của khung (Gọn, SPEC §11.7). */
 export const AUDIO_DENSITY = 'compact';
-/** Đường kẻ dưới header (tên và menu của khung). */
-export const HEAD_LINE = 118;
-export const TOP = HEAD_LINE + 24;
-/** Hàng chân cao bằng viên ở menu. */
-export const BAR_H = 56;
+/** Chiều cao header (tên và menu của khung); không còn đường kẻ ngăn (bản phác `chuan-ux/audio-header.html`). */
+export const HEAD_LINE = 64;
+export const TOP = HEAD_LINE + 12;
+/** Cỡ nút ở menu khung và các viên cùng hàng (đồng đều mọi tài nguyên dùng khung). */
+export const CTRL = 40;
+/** Hàng chân: thanh phát và cụm tốc độ, thấp hơn trước. */
+export const BAR_H = 44;
 export const BAR_Y = 1080 - M - BAR_H;
 /** Chỗ của cụm chuyển trang ở bên phải hàng chân. */
 export const PAGER_W = 220;

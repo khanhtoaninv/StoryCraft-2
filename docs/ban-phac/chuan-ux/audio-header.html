@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bản phác header phần tương tác (Audio), nút 32px</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Đã duyệt (phiên 0.12.142): header 48px, nút 32px, tiêu đề 14px, bỏ đường kẻ ngăn;
+   thanh trình phát 34px, nút phát 24px, tốc độ 0.8 / 1 / 1.2 bên phải (mặc định 1).
+   Dùng chung cho Reading, PDF, Map tour, Audio. Thanh trình phát chỉ hiện ở bài có âm thanh.
+   Số px trong bản phác là cỡ màn hình ước chừng; trong mã (lớp bài giảng) đổi sang đơn vị `u` và token. */
+:root{--bg:#F4F4F5;--surface:#fff;--s1:#FAFAFA;--border:#E4E4E7;--strong:#D4D4D8;--text:#18181B;--muted:#6B6B74;--primary:#1a1a1a;--font:Inter,system-ui,sans-serif}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font);color:var(--text)}
+.app{background:var(--bg);border-radius:12px;padding:8px;display:flex;gap:8px;height:440px;max-width:1100px}
+.main{flex:1;min-width:0;background:var(--surface);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.side{width:140px;background:var(--surface);border-radius:12px;padding:10px;font-size:11px;color:var(--muted)}
+.hd{display:flex;align-items:center;gap:6px;height:48px;padding:0 10px;flex-shrink:0}
+.t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.grp{display:inline-flex;border:1px solid var(--strong);border-radius:999px;overflow:hidden;flex-shrink:0}
+.b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;font-size:13px;color:var(--muted);border-right:1px solid var(--border);cursor:pointer}
+.b:last-child{border-right:0}
+.b.on{background:var(--primary);color:#fff}
+.b.w{font-size:12px}
+.ct{flex:1;margin:0 8px 6px;border-radius:10px;background:var(--s1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:48px}
+.ab{display:flex;align-items:center;gap:8px;height:34px;margin:0 8px 8px;padding:0 5px;border:1px solid var(--border);border-radius:999px;background:var(--s1);font-size:11px;color:var(--muted);flex-shrink:0}
+.pl{all:unset;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer}
+.tr{flex:1;height:3px;background:var(--strong);border-radius:2px;position:relative}
+.tr i{position:absolute;left:0;top:0;height:3px;width:30%;background:var(--primary);border-radius:2px}
+.tr u{position:absolute;left:30%;top:-3px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--primary)}
+.sp .b{width:30px;height:26px;font-size:11px}
+.tab{display:flex;gap:8px;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:8px}
+</style>
+<div class="app">
+  <div class="main">
+    <div class="hd">
+      <span class="t">Song-Hello Puppy</span><span style="flex:1"></span>
+      <span class="grp"><button class="b" title="Script">≡</button><button class="b" title="Quiz">?</button><button class="b" title="Hiện chữ">◉</button></span>
+      <span class="grp"><button class="b on" title="Lần lượt">▯</button><button class="b" title="Chung màn">▯▯</button></span>
+      <span class="grp"><button class="b on" title="Từng câu">▭</button><button class="b" title="Tất cả">☰</button></span>
+      <span class="grp"><button class="b" title="Hiện đáp án">✦</button><button class="b" title="Làm lại">↺</button></span>
+      <span class="grp"><button class="b w">A−</button><button class="b w">A</button><button class="b w">A+</button></span>
+    </div>
+    <div class="ct">🔊</div>
+    <div class="ab">
+      <button class="pl" id="pl" aria-label="Phát">▶</button>
+      <span>0:12</span><span class="tr"><i></i><u></u></span><span>3:40</span>
+      <span class="grp sp" id="sp"><button class="b" data-v="0.8">0.8</button><button class="b on" data-v="1">1</button><button class="b" data-v="1.2">1.2</button></span>
+    </div>
+  </div>
+  <div class="side">
+    <div class="tab"><span style="color:var(--text);font-weight:500">Âm thanh</span><span>Ảnh</span><span>Quiz</span></div>
+    <div style="color:var(--text);font-weight:500;margin-bottom:4px">Tệp âm</div>Song-Hello Puppy.mp3
+    <div style="margin-top:10px;color:var(--text);font-weight:500">Script</div>Chưa có script.
+  </div>
+</div>
+<script>
+document.querySelectorAll('#sp .b').forEach(function(x){x.addEventListener('click',function(){document.querySelectorAll('#sp .b').forEach(function(y){y.classList.remove('on')});x.classList.add('on')})});
+var p=false;document.getElementById('pl').addEventListener('click',function(){p=!p;this.textContent=p?'❚❚':'▶'});
+</script>

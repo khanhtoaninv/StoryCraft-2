@@ -74,6 +74,7 @@ export function ControlButton({
   disabled,
   plain,
   testId,
+  px,
 }: {
   theme: Theme;
   u: number;
@@ -84,8 +85,10 @@ export function ControlButton({
   /** true = nền thẻ (phụ); false = nền màu chính. */
   plain?: boolean;
   testId?: string;
+  /** Cỡ nút (đơn vị khung 1080); mặc định `CONTROL_PX`. */
+  px?: number;
 }) {
-  const size = CONTROL_PX * u;
+  const size = (px ?? CONTROL_PX) * u;
   return (
     <button
       type="button"

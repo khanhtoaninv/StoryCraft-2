@@ -6,7 +6,7 @@ import { youtubeOf } from '../core/imageKit';
 import { TILT } from '../core/mapTourKit';
 import type { Obj } from '../core/types';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
-import { AUDIO_DENSITY } from './frame/audioFrame';
+import { AUDIO_DENSITY, CTRL } from './frame/audioFrame';
 import {
   NOTICE_QUIZ,
   stopCardId,
@@ -277,9 +277,9 @@ function TourCard({
   const size = (role: 'body' | 'label') => roleSize(type, role, type.density[AUDIO_DENSITY]) * u;
   const line = colorOf(theme, 'line');
   const pill: CSSProperties = {
-    height: 56 * u,
-    minWidth: 56 * u,
-    padding: `0 ${18 * u}px`,
+    height: CTRL * u,
+    minWidth: CTRL * u,
+    padding: `0 ${14 * u}px`,
     gap: 10 * u,
     borderRadius: 999,
     background: colorOf(theme, 'card'),
@@ -288,7 +288,7 @@ function TourCard({
     fontSize: size('label'),
     fontWeight: type.roles.label.w,
   };
-  const round: CSSProperties = { ...pill, width: 56 * u, padding: 14 * u, flex: 'none' };
+  const round: CSSProperties = { ...pill, width: CTRL * u, padding: 10 * u, flex: 'none' };
 
   const image = content.image ? assetSrc(ctx.course, content.image) : null;
   const clip = content.video ? assetSrc(ctx.course, content.video) : null;
@@ -372,10 +372,10 @@ function TourCard({
               onClick={() => run('mediaFull')}
               style={{
                 ...round,
-                width: 56 * k,
-                height: 56 * k,
-                minWidth: 56 * k,
-                padding: 11 * k,
+                width: CTRL * k,
+                height: CTRL * k,
+                minWidth: CTRL * k,
+                padding: 8 * k,
                 right: 14 * k,
                 // Video có thanh điều khiển ở đáy: nút đứng ở góc trên.
                 ...(image ? { bottom: 14 * k } : { top: 14 * k }),

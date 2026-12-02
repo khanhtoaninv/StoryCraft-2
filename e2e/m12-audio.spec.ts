@@ -140,9 +140,9 @@ test('tải tệp âm là dạy được ngay: chỉ thanh phát, lệnh chưa d
   await expect(page.getByTestId('track-bar')).toBeVisible();
   await expect(page.getByTestId('script-box')).toHaveCount(0);
   await expect(page.locator('.lq')).toHaveCount(0);
-  // Header: tên, menu, đường kẻ; thân trống có biểu tượng âm thanh; tổng thời lượng hiện ngay.
+  // Header: tên, menu (không còn đường kẻ ngăn); thân trống có biểu tượng âm thanh; tổng thời lượng hiện ngay.
   await expect(page.getByTestId('frame-title')).not.toBeEmpty();
-  await expect(page.getByTestId('frame-line')).toBeVisible();
+  await expect(page.getByTestId('frame-line')).toHaveCount(0);
   await expect(page.getByTestId('frame-empty')).toBeVisible();
   await expect(page.getByTestId('track-clock')).toHaveText('0:00 / 0:20');
   // Nút menu chỉ có icon; tên hiện khi rê chuột.

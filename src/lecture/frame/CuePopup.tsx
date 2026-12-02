@@ -8,7 +8,7 @@ import { pinColors } from '../ImageStage';
 import type { ViewCtx } from '../ObjectView';
 import { LayerView } from '../SlideView';
 import { colorOf, fontFamily, unit } from '../theme';
-import { AUDIO_DENSITY, HALF_W } from './audioFrame';
+import { AUDIO_DENSITY, CTRL, HALF_W } from './audioFrame';
 import type { FramePopup } from './types';
 
 /** Khung của popup (đơn vị logic): rộng bằng một nửa Chung màn. */
@@ -55,7 +55,7 @@ export function CuePopup({
       style={
         popup.titled
           ? // Khung có tên (icon Quiz trên ảnh): ✕ cùng cỡ với khung Thông tin, Map.
-            { ...closeStyle, width: 56 * u, height: 56 * u, padding: 14 * u, flex: 'none' }
+            { ...closeStyle, width: CTRL * u, height: CTRL * u, padding: 10 * u, flex: 'none' }
           : { ...closeStyle, left: (BOX.x + BOX.w - 28) * u, top: (BOX.y - 28) * u }
       }
     >

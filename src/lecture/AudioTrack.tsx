@@ -3,10 +3,10 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import type { Obj } from '../core/types';
-import { HALF_W } from './frame/audioFrame';
+import { BAR_H, CTRL, HALF_W } from './frame/audioFrame';
 import { longPress } from './frame/holdTip';
 import { Tip } from './frame/tip';
-import { CONTROL_PX, ControlButton } from './LayerMedia';
+import { ControlButton } from './LayerMedia';
 import { assetSrc, type ViewCtx } from './ObjectView';
 import { assetIdOf } from './script';
 import { ScriptLines } from './ScriptLines';
@@ -91,7 +91,7 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const length = useLength(obj, ctx);
   const frac = st && st.d > 0 ? Math.min(1, st.t / st.d) : 0;
   const playing = !!st && !st.paused;
-  const size = CONTROL_PX * u;
+  const size = CTRL * u;
   const type = typeOf(theme) ?? DEFAULT_TYPE;
   const fs = roleSize(type, 'aux', ctx.density ?? 1) * u;
   const cues = (obj.config?.cues as BarCue[] | undefined) ?? [];
@@ -122,6 +122,7 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
         <ControlButton
           theme={theme}
           u={u}
+          px={BAR_H - 8}
           icon={playing ? 'pause' : 'play'}
           label={playing ? 'Tạm dừng' : st ? 'Phát tiếp' : 'Phát'}
           onClick={() => (playing ? track?.pause() : track?.play())}
@@ -130,6 +131,7 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
         <ControlButton
           theme={theme}
           u={u}
+          px={BAR_H - 8}
           icon="rewind"
           label="Nghe lại từ đầu"
           plain

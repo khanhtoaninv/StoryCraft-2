@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { chunksOf, maskedWords, type VideoLine } from '../core/videoKit';
 import type { Obj } from '../core/types';
+import { CTRL } from './frame/audioFrame';
 import { LectureIcon } from './icons';
 import { assetSrc, type ViewCtx } from './ObjectView';
 import { activeWord, assetIdOf, lineWords, wordStarts } from './script';
@@ -226,7 +227,7 @@ export function StageVideoView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
           title={config.full ? 'Thu video' : 'Phóng to video'}
           aria-pressed={!!config.full}
           onClick={() => ctx.frameRun?.('expand')}
-          style={{ ...pill, width: 56 * u, height: 56 * u, padding: 13 * u }}
+          style={{ ...pill, width: CTRL * u, height: CTRL * u, padding: 9 * u }}
         >
           <LectureIcon name={config.full ? 'shrink' : 'expand'} />
         </button>

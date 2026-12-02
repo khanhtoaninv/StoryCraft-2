@@ -4,7 +4,7 @@ import type { Course } from '../../core/types';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../../core/typeScale';
 import { LectureIcon } from '../icons';
 import { colorOf, fontFamily, unit } from '../theme';
-import { AUDIO_DENSITY, BAR_H, BAR_Y, HEAD_LINE, PAGER_W } from './audioFrame';
+import { AUDIO_DENSITY, BAR_H, BAR_Y, CTRL, HEAD_LINE, PAGER_W } from './audioFrame';
 import { longPress } from './holdTip';
 import { Tip } from './tip';
 import type { FrameCommand, FramePicture } from './types';
@@ -42,6 +42,8 @@ export function FrameMenu({
   const u = unit(course.frame);
   const type = typeOf(theme) ?? DEFAULT_TYPE;
   const size = (role: 'h3' | 'label') => roleSize(type, role, type.density[AUDIO_DENSITY]) * u;
+  // Tên bài cỡ vai trò Nhãn để vừa header thấp.
+  const titleRole = 'label' as const;
   const line = colorOf(theme, 'line');
   const pill = {
     borderRadius: 999,
@@ -58,7 +60,7 @@ export function FrameMenu({
       disabled={disabled}
       data-testid={`frame-page-${dir}`}
       onClick={() => onStep(dir)}
-      style={{ ...pill, width: 56 * u, height: 56 * u, padding: 14 * u, color: 'inherit' }}
+      style={{ ...pill, width: BAR_H * u, height: BAR_H * u, padding: 11 * u, color: 'inherit' }}
     >
       <LectureIcon name={dir === 'prev' ? 'left' : 'right'} />
     </button>
@@ -85,7 +87,7 @@ export function FrameMenu({
             data-testid="frame-title"
             title={course.title}
             style={{
-              fontSize: size('h3'),
+              fontSize: size(titleRole),
               fontWeight: type.roles.h3.w,
               lineHeight: subtitle ? 1.2 : type.roles.h3.line,
             }}
@@ -135,9 +137,9 @@ export function FrameMenu({
                       disabled={c.disabled}
                       onClick={() => onRun(c.id)}
                       style={{
-                        height: 56 * u,
-                        minWidth: 56 * u,
-                        padding: `0 ${13 * u}px`,
+                        height: CTRL * u,
+                        minWidth: CTRL * u,
+                        padding: `0 ${9 * u}px`,
                         borderColor: line,
                         fontSize: size('label'),
                         fontWeight: type.roles.label.w,
@@ -149,7 +151,7 @@ export function FrameMenu({
                       {c.icon ? (
                         <span
                           className="lt-framemenu__face"
-                          style={{ width: 28 * u, height: 28 * u }}
+                          style={{ width: 22 * u, height: 22 * u }}
                         >
                           <LectureIcon name={c.icon} />
                         </span>
@@ -169,18 +171,6 @@ export function FrameMenu({
           ))}
         </div>
       </div>
-      <div
-        className="lt-frameline"
-        aria-hidden="true"
-        data-testid="frame-line"
-        style={{
-          top: HEAD_LINE * u,
-          left: 40 * u,
-          right: 40 * u,
-          height: 2 * u,
-          background: line,
-        }}
-      />
       {picture && (
         <button
           type="button"
