@@ -218,14 +218,14 @@ export function LibCardBox({
       </div>
       <LibStatusBadge item={item} />
       {banner}
-      <span className="acc-row">
-        {lock}
-        {sets > 0 && (
+      {lock && <span className="lib-card__lock">{lock}</span>}
+      {sets > 0 && (
+        <span className="acc-row">
           <span className="lib-setmark" data-testid="lib-setmark">
             Set {sets}
           </span>
-        )}
-      </span>
+        </span>
+      )}
       <span className="kho-card__acts">{actions}</span>
     </article>
   );

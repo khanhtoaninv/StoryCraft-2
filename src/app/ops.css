@@ -2840,16 +2840,41 @@ button.kho-card__open .kho-card__cover {
   flex-wrap: wrap;
   gap: var(--ui-space-1);
 }
+/* Hashtag để trần: chữ nhỏ màu phụ, không chip. */
 .lib-tag {
-  min-height: 26px;
-  padding: 0 var(--ui-space-2);
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-surfaceHover);
-  color: var(--ui-text);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-textMuted);
   font: inherit;
   font-size: var(--ui-size-xs);
   cursor: pointer;
+}
+.lib-tag:hover {
+  color: var(--ui-text);
+  text-decoration: underline;
+}
+.lib-tagrow {
+  column-gap: var(--ui-space-2);
+}
+/* Khóa của thẻ lưới: góc trên bên phải của ảnh đại diện, cùng chỗ ở mọi thẻ. */
+.kho-card {
+  position: relative;
+}
+.kho-card .lib-card__lock {
+  position: absolute;
+  top: calc(var(--ui-space-4) + 6px);
+  right: calc(var(--ui-space-4) + 6px);
+  display: inline-flex;
+}
+.kho-card .lib-card__lock .lib-lock {
+  width: 30px;
+  height: 30px;
+  background: var(--ui-surface);
+  box-shadow: 0 0 0 1px var(--ui-border);
+}
+.lib-row .lib-card__lock {
+  display: contents;
 }
 .lib-tag--add {
   border: 1px dashed var(--ui-border);

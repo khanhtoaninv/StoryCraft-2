@@ -250,16 +250,16 @@ test('"+ Tạo mới": thêm link, thêm ảnh; mục mới đang khóa', async 
   const s = await freshSchool();
   await home(page, s.teacher.email);
   await page.getByTestId('lib-create').click();
-  await page.getByTestId('lib-create-link').click();
-  // Link mới vào thẳng màn sửa (§11.8): nhập tên, địa chỉ; "Thoát" áp dụng.
-  await page.getByTestId('edit-title').fill('Wordwall: Family');
-  await page.getByTestId('web-url').fill('https://wordwall.net/vi/resource/1');
-  await expect(page.getByTestId('edit-state')).toContainText('Thoát để áp dụng');
+  await page.getByTestId('lib-create-storyline').click();
+  // Link nằm trong Bài HTML: chọn nguồn Link, nhập địa chỉ và tên; vào thẳng màn sửa (§11.8).
+  await page.getByTestId('html-src-link').click();
+  await page.getByTestId('html-url').fill('https://wordwall.net/vi/resource/1');
+  await page.getByTestId('html-title').fill('Wordwall: Family');
+  await page.getByTestId('html-add-ok').click();
   await page.getByTestId('edit-exit').click();
-  await expect(page.getByTestId('resource-detail')).toBeVisible();
   await page.goto('/#/kho/cua-toi');
   const row = item(page, 'Wordwall: Family');
-  await expect(row).toHaveAttribute('data-kind', 'link');
+  await expect(row).toHaveAttribute('data-kind', 'storyline');
   await expect(row.getByTestId('lib-lock')).toHaveAttribute('data-state', 'lock');
   await page.getByTestId('lib-file').setInputFiles({
     name: 'the-con-vat.png',

@@ -1,40 +1,23 @@
-// Hộp "+ Tạo" (SPEC §11.8 "Vận hành: tạo mới, thêm vào buổi"): ba nhóm theo cách bắt đầu, mỗi loại một dòng giải
+// Hộp "+ Tạo" (SPEC §11.8 "Vận hành: tạo mới, thêm vào buổi"): lưới hai cột, không chia nhóm, mỗi loại một dòng giải
 // thích. Loại từ tệp: chọn tệp, hiện "Đang tải lên…", hủy được; lỗi hoặc hủy thì không tạo bài.
 import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { usesDraft } from '../core/draftKit';
-import { KIND_NAME, type ItemInfo, type ItemKind, type LibApi } from '../core/serverLib';
+import { type ItemInfo, type ItemKind, type LibApi } from '../core/serverLib';
 import { ACCEPT, FILE_MSG, kindOfFile, uploadBlob } from './libUpload';
 import { Drawer } from './OpsKit';
 import './ops.css';
 
-const GROUPS: { name: string; kinds: [ItemKind, string][] }[] = [
-  {
-    name: 'Soạn trong app',
-    kinds: [
-      ['course', 'Slide, hoạt động, trò chơi'],
-      ['reading', 'Bài đọc, từ mới, câu hỏi'],
-      ['maptour', 'Tham quan trên bản đồ'],
-    ],
-  },
-  {
-    name: 'Từ tệp',
-    kinds: [
-      ['audio', 'Bài nghe, script, câu hỏi'],
-      ['video', 'Video có mốc dừng và câu hỏi'],
-      ['pdf', 'Phiếu bài tập có ô đáp án'],
-      ['image', 'Ảnh có điểm bấm'],
-    ],
-  },
-  {
-    name: 'Từ link, gói',
-    kinds: [
-      ['link', 'Trang web ngoài'],
-      ['storyline', 'Trang hoặc gói bài làm sẵn'],
-    ],
-  },
+/** Các loại theo thứ tự hiện, không chia nhóm; Link nằm trong Bài HTML. */
+const KINDS: [ItemKind, string, string][] = [
+  ['course', 'Bài App', 'Slide, hoạt động, trò chơi'],
+  ['storyline', 'Bài HTML', 'Link, trang hoặc gói bài làm sẵn'],
+  ['audio', 'Audio', 'Bài nghe, script, câu hỏi'],
+  ['video', 'Video', 'Video có mốc dừng và câu hỏi'],
+  ['image', 'Hình ảnh', 'Ảnh có điểm bấm'],
+  ['pdf', 'PDF', 'Phiếu bài tập có ô đáp án'],
+  ['reading', 'Reading', 'Bài đọc, từ mới, câu hỏi'],
+  ['maptour', 'Map Tour', 'Tham quan trên bản đồ'],
 ];
-/** Tên trong hộp tạo (SPEC §11.8); loại khác dùng tên chung. */
-const NAME: Partial<Record<ItemKind, string>> = { course: 'Bài soạn' };
 
 export interface CreateHandle {
   /** Tải một tệp đã chọn thành bài mới (hộp mở ở bước "Đang tải lên…"). */
@@ -171,29 +154,20 @@ export function CreateDialog({
               </p>
             )
           ) : (
-            GROUPS.map((g) => {
-              const list = g.kinds.filter(([k]) => kinds.includes(k));
-              if (!list.length) return null;
-              return (
-                <section key={g.name} className="create-group">
-                  <h3 className="acc-h3">{g.name}</h3>
-                  <div className="create-kinds">
-                    {list.map(([k, note]) => (
-                      <button
-                        key={k}
-                        type="button"
-                        className="create-kind"
-                        data-testid={`lib-create-${k}`}
-                        onClick={() => pick(k)}
-                      >
-                        <b>{NAME[k] ?? KIND_NAME[k]}</b>
-                        <span className="acc-muted">{note}</span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              );
-            })
+            <div className="create-kinds">
+              {KINDS.filter(([k]) => kinds.includes(k)).map(([k, name, note]) => (
+                <button
+                  key={k}
+                  type="button"
+                  className="create-kind"
+                  data-testid={`lib-create-${k}`}
+                  onClick={() => pick(k)}
+                >
+                  <b>{name}</b>
+                  <span className="acc-muted">{note}</span>
+                </button>
+              ))}
+            </div>
           )}
         </Drawer>
       )}

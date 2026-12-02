@@ -294,8 +294,8 @@ function commands(layer: Layer, s: ReadingState, narrow: boolean): FrameCommand[
       !f.quiz || narrow,
       narrow ? 'Màn hẹp: chỉ xem lần lượt' : 'Chung màn',
     ),
-    toggle('all', 'Tất cả', 'list', 'qmode', !s.oneByOne, !f.quiz),
     toggle('one', 'Từng câu', 'single', 'qmode', s.oneByOne, !f.quiz),
+    toggle('all', 'Tất cả', 'list', 'qmode', !s.oneByOne, !f.quiz),
     toggle('reveal', 'Hiện đáp án', 'bulb', 'task', s.reveal, !f.quiz),
     { id: 'retry', label: 'Làm lại', icon: 'replay', group: 'task', disabled: !f.quiz },
     {
