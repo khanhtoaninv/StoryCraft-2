@@ -64,9 +64,11 @@ test('bài app Hệ thống: giáo viên "Nhân bản về Của tôi", bản g�
   await page.goto('/#/kho');
   await page.getByTestId('lib-search').fill(title);
   const card = page.locator(`[data-testid="kho-item"][data-id="${copy.id}"]`);
-  await card.getByTestId('more').click();
-  await expect(page.getByTestId('lib-act-clone')).toHaveText('Nhân bản về Của tôi');
-  await page.getByTestId('lib-act-clone').click();
+  // Thư viện chung: không còn ⋯; nút icon Nhân bản (bám lề phải), người khác không có nút Sửa.
+  await expect(card.getByTestId('more')).toHaveCount(0);
+  await expect(card.getByTestId('lib-act-edit')).toHaveCount(0);
+  await expect(card.getByTestId('lib-act-clone')).toHaveAttribute('title', 'Nhân bản về Của tôi');
+  await card.getByTestId('lib-act-clone').click();
   await expect(page).toHaveURL(/#\/c\//);
   await expect(page).not.toHaveURL(new RegExp(copy.id));
 });

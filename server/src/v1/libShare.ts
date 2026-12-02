@@ -525,9 +525,18 @@ export const LIB_SHARE_H: Record<string, Handler> = {
     return { ok: true };
   },
 
-  /** Nhân bản mục ngoài app mình quản (bài app nhân bản ở trình soạn). Bản sao khóa. */
+  /**
+   * Nhân bản mục ngoài app (bài app nhân bản ở trình soạn). Bản sao khóa, về "Của tôi" của người gọi. Mục của
+   * người khác nhân bản được khi đã chia sẻ chung (khóa mở) hoặc thuộc Hệ thống.
+   */
   async libItemCopy(c) {
-    const row = await ownItem(c, c.params.iid);
+    const row = await itemOf(c, c.params.iid);
+    if (
+      !(await owns(c, row)) &&
+      row.visibility !== 'public' &&
+      !(await flagOf(c, row.origin_id))?.system
+    )
+      throw fail(403, 'forbidden', 'Mục chưa chia sẻ chung, không nhân bản được.');
     if (row.kind === 'course') throw fail(400, 'kind', 'Bài app nhân bản trong app.');
     const made = await copyItem(c, row);
     return itemMeta(made, await userNames(c, [me(c)]));

@@ -53,6 +53,7 @@ import { editEntry, editHash } from './editEntry';
 import { cloneCourse, editItemInfo, guard, newRevision, resourceHash } from './resourceActions';
 import { HtmlAddDialog, type HtmlAdd } from './HtmlAddDialog';
 import { readHtmlPack, readStorylineZip, uploadStoryline } from './storylineUpload';
+import { Icon } from '../ui/Icon';
 import { UseForSession } from './UseForSession';
 import { onCreateRequest, takeCreate } from './createRequest';
 import { forgetFolder, peekFolder, TAB_NAME } from './libPlace';
@@ -542,7 +543,29 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     });
 
   /** Menu "⋯" của một thẻ; không có việc nào thì không hiện. */
-  const menu = (x: LibCard) => {
+  /** Sửa được: mục mình quản và không chờ duyệt; bài app Hệ thống đang dùng thì sửa qua "Bản mới". */
+  const canEdit = (x: LibCard) => {
+    const own = ownsEntry(me, x);
+    const course = x.kind === 'course';
+    const draft = x.libStatus ? x.libStatus === 'my' : x.visibility === 'private';
+    const edits = own && x.submit !== 'wait' && (x.system ? manager : author);
+    return own && x.submit !== 'wait' && (course ? edits && (!x.system || draft) : true);
+  };
+  const editNow = (x: LibCard) =>
+    act(async () => {
+      await editEntry(lib, me, x.id);
+    });
+  /** Nhân bản về "Của tôi": mục của người khác cũng được (đã chia sẻ chung). Bài app chỉ người soạn bài. */
+  const canCopy = (x: LibCard) =>
+    hasMine && !x.fresh && x.submit !== 'wait' && (x.kind !== 'course' || author);
+  const copyNow = (x: LibCard) =>
+    x.kind === 'course'
+      ? void guard(() => cloneCourse(x))
+      : act(async () => {
+          await lib.copyItem(x.id);
+          toast(`Đã nhân bản "${x.title}" về Của tôi.`);
+        });
+  const menu = (x: LibCard, skip: string[] = []) => {
     const own = ownsEntry(me, x);
     const course = x.kind === 'course';
     const waiting = x.submit === 'wait';
@@ -552,6 +575,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     const edits = own && !waiting && (x.system ? manager : author);
     const items: ReactNode[] = [];
     const add = (id: string, label: string, run: () => void, danger = false) =>
+      !skip.includes(id) &&
       items.push(
         <button
           key={id}
@@ -565,12 +589,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       );
     const draft = x.libStatus ? x.libStatus === 'my' : x.visibility === 'private';
     // "Sửa" cho mọi mục mình quản (SPEC §11.6). Bài app Hệ thống đang dùng thì sửa qua "Bản mới".
-    if (own && !waiting && (course ? edits && (!x.system || draft) : true))
-      add('edit', 'Sửa', () =>
-        act(async () => {
-          await editEntry(lib, me, x.id);
-        }),
-      );
+    if (canEdit(x)) add('edit', 'Sửa', () => editNow(x));
     if (edits && course) {
       if (!draft) add('rev', 'Bản mới (để sửa)', () => void guard(() => newRevision(x)));
       if (x.system && draft && x.rev > 1)
@@ -712,7 +731,33 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
               Xem
             </button>
           )}
-          {menu(x)}
+          <span className="kho-card__end">
+            {tab !== 'mine' && canCopy(x) && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--line kho-card__ico"
+                aria-label={`Nhân bản: ${x.title}`}
+                title="Nhân bản về Của tôi"
+                data-testid="lib-act-clone"
+                onClick={() => copyNow(x)}
+              >
+                <Icon name="copy" size={20} />
+              </button>
+            )}
+            {canEdit(x) && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--line kho-card__ico"
+                aria-label={`Sửa: ${x.title}`}
+                title="Sửa"
+                data-testid="lib-act-edit"
+                onClick={() => editNow(x)}
+              >
+                <Icon name="edit" size={20} />
+              </button>
+            )}
+            {menu(x, tab === 'mine' ? ['edit'] : ['edit', 'teach', 'copy', 'clone'])}
+          </span>
         </>
       }
     />

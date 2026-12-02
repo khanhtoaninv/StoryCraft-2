@@ -18,6 +18,7 @@ import { toast } from '../ui/overlay';
 import { NeedLogin, Shell } from './AccountShell';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import { Badge, SoonList } from './OpsKit';
+import { SessionCreate } from './SessionCreate';
 import { sessionHash } from './sessionLinks';
 import { startAndTeach } from './TeachShell';
 
@@ -253,6 +254,7 @@ function Calendar({ today }: { today: string }) {
   const [monday, setMonday] = useState(() => mondayOf(today));
   const [month, setMonth] = useState(() => monthStart(today));
   const [data, setData] = useState<Week | null>(null);
+  const [making, setMaking] = useState<WeekSession | null>(null);
   const from = view === 'week' ? monday : mondayOf(month);
   const count = view === 'week' ? 7 : 42;
   useEffect(() => {
@@ -273,6 +275,17 @@ function Calendar({ today }: { today: string }) {
   const unit = view === 'week' ? 'Tuần' : 'Tháng';
   return (
     <section className="acc-card" data-testid="week">
+      {making && (
+        <SessionCreate
+          link={{
+            base: `/schools/${making.schoolId}/classes/${making.classId}/sessions/${making.id}`,
+            back: sessionHash(making.schoolId, making.classId!, making.id, 'bai-giang'),
+            klass: `Lớp ${making.className}`,
+            session: whenText(making.scheduledAt),
+          }}
+          onClose={() => setMaking(null)}
+        />
+      )}
       <div className="acc-row acc-row--between">
         <h2 className="acc-h2" data-testid="cal-title">
           {view === 'week'
@@ -347,6 +360,16 @@ function Calendar({ today }: { today: string }) {
                   >
                     {toPrepare(s) ? 'Chuẩn bị' : 'Xem'}
                   </a>
+                  {(s.status === 'planned' || s.status === 'live') && (
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--line"
+                      data-testid="week-create"
+                      onClick={() => setMaking(s)}
+                    >
+                      + Tạo
+                    </button>
+                  )}
                 </article>
               ))}
             </div>

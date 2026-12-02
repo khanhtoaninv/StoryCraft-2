@@ -20,6 +20,7 @@ import { Avatar, Badge } from './OpsKit';
 import { sessionLabel, type PickGroup } from './PickFrame';
 import { ResourceLine } from './ResourceLine';
 import { ResourcePicker, type Picked } from './ResourcePicker';
+import { SessionCreate } from './SessionCreate';
 import type { SessionLink } from './newItem';
 import { removeWork, StudentWorkBox, type PrepWork } from './StudentWorkBox';
 
@@ -105,6 +106,7 @@ export function SessionContent({
   // Học vụ, Admin chọn được cả tài nguyên Hệ thống (TV-10).
   const manager = isManagerMe(account.status === 'in' ? account.me : null);
   const [box, setBox] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [workFor, setWorkFor] = useState<string | null>(null);
   const [cur, setCur] = useState<Curriculum[]>([]);
   const [works, setWorks] = useState<PrepWork[]>([]);
@@ -263,7 +265,7 @@ export function SessionContent({
     title: string,
     count: number,
     testId: string,
-    add: { id: string; run: () => void },
+    add: { id: string; run: () => void; lead?: { id: string; label: string; run: () => void } },
     children: ReactNode,
   ) => {
     const open = !closed.includes(g);
@@ -283,14 +285,26 @@ export function SessionContent({
             </button>
           </h3>
           {editable && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid={add.id}
-              onClick={add.run}
-            >
-              + Nội dung
-            </button>
+            <span className="acc-row">
+              {add.lead && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid={add.lead.id}
+                  onClick={add.lead.run}
+                >
+                  {add.lead.label}
+                </button>
+              )}
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid={add.id}
+                onClick={add.run}
+              >
+                + Nội dung
+              </button>
+            </span>
           )}
         </div>
         {open && (count ? children : <p className="acc-muted">Chưa thêm nội dung.</p>)}
@@ -353,7 +367,11 @@ export function SessionContent({
         'Thư viện',
         lib.length,
         'prep-group-library',
-        { id: 'items-add', run: () => setPicking(true) },
+        {
+          id: 'items-add',
+          run: () => setPicking(true),
+          lead: { id: 'items-create', label: '+ Tạo', run: () => setCreating(true) },
+        },
         <ul className="ops-list">{lib.map((it) => row('library', it))}</ul>,
       )}
       {section(
@@ -404,6 +422,9 @@ export function SessionContent({
         </ul>,
       )}
 
+      {creating && (
+        <SessionCreate link={link} onAdded={onChange} onClose={() => setCreating(false)} />
+      )}
       {picking && (
         <ResourcePicker
           sources={[...(manager ? (['system'] as const) : []), 'library', 'mine', 'class']}

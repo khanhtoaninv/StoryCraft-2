@@ -286,7 +286,7 @@ export function LibDrawer({
       )}
       {set?.parent && (
         <p className="acc-row">
-          <span className="acc-muted">Trong set:</span>
+          <span className="acc-muted">Set:</span>
           <button
             type="button"
             className="ui-btn ui-btn--line"

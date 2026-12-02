@@ -204,7 +204,7 @@ export function LibCardBox({
             data-testid="lib-card-parent"
             onClick={() => onOpenParent(item.parent!.id)}
           >
-            Trong set: <u>{item.parent.title}</u>
+            Set: <u>{item.parent.title}</u>
           </button>
         )}
       </div>

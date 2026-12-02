@@ -1818,6 +1818,20 @@ button.brief-card:hover {
 .kho-card__acts .ui-btn {
   white-space: nowrap;
 }
+/* Nhân bản, Sửa, ⋯ bám sát lề phải của thẻ. */
+.kho-card__end {
+  display: flex;
+  gap: var(--ui-space-2);
+  align-items: center;
+  margin-left: auto;
+}
+.kho-card__ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding-inline: 0;
+}
 /* Ba nút của thẻ cùng một hàng (TV-8). */
 .kho-card .kho-card__acts {
   flex-wrap: nowrap;
@@ -2815,6 +2829,10 @@ button.kho-card__open .kho-card__cover {
 }
 .lib-card__parent {
   color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}
+/* Tác giả, ngày: cùng cỡ với dòng "Set". */
+.lib-card__text > .acc-muted {
   font-size: var(--ui-size-xs);
 }
 .lib-tagrow {

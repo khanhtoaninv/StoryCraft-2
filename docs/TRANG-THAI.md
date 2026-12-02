@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.19**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.145`, build, lint; **chưa chạy test** (mức 2 gần nhất ở `.140`: 23/24, ca Link mới chập chờn); chưa chạy mức 3.
+- **Phiên bản app:** `0.12.146`, build, lint; **chưa chạy test** (mức 2 gần nhất ở `.140`: 23/24, ca Link mới chập chờn); chưa chạy mức 3.
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.142`; chờ duyệt.
 

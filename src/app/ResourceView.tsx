@@ -231,7 +231,7 @@ export function ResourceView({
       </dl>
       {set?.parent && (
         <p className="acc-row">
-          <span className="acc-muted">Trong set:</span>
+          <span className="acc-muted">Set:</span>
           <a className="ui-btn ui-btn--line" href={resourceHash(set.parent.id)}>
             {set.parent.title}
           </a>

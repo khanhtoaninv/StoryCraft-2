@@ -236,21 +236,7 @@ export function SessionPanel({
           testId="panel-head"
           crumbs={[{ label: `Lớp ${className}`, onGo: onClose }]}
           leaf={whenText(s.scheduledAt)}
-        >
-          {canTeach && !cancelled && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid="panel-add"
-              onClick={() => {
-                setTab('bai-giang');
-                setPicking(true);
-              }}
-            >
-              + Thêm tài nguyên
-            </button>
-          )}
-        </ScreenHead>
+        ></ScreenHead>
       }
     >
       <div className="acc-row">
