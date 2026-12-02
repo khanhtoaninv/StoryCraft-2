@@ -4,11 +4,11 @@
 Bốn lệnh của người dùng: **mở phiên**, **code**, **chạy test**, **đóng phiên**. Ngoài lệnh "code", mọi việc là thảo luận và thu thập vấn đề.
 
 ### 1. Mở phiên (khi người dùng ra lệnh mở phiên)
-1. Đọc `docs/TRANG-THAI.md` trước (mốc hiện tại, việc dở dang, thảo luận chưa chốt, việc chờ duyệt, sinceRev). Đây là tệp duy nhất bắt buộc đọc; không đọc `docs/nhat-ky/LICH-SU.md` khi mở phiên.
-2. Đọc `docs/SPEC.md` và `docs/KE-HOACH-DUNG.md` theo mục liên quan đến việc sắp làm (cách đọc đặc tả: mục "Đọc đặc tả").
-3. Chạy `git status`, `git log -10 --oneline`. Lệch với nhật ký thì báo người dùng.
-4. Nếu `docs/TRANG-THAI.md` có mục "Đợt dùng thử theo đối tượng": so rev hiện tại của doc Claude Docs gốc với `sinceRev`. Không đổi thì bỏ qua, không đọc `docs/Y-KIEN-DUNG-THU.md`. Có đổi thì đọc `docs/Y-KIEN-DUNG-THU.md` và chỉ phần chênh lệch từ `sinceRev`, gồm ý kiến người dùng mới nhập và phần "Kiểm tra lại các điều chỉnh đã code". Không tạo lại doc, không ghi đè dòng Ý kiến của người dùng. Báo: đã nhập tới đâu, ý kiến mới, mục chờ kiểm lại. Chỉ đồng bộ (chép vào bản chụp) khi người dùng nói "đồng bộ".
-5. Tóm tắt 3–4 dòng: mốc hiện tại, việc đã làm gần nhất, **việc dở dang**, việc chờ người dùng duyệt. Chưa code.
+Mục tiêu: mở phiên rẻ nhất có thể. Mỗi lượt gọi công cụ gửi lại toàn bộ ngữ cảnh nên **gộp tối đa vào một lượt**; không nạp thêm công cụ, không đọc tệp lớn.
+1. **Một lượt duy nhất, chạy song song:** đọc `docs/TRANG-THAI.md` (tệp duy nhất bắt buộc đọc; không đọc `docs/nhat-ky/LICH-SU.md`), `git status`, `git log -10 --oneline`. Lệch với nhật ký thì báo người dùng.
+2. **Không đọc** `SPEC.md`, `KE-HOACH-DUNG.md`, `KIEN-TRUC.md`, các tệp `BAN-GIAO-*` khi mở phiên; chỉ đọc khi làm việc cụ thể (cách đọc đặc tả: mục "Đọc đặc tả").
+3. **Đợt dùng thử theo đối tượng:** không tự kiểm khi mở phiên (không gọi Claude Docs). Chỉ khi người dùng nói "kiểm ý kiến" hoặc "đồng bộ": so rev doc gốc với `sinceRev` trong `TRANG-THAI.md`, rồi đọc `docs/Y-KIEN-DUNG-THU.md` phần chênh lệch từ `sinceRev` (ý kiến mới và phần "Kiểm tra lại các điều chỉnh đã code"). Không tạo lại doc, không ghi đè dòng Ý kiến của người dùng. Chỉ chép vào bản chụp khi người dùng nói "đồng bộ".
+4. Tóm tắt 3–4 dòng: mốc hiện tại, việc đã làm gần nhất, **việc dở dang**, việc chờ người dùng duyệt. Chưa code.
 
 ### 2. Code (chỉ khi người dùng ra lệnh)
 - Chưa có lệnh "code" thì **không viết / sửa mã**: chỉ thảo luận, hỏi, thu thập và ghi lại vấn đề.

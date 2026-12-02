@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.142`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`), 6 (`.129`–`.132`), 7 Hình ảnh (`.133`–`.137`, `BAN-GIAO-BUOC-7.md`, đạt mức 3): chờ xem tay.
+- **Chuẩn UX: khi làm bước Chuẩn UX mới đọc `BAN-GIAO-CHUAN-UX.md` (không đọc lúc mở phiên)**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`), 6 (`.129`–`.132`), 7 Hình ảnh (`.133`–`.137`, `BAN-GIAO-BUOC-7.md`, đạt mức 3): chờ xem tay.
 - Bước 9 Reading `.138`, bước 10 PDF `.139` (`KE-HOACH-BUOC-9.md`, `-10.md`): chưa mức 3, chưa chụp đối chiếu `pdf.html`, chưa xem tay; PDF ⋯ chưa có Chia sẻ, Xóa. Bước 11 Link, HTML `.140` (`KE-HOACH-BUOC-11.md`), `.141`–`.142` (màn xem chung): chưa chạy test, chưa xem tay.
 - **Kế:** test mức 2; bước 8 Map tour (vẽ bản phác trước). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - Xem tay còn lại: Map tour `.116`, Ảnh tương tác `.113`, PDF `.107`, `.88`, HTML `.86`, Thư mục `.90`, Chấm điểm / giao diện Reading `.82`–`.83`, `.64`–`.67`, màn thật `.50`–`.59`, chấm lại 18 màn, `KIEM-TAY-MOC-12.md` (cần cập nhật theo SPEC 3.3). Chi tiết: `LICH-SU.md` mục "Bản lưu mục cũ của TRANG-THAI.md" và các đợt tương ứng.
