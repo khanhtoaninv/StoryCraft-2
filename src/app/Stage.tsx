@@ -1860,7 +1860,7 @@ export function Stage() {
   };
 
   return (
-    <div className="stage-wrap" ref={wrapRef}>
+    <div className="stage-wrap" ref={wrapRef} data-intake="off">
       <div
         className="stage"
         data-testid="stage"

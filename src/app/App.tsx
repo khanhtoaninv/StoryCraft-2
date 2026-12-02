@@ -17,6 +17,7 @@ const AccountPages = lazy(() =>
   import('./AccountPages').then((m) => ({ default: m.AccountPages })),
 );
 const TeachShell = lazy(() => import('./TeachShell').then((m) => ({ default: m.TeachShell })));
+import { installImageIntake } from './imageIntake';
 import './app.css';
 
 /** Course đang mở nằm trên địa chỉ (#/c/<id>) để tải lại trang vẫn mở đúng course. */
@@ -46,6 +47,8 @@ export function App() {
     applyMode(next);
     writePref('mode', next);
   };
+
+  useEffect(() => installImageIntake(), []);
 
   useEffect(() => {
     const onHash = (e: HashChangeEvent) => {

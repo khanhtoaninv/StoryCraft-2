@@ -30,6 +30,12 @@ function typing(t: EventTarget | null): boolean {
 
 let pasteTimer: ReturnType<typeof setTimeout> | null = null;
 
+/** Hủy lần dán toàn cục đang chờ (ảnh đã được ô khác nhận). */
+export function cancelPendingPaste(): void {
+  if (pasteTimer) clearTimeout(pasteTimer);
+  pasteTimer = null;
+}
+
 function onKey(e: KeyboardEvent) {
   const s = store.getState();
   if (!s.course || s.preview) return; // đang xem trước: phím thuộc về trình dạy

@@ -203,7 +203,7 @@ function ImageTab({ work }: { work: AudioWork }) {
   const { draft } = work;
   const crop = ops.cropOf(draft);
   return (
-    <>
+    <div data-intake-to='[data-testid="audio-image-file"]'>
       <p className="acc-row">
         <Button tid="audio-image-pick" disabled={!work.idle} onClick={work.openImageDialog}>
           {work.busy === 'image' ? 'Đang tải…' : 'Tải ảnh'}
@@ -220,7 +220,9 @@ function ImageTab({ work }: { work: AudioWork }) {
         )}
       </p>
       {!draft.image ? (
-        <p className="acc-muted">Chưa có ảnh. Một ảnh đại diện cho bài nghe.</p>
+        <p className="acc-muted">
+          Chưa có ảnh. Một ảnh đại diện cho bài nghe. Thả hoặc dán ảnh vào đây cũng được.
+        </p>
       ) : (
         <>
           <h3 className="acc-h3">Đang chọn: {draft.image.name}</h3>
@@ -252,7 +254,7 @@ function ImageTab({ work }: { work: AudioWork }) {
           </p>
         </>
       )}
-    </>
+    </div>
   );
 }
 

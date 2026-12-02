@@ -227,6 +227,7 @@ export function AssetLibrary({
             hidden
             accept={swapId ? ACCEPT[course.library[swapId]?.type ?? 'image'] : 'image/*'}
             data-testid="asset-swap"
+            data-intake="off"
             onChange={(e) => {
               const f = e.target.files?.[0];
               e.target.value = '';
