@@ -257,6 +257,7 @@ test('"+ Tạo mới": thêm link, thêm ảnh; mục mới đang khóa', async 
   await page.getByTestId('html-title').fill('Wordwall: Family');
   await page.getByTestId('html-add-ok').click();
   await page.getByTestId('edit-exit').click();
+  await expect(page.getByTestId('resource-detail')).toBeVisible(); // chờ "Thoát" áp dụng xong rồi mới đổi màn
   await page.goto('/#/kho/cua-toi');
   const row = item(page, 'Wordwall: Family');
   await expect(row).toHaveAttribute('data-kind', 'storyline');

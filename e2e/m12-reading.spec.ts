@@ -130,14 +130,14 @@ test('soạn Reading rồi dạy', async ({ page }) => {
   await expect(page.getByTestId('reading-card')).toHaveCount(0);
   await expect(page.locator('[data-proof]')).toHaveCount(0);
   // Mặc định là Chung màn; về Lần lượt để chuyển sang trang quiz.
-  await page.getByTestId('frame-seq').click();
-  await page.getByTestId('frame-page-next').click();
+  await page.getByTestId('play-frame').getByTestId('frame-seq').click();
+  await page.getByTestId('play-frame').getByTestId('frame-page-next').click();
   await page.getByRole('radio', { name: /Answer 0/ }).click();
   await page.getByRole('button', { name: 'Submit' }).click();
   // Submit chưa tô dẫn chứng; bấm Evidence mới tô, bấm lại thì bỏ tô.
   await page.getByTestId('quiz-see').click();
   await expect(page.locator('[data-proof]')).toHaveText('Students plant herbs.');
-  await page.getByTestId('frame-page-next').click();
+  await page.getByTestId('play-frame').getByTestId('frame-page-next').click();
   await expect(page.getByTestId('quiz-see')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('quiz-see').click();
   await expect(page.locator('[data-proof]')).toHaveCount(0);

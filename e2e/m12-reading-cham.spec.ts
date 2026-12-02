@@ -224,6 +224,7 @@ test('trang mục: "Chưa chấm", "Chấm bài" qua hộp chọn; trình duyệ
   const card = page.getByTestId('res-grade');
   await expect(card.getByTestId('reading-grade-chip')).toHaveText('Chưa chấm');
   // Máy chủ thật chưa có điểm: hộp trình duyệt nhắc, vẫn gửi được.
+  await page.getByRole('tab', { name: 'Chia sẻ' }).click();
   await page.getByTestId('res-submit').click();
   const box = page.getByRole('alertdialog');
   await expect(box).toContainText('Bài đọc chưa được chấm.');
@@ -246,6 +247,7 @@ test('trang mục: "Chưa chấm", "Chấm bài" qua hộp chọn; trình duyệ
   ai.state.current = { ...ai.state.current!, oldText: true };
   await page.reload();
   await expect(card).toContainText('Điểm cũ');
+  await page.getByRole('tab', { name: 'Chia sẻ' }).click();
   await page.getByTestId('res-submit').click();
   await expect(box).toContainText('Điểm của bài đọc đã cũ.');
   await box.getByRole('button', { name: 'Trình duyệt' }).click();

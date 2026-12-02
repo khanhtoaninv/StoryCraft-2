@@ -3,20 +3,25 @@
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 
-test('thẻ có ảnh theo loại; "Xem" mở ngăn, "Chi tiết" mở trang của mục', async ({ page }) => {
+test('thẻ có ảnh theo loại; bấm thẻ mở trang chi tiết của mục', async ({ page }) => {
   await loginPage(page, 'hocvu@thu.local');
   await page.goto('/#/kho');
-  // Link và HTML mở thẳng trang chi tiết, không qua ngăn xem.
+  // Mọi loại mở thẳng trang chi tiết (§11.8, không còn ngăn xem). Tự tải một PDF để chắc có mục.
+  const name = `Ngan-xem-${Math.random().toString(36).slice(2, 8)}`;
+  await page.getByTestId('lib-file').setInputFiles({
+    name: `${name}.pdf`,
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 1 0 obj<</Type/Catalog>>endobj trailer<</Root 1 0 R>> %%EOF'),
+  });
   const first = page
-    .locator('[data-testid="kho-item"]:not([data-kind="link"]):not([data-kind="storyline"])')
+    .locator('[data-testid="kho-item"][data-kind="pdf"]')
+    .filter({ hasText: name })
     .first();
-  await first.or(page.getByText(/Chưa có mục nào/)).waitFor();
-  test.skip(!(await first.count()), 'thư viện trống');
+  await expect(first).toBeVisible();
   await expect(first.locator('.kho-card__cover svg')).toBeVisible();
   await first.getByTestId('kho-open').click();
-  await expect(page.getByTestId('lib-drawer')).toBeVisible();
-  await page.getByTestId('lib-detail').click();
   await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await page.getByRole('tab', { name: 'Chia sẻ' }).click();
   await expect(page.getByTestId('res-vis-public')).toBeEnabled();
 });
 
