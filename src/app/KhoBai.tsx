@@ -54,6 +54,7 @@ import { cloneCourse, editItemInfo, guard, newRevision, resourceHash } from './r
 import { HtmlAddDialog, type HtmlAdd } from './HtmlAddDialog';
 import { readHtmlPack, readStorylineZip, uploadStoryline } from './storylineUpload';
 import { UseForSession } from './UseForSession';
+import { onCreateRequest, takeCreate } from './createRequest';
 import { forgetFolder, peekFolder, TAB_NAME } from './libPlace';
 import { ScreenHead } from './ScreenHead';
 import { CreateDialog } from './CreateDialog';
@@ -171,6 +172,14 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const [tagging, setTagging] = useState<LibCard | null>(null);
   const [creating, setCreating] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  // Nút "+ Tạo" ở thanh bên (mọi màn): mở hộp tạo khi vào Thư viện hoặc khi đang ở đây.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (takeCreate()) setCreateOpen(true);
+    return onCreateRequest(() => {
+      if (takeCreate()) setCreateOpen(true);
+    });
+  }, []);
   const [addingHtml, setAddingHtml] = useState(false);
   // Thư mục (SPEC §11.6): chỉ ở "Của tôi" và Hệ thống.
   const scope = tab === 'mine' ? 'mine' : tab === 'system' ? 'system' : null;
@@ -728,16 +737,6 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
               onClick={newFolder}
             >
               Thư mục mới
-            </button>
-          )}
-          {hasMine && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--primary"
-              data-testid="lib-create"
-              onClick={() => setCreateOpen(true)}
-            >
-              + Tạo
             </button>
           )}
         </ScreenHead>

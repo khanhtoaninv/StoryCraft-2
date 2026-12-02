@@ -5,18 +5,18 @@
 /* Đã duyệt (phiên 0.12.143): màn "Dùng cho buổi" là lịch tuần. Hàng = lớp theo giờ dạy sớm nhất trong tuần
    (lớp không có buổi xuống cuối, 7 ô trống); cột = Thứ 2 … CN; lớp hai buổi cùng ngày tách hai dòng con.
    Ô có buổi: bấm để thêm bài rồi mở Buổi học › Bài giảng. Ô không có buổi để trống (buổi do Vận hành lập).
-   Ngày đã qua khóa (chỉ trong bảng này). Lớp Phụ đạo (về sau) nằm trên cùng. */
+   Ngày đã qua khóa (mờ, nét đứt; chỉ trong bảng này). Bản chỉnh gọn 0.12.145: bảng trắng trong thẻ, ô trống không tô, cột hôm nay nền nhạt. Lớp Phụ đạo (về sau) nằm trên cùng. */
 body{font:12px Inter,system-ui,sans-serif;margin:16px;color:#18181B}
 table{width:100%;max-width:980px;border-collapse:collapse;table-layout:fixed}
 th,td{padding:3px;border-bottom:1px solid #E4E4E7}
 th{font-weight:500;color:#6B6B74;text-align:center}th small{display:block;font-weight:400}
 td.c{text-align:left;font-weight:500;width:120px;padding:3px 8px;border-right:1px solid #E4E4E7}
 td.c small{display:block;color:#6B6B74;font-weight:400}
-.n{height:40px;border-radius:8px;background:#F4F4F5}
+.n{height:40px}
 .e,.f{height:40px;border-radius:8px;padding:3px 6px;box-sizing:border-box;overflow:hidden;font-size:10px;line-height:1.25}
-.e{border:1px solid #D4D4D8;background:#F0F0F2}.e i{display:block;font-style:normal;color:#6B6B74}
+.e{border:1px solid #D4D4D8;background:#fff}.e i{display:block;font-style:normal;color:#6B6B74}
 .f{background:#18181B;color:#fff}.f i{display:block;font-style:normal;opacity:.7}
-.l{opacity:.4}
+.l{opacity:.45}.l .e{border-style:dashed}
 </style>
 <p><button>‹ Trước</button> <button>Tuần này</button> <button>Sau ›</button> 30/11 – 06/12/2026</p>
 <table>

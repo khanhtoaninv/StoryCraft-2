@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bản phác thanh bên: nút Tạo và lịch tháng</title>
+<style>
+/* Đã duyệt (phiên 0.12.144): nút [+ Tạo] (chính là nút Tạo của Thư viện) ở đầu thanh bên, hiện cho mọi tài khoản,
+   menu bên trong chỉ liệt kê loại vai đó tạo được. Lịch tháng ở cuối thanh bên, trước mắt chỉ cho người dạy:
+   ngày có buổi nền xám nhạt kèm chấm (đen = còn buổi chưa có bài, xám = mọi buổi đã có bài), hôm nay có vòng đen.
+   Bấm ngày một buổi: đi thẳng tới Buổi học; ngày nhiều buổi: hộp nhỏ liệt kê buổi để chọn. Mũi tên chuyển tháng. */
+:root{--bg:#F4F4F5;--sf:#fff;--bd:#E4E4E7;--mut:#6B6B74;--dk:#18181B}
+body{margin:0;padding:16px;background:var(--bg);font:13px Inter,system-ui,sans-serif;color:var(--dk);display:flex;gap:24px;align-items:flex-start}
+.sb{width:232px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:12px;box-sizing:border-box}
+.mk{width:100%;height:36px;border-radius:999px;background:var(--dk);color:#fff;border:0;font:500 13px inherit;margin-bottom:12px}
+.g{font-size:10px;letter-spacing:.06em;color:#9a9aa3;margin:10px 8px 4px;font-weight:500}
+.i{padding:7px 12px;border-radius:999px}.i.s{padding-left:24px}.i.on{background:var(--dk);color:#fff}
+.cal{margin-top:14px;border-top:1px solid var(--bd);padding-top:10px}
+.ch{display:flex;justify-content:space-between;font-weight:500;font-size:12px;margin-bottom:6px;padding:0 4px}.ch span{color:var(--mut);font-weight:400}
+.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px}
+.gr b{font-weight:400;color:#9a9aa3;font-size:10px;padding:2px 0}
+.d{height:30px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.d.o{color:#b4b4bc}.d.t{outline:1px solid var(--dk);outline-offset:-1px}.d.h{background:var(--bg);cursor:pointer}
+.d i{width:5px;height:5px;border-radius:50%;margin-top:3px;display:block}.k{background:var(--dk)}.x{background:#9a9aa3}
+.lg{display:flex;gap:10px;margin-top:8px;font-size:10px;color:var(--mut);padding:0 4px}
+.pop{width:240px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:12px}
+.pop h4{margin:0 0 8px;font-size:12px;font-weight:500}
+.r{padding:7px 8px;border-radius:8px;border:1px solid var(--bd);margin-bottom:6px}.r small{display:block;color:#9a9aa3;font-size:10px}
+</style>
+<div class="sb">
+  <button class="mk">+ Tạo</button>
+  <div class="g">GIẢNG DẠY</div>
+  <div class="i">Lịch dạy</div><div class="i">Lớp của tôi</div><div class="i">Học sinh</div><div class="i on">Thư viện</div><div class="i s">Của tôi</div><div class="i">Giáo trình</div>
+  <div class="g">CÁ NHÂN</div><div class="i">Tài khoản</div>
+  <div class="cal">
+    <div class="ch"><span>‹</span>Tháng 12/2026<span>›</span></div>
+    <div class="gr"><b>T2</b><b>T3</b><b>T4</b><b>T5</b><b>T6</b><b>T7</b><b>CN</b>
+      <div class="d o">30</div><div class="d h">1<i class="x"></i></div><div class="d t">2</div><div class="d h">3<i class="k"></i></div><div class="d h">4<i class="x"></i></div><div class="d">5</div><div class="d">6</div>
+      <div class="d">7</div><div class="d h">8<i class="k"></i></div><div class="d">9</div><div class="d">10</div><div class="d h">11<i class="x"></i></div><div class="d">12</div><div class="d">13</div>
+      <div class="d">14</div><div class="d h">15<i class="x"></i></div><div class="d">16</div><div class="d">17</div><div class="d h">18<i class="x"></i></div><div class="d">19</div><div class="d">20</div>
+    </div>
+    <div class="lg"><span>● chưa có bài</span><span style="color:#9a9aa3">● đã có bài</span><span>◯ hôm nay</span></div>
+  </div>
+</div>
+<div class="pop"><h4>Thứ 3, 08/12 · 2 buổi</h4>
+  <div class="r"><b>07:30 · Lớp 3A</b><small>Starters 7: My body</small></div>
+  <div class="r"><b>09:30 · Lớp 4B</b><small>Chưa có bài</small></div>
+</div>

@@ -143,69 +143,88 @@ export function UseForSession({
               {dm(dates[0])} – {dm(dates[6])}/{dates[6].slice(0, 4)}
             </span>
           </div>
-          <div className="wk-scroll">
-            <table className="wk" data-testid="wk-grid">
-              <thead>
-                <tr>
-                  <th className="wk__cls">Lớp</th>
-                  {dates.map((d, i) => (
-                    <th key={d} className={d === today ? 'wk__today' : undefined}>
-                      {WEEKDAY_NAME[i + 1]}
-                      <small>
-                        {dm(d)}
-                        {d === today ? ' · nay' : ''}
-                      </small>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr
-                    key={row.key}
-                    className={row.line === 0 ? 'wk__first' : 'wk__sub'}
-                    data-testid="wk-row"
-                  >
-                    <th scope="row" className="wk__cls">
-                      {row.line === 0 ? (
-                        <>
-                          Lớp {row.cls.name}
-                          <small>
-                            {row.cls.school}
-                            {row.empty ? ' · không có buổi tuần này' : ''}
-                          </small>
-                        </>
-                      ) : (
-                        <small>Buổi {row.line + 1}</small>
-                      )}
-                    </th>
-                    {row.cells.map((s, i) =>
-                      s ? (
-                        <td key={dates[i]}>
-                          <button
-                            type="button"
-                            className={`wk__cell${s.titles.length ? ' wk__cell--has' : ' wk__cell--todo'}`}
-                            data-testid="wk-session"
-                            disabled={s.locked || s.had || busy}
-                            title={s.had ? 'Đã có mục này' : s.locked ? 'Buổi đã qua' : 'Thêm vào buổi'}
-                            onClick={() => void use(row.cls, s)}
-                          >
-                            <b>{localTime(s.at)}</b>
-                            <span>
-                              {s.had ? 'Đã có' : s.titles.length ? s.titles.join(' · ') : 'Chưa có bài'}
-                            </span>
-                          </button>
-                        </td>
-                      ) : (
-                        <td key={dates[i]}>
-                          <span className="wk__none" />
-                        </td>
-                      ),
-                    )}
+          <div className="wk-card">
+            <div className="wk-scroll">
+              <table className="wk" data-testid="wk-grid">
+                <thead>
+                  <tr>
+                    <th className="wk__cls">Lớp</th>
+                    {dates.map((d, i) => (
+                      <th key={d} className={d === today ? 'wk__today' : undefined}>
+                        {WEEKDAY_NAME[i + 1]}
+                        <small>
+                          {dm(d)}
+                          {d === today ? ' · nay' : ''}
+                        </small>
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr
+                      key={row.key}
+                      className={row.line === 0 ? 'wk__first' : 'wk__sub'}
+                      data-testid="wk-row"
+                    >
+                      <th scope="row" className="wk__cls">
+                        {row.line === 0 ? (
+                          <>
+                            Lớp {row.cls.name}
+                            <small>
+                              {row.cls.school}
+                              {row.empty ? ' · không có buổi tuần này' : ''}
+                            </small>
+                          </>
+                        ) : (
+                          <small>Buổi {row.line + 1}</small>
+                        )}
+                      </th>
+                      {row.cells.map((s, i) =>
+                        s ? (
+                          <td
+                            key={dates[i]}
+                            className={dates[i] === today ? 'wk__today' : undefined}
+                          >
+                            <button
+                              type="button"
+                              className={`wk__cell${s.titles.length ? ' wk__cell--has' : ' wk__cell--todo'}`}
+                              data-testid="wk-session"
+                              disabled={s.locked || s.had || busy}
+                              title={
+                                s.had ? 'Đã có mục này' : s.locked ? 'Buổi đã qua' : 'Thêm vào buổi'
+                              }
+                              onClick={() => void use(row.cls, s)}
+                            >
+                              <b>{localTime(s.at)}</b>
+                              <span>
+                                {s.had
+                                  ? 'Đã có'
+                                  : s.titles.length
+                                    ? s.titles.join(' · ')
+                                    : 'Chưa có bài'}
+                              </span>
+                            </button>
+                          </td>
+                        ) : (
+                          <td
+                            key={dates[i]}
+                            className={dates[i] === today ? 'wk__today' : undefined}
+                          >
+                            <span className="wk__none" />
+                          </td>
+                        ),
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="wk-legend">
+              <span>Ô đen: buổi chưa có bài, bấm để thêm</span>
+              <span>Ô trắng: buổi đã có bài, bấm để thêm nối tiếp</span>
+              <span>Ô mờ nét đứt: ngày đã qua, khóa</span>
+            </div>
           </div>
         </>
       )}

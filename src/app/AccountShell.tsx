@@ -6,9 +6,11 @@ import { Version } from '../ui/Version';
 import { useAccount } from './accountState';
 import { AccountBar } from './AccountBar';
 import { go, homeOf } from './accountRoutes';
+import { requestCreate } from './createRequest';
 import { activeHref, navOf, opsSchoolOf } from './opsNav';
 import { useReviewCount } from './reviewCount';
 import { RehearsalGuide } from './RehearsalGuide';
+import { SideCalendar } from './SideCalendar';
 import './ops.css';
 import './account.css';
 
@@ -59,6 +61,17 @@ export function Shell({
       )}
       {me && !bare && (
         <nav className="ops-nav" aria-label="Điều hướng" data-testid="ops-nav">
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary ops-nav__create"
+            data-testid="lib-create"
+            onClick={() => {
+              if (!location.hash.startsWith('#/kho')) go('#/kho/cua-toi');
+              requestCreate();
+            }}
+          >
+            + Tạo
+          </button>
           {opsSchools.length > 1 && sc && (
             <select
               className="ui-input ops-nav__school"
@@ -98,6 +111,7 @@ export function Shell({
               ))}
             </div>
           ))}
+          {me.schools.some((x) => x.roles.includes('teacher')) && <SideCalendar />}
         </nav>
       )}
       <main className="acc__main">
