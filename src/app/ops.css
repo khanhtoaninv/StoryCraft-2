@@ -3602,6 +3602,54 @@ button.vid-group__head {
   flex-direction: column;
   min-height: 0;
 }
+.shead--ax {
+  --axw: 400px;
+  flex-wrap: nowrap;
+}
+.shead--ax .shead__path {
+  flex: 1 1 0;
+  max-width: calc((100% - var(--axw)) / 2 - 290px);
+}
+.shead__grow {
+  flex: 1;
+}
+.shead--ax .shead__title {
+  width: 100%;
+  min-width: 60px;
+  text-overflow: ellipsis;
+}
+/* Tâm nhóm menu = tâm màn thao tác (chiều rộng trừ panel 392 và khe 8), cùng chỗ ở mọi màn. */
+.shead__center {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - var(--axw)) / 2);
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surfaceAlt);
+  transform: translate(-50%, -50%);
+}
+.shead__center button {
+  min-height: 30px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: none;
+  color: var(--ui-textMuted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.shead__center button[aria-current='page'] {
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  font-weight: 600;
+}
+.shead__center button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .shead__acts {
   display: flex;
   flex-wrap: wrap;
@@ -3702,6 +3750,12 @@ button.vid-group__head {
   gap: var(--ui-gap);
   width: 100%;
   min-height: 0;
+}
+.acc--bare > .acc__main > .rview--wide {
+  grid-template-columns: minmax(0, 1fr) 392px;
+}
+.acc--bare > .acc__main > .rview--wide.rview--slim {
+  grid-template-columns: minmax(0, 1fr) 44px;
 }
 .acc--bare > .acc__main > .rview--slim {
   grid-template-columns: minmax(0, 1fr) 44px;

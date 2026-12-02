@@ -1,10 +1,11 @@
-// Bước 3 của Reading (SPEC §11.7): trình bày bài đọc và Bảng từ mới (ảnh, từ, phiên âm, giải thích, âm). Ảnh, âm,
-// nội dung chỉ tạo khi bấm.
-import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
+// Phần "Trình bày" của Reading (SPEC §11.7): chữ bài đọc sửa ngay trên khung (`ReadingBody`, menu nhanh khi bôi chọn
+// chữ, ảnh minh họa) và panel Từ mới (`ReadingVocab`: ảnh, từ, phiên âm, giải thích, âm). Logic dùng chung của hai nơi
+// nằm ở `useReadingText`. Ảnh, âm, nội dung chỉ tạo khi bấm.
+import { useEffect, useState, type ClipboardEvent } from 'react';
 import {
-  blockText,
   IMAGES_MAX,
   TEXT_MAX,
+  blockText,
   keyOf,
   movePictures,
   movePictureTo,
@@ -19,6 +20,7 @@ import {
   type Block,
   type FileRef,
   type Picture,
+  type Pos,
   type Vocab,
 } from '../core/readingKit';
 import { newId } from '../core/ids';
@@ -65,16 +67,11 @@ function Btn({
   );
 }
 
-export function ReadingTextStep(p: ReadingStep) {
-  const { lib, id, draft, setDraft, service, ready, locked, seal, fileUrl, put, voice } = p;
-  const { busy, setBusy, call, cancel } = service;
+/** Logic chữ, ảnh minh họa và từ mới, dùng chung cho khung (`ReadingBody`) và panel (`ReadingVocab`). */
+export function useReadingText(p: ReadingStep) {
+  const { draft, setDraft, service, ready, locked, seal, put } = p;
+  const { busy, setBusy } = service;
   const idle = busy === null;
-  /** Dòng đang tạo (để hiện tiến trình ở đúng chỗ). */
-  const [working, setWorking] = useState('');
-  const [picking, setPicking] = useState<string | null>(null);
-  const picker = useRef<HTMLInputElement>(null);
-  const target = useRef<{ row: string; slot: Slot } | null>(null);
-  const [accept, setAccept] = useState('');
   /** Đang chèn ảnh minh họa sau bao nhiêu đoạn. */
   const [inserting, setInserting] = useState<number | null>(null);
   /** Ảnh minh họa đang chọn trong ô soạn. */
@@ -220,6 +217,105 @@ export function ReadingTextStep(p: ReadingStep) {
     },
   };
 
+  return {
+    marks,
+    surface,
+    patch,
+    setBlocks,
+    allow,
+    full,
+    addFiles,
+    pictureActions,
+    inserting,
+    setInserting,
+    selected,
+    insert,
+    idle,
+    ready,
+  };
+}
+export type ReadingText = ReturnType<typeof useReadingText>;
+
+/** Bài đọc sửa ngay trên khung: chữ, menu nhanh, ảnh minh họa. */
+export function ReadingBody({
+  p,
+  t,
+  onCaret,
+}: {
+  p: ReadingStep;
+  t: ReadingText;
+  /** Con trỏ đổi chỗ trong bài (liên kết với từ mới). */
+  onCaret?: (at: Pos | null) => void;
+}) {
+  const { draft, locked, fileUrl } = p;
+  const length = draft.blocks.reduce((n, b) => n + blockText(b).length, 0);
+  return (
+    <>
+      <ReadingRich
+        quick
+        blocks={draft.blocks}
+        disabled={locked}
+        onChange={t.setBlocks}
+        allow={t.allow}
+        images={draft.images}
+        onCaret={onCaret}
+        picture={(x, n) => (
+          <ReadingPictureEdit
+            picture={x}
+            n={n}
+            src={fileUrl(x.file)}
+            selected={t.selected === x.id}
+            disabled={locked}
+            actions={t.pictureActions}
+          />
+        )}
+        onPicture={(after) => {
+          if (draft.images.length >= IMAGES_MAX) return t.full();
+          t.setInserting(after);
+        }}
+        onFiles={(files, after) => t.addFiles(after, files)}
+      />
+      {t.inserting !== null && (
+        <ReadingImages
+          {...p}
+          at={t.inserting}
+          onFile={(f) => t.addFiles(t.inserting!, [f])}
+          onMade={(x) => t.insert(t.inserting!, [x])}
+          onClose={() => t.setInserting(null)}
+        />
+      )}
+      {length > TEXT_MAX && (
+        <p className="rd-hint aud-error" role="alert">
+          Bài dài {length} ký tự, tối đa {TEXT_MAX}.
+        </p>
+      )}
+    </>
+  );
+}
+
+/** Panel "Từ mới": ảnh (dán, kéo thả, chọn tệp), từ, phiên âm, giải thích, âm. */
+export function ReadingVocab({
+  p,
+  t,
+  on,
+  onPick,
+}: {
+  p: ReadingStep;
+  t: ReadingText;
+  /** Từ đang chọn (khóa của từ): sáng cả ở khung. */
+  on: string | null;
+  onPick: (mark: string) => void;
+}) {
+  const { lib, id, draft, setDraft, locked, voice, fileUrl, put, service } = p;
+  const { busy, setBusy, call, cancel } = service;
+  const { idle, ready, patch } = t;
+  /** Dòng đang tạo (để hiện tiến trình ở đúng chỗ). */
+  const [working, setWorking] = useState('');
+  const [picking, setPicking] = useState<string | null>(null);
+  const [picker, setPicker] = useState<HTMLInputElement | null>(null);
+  /** Ô đang chờ tệp từ hộp chọn tệp. */
+  const [target, setTarget] = useState<{ row: string; slot: Slot } | null>(null);
+  const [accept, setAccept] = useState('');
   const sentences = sentencesOf(draft.blocks);
   const sentenceOf = (v: Vocab) =>
     sentences.find((s) => ` ${s.key} `.includes(` ${v.mark || keyOf(v.word)} `))?.text ?? '';
@@ -271,18 +367,6 @@ export function ReadingTextStep(p: ReadingStep) {
     ));
   const attach = (row: string, slot: Slot, file: FileRef) => patch(row, { [slot]: file });
 
-  const drawing = async (v: Vocab) => {
-    if (!(await replaceOk(v, 'image'))) return;
-    setWorking(v.id);
-    call(
-      'vocab',
-      async (signal) => {
-        const blob = await lib.readingImage(id, v.word, v.explain, signal);
-        return put(new File([blob], `${v.word}.webp`, { type: 'image/webp' }));
-      },
-      (f) => attach(v.id, 'image', f),
-    );
-  };
   const speaking = async (v: Vocab, slot: 'wordAudio' | 'explainAudio') => {
     const text = slot === 'wordAudio' ? v.word : v.explain;
     if (!text.trim() || !(await replaceOk(v, slot))) return;
@@ -296,30 +380,9 @@ export function ReadingTextStep(p: ReadingStep) {
       (f) => attach(v.id, slot, f),
     );
   };
-  const choose = async (v: Vocab, slot: Slot) => {
-    if (!(await replaceOk(v, slot))) return;
-    target.current = { row: v.id, slot };
-    const types = slot === 'image' ? ACCEPT.image! : ACCEPT.audio!;
-    setAccept(types);
-    if (picker.current) picker.current.accept = types;
-    picker.current?.click();
-  };
-  /** Dán ảnh vào ô ảnh của một từ. */
-  const pasteImage = (v: Vocab, e: ClipboardEvent) => {
-    e.preventDefault();
-    if (locked) return;
-    const f = [...e.clipboardData.files].find((x) => kindOfFile(x) === 'image');
-    if (!f) return toast('Bảng tạm không có ảnh PNG, JPG, GIF, WebP.', 'warn');
-    if (!idle) return toast('Đang có việc chạy, chờ xong rồi dán.', 'warn');
-    void replaceOk(v, 'image').then((ok) => {
-      if (!ok) return;
-      target.current = { row: v.id, slot: 'image' };
-      upload(f);
-    });
-  };
-  const upload = (f: File) =>
+  const upload = (f: File, to: { row: string; slot: Slot } | null = target) =>
     void guard(async () => {
-      const at = target.current;
+      const at = to;
       if (!at) return;
       const want = at.slot === 'image' ? 'image' : 'audio';
       if (kindOfFile(f) !== want)
@@ -331,6 +394,26 @@ export function ReadingTextStep(p: ReadingStep) {
         setBusy(null);
       }
     });
+  const choose = async (v: Vocab, slot: Slot) => {
+    if (!(await replaceOk(v, slot))) return;
+    setTarget({ row: v.id, slot });
+    const types = slot === 'image' ? ACCEPT.image! : ACCEPT.audio!;
+    setAccept(types);
+    if (picker) {
+      picker.setAttribute('accept', types);
+      picker.click();
+    }
+  };
+  /** Ảnh dán hoặc thả vào ô ảnh của một từ. */
+  const giveImage = (v: Vocab, f: File | undefined) => {
+    if (locked) return;
+    if (!f || kindOfFile(f) !== 'image') return toast('Chỉ nhận ảnh PNG, JPG, GIF, WebP.', 'warn');
+    if (!idle) return toast('Đang có việc chạy, chờ xong rồi thêm ảnh.', 'warn');
+    void replaceOk(v, 'image').then((ok) => {
+      if (!ok) return;
+      upload(f, { row: v.id, slot: 'image' });
+    });
+  };
   const detach = async (v: Vocab, slot: Slot, what: string) => {
     if (await ask(`Gỡ ${what}?`, `Từ "${v.word}".`, 'Gỡ')) patch(v.id, { [slot]: null });
   };
@@ -396,9 +479,24 @@ export function ReadingTextStep(p: ReadingStep) {
     );
   };
 
-  /** Ô ảnh vuông: bấm rồi Ctrl+V, hoặc chọn tệp, ảnh Thư viện, gỡ. */
+  /** Ô ảnh: bấm rồi Ctrl+V, kéo tệp thả vào, hoặc chọn tệp, ảnh Thư viện, gỡ. */
   const imageCell = (v: Vocab) => (
-    <div className="rd-vocab__pic" onPaste={(e) => pasteImage(v, e)}>
+    <div
+      className="rd-vocab__pic"
+      onPaste={(e: ClipboardEvent) => {
+        e.preventDefault();
+        giveImage(
+          v,
+          [...e.clipboardData.files].find((x) => kindOfFile(x) === 'image'),
+        );
+      }}
+      onDragOver={(e) => e.dataTransfer.types.includes('Files') && e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        giveImage(v, e.dataTransfer.files[0]);
+      }}
+    >
       <ReadingPop
         name={`Ảnh của từ ${v.word}`}
         face={
@@ -408,14 +506,14 @@ export function ReadingTextStep(p: ReadingStep) {
             <span>
               Ảnh
               <br />
-              Ctrl+V
+              dán, thả
             </span>
           )
         }
         button={{
           className: 'rd-vocab__cell',
-          'aria-label': `Ảnh của từ ${v.word}: bấm rồi dán Ctrl+V, hoặc chọn tệp`,
-          title: 'Bấm rồi Ctrl+V để dán ảnh',
+          'aria-label': `Ảnh của từ ${v.word}: dán Ctrl+V, kéo tệp thả vào, hoặc bấm chọn tệp`,
+          title: 'Dán Ctrl+V, kéo tệp thả vào, hoặc bấm để chọn',
           'data-testid': 'reading-image-cell',
         }}
       >
@@ -456,163 +554,117 @@ export function ReadingTextStep(p: ReadingStep) {
     </div>
   );
 
-  const length = draft.blocks.reduce((n, b) => n + blockText(b).length, 0);
-
   return (
     <>
-      <section className="rd-block rd-block--main rd-block--text" aria-label="Bài đọc">
-        <ReadingRich
-          blocks={draft.blocks}
-          disabled={locked}
-          onChange={setBlocks}
-          allow={allow}
-          images={draft.images}
-          picture={(x, n) => (
-            <ReadingPictureEdit
-              picture={x}
-              n={n}
-              src={fileUrl(x.file)}
-              selected={selected === x.id}
-              disabled={locked}
-              actions={pictureActions}
-            />
-          )}
-          onPicture={(after) => {
-            if (draft.images.length >= IMAGES_MAX) return full();
-            setInserting(after);
+      <p className="acc-row">
+        <b className="rd-title">Từ mới</b>
+        <span className="aud-grow" />
+        <Btn
+          label={'Gen nội dung cả bảng'}
+          kind="ui-btn--primary"
+          run={() => {
+            if (!missing.length) return toast('Mọi ô phiên âm, giải thích đã có nội dung.');
+            content(missing, false);
           }}
-          onFiles={(files, after) => addFiles(after, files)}
+          off={!idle || !ready || !draft.vocab.length}
+          tid="reading-vocab-all"
         />
-        {inserting !== null && (
-          <ReadingImages
-            {...p}
-            at={inserting}
-            onFile={(f) => addFiles(inserting, [f])}
-            onMade={(x) => insert(inserting, [x])}
-            onClose={() => setInserting(null)}
-          />
-        )}
-        {length > TEXT_MAX && (
-          <p className="rd-hint aud-error" role="alert">
-            Bài dài {length} ký tự, tối đa {TEXT_MAX}.
-          </p>
-        )}
-        <p className="rd-hint">
-          Bấm ảnh: tay cầm góc giữ tỷ lệ, tay cầm cạnh đổi rộng hoặc cao. Nháy đúp: dời tâm. Kéo ảnh
-          lên, xuống: đổi chỗ giữa các đoạn. Delete hoặc ✕: xóa, có hỏi.
-        </p>
-      </section>
-      <aside className="rd-block rd-block--side rd-block--vocab" aria-label="Bảng từ mới">
+      </p>
+      {busy === 'vocab' && (
         <p className="acc-row">
-          <b className="rd-title">Bảng từ mới</b>
-          <span className="acc-muted">{draft.vocab.length} từ</span>
-          <span className="aud-grow" />
-          <Btn
-            label={'Gen nội dung cả bảng'}
-            kind="ui-btn--primary"
-            run={() => {
-              if (!missing.length) return toast('Mọi ô phiên âm, giải thích đã có nội dung.');
-              content(missing, false);
-            }}
-            off={!idle || !ready || !draft.vocab.length}
-            tid="reading-vocab-all"
-          />
+          <Running tid="reading" text="Đang tạo…" onCancel={cancel} />
         </p>
-        {busy === 'vocab' && (
-          <p className="acc-row">
-            <Running tid="reading" text="Đang tạo…" onCancel={cancel} />
-          </p>
-        )}
-        <input
-          ref={picker}
-          type="file"
-          hidden
-          accept={accept}
-          data-testid="reading-vocab-file"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = '';
-            if (f) upload(f);
-          }}
-        />
-        {!draft.vocab.length && (
-          <p className="acc-muted">Chưa có từ nào. Bôi chọn từ trong bài rồi bấm "[[x]] Từ mới".</p>
-        )}
-        <ol className="rd-vocab">
-          {draft.vocab.map((v) => (
-            <li key={v.id} data-testid="reading-vocab-row" data-busy={working === v.id && !idle}>
-              {imageCell(v)}
-              <div className="rd-vocab__body">
-                <div className="rd-vocab__head">
-                  <input
-                    className="ui-input rd-vocab__word"
-                    aria-label="Từ"
-                    value={v.word}
-                    maxLength={200}
-                    data-testid="reading-word"
-                    onChange={(e) => patch(v.id, { word: e.target.value })}
-                  />
-                  <input
-                    className="ui-input"
-                    aria-label={`Phiên âm của ${v.word}`}
-                    placeholder="Phiên âm"
-                    value={v.ipa}
-                    maxLength={200}
-                    data-testid="reading-ipa"
-                    onChange={(e) => patch(v.id, { ipa: e.target.value })}
-                  />
-                </div>
-                <textarea
-                  className="ui-input rd-vocab__explain"
-                  rows={1}
-                  aria-label={`Giải thích của ${v.word}`}
-                  placeholder="Giải thích (tiếng Anh)"
-                  value={v.explain}
-                  maxLength={1000}
-                  data-testid="reading-explain"
-                  onChange={(e) => patch(v.id, { explain: e.target.value })}
+      )}
+      <input
+        ref={setPicker}
+        type="file"
+        hidden
+        accept={accept}
+        data-testid="reading-vocab-file"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) upload(f);
+        }}
+      />
+      {!draft.vocab.length && (
+        <p className="acc-muted">Chưa có từ nào. Bôi chọn từ trong bài rồi bấm "[[x]] Từ mới".</p>
+      )}
+      <ol className="rd-vocab">
+        {draft.vocab.map((v) => (
+          <li
+            key={v.id}
+            data-testid="reading-vocab-row"
+            data-on={on === v.mark}
+            data-busy={working === v.id && !idle}
+            onFocusCapture={() => v.mark && onPick(v.mark)}
+            onClick={() => v.mark && onPick(v.mark)}
+          >
+            {imageCell(v)}
+            <div className="rd-vocab__body">
+              <div className="rd-vocab__head">
+                <input
+                  className="ui-input rd-vocab__word"
+                  aria-label="Từ"
+                  value={v.word}
+                  maxLength={200}
+                  data-testid="reading-word"
+                  onChange={(e) => t.patch(v.id, { word: e.target.value })}
                 />
-                {!surface.has(v.mark) ? (
-                  <p className="acc-row">
-                    <span className="aud-error">Không còn trong bài</span>
-                    <IconButton
-                      icon="trash"
-                      label={`Xóa từ "${v.word}"`}
-                      onClick={() => void remove(v)}
-                    />
-                  </p>
-                ) : (
-                  surface.get(v.mark) !== v.word && (
-                    <p className="acc-muted">Trong bài: {surface.get(v.mark)}</p>
-                  )
-                )}
-                <div className="rd-vocab__acts">
-                  {sound(v, 'wordAudio', 'Âm từ')}
-                  {sound(v, 'explainAudio', 'Âm giải thích')}
-                  <Btn
-                    label={'Gen ảnh'}
-                    run={() => void drawing(v)}
-                    off={!idle || !ready || !v.word}
-                    tid="reading-image-gen"
-                  />
-                  <Btn
-                    label={'Gen nội dung'}
-                    run={() => void one(v)}
-                    off={!idle || !ready || !v.word}
-                    tid="reading-vocab-one"
-                  />
-                </div>
+                <input
+                  className="ui-input"
+                  aria-label={`Phiên âm của ${v.word}`}
+                  placeholder="Phiên âm"
+                  value={v.ipa}
+                  maxLength={200}
+                  data-testid="reading-ipa"
+                  onChange={(e) => t.patch(v.id, { ipa: e.target.value })}
+                />
               </div>
-            </li>
-          ))}
-        </ol>
-      </aside>
+              <textarea
+                className="ui-input rd-vocab__explain"
+                rows={1}
+                aria-label={`Giải thích của ${v.word}`}
+                placeholder="Giải thích (tiếng Anh)"
+                value={v.explain}
+                maxLength={1000}
+                data-testid="reading-explain"
+                onChange={(e) => t.patch(v.id, { explain: e.target.value })}
+              />
+              {!t.surface.has(v.mark) ? (
+                <p className="acc-row">
+                  <span className="aud-error">Không còn trong bài</span>
+                  <IconButton
+                    icon="trash"
+                    label={`Xóa từ "${v.word}"`}
+                    onClick={() => void remove(v)}
+                  />
+                </p>
+              ) : (
+                t.surface.get(v.mark) !== v.word && (
+                  <p className="acc-muted">Trong bài: {t.surface.get(v.mark)}</p>
+                )
+              )}
+              <div className="rd-vocab__acts">
+                {sound(v, 'wordAudio', 'Âm từ')}
+                {sound(v, 'explainAudio', 'Âm giải thích')}
+                <Btn
+                  label={'Gen nội dung'}
+                  run={() => void one(v)}
+                  off={!idle || !ready || !v.word}
+                  tid="reading-vocab-one"
+                />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
       {picking && (
         <ReadingImagePick
           lib={lib}
           onClose={() => setPicking(null)}
           onPick={(f) => {
-            const row = picking;
+            const row = picking!;
             setPicking(null);
             void guard(async () => {
               setBusy('file');

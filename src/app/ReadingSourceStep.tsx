@@ -80,7 +80,7 @@ export function ReadingSourceStep(
   p: ReadingStep & {
     preview: Preview | null;
     setPreview: (v: Preview | null) => void;
-    /** Sang bước 3 để sửa chữ bài đọc. */
+    /** Sang "2. Trình bày" để sửa chữ bài đọc. */
     goText: () => void;
   },
 ) {
@@ -373,7 +373,8 @@ export function ReadingSourceStep(
     setPreview(null);
     setCompare(null);
     setRedo(false);
-    toast('Đã đặt bài đọc. Xem ở bước 3, rồi bấm "Lưu".');
+    toast('Đã đặt bài đọc. Sửa chữ, từ mới, quiz ở "2. Trình bày".');
+    goText();
     return true;
   };
   const applyPreview = async () => {
@@ -598,7 +599,7 @@ export function ReadingSourceStep(
                 type="button"
                 aria-pressed={!!preview && mode === 'edit'}
                 data-testid="reading-mode-edit"
-                // Bài đã dùng sửa chữ ở bước 3 (ô soạn có định dạng).
+                // Bài đã dùng sửa chữ ở "2. Trình bày" (ô soạn có định dạng).
                 onClick={() => (preview ? setMode('edit') : goText())}
               >
                 Sửa chữ

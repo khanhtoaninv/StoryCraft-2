@@ -18,7 +18,20 @@ import type { DraftReadingQuestion, ReadingStep } from './readingDraft';
 
 const short = (t: string) => (t.length > 40 ? `${t.slice(0, 40)}…` : t);
 
-export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: ReadingStep) {
+export function ReadingQuizStep({
+  lib,
+  id,
+  draft,
+  setDraft,
+  service,
+  ready,
+  at: now = null,
+  onAt,
+}: ReadingStep & {
+  /** Câu đang chọn (liên kết với khung): sáng ở cả hai nơi. */
+  at?: number | null;
+  onAt?: (i: number) => void;
+}) {
   const { busy, call, cancel } = service;
   const idle = busy === null;
   const [count, setCount] = useState<number>(5);
@@ -30,6 +43,7 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
   const list = sentencesOf(draft.blocks);
   const at = new Map<string, number>();
   list.forEach((s, i) => at.has(s.key) || at.set(s.key, i));
+  const chosen0 = quiz.find((q) => q.id === picking) ?? null;
 
   const change = (qid: string, p: Partial<DraftReadingQuestion>) =>
     setDraft((d) => ({ ...d, quiz: d.quiz.map((q) => (q.id === qid ? { ...q, ...p } : q)) }));
@@ -80,7 +94,7 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
             : made.slice(0, MAX_QUESTIONS),
         }));
         setPicking(null);
-        toast('Câu mới là bản nháp: xem lại rồi bấm "Lưu".');
+        toast('Câu mới là bản nháp: xem lại, sửa cho đủ nội dung.');
       },
     );
   };
@@ -93,7 +107,7 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
     }));
   };
 
-  const chosen = quiz.find((q) => q.id === picking) ?? null;
+  const chosen = chosen0;
   const flip = (key: string) => {
     if (!chosen) return;
     const have = chosen.evidence ?? [];
@@ -103,7 +117,7 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
   };
 
   return (
-    <div className={chosen ? 'rd-two' : 'rd-one'}>
+    <div className="rd-one rd-quizpanel">
       <section className="rd-pane">
         <div className="acc-row aud-suggest">
           <QuizSettings
@@ -135,7 +149,13 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
             const evidence = q.evidence ?? [];
             const lost = evidence.filter((k) => !at.has(k));
             return (
-              <li key={q.id} data-testid="reading-question" data-on={picking === q.id}>
+              <li
+                key={q.id}
+                data-testid="reading-question"
+                data-on={now === i || picking === q.id}
+                onFocusCapture={() => onAt?.(i)}
+                onClick={() => onAt?.(i)}
+              >
                 <QuestionFields
                   tid="reading"
                   q={q}
@@ -183,6 +203,30 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
                     {picking === q.id ? 'Xong chọn câu' : 'Chọn câu'}
                   </button>
                 </p>
+                {picking === q.id && (
+                  <div className="rd-listen rd-pickbox" data-testid="reading-evidence-text">
+                    <p className="acc-muted">
+                      Bấm câu để chọn hoặc bỏ. Một câu hỏi có thể có nhiều câu, hoặc không có.
+                    </p>
+                    {draft.blocks.map((b, n) => (
+                      <p key={n} data-h={b.h}>
+                        {list.map((s, k) =>
+                          s.block !== n ? null : (
+                            <button
+                              key={k}
+                              type="button"
+                              className="rd-sentence"
+                              aria-pressed={!!q.evidence?.includes(s.key)}
+                              onClick={() => flip(s.key)}
+                            >
+                              {s.text}
+                            </button>
+                          ),
+                        )}
+                      </p>
+                    ))}
+                  </div>
+                )}
               </li>
             );
           })}
@@ -205,33 +249,6 @@ export function ReadingQuizStep({ lib, id, draft, setDraft, service, ready }: Re
           </button>
         </p>
       </section>
-      {chosen && (
-        <section className="rd-pane rd-pane--sticky" aria-label="Chọn câu dẫn chứng">
-          <b>Đang chọn dẫn chứng cho câu {quiz.indexOf(chosen) + 1}</b>
-          <p className="acc-muted">
-            Bấm câu để chọn hoặc bỏ. Một câu hỏi có thể có nhiều câu, hoặc không có.
-          </p>
-          <div className="rd-listen" data-testid="reading-evidence-text">
-            {draft.blocks.map((b, n) => (
-              <p key={n} data-h={b.h}>
-                {list.map((s, i) =>
-                  s.block !== n ? null : (
-                    <button
-                      key={i}
-                      type="button"
-                      className="rd-sentence"
-                      aria-pressed={!!chosen.evidence?.includes(s.key)}
-                      onClick={() => flip(s.key)}
-                    >
-                      {s.text}
-                    </button>
-                  ),
-                )}
-              </p>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

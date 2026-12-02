@@ -322,3 +322,20 @@
     break-after: auto;
   }
 }
+/* In / PDF trong màn sửa (menu "3. In / PDF"): các trang A4 ở giữa, tùy chọn ở panel bên phải, dưới thanh đầu. */
+.rp--in {
+  grid-template-columns: minmax(0, 1fr) 392px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.rp--in .rp-pages {
+  order: 1;
+}
+.rp--in .rp-side {
+  order: 2;
+}
+.rp--in .rp-pages--one {
+  --rp-scale: 0.86;
+}
+.rp--in .rp-pages--two {
+  --rp-scale: 0.6;
+}

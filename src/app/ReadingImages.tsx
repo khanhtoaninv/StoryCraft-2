@@ -1,4 +1,4 @@
-// Khung "Chèn ảnh" của bài đọc (SPEC §11.7, bước 3): lấy ảnh từ tệp, Thư viện hoặc AI theo mô tả. Chỉnh ảnh làm
+// Khung "Chèn ảnh" của bài đọc (SPEC §11.7, màn "2. Trình bày"): lấy ảnh từ tệp, Thư viện hoặc AI theo mô tả. Chỉnh ảnh làm
 // ngay trên ảnh trong ô soạn (`ReadingPictureEdit.tsx`).
 import { useRef, useState } from 'react';
 import { blockText, stripReading, type Picture } from '../core/readingKit';

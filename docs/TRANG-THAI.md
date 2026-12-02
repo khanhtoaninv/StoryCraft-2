@@ -4,23 +4,18 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.19**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.137`, build, lint, **test mức 3 đạt** (02/12/2026).
+- **Phiên bản app:** `0.12.139`, build, lint; **test mức 2 đạt** (02/12/2026); chưa chạy mức 3.
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.137`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.139`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`) **chờ xem tay**. Bước 6 (`.129`–`.132`): xem tay. Bước 7 Hình ảnh (`.133`–`.137`): đạt mức 3; **biên bản `BAN-GIAO-BUOC-7.md`**; chờ xem tay, duyệt. Kế: bước 8 Map tour (vẽ bản phác trước). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
+- **Chuẩn UX: đọc `BAN-GIAO-CHUAN-UX.md` trước**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`) **chờ xem tay**. Bước 6 (`.129`–`.132`): xem tay. Bước 7 Hình ảnh (`.133`–`.137`): đạt mức 3; **biên bản `BAN-GIAO-BUOC-7.md`**; chờ xem tay, duyệt. **Bước 9 Reading `.138`** và **bước 10 PDF `.139`** (phạm vi hẹp; `KE-HOACH-BUOC-9.md`, `-10.md`; `LICH-SU.md` "Đợt 0.12.138–0.12.139"): code xong, bước 10 đạt mức 2 (đơn vị đỏ cũ: `countries.test.ts` thiếu `world-atlas`); chưa mức 3, chưa chụp đối chiếu `pdf.html` (1024, 1366, 1920), chưa xem tay mất mạng / hai thẻ; PDF ⋯ chưa có Chia sẻ, Xóa. Kế: bước 8 Map tour (vẽ bản phác trước). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - **Map tour `.116`** (`LICH-SU.md` "Đợt 0.12.116"): xem tay (mạng lớp, máy chiếu, khóa thật), duyệt.
 - **Ảnh tương tác `0.12.113`** (`LICH-SU.md`): Thử tay: bản đồ, ô quốc gia, "Get Info" trên mạng lớp, máy chiếu; tạo âm, AI Gen khóa thật; cảm ứng, YouTube.
 - **PDF `0.12.107`:** e2e `m12-pdf` đạt (mức 2); Gen Audio chưa gọi OpenAI thật. Chưa thử phiếu thật, chưa xem tối.
 - **`.88`, HTML `.86`:** chờ xem tay.
 - **Thư mục `0.12.90`** (SPEC 3.15): đạt mức 3; kế: xem tay.
-- **PDF `0.12.89`** (SPEC 3.14): chờ xem tay, đối chiếu bản phác, duyệt tự quyết.
 - **Chấm điểm, giao diện Reading** (SPEC 3.12, 3.13; `0.12.82`, `0.12.83`): đạt mức 2; chờ xem tay, duyệt tự quyết (`LICH-SU.md`); chấm tay ~10 bài.
-- **Ảnh, in / PDF bài đọc** (SPEC 3.11, `0.12.81`): đạt mức 2; chờ xem tay, duyệt tự quyết.
-- **Reading** (SPEC 3.9, 3.10; `0.12.79`, `0.12.80`): đạt mức 2; chờ xem tay, thử khóa, ~10 tư liệu thật, duyệt tự quyết.
-- **`0.12.77`–`0.12.78`**: đạt mức 2; chờ xem tay (cả cảm ứng), duyệt.
-- **Video** `0.12.75` (SPEC 3.7): xem màn thật. Chưa chốt giới hạn tải 50 MB.
 0. Người dùng xem tay `0.12.64`–`0.12.67` (khung Audio, kéo tâm / phóng to ảnh; gợi ý câu "Chọn nhiều" bằng khóa thật).
 1. Người dùng: khóa OpenAI đã nhập, chạy được; còn chọn theme ở Cài đặt › Theme (chưa chọn thì mọi bài hiện Soft Mono).
    - Xem tay: khung Audio, khóa thật (`gpt-6-luna` chưa gọi thật), Trang buổi, hộp giữa màn 1280 / 1440, sáng / tối.
@@ -58,4 +53,4 @@
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Git
-- Đã đẩy tới `.121`. `main`: `.137` đã đẩy; thư mục `main` chưa đồng bộ (biên bản mục 5).
+- Đã đẩy tới `.121`. `main`: `.137` đã đẩy; `.138`–`.139` gộp `main` cục bộ, chưa đẩy; thư mục `main` chưa đồng bộ (biên bản mục 5).

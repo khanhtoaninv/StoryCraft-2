@@ -25,16 +25,18 @@ test('hai nguồn tư liệu, ảnh minh họa, phóng to khi dạy', async ({ p
   await expect(page.getByTestId('reading-material')).toHaveCount(2);
   await expect(page.getByTestId('reading-material-text').last()).toHaveValue('they water them');
   await page.getByTestId('reading-use-original').first().click();
-  await page.getByTestId('reading-step-3').click();
+  await page.getByTestId('reading-screen-pres').click();
   await page.getByTestId('reading-editor-text').click();
+  // Menu nhanh chỉ hiện khi đang bôi chọn chữ.
+  await page.getByTestId('reading-editor-text').press('Control+a');
   await page.getByTestId('reading-fmt-picture').click();
   await page
     .getByTestId('reading-picture-file')
     .setInputFiles({ name: 'cham.png', mimeType: 'image/png', buffer: DOT });
   await expect(page.getByTestId('reading-picture')).toHaveCount(1);
   await page.getByTestId('reading-picture-caption').fill('A herb');
-  await page.getByTestId('edit-save').click();
-  await expect(page.getByTestId('edit-save')).toBeDisabled();
+  // Tự lưu: không còn nút Lưu.
+  await expect(page.getByTestId('edit-state')).toHaveText('Đã tự lưu');
   await page.getByTestId('edit-teach').click();
   await expect(page.getByTestId('reading-figure')).toContainText('A herb');
   // Icon nhỏ ở góc ảnh mở toàn màn hình; thu phóng, kéo tâm; Space không chuyển slide.
@@ -58,13 +60,13 @@ test('soạn Reading rồi dạy', async ({ page }) => {
   await page.getByTestId('lib-create').click();
   await page.getByTestId('lib-create-reading').click();
   await expect(page.getByTestId('reading-editor')).toBeVisible();
-  await expect(page.getByTestId('reading-step-2')).toBeDisabled();
+  await expect(page.getByTestId('reading-screen-pres')).toBeDisabled();
 
   await page
     .getByTestId('reading-original')
     .fill('Students plant herbs. They water the plants daily.');
   await page.getByTestId('reading-use-original').click();
-  await page.getByTestId('reading-step-3').click();
+  await page.getByTestId('reading-screen-pres').click();
   // Chọn một từ trong ô soạn rồi bấm nút đánh dấu.
   const pick = (word: string) =>
     page.getByTestId('reading-editor-text').evaluate((root, w) => {
@@ -88,7 +90,7 @@ test('soạn Reading rồi dạy', async ({ page }) => {
   await page.getByTestId('reading-fmt-hidden').click();
   await expect(page.getByTestId('reading-editor-text')).toContainText('[water]');
 
-  await page.getByTestId('reading-step-4').click();
+  await page.getByRole('tab', { name: 'Quiz' }).click();
   await page.getByTestId('reading-add-question').click();
   await page.getByTestId('reading-q').fill('What do students plant?');
   for (let i = 0; i < 4; i++) await page.getByTestId('reading-opt').nth(i).fill(`Answer ${i}`);
@@ -98,9 +100,7 @@ test('soạn Reading rồi dạy', async ({ page }) => {
     .getByRole('button', { name: 'Students plant herbs.' })
     .click();
 
-  await page.getByTestId('edit-save').click();
-  await expect(page.getByTestId('edit-save')).toHaveText('Lưu');
-  await expect(page.getByTestId('edit-save')).toBeDisabled();
+  await expect(page.getByTestId('edit-state')).toHaveText('Đã tự lưu');
 
   await page.getByTestId('edit-teach').click();
   await expect(page.getByTestId('reading-box')).toBeVisible();
@@ -130,7 +130,7 @@ test('soạn Reading rồi dạy', async ({ page }) => {
   await expect(page.getByTestId('reading-card')).toHaveCount(0);
   await expect(page.locator('[data-proof]')).toHaveCount(0);
   await page.getByTestId('frame-page-next').click();
-  await page.getByText('Answer 0').click();
+  await page.getByRole('radio', { name: /Answer 0/ }).click();
   await page.getByRole('button', { name: 'Submit' }).click();
   // Submit chưa tô dẫn chứng; bấm Evidence mới tô, bấm lại thì bỏ tô.
   await page.getByTestId('quiz-see').click();
@@ -139,9 +139,9 @@ test('soạn Reading rồi dạy', async ({ page }) => {
   await expect(page.getByTestId('quiz-see')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('quiz-see').click();
   await expect(page.locator('[data-proof]')).toHaveCount(0);
-  await page.getByTestId('frame-split').click();
+  await page.getByTestId('play-frame').getByTestId('frame-split').click();
   await expect(page.getByTestId('reading-box')).toBeVisible();
-  await expect(page.locator('.lq')).toBeVisible();
+  await expect(page.getByTestId('play-frame').locator('.lq')).toBeVisible();
 });
 
 /** Một mục Reading mới đã có bài đọc, đang ở bước 3. */
@@ -153,7 +153,7 @@ async function atStep3(page: Page, text: string) {
   await page.getByTestId('lib-create-reading').click();
   await page.getByTestId('reading-original').fill(text);
   await page.getByTestId('reading-use-original').click();
-  await page.getByTestId('reading-step-3').click();
+  await page.getByTestId('reading-screen-pres').click();
 }
 /** Đặt con trỏ cuối đoạn thứ `n` (từ 0) của ô soạn. */
 const caretAtEnd = (page: Page, n: number) =>
@@ -164,6 +164,8 @@ const caretAtEnd = (page: Page, n: number) =>
     getSelection()!.collapseToEnd();
   }, n);
 const addPicture = async (page: Page) => {
+  // Menu nhanh chỉ hiện khi đang bôi chọn chữ: bôi dòng đang đứng.
+  await page.keyboard.press('Shift+Home');
   await page.getByTestId('reading-fmt-picture').click();
   await page
     .getByTestId('reading-picture-file')
@@ -173,7 +175,8 @@ const addPicture = async (page: Page) => {
 const widthOfPicture = (page: Page) =>
   page.getByTestId('reading-picture').evaluate((el) => {
     const box = el.querySelector<HTMLElement>('.rd-fig__box')!;
-    return Math.round((box.getBoundingClientRect().width / el.clientWidth) * 100);
+    // Khung dạy thu bằng transform: đo cả hai bằng getBoundingClientRect để cùng tỷ lệ.
+    return Math.round((box.getBoundingClientRect().width / el.getBoundingClientRect().width) * 100);
   });
 const drag = async (page: Page, from: Locator, dx: number, dy: number) => {
   const b = (await from.boundingBox())!;
@@ -197,7 +200,8 @@ test('ảnh ngay trong ô soạn: quick menu, co kéo, dời tâm, chuyển ch�
       [...root.children].map((x) => (x.hasAttribute('data-pic') ? 'ảnh' : x.textContent)),
     );
   await expect(page.getByTestId('reading-picture-menu')).toBeVisible();
-  await expect(page.getByTestId('reading-picture-count')).toHaveText('1 / 10 ảnh');
+  // Menu nhanh không hiện số ảnh; chỉ còn đếm ảnh trong ô soạn.
+  await expect(figure).toHaveCount(1);
   expect(await widthOfPicture(page)).toBe(60);
   expect(await order()).toEqual([
     'First paragraph.',
@@ -214,7 +218,7 @@ test('ảnh ngay trong ô soạn: quick menu, co kéo, dời tâm, chuyển ch�
   await expect(text).toContainText('MoreSecond paragraph.');
   await page.getByTestId('edit-undo').click();
   await expect(text).toContainText('Second paragraph.');
-  await page.keyboard.press('Escape');
+  // Esc ngoài ô gõ là "Thoát" của thanh đầu, nên không bấm Esc ở đây: bấm vào ô soạn là bỏ chọn ảnh.
   await text.click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('Control+a');
   await page.keyboard.type('Only line.');
@@ -267,9 +271,9 @@ test('ảnh ngay trong ô soạn: quick menu, co kéo, dời tâm, chuyển ch�
   expect((await order())[0]).toBe('ảnh');
 
   await page.getByTestId('reading-picture-caption').fill('A herb');
-  await page.getByTestId('edit-save').click();
-  await expect(page.getByTestId('edit-save')).toBeDisabled();
-  await page.getByTestId('reading-step-3').click();
+  await expect(page.getByTestId('edit-state')).toHaveText('Đã tự lưu');
+  await page.getByTestId('reading-screen-read').click();
+  await page.getByTestId('reading-screen-pres').click();
   await expect(page.getByTestId('reading-picture-caption')).toHaveValue('A herb');
   await expect(figure).toHaveCount(1);
 
@@ -327,10 +331,8 @@ test('in / PDF: nút ở hai chỗ, tùy chọn đổi trang, PDF đúng số tr
     (_, i) => `Paragraph ${i + 1}. ${'Students plant [herbs] in the garden. '.repeat(4)}`,
   ).join('\n');
   await atStep3(page, long);
-  await expect(page.getByTestId('edit-print')).toBeDisabled();
-  await page.getByTestId('edit-save').click();
-  await expect(page.getByTestId('edit-print')).toBeEnabled();
-  await page.getByTestId('edit-print').click();
+  // "3. In / PDF" là một mục menu giữa thanh đầu (tự lưu trước khi mở).
+  await page.getByTestId('reading-screen-print').click();
   const sheets = page.getByTestId('print-page');
   await expect(page.getByTestId('print-go')).toBeEnabled();
   const medium = await sheets.count();
@@ -362,7 +364,7 @@ test('in / PDF: nút ở hai chỗ, tùy chọn đổi trang, PDF đúng số tr
     const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
     expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(count);
   }
-  await page.getByRole('button', { name: 'Quay lại' }).click();
+  await page.getByTestId('reading-screen-read').click();
   // Từ màn soạn về Thư viện rồi in từ trang Chi tiết.
   const id = /thu-vien\/([\w-]+)\/sua/.exec(page.url())![1];
   await page.getByTestId('edit-back').click();

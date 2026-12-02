@@ -20,30 +20,34 @@ import {
   type ReadingView,
 } from '../core/serverLib';
 import { readingData, readingDraft, type ReadingDraft } from './readingDraft';
-import { MATERIAL_TOTAL, materialsLength } from '../core/readingKit';
-import { ReadingEditor } from './ReadingEditor';
+import { hasBody, MATERIAL_TOTAL, materialsLength } from '../core/readingKit';
+import { ReadingEditor, type ReadingScreen } from './ReadingEditor';
+import { ReadingPreview } from './ReadingPreview';
+import type { Preview as SourcePreview } from './ReadingSourceStep';
 import { Icon } from '../ui/Icon';
+import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
-import { go, printHash } from './accountRoutes';
+import { go } from './accountRoutes';
 import { AudioEdit } from './AudioEdit';
 import { ImageEdit } from './ImageEdit';
 import { libApi } from './ctx';
 import { MapTourEditor } from './MapTourEditor';
 import { MapTourPreview } from './MapTourPreview';
 import { tourData, tourDraft, tourProblem, type TourDraft } from './tourDraft';
-import { askReshare, editEntry, isDraft, markReshare } from './editEntry';
+import { askReshare, editEntry, isDraft, markReshare, pdfHash, wantsSource } from './editEntry';
 import { rebase, record, redo, undo, type History } from './editHistory';
 import { NeedSchool, teach } from './KhoBai';
-import { useLeaveGuard } from './leaveGuard';
+import { useLeaveGate, useLeaveGuard } from './leaveGuard';
+import { useReadingSave } from './useReadingSave';
 import { placeCrumbs } from './libPlace';
 import { ScreenHead } from './ScreenHead';
 import { useLibPlace } from './useLibPlace';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
 import { Card } from './OpsKit';
 import { editCourse, guard, resourceHash } from './resourceActions';
-import { MediaFrame, ReviewPreview } from './ReviewPreview';
+import { ReviewPreview } from './ReviewPreview';
 import { VideoEdit } from './VideoEdit';
 import './ops.css';
 
@@ -59,6 +63,15 @@ const formOf = (it: ItemInfo) => ({
   tags: (it.tags ?? []).join(', '),
   url: it.url ?? '',
 });
+
+/** Màn và bản soạn nguồn đang chờ của từng bài đọc: giữ qua lần dựng lại màn. */
+const keptScreen = new Map<string, ReadingScreen>();
+const keptSource = new Map<string, SourcePreview | null>();
+const SCREEN_NAME: Record<ReadingScreen, string> = {
+  read: '1. Bài đọc',
+  pres: '2. Trình bày',
+  print: '3. In / PDF',
+};
 
 /** Giờ của một lần đổi (để gộp bước). */
 const stamp = () => Date.now();
@@ -192,6 +205,24 @@ function Form({
   const place = useLibPlace(lib, me, item);
   const { form, reading: rdraft, tour: tdraft } = history.present;
   const [preview, setPreview] = useState(false);
+  /** Bài đọc: màn đang mở (menu giữa thanh đầu), bản soạn nguồn chờ xác nhận, đường xem trước tệp mới tải. */
+  const [screen, setScreen] = useState<ReadingScreen>(() =>
+    reading && hasBody(reading.data.blocks) && !wantsSource(item.id)
+      ? (keptScreen.get(item.id) ?? 'pres')
+      : 'read',
+  );
+  const [source, setSource] = useState<SourcePreview | null>(() => keptSource.get(item.id) ?? null);
+  const [urls] = useState(() => new Map<string, string>());
+  useEffect(() => {
+    keptScreen.set(item.id, screen);
+    keptSource.set(item.id, source);
+  }, [item.id, screen, source]);
+  /** Bài đọc tự lưu: mốc đã lưu gần nhất (tên, phần tương tác, số phiên bản). */
+  const [rbase, setRbase] = useState(() => ({
+    title: item.title,
+    data: reading ? JSON.stringify(readingData(readingDraft(reading))) : '',
+    rev: reading?.editRev ?? 0,
+  }));
   /** Mọi thay đổi trên màn đi qua đây để Hoàn tác lấy lại được. */
   const change = (f: (s: Snap) => Snap) => {
     const at = stamp();
@@ -215,23 +246,22 @@ function Form({
   const [busy, setBusy] = useState<'file' | 'save' | null>(null);
   const picker = useRef<HTMLInputElement>(null);
 
-  const start = formOf(item);
+  const start = reading ? { ...formOf(item), title: rbase.title } : formOf(item);
   const changed = (k: keyof typeof start) => form[k].trim() !== start[k].trim();
   const partsChanged =
     (!!tour &&
       !!tdraft &&
       (JSON.stringify(tourData(tdraft)) !== JSON.stringify(tourData(tourDraft(tour.data))) ||
         tdraft.quiz.some((q) => q.draft))) ||
-    (!!reading &&
-      !!rdraft &&
-      (JSON.stringify(readingData(rdraft)) !== JSON.stringify(readingData(readingDraft(reading))) ||
-        rdraft.quiz.some((q) => q.draft)));
+    (!!reading && !!rdraft && JSON.stringify(readingData(rdraft)) !== rbase.data);
   /** PDF tự lưu: không có nút Lưu, không có trạng thái "chưa lưu". */
   const auto = item.kind === 'pdf';
   const dirty =
     !auto &&
     ((Object.keys(start) as (keyof typeof start)[]).some(changed) || !!file || partsChanged);
-  useLeaveGuard(dirty);
+  /** Bài đọc tự lưu theo bản đang mở (màn sửa chung), có cửa rời màn riêng. */
+  const isReading = !!reading && !!rdraft;
+  useLeaveGuard(dirty, !isReading);
   const lastSaved = useRef(formOf(item));
   const liveForm = useRef(form);
   const [autoState, setAutoState] = useState<'' | 'saving' | 'saved'>('');
@@ -283,7 +313,7 @@ function Form({
     if (el instanceof HTMLElement && el.dataset.chunk !== undefined) el.blur();
     setHistory(back ? undo : redo);
   };
-  const keys = undoable && !saving;
+  const keys = undoable && !saving && !preview;
   const latest = useRef(step);
   useEffect(() => {
     latest.current = step;
@@ -322,6 +352,71 @@ function Form({
     !badQuiz &&
     !tooLong;
   const kind = item.kind;
+  /** PDF không có màn thông tin: vào thẳng màn đặt ô (tên, mô tả, tag, đổi tệp nằm ở thanh đầu). */
+  const toPdf = kind === 'pdf' && keeper && !waiting && open;
+  useEffect(() => {
+    if (toPdf) go(pdfHash(item.id));
+  }, [toPdf, item.id]);
+
+  // ----- Bài đọc: tự lưu (không còn nút "Lưu"), cửa rời màn riêng -----
+  const save2 = useReadingSave({
+    lib,
+    id: item.id,
+    title: form.title,
+    draft: rdraft ?? null,
+    base: rbase,
+    setBase: setRbase,
+    blocked: badQuiz || tooLong,
+    enabled: isReading,
+  });
+  const auto2 = save2.state;
+  const flushRead = save2.flush;
+  useEffect(() => {
+    if (!isReading || !dirty) return;
+    const on = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener('beforeunload', on);
+    return () => removeEventListener('beforeunload', on);
+  }, [isReading, dirty]);
+  const gate = useRef<(to: string) => void>(() => undefined);
+  const release = useLeaveGate(isReading && dirty, (to) => gate.current(to), isReading);
+  /** Một cửa rời màn: lưu nốt rồi đi; chưa lưu được thì hỏi. */
+  const leaveRead = async (to: string) => {
+    const out = () => {
+      release();
+      location.hash = to;
+    };
+    if (!dirty) return out();
+    const ok = valid && (await flushRead());
+    if (ok) {
+      // Bài bị từ chối đã sửa: hỏi chia sẻ lại như khi lưu (rồi vào trang Chi tiết).
+      if (save2.hasSaved() && item.rejected != null && item.visibility !== 'public') {
+        markReshare(item.id, form.title.trim() || item.title);
+        if (await askReshare(lib, item.id)) {
+          release();
+          return go(resourceHash(item.id));
+        }
+      }
+      return out();
+    }
+    const why = !form.title.trim()
+      ? 'Tên đang trống.'
+      : badQuiz
+        ? 'Có câu hỏi chưa đủ nội dung.'
+        : tooLong
+          ? 'Tư liệu quá dài.'
+          : 'Chưa gửi được lên máy chủ.';
+    const r = await confirmDialog({
+      title: 'Rời màn khi chưa lưu?',
+      body: `${why} Phần sửa sau lần tự lưu cuối sẽ mất.`,
+      confirmLabel: 'Rời màn',
+      cancelLabel: 'Ở lại',
+      danger: true,
+    });
+    if (r.ok) out();
+  };
+  useEffect(() => {
+    gate.current = (to) => void guard(() => leaveRead(to));
+  });
 
   /** Thanh đầu chung: "Thoát" về trang Chi tiết. Loại chưa chuyển không gắn Esc (giữ cách sửa cũ). */
   const head = (leaf: ReactNode, backTest?: string) => (
@@ -335,6 +430,7 @@ function Form({
     />
   );
 
+  if (toPdf) return null;
   if (kind === 'course' || !keeper || waiting || !open)
     return (
       <Shell title={`Sửa: ${item.title}`} bare head={head(item.title)}>
@@ -422,24 +518,9 @@ function Form({
   const replace = (f: File) =>
     void guard(async () => {
       if (kindOfFile(f) !== kind) throw new Error(`Chọn tệp ${KIND_NAME[kind]}.`);
-      if (kind === 'pdf') {
-        const ok = await confirmDialog({
-          title: 'Đổi tệp PDF?',
-          body: 'Phần tương tác đã soạn (ô đáp án, vùng nhìn, media) sẽ bị bỏ khi lưu, vì trang của tệp mới khác.',
-          confirmLabel: 'Đổi tệp',
-          danger: true,
-        });
-        if (!ok.ok) return;
-      }
       setBusy('file');
       try {
-        const up = await uploadBlob(lib, f);
-        if (kind === 'pdf') {
-          // Tự lưu: đổi tệp có hiệu lực ngay, màn dựng lại theo tệp mới.
-          await lib.patchItem(item.id, { file: up, editRev: item.editRev });
-          toast('Đã đổi tệp.');
-          await reload();
-        } else setFile(up);
+        setFile(await uploadBlob(lib, f));
       } finally {
         setBusy(null);
       }
@@ -498,54 +579,147 @@ function Form({
     </button>
   );
 
-  // Reading soạn toàn màn hình (SPEC §11.7): không thanh bên, thẻ "Thông tin" và hàng nút chân màn.
-  if (rdraft && reading)
+  // Reading soạn toàn màn hình (SPEC §11.7, §11.8): thanh đầu có ba menu giữa, tự lưu, Hoàn tác, Xem thử.
+  if (rdraft && reading) {
+    /** Bài đã có chữ và không đang chờ xác nhận bản soạn: mở được hai màn sau. */
+    const usable = hasBody(rdraft.blocks) && !source;
+    const open = (to: ReadingScreen) => {
+      if (to !== 'read' && !usable) return;
+      if (to === 'print') void guard(async () => (await flushRead()) && setScreen('print'));
+      else setScreen(to);
+    };
+    const status = !form.title.trim()
+      ? 'Chưa lưu: tên đang trống'
+      : badQuiz
+        ? 'Chưa lưu: có câu hỏi chưa đủ'
+        : tooLong
+          ? 'Chưa lưu: tư liệu quá dài'
+          : auto2 === 'stale'
+            ? 'Bản đã đổi nơi khác'
+            : auto2 === 'error'
+              ? 'Chưa lưu được'
+              : auto2 === 'saving' || dirty
+                ? 'Đang lưu…'
+                : 'Đã tự lưu';
     return (
       <div className="rd-screen" data-testid="resource-edit">
-        {head(
-          <input
-            className="shead__title"
-            aria-label="Tên"
-            maxLength={200}
-            disabled={saving}
-            value={form.title}
-            data-testid="edit-title"
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-          />,
-          'edit-back',
-        )}
+        <ScreenHead
+          back={() => void guard(() => leaveRead(resourceHash(item.id)))}
+          backTest="edit-back"
+          esc={!preview}
+          crumbs={placeCrumbs(place)}
+          version
+          center={(['read', 'pres', 'print'] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-current={screen === k ? 'page' : undefined}
+              disabled={k !== 'read' && !usable}
+              title={k !== 'read' && !usable ? 'Cần có bài đọc đã dùng' : undefined}
+              data-testid={`reading-screen-${k}`}
+              onClick={() => open(k)}
+            >
+              {SCREEN_NAME[k]}
+            </button>
+          ))}
+          leaf={
+            <input
+              className="shead__title"
+              aria-label="Tên"
+              maxLength={200}
+              aria-invalid={!form.title.trim()}
+              value={form.title}
+              data-testid="edit-title"
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          }
+        >
+          <span className="shead__state" role="status" data-testid="edit-state">
+            {status}
+          </span>
+          {auto2 === 'error' && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="edit-retry"
+              onClick={() => void flushRead()}
+            >
+              Thử lại
+            </button>
+          )}
+          {auto2 === 'stale' && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="edit-reload"
+              onClick={() =>
+                void guard(async () => {
+                  const r = await confirmDialog({
+                    title: 'Tải bản mới?',
+                    body: 'Bài đã đổi ở nơi khác. Phần bạn vừa sửa sẽ mất.',
+                    confirmLabel: 'Tải bản mới',
+                    danger: true,
+                  });
+                  if (!r.ok) return;
+                  release();
+                  await reload();
+                })
+              }
+            >
+              Tải bản mới
+            </button>
+          )}
+          {badQuiz && <span className="aud-error">Có câu hỏi chưa đủ nội dung.</span>}
+          {(['undo', 'redo'] as const).map((k) => (
+            <IconButton
+              key={k}
+              icon={k}
+              label={k === 'undo' ? 'Hoàn tác (Ctrl+Z)' : 'Làm lại (Ctrl+Y)'}
+              data-testid={`edit-${k}`}
+              disabled={!(k === 'undo' ? history.past : history.future).length}
+              onClick={() => step(k === 'undo')}
+            />
+          ))}
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            data-testid="edit-teach"
+            disabled={!usable}
+            title={usable ? undefined : 'Cần có bài đọc đã dùng'}
+            onClick={() => void guard(async () => (await flushRead()) && setPreview(true))}
+          >
+            Xem thử
+          </button>
+        </ScreenHead>
         <ReadingEditor
           lib={lib}
           id={item.id}
           view={reading}
+          title={form.title}
           draft={rdraft}
           setDraft={setRdraft}
-          locked={saving}
+          locked={false}
+          listening={!preview}
           seal={() => setHistory((h) => (h.last ? { ...h, last: null } : h))}
-          back={null}
-          title={null}
-          actions={
-            <>
-              {badQuiz && <span className="aud-error">Có câu hỏi chưa đủ nội dung.</span>}
-              {teachButton}
-              <button
-                type="button"
-                className="ui-btn ui-btn--line"
-                disabled={dirty}
-                title={dirty ? 'Lưu trước để in' : undefined}
-                data-testid="edit-print"
-                onClick={() => go(printHash(item.id))}
-              >
-                In / PDF
-              </button>
-              {dirty && <span className="acc-muted">Chưa lưu</span>}
-              {historyButtons(false)}
-              {saveButton('ui-btn ui-btn--soft')}
-            </>
-          }
+          screen={screen}
+          goPresent={() => setScreen('pres')}
+          urls={urls}
+          preview={source}
+          setPreview={setSource}
         />
+        {preview && (
+          <ReadingPreview
+            id={item.id}
+            title={form.title.trim() || item.title}
+            draft={rdraft}
+            urls={urls}
+            crumbs={placeCrumbs(place)}
+            onExit={() => setPreview(false)}
+          />
+        )}
       </div>
     );
+  }
 
   // Map tour soạn toàn màn hình theo bản phác: hàng nút nằm ở chân khối bản đồ.
   if (tdraft && tour)
@@ -618,60 +792,7 @@ function Form({
           </Card>
           {kind !== 'link' && kind !== 'storyline' && (
             <>
-              {kind === 'pdf' && (
-                <Card title="Phiếu tương tác" testId="edit-pdf-card">
-                  <p className="acc-muted">
-                    Xem phiếu đúng như khi dạy. Sửa file để đặt ô đáp án, vùng nhìn, audio, video
-                    trên từng trang.
-                  </p>
-                  <MediaFrame
-                    kind="pdf"
-                    title={item.title}
-                    frame={`${location.pathname}#/pf/${encodeURIComponent(item.id)}`}
-                  />
-                  <p className="acc-row">
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      data-testid="edit-pdf-preview"
-                      onClick={() => teach(item)}
-                    >
-                      Xem trước toàn màn hình
-                    </button>
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--primary"
-                      data-testid="edit-pdf-open"
-                      onClick={() => go(`#/thu-vien/${encodeURIComponent(item.id)}/phieu`)}
-                    >
-                      Sửa file
-                    </button>
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      disabled={busy !== null}
-                      data-testid="edit-replace"
-                      onClick={() => picker.current?.click()}
-                    >
-                      {busy === 'file' ? 'Đang tải…' : 'Đổi tệp…'}
-                    </button>
-                    <input
-                      ref={picker}
-                      type="file"
-                      hidden
-                      accept={ACCEPT[kind]}
-                      data-testid="edit-replace-file"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        e.target.value = '';
-                        if (f) replace(f);
-                      }}
-                    />
-                  </p>
-                </Card>
-              )}
-              {kind !== 'pdf' && (
-                <Card title="Tệp" testId="edit-file-card">
+              <Card title="Tệp" testId="edit-file-card">
                   <ReviewPreview item={item} bare />
                   <p className="acc-row">
                     {file && (
@@ -701,8 +822,7 @@ function Form({
                       }}
                     />
                   </p>
-                </Card>
-              )}
+              </Card>
             </>
           )}
         </fieldset>

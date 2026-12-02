@@ -151,6 +151,44 @@ function select(root: HTMLElement, sel: Sel) {
   s?.addRange(r);
 }
 
+/** Kiểu của chữ đang chọn: B, I, U sáng khi cả vùng chọn đều có; màu: theo vùng chọn, "mixed" khi lẫn. */
+interface Look {
+  b: boolean;
+  i: boolean;
+  u: boolean;
+  c: string | null | 'mixed';
+  h: number;
+}
+function lookOf(blocks: Block[], sel: Sel): Look {
+  const look: Look = { b: true, i: true, u: true, c: null, h: 0 };
+  let seen = false;
+  let colors: (string | null)[] = [];
+  const last = Math.min(sel.to.block, blocks.length - 1);
+  for (let n = sel.from.block; n <= last; n++) {
+    const b = blocks[n];
+    if (n === sel.from.block) look.h = b.h ?? 0;
+    else if ((b.h ?? 0) !== look.h) look.h = -1;
+    let at = 0;
+    for (const r of b.runs) {
+      const from = n === sel.from.block ? sel.from.at : 0;
+      const to = n === sel.to.block ? sel.to.at : Infinity;
+      const lo = Math.max(at, from);
+      const hi = Math.min(at + r.t.length, to);
+      at += r.t.length;
+      if (hi <= lo) continue;
+      seen = true;
+      look.b &&= !!r.b;
+      look.i &&= !!r.i;
+      look.u &&= !!r.u;
+      colors.push(r.c ?? null);
+    }
+  }
+  if (!seen) return { b: false, i: false, u: false, c: null, h: look.h };
+  colors = [...new Set(colors)];
+  look.c = colors.length === 1 ? colors[0] : 'mixed';
+  return look;
+}
+
 const collapsed = (s: Sel) => s.from.block === s.to.block && s.from.at === s.to.at;
 const caret = (p: Pos): Sel => ({ from: p, to: p });
 
@@ -199,10 +237,13 @@ function Tool({
   id,
   label,
   extra = '',
+  lit,
   off,
   run,
   children,
 }: {
+  /** Đang áp dụng cho chữ được chọn. */
+  lit?: boolean;
   id: string;
   label: string;
   extra?: string;
@@ -214,6 +255,7 @@ function Tool({
     <button
       type="button"
       className={`rd-tool ${extra}`}
+      aria-pressed={lit === undefined ? undefined : lit}
       aria-label={label}
       title={label}
       disabled={off}
@@ -236,7 +278,13 @@ export function ReadingRich({
   picture,
   onPicture,
   onFiles,
+  quick = false,
+  onCaret,
 }: {
+  /** Menu nhanh: thanh định dạng chỉ hiện (nổi trên chữ) khi đang bôi chọn, nút sáng theo chữ đang chọn. */
+  quick?: boolean;
+  /** Con trỏ (đầu vùng chọn) đổi chỗ trong ô; null: ra khỏi ô. */
+  onCaret?: (at: Pos | null) => void;
   /** Ảnh minh họa của bài. */
   images: Picture[];
   /** Phần vẽ của một ảnh trong ô; `n` đếm từ 1. */
@@ -252,6 +300,36 @@ export function ReadingRich({
   allow: (next: Block[]) => Promise<string[] | null>;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  /** Menu nhanh: chỗ đặt (theo ô ngoài, đơn vị chưa thu) và kiểu chữ đang chọn. */
+  const [pill, setPill] = useState<{ x: number; y: number; look: Look } | null>(null);
+  const tools = useRef<HTMLDivElement>(null);
+  // Thanh không tràn ra ngoài màn: dời vào theo bề rộng thật của thanh.
+  useLayoutEffect(() => {
+    const el = tools.current;
+    if (!el || !pill) return;
+    const half = el.offsetWidth / 2 + 8;
+    el.style.left = `${Math.min(Math.max(pill.x, half), window.innerWidth - half)}px`;
+  }, [pill]);
+  const caretCb = useRef(onCaret);
+  useEffect(() => {
+    caretCb.current = onCaret;
+  });
+  useEffect(() => {
+    const on = () => {
+      const el = root.current;
+      if (!el) return;
+      const sel = selectionIn(el);
+      caretCb.current?.(sel ? sel.from : null);
+      if (!quick) return;
+      const r = window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0) : null;
+      if (!sel || !r || collapsed(sel)) return setPill(null);
+      // Menu nhanh nằm ngoài khung dạy (không bị thu), đặt theo tọa độ màn.
+      const at = r.getBoundingClientRect();
+      setPill({ x: at.left + at.width / 2, y: at.top, look: lookOf(parse(el), sel) });
+    };
+    document.addEventListener('selectionchange', on);
+    return () => document.removeEventListener('selectionchange', on);
+  }, [quick]);
   /** Vùng chọn đặt lại sau khi vẽ. */
   const after = useRef<Sel | null>(null);
   useLayoutEffect(() => {
@@ -466,111 +544,175 @@ export function ReadingRich({
     if (el && !disabled && files.length) onFiles(files, afterAt(el, e.clientY));
   };
 
+  /** Menu nhanh vẽ ra ngoài khung dạy (không bị thu theo khung). */
+  const wrapTools = (node: ReactNode) => (quick ? createPortal(node, document.body) : node);
   return (
     <div
-      className="rd-rich"
+      className={quick ? 'rd-rich rd-rich--quick' : 'rd-rich'}
       // Đặt ở lớp ngoài để thả tệp lên một ảnh cũng nhận.
       onDragOver={(e) => e.dataTransfer.types.includes('Files') && e.preventDefault()}
       onDrop={onDrop}
     >
-      <div className="rd-tools" role="toolbar" aria-label="Trình bày bài đọc">
-        <Tool id="b" label="Đậm" extra="rd-tool--b" off={disabled} run={() => inline('b')}>
-          B
-        </Tool>
-        <Tool id="i" label="Nghiêng" extra="rd-tool--i" off={disabled} run={() => inline('i')}>
-          I
-        </Tool>
-        <Tool id="u" label="Gạch chân" extra="rd-tool--u" off={disabled} run={() => inline('u')}>
-          U
-        </Tool>
-        <span className="rd-tools__line" />
-        {([1, 2, 3] as const).map((h) => (
-          <Tool key={h} id={`h${h}`} label={`Tiêu đề ${h}`} off={disabled} run={() => heading(h)}>
-            H{h}
-          </Tool>
-        ))}
-        <ReadingPop
-          name="Màu chữ"
-          face="Màu ▾"
-          button={{
-            className: 'rd-tool',
-            disabled,
-            'data-testid': 'reading-fmt-color',
-            // Giữ vùng đang chọn trong ô.
-            onMouseDown: (e) => e.preventDefault(),
-          }}
+      {wrapTools(
+        <div
+          ref={tools}
+          className={quick ? 'rd-tools rd-tools--quick' : 'rd-tools'}
+          role="toolbar"
+          aria-label="Trình bày bài đọc"
+          hidden={quick && !pill}
+          style={quick && pill ? { top: pill.y } : undefined}
+          // Bấm vào thanh không làm mất vùng đang chọn.
+          onMouseDown={quick ? (e) => e.preventDefault() : undefined}
         >
-          {(close) => (
-            <span className="rd-colors">
-              {TEXT_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className="rd-color"
-                  aria-label={COLOR_NAME[c]}
-                  title={COLOR_NAME[c]}
-                  data-testid={`reading-color-${c}`}
-                  style={{ background: colorOf(DEFAULT_THEME, c) }}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    inline({ c });
+          <Tool
+            id="b"
+            label="Đậm"
+            extra="rd-tool--b"
+            lit={pill?.look.b}
+            off={disabled}
+            run={() => inline('b')}
+          >
+            B
+          </Tool>
+          <Tool
+            id="i"
+            label="Nghiêng"
+            extra="rd-tool--i"
+            lit={pill?.look.i}
+            off={disabled}
+            run={() => inline('i')}
+          >
+            I
+          </Tool>
+          <Tool
+            id="u"
+            label="Gạch chân"
+            extra="rd-tool--u"
+            lit={pill?.look.u}
+            off={disabled}
+            run={() => inline('u')}
+          >
+            U
+          </Tool>
+          <span className="rd-tools__line" />
+          {([1, 2, 3] as const).map((h) => (
+            <Tool
+              key={h}
+              id={`h${h}`}
+              label={`Tiêu đề ${h}`}
+              lit={pill?.look.h === h}
+              off={disabled}
+              run={() => heading(h)}
+            >
+              H{h}
+            </Tool>
+          ))}
+          <ReadingPop
+            name="Màu chữ"
+            face={
+              quick ? (
+                <>
+                  <span
+                    className="rd-dot"
+                    style={{
+                      background:
+                        pill?.look.c && pill.look.c !== 'mixed'
+                          ? colorOf(DEFAULT_THEME, pill.look.c)
+                          : 'currentColor',
+                    }}
+                  />
+                  ▾
+                </>
+              ) : (
+                'Màu ▾'
+              )
+            }
+            button={{
+              className: 'rd-tool',
+              disabled,
+              'data-testid': 'reading-fmt-color',
+              // Giữ vùng đang chọn trong ô.
+              onMouseDown: (e) => e.preventDefault(),
+            }}
+          >
+            {(close) => (
+              <span className="rd-colors">
+                {TEXT_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className="rd-color"
+                    aria-label={COLOR_NAME[c]}
+                    title={COLOR_NAME[c]}
+                    data-testid={`reading-color-${c}`}
+                    style={{ background: colorOf(DEFAULT_THEME, c) }}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      inline({ c });
+                      close();
+                    }}
+                  />
+                ))}
+                <Tool
+                  id="color-none"
+                  label="Màu mặc định"
+                  off={disabled}
+                  run={() => {
+                    inline({ c: null });
                     close();
                   }}
-                />
-              ))}
-              <Tool
-                id="color-none"
-                label="Màu mặc định"
-                off={disabled}
-                run={() => {
-                  inline({ c: null });
-                  close();
-                }}
-              >
-                Bỏ màu
-              </Tool>
-            </span>
+                >
+                  Bỏ màu
+                </Tool>
+              </span>
+            )}
+          </ReadingPop>
+          <span className="rd-tools__line" />
+          <Tool
+            id="hidden"
+            label="Từ ẩn"
+            extra="rd-tool--mark"
+            off={disabled}
+            run={() => void mark('hidden')}
+          >
+            [x] Từ ẩn
+          </Tool>
+          <span className="rd-tools__line" />
+          <Tool
+            id="vocab"
+            label="Từ mới"
+            extra="rd-tool--mark"
+            off={disabled}
+            run={() => void mark('vocab')}
+          >
+            [[x]] Từ mới
+          </Tool>
+          <span className="rd-tools__line" />
+          <Tool
+            id="picture"
+            label="Chèn ảnh"
+            extra="rd-tool--line"
+            off={disabled}
+            run={() => {
+              const got = read();
+              if (got) onPicture(got.sel.to.block + 1);
+            }}
+          >
+            Chèn ảnh
+          </Tool>
+          {!quick && (
+            <>
+              <span className="aud-grow" />
+              <span className="rd-tools__hint">
+                Dán ảnh: Ctrl+V ·{' '}
+                <span data-testid="reading-picture-count">
+                  {images.length} / {IMAGES_MAX} ảnh
+                </span>
+              </span>
+            </>
           )}
-        </ReadingPop>
-        <span className="rd-tools__line" />
-        <Tool
-          id="hidden"
-          label="Từ ẩn"
-          extra="rd-tool--mark"
-          off={disabled}
-          run={() => void mark('hidden')}
-        >
-          [x] Từ ẩn
-        </Tool>
-        <Tool
-          id="vocab"
-          label="Từ mới"
-          extra="rd-tool--mark"
-          off={disabled}
-          run={() => void mark('vocab')}
-        >
-          [[x]] Từ mới
-        </Tool>
-        <Tool
-          id="picture"
-          label="Chèn ảnh"
-          extra="rd-tool--line"
-          off={disabled}
-          run={() => {
-            const got = read();
-            if (got) onPicture(got.sel.to.block + 1);
-          }}
-        >
-          Chèn ảnh
-        </Tool>
-        <span className="aud-grow" />
-        <span className="rd-tools__hint">
-          Dán ảnh: Ctrl+V ·{' '}
-          <span data-testid="reading-picture-count">
-            {images.length} / {IMAGES_MAX} ảnh
-          </span>
-        </span>
-      </div>
+        </div>,
+      )}
       <div
         ref={root}
         className="rd-text"

@@ -13,6 +13,7 @@ export function EditShell<T extends string>({
   panel,
   locked,
   openKey = 0,
+  wide = false,
   children,
 }: {
   /** Đổi giá trị thì panel đang thu mở lại. */
@@ -25,6 +26,8 @@ export function EditShell<T extends string>({
   panel: ReactNode;
   /** Không được sửa (thẻ mở sau, đang rời màn): khóa mọi ô, nút của panel. */
   locked: boolean;
+  /** Panel rộng 392 px (Reading: trục màn thao tác cùng chỗ với menu giữa thanh đầu). */
+  wide?: boolean;
   /** Vùng giữa. */
   children: ReactNode;
 }) {
@@ -35,7 +38,10 @@ export function EditShell<T extends string>({
     setSlim(false);
   }
   return (
-    <div className={slim ? 'rview rview--slim' : 'rview'} data-testid={testId}>
+    <div
+      className={`rview${slim ? ' rview--slim' : ''}${wide ? ' rview--wide' : ''}`}
+      data-testid={testId}
+    >
       <div className="rview__stage">{children}</div>
       <aside className="rview__panel" aria-label="Sửa tài nguyên">
         {slim ? (

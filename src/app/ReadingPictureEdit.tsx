@@ -1,4 +1,4 @@
-// Một ảnh minh họa ngay trong ô soạn (SPEC §11.7, bước 3): bấm thì có khung chọn, 8 tay cầm, nút ✕ và quick menu
+// Một ảnh minh họa ngay trong ô soạn (SPEC §11.7, màn "2. Trình bày"): bấm thì có khung chọn, 8 tay cầm, nút ✕ và quick menu
 // (Tỷ lệ, S M L XL); nháy đúp để dời tâm; kéo để chuyển chỗ; chú thích gõ ngay dưới ảnh. Đang kéo chỉ xem trước,
 // thả ra mới ghi (một lần kéo = một bước Hoàn tác).
 import {

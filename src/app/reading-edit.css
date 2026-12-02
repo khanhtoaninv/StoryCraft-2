@@ -1,33 +1,4 @@
 /* Màn sửa Reading (SPEC §11.7). Chỉ dùng token của UI app. */
-.rd-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-1);
-  align-self: flex-start;
-  padding: 3px;
-  border-radius: var(--ui-radius-pill);
-  background: var(--ui-surfaceAlt);
-}
-.rd-step {
-  height: 28px;
-  padding: 0 var(--ui-space-3);
-  border: 0;
-  border-radius: var(--ui-radius-pill);
-  background: transparent;
-  color: var(--ui-text);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-.rd-step[aria-current='step'] {
-  background: var(--ui-primary);
-  color: var(--ui-onPrimary);
-  font-weight: 600;
-}
-.rd-step:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
 .rd-two {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -840,21 +811,6 @@
 }
 .rd-screen p:not(.rd-text p) {
   margin: 0;
-}
-.rd-head {
-  display: flex;
-  flex-wrap: wrap;
-  flex: none;
-  align-items: center;
-  gap: var(--ui-space-3);
-  min-height: var(--ui-topH);
-  padding: var(--ui-space-2) 14px;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-surface);
-}
-.rd-screen .rd-steps {
-  align-self: center;
 }
 .rd-note {
   flex: none;

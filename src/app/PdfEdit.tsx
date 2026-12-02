@@ -61,8 +61,7 @@ import {
   type Tool,
 } from './pdfEditCtx';
 import { PdfPanel } from './PdfPanel';
-import { placeCrumbs } from './libPlace';
-import { ScreenHead } from './ScreenHead';
+import { PdfHead } from './PdfHead';
 import { useItemPlace } from './useLibPlace';
 import { askStale } from './staleAsk';
 import { PageCanvas, usePageInfo, usePdf } from './pdfView';
@@ -254,6 +253,17 @@ type Drag =
 
 const save$ = (d: PdfData) => JSON.stringify(d);
 
+/** Trang đang soạn khi bấm "Xem thử" (một lần, theo mục). */
+const PAGE_KEY = 'sc.pdf.page.';
+function takePage(id: string) {
+  try {
+    const n = Number(sessionStorage.getItem(PAGE_KEY + id));
+    return Number.isInteger(n) && n > 0 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
 function Editor({
   lib,
   id,
@@ -282,7 +292,14 @@ function Editor({
   const [failedStr, setFailedStr] = useState('');
   /** Vì sao lần lưu gần nhất không xong. */
   const [trouble, setTrouble] = useState<'' | 'offline' | 'failed' | 'stale'>('');
-  const [pi, setPiRaw] = useState(0);
+  const [pi, setPiRaw] = useState(() => takePage(id));
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(PAGE_KEY + id);
+    } catch {
+      /* không có bộ nhớ */
+    }
+  }, [id]);
   const [twin, setTwin] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [tool, setTool] = useState<Tool>('select');
@@ -686,6 +703,12 @@ function Editor({
   }, [user, id]);
   const teachHere = async () => {
     if (dirty && !(await doSave())) return;
+    // Nhớ trang đang soạn: thoát Xem thử thì màn đặt ô mở lại đúng trang đó.
+    try {
+      sessionStorage.setItem(PAGE_KEY + id, String(safePi));
+    } catch {
+      /* mở lại ở trang đầu */
+    }
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
     go(`#/pf/${encodeURIComponent(id)}?p=${safePi}`);
   };
@@ -1553,70 +1576,47 @@ function Editor({
   };
   return (
     <div className="pe" data-testid="pdf-edit">
-      <ScreenHead
-        back={() => {
-          location.hash = `#/thu-vien/${encodeURIComponent(id)}`;
-        }}
-        esc={false}
-        crumbs={placeCrumbs(place)}
-        leaf={
-          <h1 className="pe-title" title={got.title}>
-            {got.title}
-          </h1>
-        }
-        version
-      >
-        <span className="pe-dirty acc-muted" data-testid="pdf-dirty" role="status">
-          {!dirty && !busy
-            ? ''
+      <PdfHead
+        lib={lib}
+        id={id}
+        title={got.title}
+        place={place}
+        state={
+          !dirty && !busy
+            ? 'saved'
             : trouble === 'offline'
-              ? 'Mất mạng · đã giữ trên máy'
+              ? 'offline'
               : trouble === 'stale'
-                ? 'Bản đã đổi nơi khác'
+                ? 'stale'
                 : trouble === 'failed'
-                  ? 'Chưa lưu'
-                  : 'Đang lưu…'}
-        </span>
-        {dirty && trouble && (
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            data-testid="pdf-retry"
-            disabled={busy}
-            onClick={() => void doSave()}
-          >
-            {trouble === 'stale' ? 'Xử lý…' : 'Thử lại'}
-          </button>
-        )}
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          data-testid="pdf-undo"
-          disabled={!hist.past.length}
-          onClick={() => setHist((h) => undo(h))}
-          title="Hoàn tác (Ctrl+Z)"
-        >
-          <Icon name="undo" /> Hoàn tác
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          data-testid="pdf-redo"
-          disabled={!hist.future.length}
-          onClick={() => setHist((h) => redo(h))}
-          title="Làm lại (Ctrl+Y hoặc Ctrl+Shift+Z)"
-        >
-          <Icon name="redo" /> Làm lại
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--soft"
-          data-testid="pdf-teach"
-          onClick={() => void teachHere()}
-        >
-          <Icon name="play" /> Dạy
-        </button>
-      </ScreenHead>
+                  ? 'failed'
+                  : 'saving'
+        }
+        retry={
+          dirty && trouble
+            ? {
+                label: trouble === 'stale' ? 'Xử lý…' : 'Thử lại',
+                busy,
+                run: () => void doSave(),
+              }
+            : null
+        }
+        canUndo={!!hist.past.length}
+        canRedo={!!hist.future.length}
+        undo={() => setHist((h) => undo(h))}
+        redo={() => setHist((h) => redo(h))}
+        teach={() => void teachHere()}
+        save={async () => !dirty || (await doSave())}
+        rev={async () => {
+          await chain.current;
+          return rev.current;
+        }}
+        dropLocal={() => {
+          dropped.current = true;
+          dropKept(user, id);
+        }}
+        reload={reload}
+      />
       <div className="pe-body">
         <section className="pe-canvas" aria-label="Trang">
           <div className="pe-tools" role="toolbar" aria-label="Công cụ">

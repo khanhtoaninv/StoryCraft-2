@@ -46,6 +46,8 @@ Mỗi loại: bản phác màn sửa → duyệt → kế hoạch → "code" →
 | 11 | Link, HTML, Storyline | tệp | không có vùng sửa | chỉ tên, thông tin, "Đổi tệp" | N |
 | 12 | Bài soạn | thanh đầu, màn xem, tên gọi | không | cách lưu và "Áp dụng" của trình soạn | V |
 
+> **Ghi chú thứ tự (02/12/2026):** bước 9 (Reading, `.138`) và bước 10 (PDF, `.139`, phạm vi hẹp) đã code trước bước 8 (Map tour); bước 8 vẫn mở, cần vẽ bản phác trước.
+
 ### Phần 3: kết thúc
 **Bước 13, nghiệm thu chung:**
 - Dò chéo mọi loại theo một danh sách thao tác (tạo, xem, sửa, chọn, xóa, thoát, mất mạng, hai thẻ).

@@ -12,6 +12,9 @@ import { editCourse, newRevision } from './resourceActions';
 
 export const editHash = (id: string) => `#/thu-vien/${encodeURIComponent(id)}/sua`;
 
+/** PDF không có màn thông tin riêng: "Sửa" mở thẳng màn đặt ô (§11.8). */
+export const pdfHash = (id: string) => `#/thu-vien/${encodeURIComponent(id)}/phieu`;
+
 /** Màn sửa Reading mở thẳng ô Nguồn (một lần). */
 const SOURCE_KEY = 'sc.reading.source';
 export function goToSource(id: string) {
@@ -86,7 +89,7 @@ export async function askReshare(lib: LibApi, id: string) {
 
 /** Mã mục của màn sửa, trình soạn hoặc chế độ Dạy bài đó; màn khác thì null. */
 const editingId = (hash: string) => {
-  const m = /^#\/(?:c|play)\/([^/?]+)$/.exec(hash) ?? /^#\/thu-vien\/([^/?]+)\/sua$/.exec(hash);
+  const m = /^#\/(?:c|play)\/([^/?]+)$/.exec(hash) ?? /^#\/thu-vien\/([^/?]+)\/(?:sua|phieu)$/.exec(hash);
   return m ? decodeURIComponent(m[1]) : null;
 };
 /** Mã mục vừa rời khỏi nơi sửa khi địa chỉ đổi từ `from` sang `to`. */
@@ -105,6 +108,7 @@ export async function editEntry(lib: LibApi, me: Me | null, id: string) {
   }
   const open = async () => {
     if (course) await editCourse(it.id);
+    else if (it.kind === 'pdf') go(pdfHash(it.id));
     else go(editHash(it.id));
     return true;
   };

@@ -4991,3 +4991,12 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - Commit `ab6391b`, gộp fast-forward vào `main` cục bộ (thư mục `main` chưa đồng bộ, xem `BAN-GIAO-BUOC-7.md` mục 5).
 - 02/12/2026 `0.12.137` · test mức 3 đạt, sửa 2 lỗi; biên bản `BAN-GIAO-BUOC-7.md`.
 
+
+## Đợt 0.12.138–0.12.139: bước 9 Reading và bước 10 PDF chuẩn UX (02/12/2026)
+- `.138` bước 9 Reading: màn soạn theo chuẩn (thanh đầu, tự lưu thẳng vào bản đang dùng, xem trước, in / PDF thành mục trong menu, chấm bài); bản phác `chuan-ux/reading.html`, kế hoạch `KE-HOACH-BUOC-9.md`. Chưa chạy test riêng cho đợt này.
+- `.139` bước 10 PDF (phạm vi hẹp theo người dùng: chỉ cách vào màn, thanh đầu, trạng thái lưu; còn lại giữ như app): `PdfHead.tsx` mới (đường dẫn có ô tên sửa ngay, "Đã tự lưu / Đang lưu… / Mất mạng · đã giữ trên máy / Bản đã đổi nơi khác / Chưa lưu", Hoàn tác, Làm lại, menu ⋯ gồm Thông tin…, Đổi tệp…, Nhân bản, nút "Xem thử"). "Sửa" PDF mở thẳng `#/thu-vien/<id>/phieu`; `/sua` tự chuyển sang `/phieu`; bỏ thẻ "Phiếu tương tác" ở màn sửa. Xem thử rồi Esc quay về đúng trang. Bản phác `chuan-ux/pdf.html`, kế hoạch `KE-HOACH-BUOC-10.md`.
+- Test mức 2 của `.139`: đơn vị 1020/1021 (đỏ cũ: `process.test.ts` do lệch số phiên bản, đã khớp khi đóng phiên; `countries.test.ts` thiếu `world-atlas`, lỗi môi trường); máy chủ 213/213; `m12-pdf` 22/22. Chưa chạy mức 3; chưa chụp đối chiếu `pdf.html` ở 1024 / 1366 / 1920; chưa thử tay mất mạng, hai thẻ.
+- **Tự quyết** (chờ duyệt): (1) menu ⋯ của PDF chưa có "Chia sẻ…" và "Xóa…" (còn ở Thư viện, màn xem); (2) PDF "Sửa" mở thẳng màn đặt ô, không qua màn thông tin; (3) Reading tự lưu thẳng vào bản đang dùng; (4) bước 10 chỉ làm phạm vi hẹp; (5) mã tự lưu PDF cũ ở `ResourceEdit.tsx` để lại (không còn dùng).
+- **Đề nghị sửa đặc tả:** §11.8: menu trung tâm đánh số; In / PDF là mục trong menu; Reading tự lưu thẳng bản đang dùng; quiz 2–4 đáp án; PDF vào thẳng màn đặt ô, menu ⋯ (Thông tin…, Đổi tệp…, Nhân bản), trạng thái lưu ở thanh đầu. Chưa sửa `SPEC.md`.
+- 02/12/2026 `0.12.138` · bước 9 Reading chuẩn UX; build, lint đạt.
+- 02/12/2026 `0.12.139` · bước 10 PDF (thanh đầu, vào thẳng màn đặt ô, trạng thái lưu); test mức 2 đạt (trừ 2 tệp đơn vị đỏ cũ).

@@ -1,9 +1,9 @@
 // In, tải PDF một bài đọc (SPEC §11.7; `#/rd/<mục>/in`): header, tùy chọn bên trái, các trang A4 bên phải; "In / Lưu
 // PDF" mở hộp in của trình duyệt. App đo chiều cao từng mục rồi tự chia trang, nên xem trước đúng như bản in. Chỉ đọc
 // bản đã lưu.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { pictureBox } from '../core/readingKit';
+import { pictureBox, type ReadingData } from '../core/readingKit';
 import {
   keepsNext,
   MM,
@@ -165,9 +165,37 @@ const loadImage = (url: string) =>
     img.src = url;
   });
 
-export function ReadingPrint({ id }: { id: string }) {
+export function ReadingPrint({
+  id,
+  title: given,
+  data,
+  embedded = false,
+}: {
+  id: string;
+  /** Màn sửa (menu "3. In / PDF"): in ngay bản đang sửa, không đọc lại bản đã lưu. */
+  title?: string;
+  data?: ReadingData;
+  embedded?: boolean;
+}) {
   const lib = libApi();
-  const [view, setView] = useState<ReadingView | null>(null);
+  const [loaded0, setView] = useState<ReadingView | null>(null);
+  const view = useMemo(
+    () => (data ? ({ title: given ?? '', data } as ReadingView) : loaded0),
+    [data, given, loaded0],
+  );
+  /** Màn sửa: các trang nằm dưới thanh đầu của màn sửa. */
+  const [top, setTop] = useState(0);
+  useLayoutEffect(() => {
+    if (!embedded) return;
+    const fit = () => {
+      const head = document.querySelector('.shead');
+      setTop(head ? Math.round(head.getBoundingClientRect().bottom) : 0);
+    };
+    fit();
+    addEventListener('resize', fit);
+    return () => removeEventListener('resize', fit);
+  }, [embedded]);
+  const [two, setTwo] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState<PrintOptions>(PRINT_DEFAULT);
   const [attempt, setAttempt] = useState(0);
@@ -176,6 +204,7 @@ export function ReadingPrint({ id }: { id: string }) {
   const measure = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (data) return;
     let stale = false;
     lib
       ?.reading(id)
@@ -184,7 +213,7 @@ export function ReadingPrint({ id }: { id: string }) {
     return () => {
       stale = true;
     };
-  }, [lib, id]);
+  }, [lib, id, data]);
 
   // Trình duyệt lấy tên trang làm tên tệp PDF.
   const title = view?.title;
@@ -289,36 +318,42 @@ export function ReadingPrint({ id }: { id: string }) {
   };
 
   return createPortal(
-    <div className="rp" data-testid="reading-print">
+    <div
+      className={embedded ? 'rp rp--in' : 'rp'}
+      data-testid="reading-print"
+      style={embedded ? { top } : undefined}
+    >
       {/* Khổ giấy chỉ đặt khi đang ở màn này. */}
       <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
-      <header className="rp-head">
-        <button
-          type="button"
-          className="ui-btn ui-btn--line rp-head__back"
-          aria-label="Quay lại bài đọc"
-          title="Quay lại bài đọc"
-          onClick={back}
-        >
-          ←
-        </button>
-        <h1>In / Tải PDF</h1>
-        {view && has?.body && (
-          <span className="acc-muted" role="status" data-testid="print-count">
-            {view.title} · A4 dọc · {shown ? `${shown.pages.length} trang` : 'đang chia trang…'}
-          </span>
-        )}
-        <span className="rp-head__grow" />
-        <button
-          type="button"
-          className="ui-btn ui-btn--primary"
-          disabled={!shown || failed}
-          data-testid="print-go"
-          onClick={() => window.print()}
-        >
-          In / Lưu PDF
-        </button>
-      </header>
+      {!embedded && (
+        <header className="rp-head">
+          <button
+            type="button"
+            className="ui-btn ui-btn--line rp-head__back"
+            aria-label="Quay lại bài đọc"
+            title="Quay lại bài đọc"
+            onClick={back}
+          >
+            ←
+          </button>
+          <h1>In / Tải PDF</h1>
+          {view && has?.body && (
+            <span className="acc-muted" role="status" data-testid="print-count">
+              {view.title} · A4 dọc · {shown ? `${shown.pages.length} trang` : 'đang chia trang…'}
+            </span>
+          )}
+          <span className="rp-head__grow" />
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            disabled={!shown || failed}
+            data-testid="print-go"
+            onClick={() => window.print()}
+          >
+            In / Lưu PDF
+          </button>
+        </header>
+      )}
       <aside className="rp-side" aria-label="Tùy chọn in">
         {!lib ? (
           <p className="acc-warn" role="alert">
@@ -390,13 +425,44 @@ export function ReadingPrint({ id }: { id: string }) {
                 </button>
               </p>
             )}
+            {embedded && (
+              <fieldset className="rp-group">
+                <legend>Xem trước</legend>
+                <div className="rp-seg">
+                  {[false, true].map((v) =>
+                    choice(
+                      'print-view',
+                      v ? '2 trang' : '1 trang',
+                      two === v,
+                      v ? 'print-two' : 'print-one',
+                      () => setTwo(v),
+                    ),
+                  )}
+                </div>
+              </fieldset>
+            )}
+            {embedded && (
+              <button
+                type="button"
+                className="ui-btn ui-btn--primary"
+                disabled={!shown || failed}
+                data-testid="print-go"
+                onClick={() => window.print()}
+              >
+                In / Lưu PDF
+              </button>
+            )}
             <p className="rp-side__foot">
               Để tải tệp: bấm "In / Lưu PDF", trong hộp in chọn "Lưu thành PDF".
             </p>
           </>
         )}
       </aside>
-      <main className="rp-pages" aria-label="Xem trước trang in" style={{ fontSize: `${pt}pt` }}>
+      <main
+        className={two ? 'rp-pages rp-pages--two' : 'rp-pages rp-pages--one'}
+        aria-label="Xem trước trang in"
+        style={{ fontSize: `${pt}pt` }}
+      >
         {has?.body &&
           shown?.pages.map((parts, n) => (
             // Xem trước thu nhỏ cả trang (không dàn lại chữ), nên đúng như bản in.

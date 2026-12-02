@@ -867,7 +867,7 @@ export class LibApi {
       editRev?: number;
     },
   ) {
-    must(await this.call('PATCH', `/lib/items/${enc(id)}`, v));
+    return must(await this.call<{ editRev?: number }>('PATCH', `/lib/items/${enc(id)}`, v));
   }
   async rename(id: string, title: string) {
     must(await this.call('PATCH', `/lib/items/${enc(id)}`, { title }));

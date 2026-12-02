@@ -36,12 +36,14 @@ export function blockLeave(oldURL: string) {
   return true;
 }
 
-export function useLeaveGuard(dirty: boolean) {
+/** `enabled` false: màn dùng cửa rời màn khác (`useLeaveGate`), không nhận phần của mình. */
+export function useLeaveGuard(dirty: boolean, enabled = true) {
   const own = useRef({ dirty });
   useEffect(() => {
     own.current.dirty = dirty;
   }, [dirty]);
   useEffect(() => {
+    if (!enabled) return;
     const guard = own.current;
     current = guard;
     const onUnload = (e: BeforeUnloadEvent) => {
@@ -52,14 +54,19 @@ export function useLeaveGuard(dirty: boolean) {
       if (current === guard) current = null;
       removeEventListener('beforeunload', onUnload);
     };
-  }, []);
+  }, [enabled]);
 }
 
 /**
  * Một cửa rời màn (SPEC §11.8): khi `active`, đổi địa chỉ trong app gọi `onLeave(đích)` thay vì đi luôn. Trả hàm
  * "cho đi": gọi trước khi tự đổi địa chỉ. Đóng thẻ do nơi tự lưu lo.
  */
-export function useLeaveGate(active: boolean, onLeave: (to: string) => void) {
+export function useLeaveGate(
+  active: boolean,
+  onLeave: (to: string) => void,
+  /** false: màn không dùng cửa này (không nhận phần của mình). */
+  enabled = true,
+) {
   const own = useRef<Guard>({ dirty: active });
   const leave = useRef(onLeave);
   /** Đã cho đi: lần vẽ lại trước khi địa chỉ đổi xong không chặn lại. */
@@ -69,13 +76,14 @@ export function useLeaveGate(active: boolean, onLeave: (to: string) => void) {
     leave.current = onLeave;
   });
   useEffect(() => {
+    if (!enabled) return;
     const guard = own.current;
     guard.ask = (to) => leave.current(to);
     current = guard;
     return () => {
       if (current === guard) current = null;
     };
-  }, []);
+  }, [enabled]);
   return useCallback(() => {
     released.current = true;
     own.current.dirty = false;

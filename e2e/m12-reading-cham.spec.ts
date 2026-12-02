@@ -154,12 +154,12 @@ test('"Soạn và chấm bài": Bài cần có, bảng điểm, Xem tiêu chí, 
   // Còn cảnh báo (bài ngắn) thì hỏi trước khi dùng.
   await page.getByTestId('reading-use-preview').click();
   await page.getByRole('button', { name: 'Vẫn dùng' }).click();
+  // Dùng xong thì tự sang "2. Trình bày": chữ đã nằm trong khung sửa.
   await expect(page.getByTestId('reading-use-preview')).toHaveCount(0);
+  await expect(page.getByTestId('reading-editor-text')).toContainText('green beans');
+  await page.getByTestId('reading-screen-read').click();
   await expect(page.getByTestId('reading-current')).toContainText('green beans');
   await expect(page.getByTestId('reading-label')).toBeVisible();
-  // "Sửa chữ" của bài đã dùng chuyển sang ô soạn.
-  await page.getByTestId('reading-mode-edit').click();
-  await expect(page.getByTestId('reading-editor-text')).toContainText('green beans');
 });
 
 test('"Viết lại": hai bản cạnh nhau, chỉ thay khi chọn "Dùng bản mới"', async ({ page }) => {

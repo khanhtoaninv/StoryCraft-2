@@ -1,0 +1,122 @@
+/* Màn "2. Trình bày" của Reading: bài đọc sửa tại chỗ trên khung dạy (đơn vị khung 1920 × 1080, thu theo cửa sổ). */
+.rd-stagebody {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: var(--rs-pad);
+  font-size: var(--rs-body);
+  line-height: 1.65;
+}
+.rd-stagebody .rd-rich {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+}
+/* Nền do khung nền vẽ; ô soạn không có viền, nền, giới hạn chiều cao. */
+.rd-stagebody .rd-text {
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  background: transparent !important;
+  color: inherit !important;
+  font-size: var(--rs-body);
+  line-height: 1.65;
+  outline: 0;
+}
+.rd-stagebody .rd-text h1 {
+  font-size: var(--rs-h1);
+  line-height: 1.3;
+}
+.rd-stagebody .rd-text h2 {
+  font-size: var(--rs-h2);
+  line-height: 1.3;
+}
+.rd-stagebody .rd-text h3 {
+  font-size: var(--rs-body);
+  line-height: 1.3;
+}
+.rd-stagebody .rd-text :is(p, h1, h2, h3) {
+  margin: 0 0 var(--rs-gap);
+  border-radius: 6px;
+}
+.rd-stagebody .rd-text > [data-link] {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ui-accent) 40%, transparent);
+}
+.rd-stagebody .rd-fig__caption {
+  font-size: var(--rs-aux);
+}
+/* Menu nhanh khi bôi chọn chữ: thanh pill nổi trên chữ, vẽ ngoài khung nên không bị thu. */
+.rd-tools--quick {
+  position: fixed;
+  z-index: 40;
+  flex-wrap: nowrap;
+  padding: 3px var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadowPop);
+  color: var(--ui-text);
+  font-size: var(--ui-size-md);
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 8px));
+}
+.rd-tools--quick[hidden] {
+  display: none;
+}
+.rd-tools--quick .rd-tool[aria-pressed='true'] {
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+}
+.rd-tools--quick .rd-tool--mark,
+.rd-tools--quick .rd-tool--line {
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  background: transparent;
+}
+.rd-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 2px;
+  border: 1px solid var(--ui-borderStrong);
+  border-radius: 999px;
+  vertical-align: -1px;
+}
+/* Panel: dòng được chọn (liên kết hai chiều với khung). */
+.rview--wide .rd-vocab > li[data-on='true'],
+.rview--wide .aud-quiz > li[data-on='true'] {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 3px var(--ui-accentSoft);
+}
+.rview--wide .rd-quizpanel,
+.rview--wide .rd-audio {
+  min-width: 0;
+}
+.rd-pickbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  margin-top: var(--ui-space-2);
+  padding: var(--ui-space-2);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceAlt);
+}
+.rd-vocab__pic.is-over .rd-vocab__cell {
+  border-color: var(--ui-accent);
+}
+/* Khung màn sửa Reading: màn "2. Trình bày" chia khung giữa và panel phải (như màn sửa Audio). */
+.rd-screen:has(> .rview) {
+  overflow: hidden;
+}
+.rd-screen > .rview {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 392px;
+  gap: var(--ui-gap);
+  min-height: 0;
+}
+.rd-screen > .rview--slim {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}

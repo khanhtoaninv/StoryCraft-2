@@ -52,6 +52,7 @@ export function ScreenHead({
   navTest,
   testId = 'screen-head',
   version = false,
+  center,
   children,
 }: {
   /** Lùi một bước; null: đang ở cấp đầu (hoặc đang bận). */
@@ -67,6 +68,8 @@ export function ScreenHead({
   testId?: string;
   /** Màn không còn thanh trên: số phiên bản nằm ở cuối thanh đầu. */
   version?: boolean;
+  /** Nhóm menu giữa thanh đầu (Reading: 1. Bài đọc, 2. Trình bày, 3. In / PDF), tâm đặt theo trục màn thao tác. */
+  center?: ReactNode;
   /** Lệnh của màn (bên phải). */
   children?: ReactNode;
 }) {
@@ -94,7 +97,7 @@ export function ScreenHead({
     return () => removeEventListener('keydown', onKey, true);
   }, [esc]);
   return (
-    <header className="shead" data-testid={testId}>
+    <header className={center ? 'shead shead--ax' : 'shead'} data-testid={testId}>
       <button
         type="button"
         className="ui-btn ui-btn--line"
@@ -118,6 +121,12 @@ export function ScreenHead({
           {leaf}
         </span>
       </nav>
+      {center && <span className="shead__grow" />}
+      {center && (
+        <nav className="shead__center" aria-label="Các màn của bài" data-testid="head-menu">
+          {center}
+        </nav>
+      )}
       {children}
       {version && <Version />}
     </header>

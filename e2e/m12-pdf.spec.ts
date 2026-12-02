@@ -6,9 +6,9 @@ import { PDFDocument } from 'pdf-lib';
 import { expect, test, type Page } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
 
-async function makePdf(): Promise<Uint8Array> {
+async function makePdf(pages = 2): Promise<Uint8Array> {
   const d = await PDFDocument.create();
-  for (let i = 1; i <= 2; i++) {
+  for (let i = 1; i <= pages; i++) {
     const p = d.addPage([595, 842]);
     p.drawText(`Phieu so ${i}: She ____ in Hanoi since 2010.`, { x: 50, y: 760, size: 18 });
   }
@@ -276,7 +276,7 @@ test('Audio: nhập script ở panel; lúc dạy bấm nghe, rê chuột hiện 
   await page.getByRole('alertdialog').getByRole('textbox').fill('Hello there.\nHow are you?');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Lưu script' }).click();
   await expect(page.getByTestId('script-lines').locator('li')).toHaveCount(2);
-  await expect(page.getByTestId('pdf-dirty')).toHaveText('');
+  await expect(page.getByTestId('pdf-dirty')).toHaveText('Đã tự lưu');
   await expect
     .poll(async () => {
       const saved = (await gv.get(`/lib/items/${id}/interactive`)) as any;
@@ -588,28 +588,74 @@ test('soạn: Tô màu chọn Hình khối / tròn / tự do và màu tự do; m
   await gv.dispose();
 });
 
-test('Sửa PDF: xem trước thao tác, 3 nút, tự lưu (không nút Lưu), Sửa file vào thẳng Soạn trên trang', async ({
+test('Sửa PDF: vào thẳng màn đặt ô, thanh đầu có tên sửa ngay, trạng thái lưu, menu ⋯, Xem thử về đúng trang', async ({
   page,
 }) => {
   const { gv, id } = await setup(page);
   await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  // Không còn màn thông tin riêng: địa chỉ cũ chuyển thẳng sang màn đặt ô.
   await page.goto(`/#/thu-vien/${id}/sua`);
-  const card = page.getByTestId('edit-pdf-card');
-  await expect(card).toBeVisible();
-  await expect(card.locator('iframe')).toHaveCount(1);
-  await expect(card.getByRole('button')).toHaveText([
-    'Xem trước toàn màn hình',
-    'Sửa file',
-    'Đổi tệp…',
-  ]);
-  await expect(page.getByTestId('edit-save')).toHaveCount(0);
-  await expect(page.getByTestId('edit-file-card')).toHaveCount(0);
-  await page.getByTestId('edit-title').fill('Tên tự lưu');
+  await expect(page).toHaveURL(new RegExp(`#/thu-vien/${id}/phieu$`));
+  await expect(page.getByTestId('pdf-page')).toBeVisible();
+  await expect(page.getByTestId('edit-pdf-card')).toHaveCount(0);
+  await expect(page.getByTestId('pdf-save')).toHaveCount(0);
+  // Thanh đầu: Thoát, tên sửa ngay (tự lưu), trạng thái, Hoàn tác, Làm lại, ⋯, Xem thử.
+  await expect(page.getByTestId('pdf-back')).toBeVisible();
+  await expect(page.getByTestId('pdf-dirty')).toHaveText('Đã tự lưu');
+  await page.getByTestId('pdf-title').fill('Tên tự lưu');
   await expect
     .poll(async () => ((await gv.get(`/lib/items/${id}`)) as any).title)
     .toBe('Tên tự lưu');
-  await page.getByTestId('edit-pdf-open').click();
+  await expect(page.getByTestId('pdf-undo')).toBeDisabled();
+  await expect(page.getByTestId('pdf-redo')).toBeDisabled();
+  await page.getByTestId('pdf-more').click();
+  await expect(page.getByTestId('pdf-info')).toHaveText('Thông tin…');
+  await expect(page.getByTestId('pdf-replace')).toHaveText('Đổi tệp…');
+  await expect(page.getByTestId('pdf-copy')).toHaveText('Nhân bản');
+  // Thông tin: mô tả và tag lưu ngay.
+  await page.getByTestId('pdf-info').click();
+  const dlg = page.getByRole('alertdialog');
+  await dlg.getByLabel('Mô tả ngắn').fill('Mô tả mới');
+  await dlg.getByLabel(/^Tag/).fill('a, b');
+  await dlg.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect
+    .poll(async () => {
+      const it = (await gv.get(`/lib/items/${id}`)) as any;
+      return [it.description, (it.tags ?? []).join(',')];
+    })
+    .toEqual(['Mô tả mới', 'a,b']);
+  // Xem thử mở màn dạy ở trang đang soạn; thoát về đúng màn đặt ô và đúng trang.
+  await page.getByTestId('pdf-next').click();
+  await expect(page.getByTestId('pdf-ptab-2')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('pdf-teach').click();
+  await expect(page.getByTestId('pdf-play')).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`#/pf/${id}`));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await expect(page).toHaveURL(new RegExp(`#/thu-vien/${id}/phieu$`));
+  await expect(page.getByTestId('pdf-ptab-2')).toHaveAttribute('aria-selected', 'true');
+  await gv.dispose();
+});
+
+test('Sửa PDF: Đổi tệp ở menu ⋯ hỏi trước, bỏ phần đã đặt, dựng lại theo tệp mới', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/thu-vien/${id}/phieu`);
+  await expect(page.getByTestId('pdf-rg-fill')).toHaveCount(1);
+  await page.getByTestId('pdf-more').click();
+  await page.getByTestId('pdf-replace').click();
+  await page.getByTestId('pdf-replace-file').setInputFiles({
+    name: 'moi.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await makePdf(3)),
+  });
+  const ask = page.getByRole('alertdialog');
+  await expect(ask).toContainText('Đổi tệp PDF?');
+  await ask.getByRole('button', { name: 'Đổi tệp', exact: true }).click();
+  await expect(page.getByTestId('pdf-ptab-3')).toBeVisible();
+  await expect(page.getByTestId('pdf-rg-fill')).toHaveCount(0);
   await gv.dispose();
 });
 
@@ -757,7 +803,7 @@ test('soạn: mất mạng thì giữ trên máy; có mạng lại tự lưu', a
   await expect(page.getByTestId('pdf-retry')).toBeVisible();
   expect(await savedTexts(gv, id)).toEqual([]);
   await context.setOffline(false);
-  await expect(page.getByTestId('pdf-dirty')).toHaveText('');
+  await expect(page.getByTestId('pdf-dirty')).toHaveText('Đã tự lưu');
   expect(await savedTexts(gv, id)).toEqual(['offline']);
   await gv.dispose();
 });
