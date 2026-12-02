@@ -4222,10 +4222,19 @@ button.vid-group__head {
   align-items: center;
   gap: var(--ui-space-1);
   min-width: 0;
-  padding: var(--ui-space-1) var(--ui-space-2);
+  min-height: 52px;
+  padding: var(--ui-space-1) var(--ui-space-4);
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-lg);
   background: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
+}
+/* Dạng danh sách: thư mục rộng bằng hàng tài nguyên; dạng lưới: cột rộng như thẻ. */
+.lib-folders[data-view='list'] .lib-folder-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lib-folders[data-view='grid'] .lib-folder-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 }
 .lib-folder__open {
   display: flex;

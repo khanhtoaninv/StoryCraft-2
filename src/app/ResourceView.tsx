@@ -17,7 +17,7 @@ import { isWebKind } from '../core/draftKit';
 import { HashStage } from './HashStage';
 import { ReadingGradeBox } from './ReadingGradeBox';
 import { IconButton } from '../ui/IconButton';
-import { toast } from '../ui/overlay';
+import { confirmDialog, toast } from '../ui/overlay';
 import { Shell } from './AccountShell';
 import { go, printHash } from './accountRoutes';
 import { MediaStage } from './MediaStage';
@@ -423,6 +423,13 @@ export function ResourceView({
                         disabled={fresh}
                         onClick={() =>
                           void guard(async () => {
+                            const d = await confirmDialog({
+                              title: `Nhân bản "${item.title}"?`,
+                              body: 'Tạo một bản sao trong Của tôi. Bản gốc không đổi.',
+                              confirmLabel: 'Nhân bản',
+                              cancelLabel: 'Thôi',
+                            });
+                            if (!d.ok) return;
                             const made = await lib.copyItem(item.id);
                             toast(`Đã nhân bản "${item.title}".`);
                             go(resourceHash(made.id));

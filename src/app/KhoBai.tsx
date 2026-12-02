@@ -558,10 +558,23 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   /** Nhân bản về "Của tôi": mục của người khác cũng được (đã chia sẻ chung). Bài app chỉ người soạn bài. */
   const canCopy = (x: LibCard) =>
     hasMine && !x.fresh && x.submit !== 'wait' && (x.kind !== 'course' || author);
+  /** Hỏi trước khi nhân bản: tạo thêm một mục ở Của tôi, bản gốc không đổi. */
+  const sureCopy = async (x: LibCard) =>
+    (
+      await confirmDialog({
+        title: `Nhân bản "${x.title}"?`,
+        body: 'Tạo một bản sao trong Của tôi. Bản gốc không đổi.',
+        confirmLabel: 'Nhân bản',
+        cancelLabel: 'Thôi',
+      })
+    ).ok;
+  /** Bài app: `cloneCourse` tự hỏi xác nhận. */
+  const cloneAsk = (x: LibCard) => void guard(() => cloneCourse(x));
   const copyNow = (x: LibCard) =>
     x.kind === 'course'
-      ? void guard(() => cloneCourse(x))
+      ? cloneAsk(x)
       : act(async () => {
+          if (!(await sureCopy(x))) return;
           await lib.copyItem(x.id);
           toast(`Đã nhân bản "${x.title}" về Của tôi.`);
         });
@@ -652,13 +665,17 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         add('parent', 'Thêm vào set…', () => setPicker({ mode: 'parent', item: x }));
     }
     if (own && !waiting && !course && !x.fresh)
-      add('copy', 'Nhân bản', () => act(async () => void (await lib.copyItem(x.id))));
+      add('copy', 'Nhân bản', () =>
+        act(async () => {
+          if (await sureCopy(x)) await lib.copyItem(x.id);
+        }),
+      );
     // Bài app Hệ thống: bản sao luôn về "Của tôi", bản gốc không đổi (SPEC 3.1).
     if (course && author)
       add(
         'clone',
         own && !x.system ? 'Nhân bản' : 'Nhân bản về Của tôi',
-        () => void guard(() => cloneCourse(x)),
+        () => cloneAsk(x),
       );
     if (own && course) add('export', 'Xuất', () => void guard(() => exportEntry(lib, x.id)));
     if (manager && x.libStatus !== 'my')
@@ -839,6 +856,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       />
       {foldersOn && !searching && (
         <FolderStrip
+          view={view}
           folders={folders}
           at={here}
           onGo={openFolder}

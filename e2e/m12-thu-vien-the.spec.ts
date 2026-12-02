@@ -30,6 +30,8 @@ test('KB0.1 bài của người khác: Xem, Nhân bản về Của tôi (không 
   await expect(page.getByRole('link', { name: 'Mở', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: /Thao tác khác/ }).click();
   await page.getByTestId('kho-clone').click();
+  // Nhân bản phải qua hộp xác nhận.
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Nhân bản', exact: true }).click();
   await expect(page).toHaveURL(/#\/c\//);
 });
 
@@ -69,6 +71,7 @@ test('bài app Hệ thống: giáo viên "Nhân bản về Của tôi", bản g�
   await expect(card.getByTestId('lib-act-edit')).toHaveCount(0);
   await expect(card.getByTestId('lib-act-clone')).toHaveAttribute('title', 'Nhân bản về Của tôi');
   await card.getByTestId('lib-act-clone').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Nhân bản', exact: true }).click();
   await expect(page).toHaveURL(/#\/c\//);
   await expect(page).not.toHaveURL(new RegExp(copy.id));
 });

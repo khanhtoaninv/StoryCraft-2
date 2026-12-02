@@ -28,6 +28,13 @@ export async function editCourse(id: string) {
 
 /** S0: người không phải chủ bài chỉ xem / dạy và nhân bản về Của tôi (bản sao nháp, sửa thoải mái). */
 export async function cloneCourse(it: { id: string; title: string }) {
+  const d = await confirmDialog({
+    title: `Nhân bản "${it.title}"?`,
+    body: 'Tạo một bản sao trong Của tôi. Bản gốc không đổi.',
+    confirmLabel: 'Nhân bản',
+    cancelLabel: 'Thôi',
+  });
+  if (!d.ok) return;
   await setWhere('account');
   const src = await storage.load(it.id);
   if (!src) throw new Error('Không đọc được bài.');

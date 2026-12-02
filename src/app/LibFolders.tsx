@@ -105,6 +105,7 @@ function FolderCard({
 
 /** Thẻ thư mục con của thư mục đang mở (đường dẫn ở thanh đầu). */
 export function FolderStrip({
+  view,
   folders,
   at,
   onGo,
@@ -113,6 +114,8 @@ export function FolderStrip({
   onMove,
   onRemove,
 }: {
+  /** Dạng hiển thị của danh sách: thư mục cùng bề rộng với thẻ. */
+  view: 'grid' | 'list';
   folders: FolderInfo[];
   at: string | null;
   onGo: (id: string | null) => void;
@@ -124,7 +127,7 @@ export function FolderStrip({
   const kids = childFolders(asNodes(folders), at) as FolderInfo[];
   if (!kids.length) return null;
   return (
-    <div className="lib-folders" data-testid="lib-folders">
+    <div className="lib-folders" data-testid="lib-folders" data-view={view}>
       <div className="lib-folder-grid">
         {kids.map((f) => (
           <FolderCard
