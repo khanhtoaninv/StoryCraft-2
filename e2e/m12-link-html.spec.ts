@@ -28,6 +28,8 @@ test('Link mới vào thẳng màn sửa; để trống rồi "Thoát" thì hỏ
   await page.getByTestId('lib-create-link').click();
   await expect(page.getByTestId('web-edit')).toBeVisible();
   await expect(page.getByTestId('web-url')).toHaveValue('');
+  // Chờ thẻ này giữ khóa sửa (ô mở khóa); bấm Thoát sớm hơn thì rời màn thẳng, không hỏi.
+  await expect(page.getByTestId('web-url')).toBeEnabled();
   // Chưa có link thì chưa xem thử được.
   await expect(page.getByTestId('edit-teach')).toBeDisabled();
   await page.getByTestId('edit-exit').click();
