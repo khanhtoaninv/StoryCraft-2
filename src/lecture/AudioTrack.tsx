@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import type { Obj } from '../core/types';
-import { AUDIO_DENSITY, BAR_H, CTRL, HALF_W } from './frame/audioFrame';
+import { AUDIO_DENSITY, BAR_H, CTRL, FRAME_PAD, HALF_W } from './frame/audioFrame';
 import { longPress } from './frame/holdTip';
 import { Tip } from './frame/tip';
 import { ControlButton } from './LayerMedia';
@@ -238,6 +238,7 @@ export function ScriptObjView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
         ...(plain
           ? {}
           : {
+              padding: `${FRAME_PAD * u}px 0`,
               background: colorOf(theme, 'card'),
               borderRadius: (theme.tokens.radius.card ?? 0) * u,
               boxShadow: `0 0 0 ${2 * u}px ${colorOf(theme, 'line')}`,

@@ -201,8 +201,10 @@ const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BOTTOM - TOP };
 /** Khe giữa hai nửa ở Chung màn; mỗi nửa rộng `HALF_W`. */
 export const GAP = 24;
 export const HALF_W = (AREA.w - GAP) / 2;
+/** Đệm trong của khung nội dung (trên, dưới) cho vùng chữ cuộn, dùng chung các khung tương tác. */
+export const FRAME_PAD = 24;
 /** Lề trong của khung nghe. */
-const PAD = 24;
+const PAD = FRAME_PAD;
 /** Ảnh trong cột một màn: rộng bằng cột, tỉ lệ 4:3; có chữ đi kèm thì cao tối đa `WIDE_H`. */
 export const IMG_W = HALF_W - PAD * 2;
 export const IMG_RATIO = 4 / 3;

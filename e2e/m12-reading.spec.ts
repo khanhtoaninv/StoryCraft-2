@@ -129,6 +129,8 @@ test('soạn Reading rồi dạy', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('reading-card')).toHaveCount(0);
   await expect(page.locator('[data-proof]')).toHaveCount(0);
+  // Mặc định là Chung màn; về Lần lượt để chuyển sang trang quiz.
+  await page.getByTestId('frame-seq').click();
   await page.getByTestId('frame-page-next').click();
   await page.getByRole('radio', { name: /Answer 0/ }).click();
   await page.getByRole('button', { name: 'Submit' }).click();

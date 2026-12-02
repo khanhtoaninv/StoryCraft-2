@@ -6,7 +6,10 @@ import { as, freshSchool, loginPage } from './m11Kit';
 test('thẻ có ảnh theo loại; "Xem" mở ngăn, "Chi tiết" mở trang của mục', async ({ page }) => {
   await loginPage(page, 'hocvu@thu.local');
   await page.goto('/#/kho');
-  const first = page.getByTestId('kho-item').first();
+  // Link và HTML mở thẳng trang chi tiết, không qua ngăn xem.
+  const first = page
+    .locator('[data-testid="kho-item"]:not([data-kind="link"]):not([data-kind="storyline"])')
+    .first();
   await first.or(page.getByText(/Chưa có mục nào/)).waitFor();
   test.skip(!(await first.count()), 'thư viện trống');
   await expect(first.locator('.kho-card__cover svg')).toBeVisible();

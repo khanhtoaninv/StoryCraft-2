@@ -15,7 +15,7 @@ import { sentenceAt } from '../core/readingKit';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import type { Obj } from '../core/types';
 import { useObjTrack, useTrack } from './AudioTrack';
-import { HALF_W } from './frame/audioFrame';
+import { FRAME_PAD, HALF_W } from './frame/audioFrame';
 import type { ReadingDoc, ReadingWord } from './frame/readingFrame';
 import { LectureIcon } from './icons';
 import type { ViewCtx } from './ObjectView';
@@ -303,6 +303,7 @@ export function ReadingView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
       className="lt-scriptbox"
       data-testid="reading-box"
       style={{
+        padding: `${FRAME_PAD * u}px 0`,
         background: colorOf(theme, 'card'),
         color: colorOf(theme, 'ink'),
         fontFamily: fontFamily(theme.tokens.font.body),
