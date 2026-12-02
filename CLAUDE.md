@@ -75,6 +75,7 @@ Mục tiêu: mở phiên rẻ nhất có thể. Mỗi lượt gọi công cụ g
 - "chạy test mức N": chạy đúng mức đó. "chạy test" không nêu mức: mức 3.
 - Kết quả ghi rõ mức đã chạy, kể cả ở dòng `Test:` của commit (ví dụ `Test: đạt N/N (mức 2)`). Đạt mức 1 hoặc 2 không thay cho mức 3.
 - Phần test tự động không kiểm được (hình thức, thao tác chưa có ca) thì nói rõ để người dùng xem tay.
+- **Mọi test (đơn vị, máy chủ, trình duyệt; mọi mức) chạy ngầm** (`run_in_background`), ghi nhật ký ra tệp trong thư mục tạm của phiên; không chạy ở tiền cảnh, không thăm dò (chờ thông báo hoàn tất). Trong lúc chờ vẫn thảo luận và nhận việc mới.
 - Test trình duyệt chạy trên cổng riêng (`docs/CHUP-CHAM-LAI-UI.md`), không dùng cổng 5173/8787.
 
 ## Ghi nhận
