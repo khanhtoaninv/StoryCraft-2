@@ -2,6 +2,7 @@
 // ở" (lesson của giáo trình, lớp; chỉ là con trỏ); phải là chế độ hiển thị và thao tác. Chủ bài chỉ "Trình
 // duyệt công khai"; Học vụ / Admin đổi chế độ trực tiếp. Máy chủ chỉ trả tên trường và lớp (K4), không có buổi.
 import { useCallback, useEffect, useState } from 'react';
+import { unitEntryId } from '../core/curriculumData';
 import {
   KIND_NAME,
   VISIBILITY_NAME,
@@ -39,8 +40,19 @@ import './ops.css';
 /** Mọi lesson trỏ tới dòng bài. */
 export function lessonPlaces(list: Curriculum[], originId: string): LessonPlace[] {
   return list.flatMap((c) =>
-    c.units.flatMap((u) =>
-      u.lessons.flatMap((k, li) =>
+    c.units.flatMap((u) => [
+      // Nội dung riêng của Unit.
+      ...(u.items.includes(originId)
+        ? [
+            {
+              key: `${c.id}:${unitEntryId(u.id)}`,
+              top: u.items[0] === originId,
+              text: `${c.name} › ${u.name}`,
+              href: `#/giao-trinh?gt=${encodeURIComponent(c.id)}&muc=u.${encodeURIComponent(u.id)}`,
+            },
+          ]
+        : []),
+      ...u.lessons.flatMap((k, li) =>
         k.items.includes(originId)
           ? [
               {
@@ -52,7 +64,7 @@ export function lessonPlaces(list: Curriculum[], originId: string): LessonPlace[
             ]
           : [],
       ),
-    ),
+    ]),
   );
 }
 

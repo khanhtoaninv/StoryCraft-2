@@ -23,6 +23,8 @@ export interface CLesson {
   info?: LessonInfo;
   /** Mã dòng bài (`origin_id`) theo thứ tự. */
   items: string[];
+  /** Chỉ có ở "lesson của Unit" (nội dung riêng của Unit, xem `unitEntry`); không lưu. */
+  own?: true;
 }
 export interface CUnit {
   id: string;
@@ -30,6 +32,10 @@ export interface CUnit {
   name: string;
   /** Định mức buổi của Unit (tham khảo; vượt thì đổi màu, không chặn). */
   quota: number | null;
+  /** Nội dung riêng của Unit (mã dòng bài theo thứ tự); Unit không có lesson thì đây là bài giảng của Unit. */
+  items: string[];
+  /** Thông tin (mục tiêu, nội dung, hoạt động) của Unit; trống thì không lưu. */
+  info?: LessonInfo;
   lessons: CLesson[];
 }
 export interface CMilestone {
@@ -137,11 +143,20 @@ function readUnit(u: unknown, at: string, ui: number, used: Set<string>): CUnit 
   const counted =
     o.quota === undefined &&
     (raw.some((x) => obj(x).sessions !== undefined) || Array.isArray(o.counts));
+  const uinfo = readInfo(o.info);
   return {
     id: s(o.id, 64) || `u${ui + 1}`,
     code: s(o.code, 40).trim(),
     name: s(o.name).trim() || `Unit ${ui + 1}`,
     quota: readQuota(o.quota) ?? (counted && lessons.length ? Math.min(20, sum) : null),
+    items: [
+      ...new Set(
+        arr(o.items)
+          .map(refOf)
+          .filter((r) => ID.test(r)),
+      ),
+    ].slice(0, MAX_ITEMS_PER_LESSON),
+    ...(uinfo ? { info: uinfo } : {}),
     lessons,
   };
 }
@@ -220,7 +235,7 @@ export function splitLegacy(raw: unknown, name: string): { name: string; data: C
 
 /** Mã trùng đầu tiên (Unit hoặc lesson) trong giáo trình, không có thì null. */
 export function duplicateCode(d: CData): string | null {
-  for (const list of [d.units.map((u) => u.code), allLessons(d).map((k) => k.code)]) {
+  for (const list of [d.units.map((u) => u.code), allEntries(d).map((k) => k.code)]) {
     const seen = new Set<string>();
     for (const code of list) {
       if (seen.has(code)) return code;
@@ -230,8 +245,40 @@ export function duplicateCode(d: CData): string | null {
   return null;
 }
 
-/** Mọi lesson theo thứ tự dạy, kèm Unit. */
+/** Mã "lesson của Unit": chỗ giữ nội dung riêng của Unit để buổi, tiến độ, báo cáo dùng như một lesson. */
+export const unitEntryId = (unitId: string) => `uo_${unitId}`;
+/** Nội dung riêng của Unit dưới dạng một lesson (mã, tên của Unit); không có nội dung thì không có. */
+export function unitEntry(u: CUnit): CLesson | null {
+  if (!u.items.length) return null;
+  return {
+    id: unitEntryId(u.id),
+    code: u.code,
+    name: u.name,
+    ...(u.info ? { info: u.info } : {}),
+    items: u.items,
+    own: true,
+  };
+}
+/** Mọi mục có nội dung của một Unit theo thứ tự thêm vào buổi: nội dung riêng rồi các lesson. */
+export const unitEntries = (u: CUnit): CLesson[] => {
+  const own = unitEntry(u);
+  return own ? [own, ...u.lessons] : u.lessons;
+};
+/** Mọi mục có nội dung (nội dung riêng của Unit và lesson), kèm Unit. Dùng để tìm, thêm vào buổi, tính mục dùng. */
+export const allEntries = (d: CData) =>
+  d.units.flatMap((u) => unitEntries(u).map((k) => ({ ...k, unitId: u.id, unitName: u.name })));
+/**
+ * Lộ trình: lesson theo thứ tự dạy, kèm Unit. Unit không có lesson mà có nội dung riêng thì chính Unit là một bài
+ * của lộ trình; Unit có lesson thì nội dung riêng không chiếm buổi nào.
+ */
 export const allLessons = (d: CData) =>
-  d.units.flatMap((u) => u.lessons.map((k) => ({ ...k, unitId: u.id, unitName: u.name })));
+  d.units.flatMap((u) => {
+    const own = unitEntry(u);
+    return (u.lessons.length ? u.lessons : own ? [own] : []).map((k) => ({
+      ...k,
+      unitId: u.id,
+      unitName: u.name,
+    }));
+  });
 /** Mọi dòng bài được trỏ tới, không trùng. */
-export const allRefs = (d: CData) => [...new Set(allLessons(d).flatMap((k) => k.items))];
+export const allRefs = (d: CData) => [...new Set(allEntries(d).flatMap((k) => k.items))];

@@ -4,7 +4,7 @@
 //   thay còn hạn; Vận hành: mọi lớp đang mở của trường mình), cộng Học vụ / Admin.
 // - `public`: mọi người lớn đã đăng nhập.
 // Chỉ bản đã duyệt (`status = approved`) mới hiện cho người khác chủ bài.
-import { allLessons, normalizeData } from '../../../src/core/curriculumData';
+import { allEntries, normalizeData } from '../../../src/core/curriculumData';
 import { schoolDb } from '../schoolDb';
 import type { Ctx } from './api';
 
@@ -14,7 +14,7 @@ export const VISIBILITIES: Visibility[] = ['private', 'curriculum', 'public'];
 /** Số lesson trỏ tới mỗi dòng bài (`origin_id`) trong dữ liệu một giáo trình (đọc được cả dạng cũ). */
 export function refCounts(data: string): Map<string, number> {
   const out = new Map<string, number>();
-  for (const k of allLessons(normalizeData(data)))
+  for (const k of allEntries(normalizeData(data)))
     for (const r of k.items) out.set(r, (out.get(r) ?? 0) + 1);
   return out;
 }
@@ -90,7 +90,7 @@ async function lessonRows(c: Ctx, links: { curriculum_id: string; lesson_id: str
   ).results;
   const want = new Set(links.map((l) => `${l.curriculum_id}~${l.lesson_id}`));
   const origins = rows.flatMap((r) =>
-    allLessons(normalizeData(r.data))
+    allEntries(normalizeData(r.data))
       .filter((k) => want.has(`${r.id}~${k.id}`))
       .flatMap((k) => k.items),
   );

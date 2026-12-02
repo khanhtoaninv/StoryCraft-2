@@ -4,6 +4,7 @@
 // nhận; mục của người khác thêm vào lesson thì tự thành tài nguyên Hệ thống (GT-6, GT-23, GT-24). Giáo viên chỉ
 // nhận giáo trình của lớp mình dạy (GT-9, GT-10).
 import {
+  allEntries,
   allLessons,
   allRefs,
   duplicateCode,
@@ -12,7 +13,6 @@ import {
   normalizeData,
   splitLegacy,
   type CData,
-  type CUnit,
 } from '../../../src/core/curriculumData';
 import { d1Store } from '../sysStore';
 import { schoolDb } from '../schoolDb';
@@ -250,6 +250,8 @@ function checkUnits(body: Record<string, unknown>, name: string, before: CData):
       throw fail(400, 'units', `Unit "${str(u?.name)}" có danh sách lesson không hợp lệ.`);
     if (!str(u.name, 200).trim() || !str(u.code, 40).trim())
       throw fail(400, 'name', 'Unit cần có mã và tên.');
+    if (u.items !== undefined && (!Array.isArray(u.items) || u.items.length > MAX_ITEMS_PER_LESSON))
+      throw fail(400, 'items', `Mỗi Unit tối đa ${MAX_ITEMS_PER_LESSON} tài nguyên riêng.`);
     for (const l of u.lessons as Record<string, unknown>[]) {
       if (!ID.test(str(l?.id, 64)) || !Array.isArray(l?.items))
         throw fail(400, 'units', 'Lesson không hợp lệ.');
@@ -264,7 +266,7 @@ function checkUnits(body: Record<string, unknown>, name: string, before: CData):
     { code: body.code, units: body.units, milestones: body.milestones ?? before.milestones },
     name,
   );
-  const ids = allLessons(data).map((k) => k.id);
+  const ids = data.units.flatMap((u) => u.lessons.map((k) => k.id));
   const sent = (body.units as { lessons: { id: string }[] }[]).flatMap((u) =>
     u.lessons.map((l) => l.id),
   );
@@ -329,7 +331,8 @@ async function rowOf(c: Ctx): Promise<CurriculumRow> {
   return row;
 }
 
-const lessonsIn = (units: CUnit[]) => units.flatMap((u) => u.lessons);
+/** Mọi mục có nội dung (lesson và nội dung riêng của Unit) của giáo trình. */
+const entriesIn = (d: CData) => allEntries(d);
 
 export const CURRICULUM_H: Record<string, Handler> = {
   /** Học vụ, Admin, Vận hành: mọi giáo trình. Giáo viên: chỉ giáo trình của lớp mình, kèm tên lớp. */
@@ -375,11 +378,11 @@ export const CURRICULUM_H: Record<string, Handler> = {
       milestones.push(m);
     }
     // Lesson bị xóa: buổi đã thêm giữ tài nguyên (chép thành mục cố định) trước khi xóa (GT-15).
-    const keep = new Set(lessonsIn(data.units).map((k) => k.id));
+    const keep = new Set(entriesIn(data).map((k) => k.id));
     await releaseLessons(
       c,
       old.id,
-      lessonsIn(before.units).filter((k) => !keep.has(k.id)),
+      entriesIn(before).filter((k) => !keep.has(k.id)),
     );
     const row = {
       ...old,
@@ -398,7 +401,7 @@ export const CURRICULUM_H: Record<string, Handler> = {
   /** Xóa giáo trình (app hỏi xác nhận kèm số buổi). Mục trong thư viện không bị đụng; buổi giữ tài nguyên. */
   async curriculumDelete(c) {
     const row = await rowOf(c);
-    await releaseLessons(c, row.id, lessonsIn(parse(row).units));
+    await releaseLessons(c, row.id, entriesIn(parse(row)));
     await sys(c).run('DELETE FROM curricula WHERE id = ?', [row.id]);
     return { ok: true };
   },

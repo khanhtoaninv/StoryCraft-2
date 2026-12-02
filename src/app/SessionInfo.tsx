@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import { sessionLink } from '../core/rosterRules';
 import { MODE_NAME, MODES, type SessionMode } from '../core/schedule';
-import type { LessonInfo } from '../core/curriculumData';
+import { unitEntries, type LessonInfo } from '../core/curriculumData';
 import type { Curriculum, ItemKind } from '../core/serverLib';
 import { toast } from '../ui/overlay';
 import { whenText, type SessionView } from './ClassSchedule';
@@ -137,7 +137,7 @@ export function SessionInfo({
   /** Lesson của giáo trình gán theo nhánh. */
   const lessonOf = (branch: string, ref: string) => {
     const c = cur.find((x) => x.id === branches.find((b) => b.id === branch)?.curriculumId);
-    return c?.units.flatMap((u) => u.lessons).find((k) => k.id === ref) ?? null;
+    return c?.units.flatMap((u) => unitEntries(u)).find((k) => k.id === ref) ?? null;
   };
   const needle = foldName(at.replace(/^.*@/, '').trim());
   const asking = at.includes('@');
@@ -145,7 +145,7 @@ export function SessionInfo({
     .flatMap((b) => {
       const c = cur.find((x) => x.id === b.curriculumId);
       return (c?.units ?? []).flatMap((u) =>
-        u.lessons.map((k) => ({ curriculumId: c!.id, curriculum: c!.name, k })),
+        unitEntries(u).map((k) => ({ curriculumId: c!.id, curriculum: c!.name, k })),
       );
     })
     .filter(

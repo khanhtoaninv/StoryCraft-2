@@ -1,8 +1,10 @@
 // Cột trái của trang Giáo trình: cây Unit › Lesson theo mã kèm tên, ô tìm không dấu theo mã và tên, nhãn định mức
-// của Unit (số lesson vượt định mức thì cảnh báo kèm chữ). Chọn một mục thì cột phải hiện chi tiết; mục đang chọn
+// của Unit (số lesson vượt định mức thì cảnh báo kèm chữ). Unit không có lesson là lá (không có nút gập); số mục
+// riêng của Unit nằm ở huy hiệu cạnh định mức. Chọn một mục thì cột phải hiện chi tiết; mục đang chọn
 // nằm trên địa chỉ để quay lại đúng chỗ.
 import { useState } from 'react';
 import type { Curriculum } from '../core/serverLib';
+import { Icon } from '../ui/Icon';
 import { Badge } from './OpsKit';
 
 export type GtSel =
@@ -25,10 +27,13 @@ export function CurriculumTree({
   cur,
   sel,
   onSelect,
+  onAddUnit,
 }: {
   cur: Curriculum;
   sel: GtSel;
   onSelect: (s: GtSel) => void;
+  /** Có thì hiện nút "+ Unit…" (người soạn giáo trình). */
+  onAddUnit?: () => void;
 }) {
   const [q, setQ] = useState('');
   const [closed, setClosed] = useState<Set<string>>(new Set());
@@ -47,6 +52,7 @@ export function CurriculumTree({
       : lessons.filter((l) => norm(`${l.k.code} ${l.k.name}`).includes(needle));
     return { u, lessons: shown, hit: unitHit || shown.length > 0 };
   });
+  const lessonCount = cur.units.reduce((n, u) => n + u.lessons.length, 0);
   return (
     <nav className="gt-tree" aria-label="Cây giáo trình" data-testid="gt-tree">
       <input
@@ -62,31 +68,37 @@ export function CurriculumTree({
         type="button"
         className="gt-node gt-node--root"
         aria-current={sel.k === 'gt' ? 'true' : undefined}
+        title={cur.name}
         data-testid="gt-node-root"
         onClick={() => onSelect({ k: 'gt' })}
       >
-        {cur.name}
+        {cur.code || 'Giáo trình'} · {cur.units.length} Unit · {lessonCount} lesson
       </button>
       {rows
         .filter((r) => r.hit)
         .map((r) => {
+          const hasLessons = r.u.lessons.length > 0;
           const open = !!needle || !closed.has(r.u.id);
           const over = !!r.u.quota && r.u.lessons.length > r.u.quota;
           return (
             <div key={r.u.id} className="gt-branch">
               <span className="gt-node-row">
+                {hasLessons ? (
+                  <button
+                    type="button"
+                    className="gt-toggle"
+                    aria-expanded={open}
+                    aria-label={`${open ? 'Gập' : 'Mở'} ${r.u.name}`}
+                    onClick={() => toggle(r.u.id)}
+                  >
+                    <Icon name={open ? 'chevronDown' : 'chevronRight'} />
+                  </button>
+                ) : (
+                  <span className="gt-toggle gt-toggle--none" aria-hidden="true" />
+                )}
                 <button
                   type="button"
-                  className="gt-toggle"
-                  aria-expanded={open}
-                  aria-label={`${open ? 'Gập' : 'Mở'} ${r.u.name}`}
-                  onClick={() => toggle(r.u.id)}
-                >
-                  {open ? '▾' : '▸'}
-                </button>
-                <button
-                  type="button"
-                  className="gt-node"
+                  className="gt-node gt-node--unit"
                   aria-current={sel.k === 'unit' && sel.uid === r.u.id ? 'true' : undefined}
                   data-testid="gt-node-unit"
                   title={`${r.u.code} · ${r.u.name}`}
@@ -94,14 +106,26 @@ export function CurriculumTree({
                 >
                   <span className="gt-node__code">{r.u.code}</span>
                   <span className="gt-node__name">{r.u.name}</span>
+                  {(r.u.items.length > 0 || !hasLessons) && (
+                    <span
+                      className="gt-node__count"
+                      title="Số mục riêng của Unit"
+                      data-testid="gt-node-own"
+                    >
+                      {r.u.items.length}
+                    </span>
+                  )}
                   {over ? (
                     <Badge tone="warn">vượt định mức {r.u.quota}</Badge>
                   ) : (
-                    <span className="acc-muted">{r.u.quota ? `${r.u.quota} buổi` : '—'}</span>
+                    <span className="acc-muted gt-node__quota">
+                      {r.u.quota ? `${r.u.quota} buổi` : '—'}
+                    </span>
                   )}
                 </button>
               </span>
-              {open &&
+              {hasLessons &&
+                open &&
                 r.lessons.map((l) => (
                   <button
                     key={l.k.id}
@@ -127,6 +151,16 @@ export function CurriculumTree({
           );
         })}
       {needle && !rows.some((r) => r.hit) && <p className="acc-muted">Không có mục khớp.</p>}
+      {onAddUnit && (
+        <button
+          type="button"
+          className="ui-btn ui-btn--line gt-tree__add"
+          data-testid="gt-add-unit"
+          onClick={onAddUnit}
+        >
+          + Unit…
+        </button>
+      )}
     </nav>
   );
 }

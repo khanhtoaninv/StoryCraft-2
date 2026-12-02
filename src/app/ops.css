@@ -1307,7 +1307,7 @@ a.acc-sumcard:hover {
   grid-template-columns: 300px minmax(0, 1fr);
   gap: var(--ui-space-3);
   /* Phần trên khung: tiêu đề, tab "Soạn / Đang chạy", dòng giải thích, tab giáo trình. */
-  height: max(360px, calc(100vh - 390px));
+  height: max(360px, calc(100vh - 330px));
 }
 .gt-tree,
 .gt-pane {
@@ -1340,8 +1340,11 @@ a.acc-sumcard:hover {
   align-items: center;
 }
 .gt-toggle {
+  display: inline-flex;
   flex: none;
-  width: 24px;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
   height: 28px;
   padding: 0;
   color: var(--ui-textMuted);
@@ -1375,6 +1378,12 @@ a.acc-sumcard:hover {
 }
 .gt-node--root {
   flex: none;
+  min-height: 24px;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}
+.gt-node--unit {
+  font-weight: 500;
 }
 .gt-node--lesson {
   flex: none;
@@ -2015,7 +2024,7 @@ button.brief-card:hover {
   border: 0;
   cursor: pointer;
 }
-.gt-lesson__name:hover b {
+.gt-lesson__name:hover span:first-child {
   text-decoration: underline;
 }
 .gt-lesson__name:focus-visible {
@@ -4322,4 +4331,56 @@ button.vid-group__head {
   min-height: 0;
   border: 0;
   background: var(--ui-surface);
+}
+
+/* 0.12.153: màn Giáo trình gọn lại (hàng chọn giáo trình, khối Bài giảng lên trước, Thông tin gập sẵn). */
+.gt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+}
+.gt-bar__fill {
+  flex: 1;
+}
+.gt-select {
+  width: auto;
+  min-width: 240px;
+  max-width: 100%;
+}
+.gt-sec {
+  display: flex;
+  gap: var(--ui-space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+.gt-sec .acc-h3 {
+  margin: 0;
+}
+.gt-toggle--none {
+  pointer-events: none;
+}
+.gt-node__quota {
+  font-size: var(--ui-size-xs);
+  white-space: nowrap;
+}
+.gt-tree__add {
+  flex: none;
+  align-self: flex-start;
+  margin-top: var(--ui-space-2);
+}
+.gt-info__sum {
+  display: flex;
+  gap: var(--ui-space-1);
+  align-items: center;
+  min-height: 28px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.gt-info__sum::-webkit-details-marker {
+  display: none;
+}
+.gt-info[open] > .gt-info__sum {
+  margin-bottom: var(--ui-space-2);
 }

@@ -26,7 +26,7 @@ export function opsSchoolOf(me: Me, hash: string): Me['schools'][number] | null 
 }
 
 /**
- * Cụm "Thư viện" (kế hoạch TV-5): mọi tài khoản có "Của tôi"; Học vụ, Admin thêm "Hệ thống", "Kiểm duyệt".
+ * Cụm "Thư viện" (kế hoạch TV-5; mục "Giáo trình" đứng trước cụm để không giống mục con của Thư viện): mọi tài khoản có "Của tôi"; Học vụ, Admin thêm "Hệ thống", "Kiểm duyệt".
  * Người nhiều vai chỉ có một cụm, đặt ở nhóm Học vụ nếu có, không thì Giảng dạy, không thì Vận hành.
  */
 function libraryItems(manager: boolean): NavItem[] {
@@ -70,8 +70,8 @@ export function navOf(me: Me, hash: string): NavGroup[] {
         { label: 'Lịch dạy', href: '#/hom-nay', testId: 'nav-today' },
         { label: 'Lớp của tôi', href: '#/lop', match: ['#/lop'], testId: 'nav-my-classes' },
         { label: 'Học sinh', href: '#/hoc-sinh', testId: 'nav-my-students' },
-        ...(manager ? [] : lib),
         ...(manager ? [] : [curriculumItem]),
+        ...(manager ? [] : lib),
       ],
     });
   if (sc) {
@@ -101,7 +101,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
       ],
     });
   }
-  if (me.user.academic) out.push({ title: 'Học vụ', items: [...lib, curriculumItem] });
+  if (me.user.academic) out.push({ title: 'Học vụ', items: [curriculumItem, ...lib] });
   if (me.user.sysAdmin)
     out.push({
       title: 'Hệ thống',
@@ -111,7 +111,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
         { label: 'Tài khoản người dùng', href: '#/he-thong/tai-khoan', testId: 'nav-sys-users' },
         { label: 'Nhật ký hệ thống', href: '#/he-thong/nhat-ky', testId: 'nav-sys-log' },
         { label: 'Cài đặt', href: '#/he-thong/cai-dat', testId: 'nav-sys-settings' },
-        ...(me.user.academic ? [] : [...lib, curriculumItem]),
+        ...(me.user.academic ? [] : [curriculumItem, ...lib]),
       ],
     });
   out.push({ title: 'Cá nhân', items: [{ label: 'Tài khoản', href: '#/tai-khoan' }] });

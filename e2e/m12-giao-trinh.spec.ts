@@ -36,8 +36,10 @@ async function assign(s: Fresh, curriculumId: string) {
  */
 async function openByName(page: Page, name: string) {
   await expect(async () => {
-    await page.getByTestId('gt-tab').filter({ hasText: name }).click({ timeout: 2000 });
-    await expect(page.getByTestId('gt')).toContainText(name, { timeout: 2000 });
+    await page.getByTestId('gt-select').selectOption({ label: name }, { timeout: 2000 });
+    await expect(page.getByTestId('gt-select').locator('option:checked')).toHaveText(name, {
+      timeout: 2000,
+    });
   }).toPass({ timeout: 20_000 });
 }
 
@@ -118,8 +120,8 @@ test('Học vụ: tạo giáo trình, thêm Unit, lesson, tài nguyên Hệ th�
   await loginPage(page, s.teacher.email);
   await page.goto('/#/giao-trinh');
   await page.reload();
-  await page.getByTestId('gt-tab').filter({ hasText: name }).click();
-  await expect(page.getByTestId('gt')).toContainText(name);
+  await page.getByTestId('gt-select').selectOption({ label: name });
+  await expect(page.getByTestId('gt-select').locator('option:checked')).toHaveText(name);
   await expect(page.getByText('Học vụ sửa giáo trình')).toBeVisible();
   await expect(page.getByTestId('gt-add-unit')).toHaveCount(0);
   await expect(page.getByTestId('gt-milestone')).toContainText('Mốc giữa kỳ');
@@ -168,7 +170,7 @@ test('bài bị xóa khỏi thư viện: lesson báo thiếu mục, không lỗi
   await assign(s, cu.id);
   await loginPage(page, s.teacher.email);
   await page.goto('/#/giao-trinh');
-  await page.getByTestId('gt-tab').filter({ hasText: name }).click();
+  await page.getByTestId('gt-select').selectOption({ label: name });
   const lesson = page.getByTestId('gt-lesson');
   await expect(lesson.getByTestId('gt-missing')).toContainText('không còn trong thư viện');
   await expect(lesson.getByRole('button', { name: 'Dạy' })).toBeDisabled();

@@ -2,12 +2,16 @@
 // nội bộ lesson, tách Level, mã trùng.
 import { describe, expect, it } from 'vitest';
 import {
+  allEntries,
+  allLessons,
   allRefs,
   codeFromName,
   duplicateCode,
   isLegacy,
   normalizeData,
   splitLegacy,
+  unitEntry,
+  unitEntryId,
 } from './curriculumData';
 
 const legacy = {
@@ -95,5 +99,44 @@ describe('mã', () => {
     expect(duplicateCode(d)).toBeNull();
     d.units[0].lessons[1].code = 'A';
     expect(duplicateCode(d)).toBe('A');
+  });
+});
+
+describe('nội dung ở cấp Unit', () => {
+  const raw = {
+    code: 'OW',
+    units: [
+      { id: 'a', code: 'OW-1', name: 'Chỉ Unit', quota: 3, items: ['x', 'y', 'x'], lessons: [] },
+      {
+        id: 'b',
+        code: 'OW-2',
+        name: 'Có lesson',
+        items: ['z'],
+        info: { objective: 'Mục tiêu', content: '', activities: '' },
+        lessons: [{ id: 'k1', code: 'OW-2-1', name: 'L1', items: ['y', 'w'] }],
+      },
+      { id: 'c', code: 'OW-3', name: 'Trống', lessons: [] },
+    ],
+  };
+
+  it('đọc nội dung riêng của Unit (không trùng) và Thông tin; dữ liệu cũ không có thì để trống', () => {
+    const d = normalizeData(raw, 'Oxford World');
+    expect(d.units[0].items).toEqual(['x', 'y']);
+    expect(d.units[1].info).toEqual({ objective: 'Mục tiêu', content: '', activities: '' });
+    expect(d.units[2].items).toEqual([]);
+    expect(normalizeData(d, 'Oxford World')).toEqual(d);
+  });
+
+  it('Unit không có lesson là một bài của lộ trình; Unit có lesson thì chỉ lesson chiếm buổi', () => {
+    const d = normalizeData(raw, 'Oxford World');
+    expect(allLessons(d).map((k) => k.id)).toEqual([unitEntryId('a'), 'k1']);
+    expect(unitEntry(d.units[2])).toBeNull();
+  });
+
+  it('mọi mục có nội dung gồm nội dung riêng của Unit rồi lesson; mục dùng gồm cả hai cấp', () => {
+    const d = normalizeData(raw, 'Oxford World');
+    expect(allEntries(d).map((k) => k.id)).toEqual([unitEntryId('a'), unitEntryId('b'), 'k1']);
+    expect(allEntries(d)[0]).toMatchObject({ code: 'OW-1', name: 'Chỉ Unit', own: true });
+    expect(allRefs(d)).toEqual(['x', 'y', 'z', 'w']);
   });
 });

@@ -3,7 +3,13 @@
 // - Vận hành (T) lập lịch, nhập lịch từ Excel, hủy / khôi phục buổi, phân công dạy thay.
 // - Chủ nhiệm (L) xem mọi buổi của lớp, chỉnh lesson (ôn tập, kiểm tra, tự do, bài chọn), hình thức, link.
 // - Giáo viên dạy thay (B) chỉ thấy và sửa buổi mình được phân, từ lúc phân công tới 3 ngày sau buổi (K15).
-import { allLessons, normalizeData, type CLesson } from '../../../src/core/curriculumData';
+import {
+  allEntries,
+  allLessons,
+  normalizeData,
+  unitEntries,
+  type CLesson,
+} from '../../../src/core/curriculumData';
 import { unitTally, type LessonMark, type UnitInfo } from '../../../src/core/progress';
 import {
   atLocal,
@@ -123,7 +129,7 @@ export async function branchesOfClass(
     const all = allLessons(d);
     const unitOf = new Map<string, UnitInfo>();
     for (const u of d.units)
-      for (const k of u.lessons)
+      for (const k of unitEntries(u))
         unitOf.set(k.id, { unitId: u.id, unitName: u.name, quota: u.quota });
     return {
       id: r.branch_id,
@@ -132,7 +138,7 @@ export async function branchesOfClass(
       curriculumId: r.curriculum_id,
       name: cu?.name ?? '(giáo trình đã xóa)',
       unitOf,
-      byId: new Map<string, CLesson>(all.map((k) => [k.id, k])),
+      byId: new Map<string, CLesson>(allEntries(d).map((k) => [k.id, k])),
     };
   });
 }

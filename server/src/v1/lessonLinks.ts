@@ -1,7 +1,7 @@
 // Buổi đi theo lesson của giáo trình (kế hoạch GT-11…15, mục 4.3). Bảng `session_lesson_links` chỉ ghi buổi đã
 // thêm lesson nào và đã bỏ mục nào; tài nguyên **tính lúc đọc** từ lesson (bản duyệt mới nhất) nên Học vụ sửa là
 // mọi buổi đổi theo, kể cả buổi đã dạy.
-import { allLessons, normalizeData, type CLesson } from '../../../src/core/curriculumData';
+import { allEntries, normalizeData, type CLesson } from '../../../src/core/curriculumData';
 import { schoolDb, type SchoolStore } from '../schoolDb';
 import type { Ctx } from './api';
 import { approvedByOrigin, readCurricula } from './curricula';
@@ -56,7 +56,7 @@ export async function linksOf(store: SchoolStore, sessionIds: string[]) {
 export async function lessonMap(c: Ctx, ids: string[]) {
   const out = new Map<string, CLesson & { unitName: string; curriculum: string }>();
   for (const r of await readCurricula(c, [...new Set(ids)]))
-    for (const k of allLessons(normalizeData(r.data, r.name)))
+    for (const k of allEntries(normalizeData(r.data, r.name)))
       out.set(`${r.id}~${k.id}`, { ...k, curriculum: r.name });
   return out;
 }

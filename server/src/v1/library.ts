@@ -19,7 +19,7 @@ import { PIN_VIDEO_MAX } from '../../../src/core/imageKit';
 import { checkStored, storedFiles, type StoredImage } from '../../../src/core/imageSet';
 import { checkTour, tourFiles, type MapTour } from '../../../src/core/mapTourKit';
 import { checkReading, readingFiles } from '../../../src/core/readingKit';
-import { allLessons, normalizeData } from '../../../src/core/curriculumData';
+import { allEntries, normalizeData } from '../../../src/core/curriculumData';
 import { DONE_MSG, markDone, nextRev, unlockDone } from '../../../src/core/courseLife';
 import type { Asset, Course } from '../../../src/core/types';
 import { validateWith } from '../../../src/core/validateRules';
@@ -1057,7 +1057,7 @@ export const LIB_FLOW_H: Record<string, Handler> = {
        WHERE i.ref IN (${q(ids.length)}) ORDER BY s.scheduled_at DESC LIMIT 20`;
     // Lesson đang chứa mục: buổi đã thêm lesson cũng đang dùng mục (trừ buổi đã bỏ riêng mục này).
     const lessons = cur.flatMap((x) =>
-      allLessons(normalizeData(x.data, x.name))
+      allEntries(normalizeData(x.data, x.name))
         .filter((k) => k.items.includes(row.origin_id))
         .map((k) => ({ curriculum: x.id, lesson: k.id })),
     );

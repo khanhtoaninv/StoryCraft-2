@@ -307,9 +307,7 @@ body:has(.acc):has([aria-modal='true']) {
 
 /* Giáo trình (mốc 11 đợt 7): Unit là khối con, kéo xếp được. */
 .gt-unit {
-  padding: var(--ui-space-3);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-bg);
+  padding: 0;
 }
 .gt-unit [draggable='true'] {
   cursor: grab;

@@ -3,6 +3,7 @@
 // nguyên. Thêm một lesson là thêm đủ tài nguyên; lesson đã bỏ bớt mục thì "Thêm lại" lấy lại đủ.
 import { useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
+import { unitEntries } from '../core/curriculumData';
 import type { Curriculum } from '../core/serverLib';
 import type { LessonHead } from './journeyTypes';
 import { teach, viewItem } from './KhoBai';
@@ -67,7 +68,9 @@ export function CurriculumPickBox({
     });
   }, [sid, cid]);
   const c = cur.find((x) => x.id === branches?.find((b) => b.id === bid)?.curriculumId);
-  const lessons = (c?.units ?? []).flatMap((u) => u.lessons.map((k) => ({ ...k, unit: u.name })));
+  const lessons = (c?.units ?? []).flatMap((u) =>
+    unitEntries(u).map((k) => ({ ...k, unit: u.name, unitId: u.id })),
+  );
   // Lesson gợi ý: đang dạy dở, không thì lesson đầu chưa dạy.
   const suggested =
     lessons.find((l) => history?.taughtRefs.includes(l.id) && !history.doneRefs.includes(l.id)) ??
@@ -82,6 +85,21 @@ export function CurriculumPickBox({
   const had = have.find((h) => h.curriculumId === c?.id && h.lessonId === ref && !h.gone);
   const full = !!had && had.removed === 0;
   const count = open?.items.filter((r) => c?.items[r]).length ?? 0;
+  // Cả Unit: nội dung riêng rồi từng lesson (mục đã có đủ trong buổi thì bỏ qua).
+  const wholeUnit = open ? lessons.filter((l) => l.unitId === open.unitId) : [];
+  const addUnit = async () => {
+    if (!c) return;
+    setBusy(true);
+    for (const k of wholeUnit)
+      if (
+        !have.some(
+          (h) => h.curriculumId === c.id && h.lessonId === k.id && !h.gone && h.removed === 0,
+        )
+      )
+        await onAdd(c.id, k.id);
+    setBusy(false);
+    onClose();
+  };
   const add = async () => {
     if (!c || !open) return;
     setBusy(true);
@@ -108,6 +126,17 @@ export function CurriculumPickBox({
           <button type="button" className="ui-btn" onClick={onClose}>
             Hủy
           </button>
+          {wholeUnit.length > 1 && (
+            <button
+              type="button"
+              className="ui-btn"
+              disabled={busy}
+              data-testid="curriculum-box-add-unit"
+              onClick={() => void addUnit()}
+            >
+              Thêm cả Unit
+            </button>
+          )}
           <button
             type="button"
             className="ui-btn ui-btn--primary"
@@ -169,7 +198,10 @@ export function CurriculumPickBox({
                 onClick={() => setChosen(isOpen ? '' : l.id)}
               >
                 <span className="gt-node__code">{l.code}</span>
-                <span className="gt-node__name">{l.name}</span>
+                <span className="gt-node__name">
+                  {l.name}
+                  {l.own && <span className="acc-muted"> · nội dung chung của Unit</span>}
+                </span>
                 {suggested?.id === l.id && <Badge tone="info">Gợi ý</Badge>}
                 <Badge tone={st.tone}>{st.text}</Badge>
                 <span className="acc-muted pickbox__n">{l.items.length} mục</span>

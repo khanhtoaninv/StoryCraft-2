@@ -75,8 +75,10 @@ test('Học vụ: tick mục cha ở "Chung" thì mục con tick theo, báo trư
   await loginPage(page, ACADEMIC);
   await page.goto('/#/giao-trinh');
   await expect(async () => {
-    await page.getByTestId('gt-tab').filter({ hasText: name }).click({ timeout: 2000 });
-    await expect(page.getByTestId('gt')).toContainText(name, { timeout: 2000 });
+    await page.getByTestId('gt-select').selectOption({ label: name }, { timeout: 2000 });
+    await expect(page.getByTestId('gt-select').locator('option:checked')).toHaveText(name, {
+      timeout: 2000,
+    });
   }).toPass({ timeout: 20_000 });
   await page.getByTestId('gt-lesson-open').first().click();
   await page.getByTestId('gt-set-add').click();

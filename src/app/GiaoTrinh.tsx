@@ -1,12 +1,14 @@
-// Giáo trình (kế hoạch Giáo trình và Kiểm duyệt, mục 3): Giáo trình › Unit (mã, tên, định mức buổi) › Lesson (mã,
-// tên; "Thông tin" và tài nguyên). Học vụ (Admin) soạn: tài nguyên đầu tiên trên cùng, các mục sau thụt một cấp,
+// Giáo trình (kế hoạch Giáo trình và Kiểm duyệt, mục 3): Giáo trình › Unit (mã, tên, định mức buổi; nội dung riêng
+// và "Thông tin") › Lesson (mã, tên; "Thông tin" và tài nguyên). Giáo trình có thể chỉ đến Unit: nội dung thêm được ở
+// cấp Unit hoặc cấp Lesson. Học vụ (Admin) soạn: tài nguyên đầu tiên trên cùng, các mục sau thụt một cấp,
 // chỉ lấy từ Hệ thống và Chung; giáo viên xem giáo trình của lớp mình, "Xem" / "Dạy" tài nguyên; Vận hành xem.
 // Mỗi thay đổi ghi cả giáo trình lên máy chủ; buổi đã thêm lesson đổi theo.
 import { useEffect, useState, type DragEvent } from 'react';
 import type { CLesson, CMilestone, CUnit, LessonInfo } from '../core/curriculumData';
-import { QUOTA_MAX, QUOTA_MIN } from '../core/curriculumData';
+import { allEntries, QUOTA_MAX, QUOTA_MIN, unitEntries } from '../core/curriculumData';
 import { newId } from '../core/ids';
 import type { Curriculum, LessonItem } from '../core/serverLib';
+import { Icon } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
@@ -16,7 +18,7 @@ import { CurriculaTabs } from './curriculaTabs';
 import { CurriculumTree, parseSel, selText, type GtSel } from './CurriculumTree';
 import { NeedSchool, teach, viewItem } from './KhoBai';
 import { LessonPicker } from './LessonPicker';
-import { Badge } from './OpsKit';
+import { Badge, MoreMenu } from './OpsKit';
 import { ResourceLine } from './ResourceLine';
 import { resourceHash } from './resourceActions';
 
@@ -72,13 +74,68 @@ async function askCodeName(title: string, code: string, name: string, confirmLab
   return { code: c, name: n };
 }
 
+/** "Thông tin" của Unit hoặc lesson: gập sẵn khi trống; người chỉ xem thì không thấy khi trống. */
+function InfoFields({
+  info,
+  canEdit,
+  idKey,
+  onSave,
+}: {
+  info: LessonInfo | undefined;
+  canEdit: boolean;
+  idKey: string;
+  onSave: (key: keyof LessonInfo, value: string) => void;
+}) {
+  const has = !!(info && (info.objective || info.content || info.activities));
+  const [open, setOpen] = useState(has);
+  if (!canEdit && !has) return <p className="acc-muted">Chưa có thông tin.</p>;
+  return (
+    <details
+      className="gt-info"
+      open={open}
+      onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
+    >
+      <summary className="gt-info__sum" data-testid="gt-info-toggle">
+        <Icon name={open ? 'chevronDown' : 'chevronRight'} />
+        <span>Thông tin</span>
+        {!has && <span className="acc-muted">· trống</span>}
+      </summary>
+      <div className="gt-info-fields" data-testid="gt-lesson-info">
+        {INFO.map(([key, label]) => {
+          const value = info?.[key] ?? '';
+          if (!canEdit)
+            return value ? (
+              <div key={key}>
+                <b>{label}</b>
+                <p className="pre-line">{value}</p>
+              </div>
+            ) : null;
+          return (
+            <label key={`${idKey}-${key}-${value}`} className="ops-field">
+              <span className="ops-field__label">{label}</span>
+              <textarea
+                className="ui-input ops-note-input"
+                defaultValue={value}
+                maxLength={key === 'objective' ? 2000 : 4000}
+                data-testid={`gt-info-${key}`}
+                onBlur={(e) => onSave(key, e.target.value)}
+              />
+            </label>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
 export function GiaoTrinh() {
   const lib = libApi();
   const account = useAccount();
   const [list, setList] = useState<Curriculum[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(() => fromHash().get('gt'));
   const [chosen, setChosen] = useState<GtSel | null>(() => parseSel(fromHash().get('muc')));
-  const [picking, setPicking] = useState<{ ui: number; li: number } | null>(null);
+  /** Đang chọn nội dung cho: Unit (`li` null) hoặc lesson. */
+  const [picking, setPicking] = useState<{ ui: number; li: number | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [used, setUsed] = useState<{
@@ -198,11 +255,28 @@ export function GiaoTrinh() {
       ),
       added,
     );
-  const setLessonInfo = (ui: number, li: number, key: keyof LessonInfo, value: string) => {
-    const old = cur?.units[ui].lessons[li].info ?? { objective: '', content: '', activities: '' };
+  const setInfo = (ui: number, li: number | null, key: keyof LessonInfo, value: string) => {
+    const src = li === null ? cur?.units[ui].info : cur?.units[ui].lessons[li].info;
+    const old = src ?? { objective: '', content: '', activities: '' };
     if (value.trim() === old[key]) return;
-    setLesson(ui, li, { info: { ...old, [key]: value.trim() } });
+    const info = { ...old, [key]: value.trim() };
+    if (li === null) setUnit(ui, { info });
+    else setLesson(ui, li, { info });
   };
+  /** Đặt danh sách nội dung của Unit (`li` null) hoặc của lesson. */
+  const setItems = (
+    ui: number,
+    li: number | null,
+    items: string[],
+    added: Record<string, LessonItem> = {},
+  ) =>
+    li === null
+      ? cur &&
+        void setUnits(
+          cur.units.map((u, i) => (i === ui ? { ...u, items } : u)),
+          added,
+        )
+      : setLesson(ui, li, { items }, added);
   /** Đặt / bỏ mốc giữa hoặc cuối kỳ ngay sau unit `after`. */
   const setMilestone = (after: string, kind: CMilestone['kind'] | '') =>
     cur &&
@@ -254,7 +328,7 @@ export function GiaoTrinh() {
   const removeCur = () =>
     run(async () => {
       if (!cur) return;
-      const lessons = cur.units.flatMap((u) => u.lessons);
+      const lessons = allEntries(cur);
       if (
         !(await confirmRemove(
           `Xóa giáo trình "${cur.name}"?`,
@@ -275,7 +349,7 @@ export function GiaoTrinh() {
       if (!r) return;
       const uid = newId('u');
       select({ k: 'unit', uid });
-      await setUnits([...cur.units, { id: uid, ...r, quota: 6, lessons: [] }]);
+      await setUnits([...cur.units, { id: uid, ...r, quota: 6, items: [], lessons: [] }]);
     });
   const renameUnit = (ui: number) =>
     run(async () => {
@@ -291,8 +365,8 @@ export function GiaoTrinh() {
       if (
         await confirmRemove(
           `Xóa Unit "${u.name}"?`,
-          u.lessons,
-          `Unit và ${u.lessons.length} lesson trong đó bị xóa.`,
+          unitEntries(u),
+          `Unit, ${u.items.length} mục riêng và ${u.lessons.length} lesson trong đó bị xóa.`,
         )
       )
         await setUnits(cur.units.filter((_, i) => i !== ui));
@@ -329,17 +403,22 @@ export function GiaoTrinh() {
           ),
         );
     });
-  const removeItem = (ui: number, li: number, ref: string) =>
+  const removeItem = (ui: number, li: number | null, ref: string) =>
     run(async () => {
       if (!cur) return;
-      const k = cur.units[ui].lessons[li];
+      const list = li === null ? cur.units[ui].items : cur.units[ui].lessons[li].items;
       const r = await confirmDialog({
-        title: `Gỡ "${itemOf(ref)?.title ?? 'mục'}" khỏi lesson?`,
-        body: 'Mục mất ở mọi buổi đã thêm lesson này, kể cả buổi đã dạy. Tài nguyên không bị xóa.',
+        title: `Gỡ "${itemOf(ref)?.title ?? 'mục'}" khỏi ${li === null ? 'Unit' : 'lesson'}?`,
+        body: `Mục mất ở mọi buổi đã thêm ${li === null ? 'Unit' : 'lesson'} này, kể cả buổi đã dạy. Tài nguyên không bị xóa.`,
         confirmLabel: 'Gỡ',
         danger: true,
       });
-      if (r.ok) setLesson(ui, li, { items: k.items.filter((x) => x !== ref) });
+      if (r.ok)
+        setItems(
+          ui,
+          li,
+          list.filter((x) => x !== ref),
+        );
     });
   const moveUnit = (from: number, to: number) => cur && void setUnits(move(cur.units, from, to));
   const moveLesson = (ui: number, from: number, toUi: number, to: number) => {
@@ -425,20 +504,97 @@ export function GiaoTrinh() {
       </div>
     );
 
+  /** Danh sách nội dung của Unit (`li` null) hoặc lesson, kèm Dạy / Xem, đổi chỗ, gỡ. */
+  const itemsList = (ui: number, li: number | null, items: string[], testId: string) => (
+    <>
+      {!items.length && (
+        <p className="acc-muted">
+          {li === null ? 'Unit chưa có nội dung.' : 'Lesson chưa có tài nguyên.'}
+        </p>
+      )}
+      <ul className="ops-list" data-testid={testId}>
+        {items.map((ref, i) => {
+          const it = itemOf(ref);
+          return (
+            <li
+              key={ref}
+              className={i ? 'gt-row gt-row--sub' : 'gt-row'}
+              data-testid={`${testId}-item`}
+            >
+              <ResourceLine
+                kind={it?.kind}
+                title={it?.title ?? 'Mục không còn'}
+                by={it?.ownerName}
+              />
+              <span className="gt-acts">
+                {openButton(it)}
+                {canEdit && it && (
+                  <a className="ui-btn ui-btn--line" href={resourceHash(it.id)}>
+                    Chi tiết
+                  </a>
+                )}
+                {canEdit && (
+                  <>
+                    <IconButton
+                      icon="up"
+                      label={`Đưa ${it?.title ?? 'mục'} lên`}
+                      disabled={i === 0}
+                      onClick={() => setItems(ui, li, move(items, i, i - 1))}
+                    />
+                    <IconButton
+                      icon="down"
+                      label={`Đưa ${it?.title ?? 'mục'} xuống`}
+                      disabled={i === items.length - 1}
+                      onClick={() => setItems(ui, li, move(items, i, i + 1))}
+                    />
+                    <IconButton
+                      icon="close"
+                      label={`Gỡ ${it?.title ?? 'mục'} khỏi ${li === null ? 'Unit' : 'lesson'}`}
+                      onClick={() => void removeItem(ui, li, ref)}
+                    />
+                  </>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+  /** Đầu một khối của trang chi tiết: tiêu đề bên trái, nút bên phải. */
+  const sectionHead = (title: string, action?: React.ReactNode) => (
+    <div className="gt-sec">
+      <h3 className="acc-h3">{title}</h3>
+      {action}
+    </div>
+  );
+  const addContentButton = (ui: number, li: number | null, primary: boolean, testId: string) =>
+    canEdit && (
+      <button
+        type="button"
+        className={primary ? 'ui-btn ui-btn--primary' : 'ui-btn ui-btn--line'}
+        data-testid={testId}
+        onClick={() => setPicking({ ui, li })}
+      >
+        + Nội dung
+      </button>
+    );
+
+  const pickList = picking
+    ? picking.li === null
+      ? cur?.units[picking.ui].items
+      : cur?.units[picking.ui].lessons[picking.li].items
+    : undefined;
+  const pickTitle = picking
+    ? picking.li === null
+      ? cur?.units[picking.ui]
+      : cur?.units[picking.ui].lessons[picking.li]
+    : undefined;
+
   return (
     <Shell title="Giáo trình">
       {canEdit && <CurriculaTabs running={false} />}
-      <div className="acc-row acc-row--between">
-        <p className="acc-muted">
-          Giáo trình › Unit › Lesson.
-          {!canEdit && ' Bạn xem và dạy được; Học vụ sửa giáo trình.'}
-        </p>
-        {canEdit && (
-          <button type="button" className="ui-btn ui-btn--primary" onClick={() => void create()}>
-            Giáo trình mới…
-          </button>
-        )}
-      </div>
+      {!canEdit && <p className="acc-muted">Bạn xem và dạy được; Học vụ sửa giáo trình.</p>}
       {error && (
         <p className="acc-warn" role="alert">
           {error}
@@ -450,77 +606,82 @@ export function GiaoTrinh() {
           {canEdit ? 'Chưa có giáo trình nào.' : 'Chưa lớp nào của bạn được gán giáo trình.'}
         </p>
       )}
-      {!!list?.length && (
-        <div className="acc-tabs gt-tabs" role="tablist" aria-label="Giáo trình">
-          {list.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              role="tab"
-              className="acc-tab"
-              aria-selected={c.id === cur?.id}
-              data-testid="gt-tab"
-              onClick={() => {
-                setOpenId(c.id);
+      {(canEdit || !!list?.length) && (
+        <div className="gt-bar">
+          {!!list?.length && (
+            <select
+              className="ui-input gt-select"
+              aria-label="Giáo trình"
+              data-testid="gt-select"
+              value={cur?.id ?? ''}
+              onChange={(e) => {
+                setOpenId(e.target.value);
                 setChosen(null);
-                history.replaceState(null, '', `#/giao-trinh?gt=${c.id}`);
+                history.replaceState(null, '', `#/giao-trinh?gt=${e.target.value}`);
               }}
             >
-              {c.name}
-              {!canEdit && !!c.classNames?.length && (
-                <span className="acc-muted"> · {c.classNames.join(', ')}</span>
-              )}
+              {list.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {cur && !canEdit && !!cur.classNames?.length && (
+            <span className="acc-muted">Lớp {cur.classNames.join(', ')}</span>
+          )}
+          {cur && canEdit && (
+            <MoreMenu label="Thao tác giáo trình" testId="gt-more">
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="gt-rename"
+                onClick={() => void renameCur()}
+              >
+                Đổi mã, tên
+              </button>
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="gt-users"
+                onClick={() => select({ k: 'gt' })}
+              >
+                Lớp đang dùng
+              </button>
+              <button
+                type="button"
+                className="ui-btn ui-btn--danger-line"
+                data-testid="gt-delete"
+                onClick={() => void removeCur()}
+              >
+                Xóa giáo trình
+              </button>
+            </MoreMenu>
+          )}
+          <span className="gt-bar__fill" />
+          {canEdit && (
+            <button type="button" className="ui-btn ui-btn--primary" onClick={() => void create()}>
+              Giáo trình mới…
             </button>
-          ))}
+          )}
         </div>
       )}
       {cur && (
         <section className="acc-card" aria-label={`Giáo trình ${cur.name}`} data-testid="gt">
-          <div className="acc-row acc-row--between">
-            <h2 className="acc-h2">
-              <span className="acc-muted">{cur.code}</span> {cur.name}
-            </h2>
-            {canEdit && (
-              <span className="gt-acts">
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="gt-rename"
-                  onClick={() => void renameCur()}
-                >
-                  Đổi mã, tên
-                </button>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="gt-add-unit"
-                  onClick={() => void addUnit()}
-                >
-                  Thêm Unit…
-                </button>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  data-testid="gt-users"
-                  onClick={() => select({ k: 'gt' })}
-                >
-                  Lớp đang dùng
-                </button>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn--danger-line"
-                  onClick={() => void removeCur()}
-                >
-                  Xóa
-                </button>
-              </span>
-            )}
-          </div>
           <div className="gt-two">
-            <CurriculumTree key={cur.id} cur={cur} sel={sel} onSelect={(s) => select(s)} />
+            <CurriculumTree
+              key={cur.id}
+              cur={cur}
+              sel={sel}
+              onSelect={(s) => select(s)}
+              onAddUnit={canEdit ? () => void addUnit() : undefined}
+            />
             <div className="gt-pane" data-testid="gt-pane">
               {(sel.k === 'gt' || unitIndex < 0) && (
                 <div className="acc-group gt-detail" data-testid="gt-info">
+                  <h2 className="acc-h2">
+                    <span className="acc-muted">{cur.code}</span> {cur.name}
+                  </h2>
                   <dl className="ops-kv">
                     <dt>Mã</dt>
                     <dd>{cur.code || 'chưa có'}</dd>
@@ -544,6 +705,7 @@ export function GiaoTrinh() {
                 unitIndex >= 0 &&
                 [cur.units[unitIndex]].map((u) => {
                   const ui = unitIndex;
+                  const bare = u.lessons.length === 0;
                   return (
                     <div
                       key={u.id}
@@ -552,13 +714,23 @@ export function GiaoTrinh() {
                       aria-label={u.name}
                       {...dropOn(ui, null)}
                     >
+                      <p className="ops-crumbs">
+                        <button
+                          type="button"
+                          className="acc-link"
+                          onClick={() => select({ k: 'gt' })}
+                        >
+                          {cur.name}
+                        </button>
+                        <span aria-hidden="true">›</span>
+                        <span>{u.code}</span>
+                      </p>
                       <div
                         className="acc-row acc-row--between"
                         {...dragProps({ kind: 'unit', ui })}
                       >
-                        <h3 className="acc-h3">
-                          <span className="acc-muted">{u.code}</span> {u.name}{' '}
-                          <span className="acc-muted">· {u.lessons.length} lesson</span>
+                        <h3 className="acc-h2">
+                          <span className="acc-muted">{u.code}</span> · {u.name}
                         </h3>
                         {!canEdit && (
                           <span className="acc-muted" data-testid="gt-quota">
@@ -619,73 +791,103 @@ export function GiaoTrinh() {
                           </span>
                         )}
                       </div>
-                      <ol className="gt-lessons">
-                        {u.lessons.map((k, li) => (
-                          <li
-                            key={k.id}
-                            className="gt-lesson"
-                            data-testid="gt-lesson"
-                            data-id={k.id}
-                            {...dragProps({ kind: 'lesson', ui, li })}
-                            {...dropOn(ui, li)}
-                          >
-                            <span className="gt-lesson__code" data-testid="gt-code">
-                              {k.code}
-                            </span>
-                            <button
-                              type="button"
-                              className="gt-lesson__name"
-                              data-testid="gt-lesson-open"
-                              title={k.name}
-                              onClick={() => select({ k: 'lesson', uid: u.id, li })}
-                            >
-                              <b>{k.name}</b>
-                              {k.items.some((r) => !itemOf(r)) && (
-                                <span className="acc-warn" data-testid="gt-missing">
-                                  {' '}
-                                  · có mục không còn trong thư viện
-                                </span>
-                              )}
-                            </button>
-                            <span className="gt-lesson__count acc-muted">{k.items.length} mục</span>
-                            <span className="gt-acts gt-acts--row">
-                              {openButton(itemOf(k.items[0]))}
-                              {canEdit && (
-                                <>
-                                  <IconButton
-                                    icon="up"
-                                    label={`Đưa ${k.name} lên`}
-                                    disabled={li === 0}
-                                    onClick={() => moveLesson(ui, li, ui, li - 1)}
-                                  />
-                                  <IconButton
-                                    icon="down"
-                                    label={`Đưa ${k.name} xuống`}
-                                    disabled={li === u.lessons.length - 1}
-                                    onClick={() => moveLesson(ui, li, ui, li + 1)}
-                                  />
-                                  <IconButton
-                                    icon="close"
-                                    label={`Xóa lesson ${k.name}`}
-                                    onClick={() => void removeLesson(ui, li)}
-                                  />
-                                </>
-                              )}
-                            </span>
-                          </li>
-                        ))}
-                      </ol>
-                      {!u.lessons.length && <p className="acc-muted">Unit chưa có lesson nào.</p>}
-                      {canEdit && (
-                        <button
-                          type="button"
-                          className="ui-btn ui-btn--line"
-                          data-testid="gt-add-lesson"
-                          onClick={() => void addLesson(ui)}
-                        >
-                          + Lesson…
-                        </button>
+                      {sectionHead(
+                        bare
+                          ? `Bài giảng (${u.items.length} mục)`
+                          : `Nội dung chung của Unit (${u.items.length} mục)`,
+                        addContentButton(ui, null, bare, 'gt-unit-set-add'),
                       )}
+                      {(bare || u.items.length > 0 || !canEdit) &&
+                        itemsList(ui, null, u.items, 'gt-unit-set')}
+                      {!bare && u.items.length === 0 && canEdit && (
+                        <p className="acc-muted">
+                          Không bắt buộc: nội dung dùng chung cho cả Unit, thêm vào buổi trước các
+                          lesson.
+                        </p>
+                      )}
+                      {sectionHead(
+                        `Lesson (${u.lessons.length})`,
+                        canEdit && (
+                          <button
+                            type="button"
+                            className={bare ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
+                            data-testid="gt-add-lesson"
+                            onClick={() => void addLesson(ui)}
+                          >
+                            + Lesson…
+                          </button>
+                        ),
+                      )}
+                      {u.lessons.length > 0 && (
+                        <ol className="gt-lessons">
+                          {u.lessons.map((k, li) => (
+                            <li
+                              key={k.id}
+                              className="gt-lesson"
+                              data-testid="gt-lesson"
+                              data-id={k.id}
+                              {...dragProps({ kind: 'lesson', ui, li })}
+                              {...dropOn(ui, li)}
+                            >
+                              <span className="gt-lesson__code" data-testid="gt-code">
+                                {k.code}
+                              </span>
+                              <button
+                                type="button"
+                                className="gt-lesson__name"
+                                data-testid="gt-lesson-open"
+                                title={k.name}
+                                onClick={() => select({ k: 'lesson', uid: u.id, li })}
+                              >
+                                <span>{k.name}</span>
+                                {k.items.some((r) => !itemOf(r)) && (
+                                  <span className="acc-warn" data-testid="gt-missing">
+                                    {' '}
+                                    · có mục không còn trong thư viện
+                                  </span>
+                                )}
+                              </button>
+                              <span className="gt-lesson__count acc-muted">
+                                {k.items.length} mục
+                              </span>
+                              <span className="gt-acts gt-acts--row">
+                                {openButton(itemOf(k.items[0]))}
+                                {canEdit && (
+                                  <>
+                                    <IconButton
+                                      icon="up"
+                                      label={`Đưa ${k.name} lên`}
+                                      disabled={li === 0}
+                                      onClick={() => moveLesson(ui, li, ui, li - 1)}
+                                    />
+                                    <IconButton
+                                      icon="down"
+                                      label={`Đưa ${k.name} xuống`}
+                                      disabled={li === u.lessons.length - 1}
+                                      onClick={() => moveLesson(ui, li, ui, li + 1)}
+                                    />
+                                    <IconButton
+                                      icon="close"
+                                      label={`Xóa lesson ${k.name}`}
+                                      onClick={() => void removeLesson(ui, li)}
+                                    />
+                                  </>
+                                )}
+                              </span>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                      {bare && (
+                        <p className="acc-muted">Chưa có lesson: thêm khi cần chia nhỏ Unit.</p>
+                      )}
+                      <InfoFields
+                        key={u.id}
+                        idKey={u.id}
+                        info={u.info}
+                        canEdit={canEdit}
+                        onSave={(key, value) => setInfo(ui, null, key, value)}
+                      />
                       {canEdit && (
                         <label className="acc-inline">
                           <span className="acc-muted">Mốc sau {u.name}</span>
@@ -745,109 +947,30 @@ export function GiaoTrinh() {
                           <span data-testid="gt-detail-code">{k.code}</span> · {k.name}
                         </h3>
                         {canEdit && (
-                          <button
-                            type="button"
-                            className="ui-btn ui-btn--line"
+                          <IconButton
+                            icon="edit"
+                            label="Đổi mã, tên lesson"
                             data-testid="gt-lesson-rename"
                             onClick={() => void renameLesson(ui, li)}
-                          >
-                            Đổi mã, tên
-                          </button>
+                          />
                         )}
                       </div>
-                      <h3 className="acc-h3">Thông tin</h3>
-                      <div className="gt-info-fields" data-testid="gt-lesson-info">
-                        {INFO.map(([key, label]) => {
-                          const value = k.info?.[key] ?? '';
-                          if (!canEdit)
-                            return value ? (
-                              <div key={key}>
-                                <b>{label}</b>
-                                <p className="pre-line">{value}</p>
-                              </div>
-                            ) : null;
-                          return (
-                            <label key={`${k.id}-${key}-${value}`} className="ops-field">
-                              <span className="ops-field__label">{label}</span>
-                              <textarea
-                                className="ui-input ops-note-input"
-                                defaultValue={value}
-                                maxLength={key === 'objective' ? 2000 : 4000}
-                                data-testid={`gt-info-${key}`}
-                                onBlur={(e) => setLessonInfo(ui, li, key, e.target.value)}
-                              />
-                            </label>
-                          );
-                        })}
-                        {!canEdit && !k.info && <p className="acc-muted">Chưa có thông tin.</p>}
-                      </div>
-                      <h3 className="acc-h3">Bài giảng ({k.items.length} mục)</h3>
+                      {sectionHead(
+                        `Bài giảng (${k.items.length} mục)`,
+                        addContentButton(ui, li, true, 'gt-set-add'),
+                      )}
                       <p className="acc-muted" data-testid="gt-lesson-hint">
                         Thêm lesson vào buổi là thêm đủ các mục này; sửa ở đây thì mọi buổi đã thêm
                         đổi theo.
                       </p>
-                      {!k.items.length && <p className="acc-muted">Lesson chưa có tài nguyên.</p>}
-                      <ul className="ops-list" data-testid="gt-set">
-                        {k.items.map((ref, i) => {
-                          const it = itemOf(ref);
-                          return (
-                            <li
-                              key={ref}
-                              className={i ? 'gt-row gt-row--sub' : 'gt-row'}
-                              data-testid="gt-set-item"
-                            >
-                              <ResourceLine
-                                kind={it?.kind}
-                                title={it?.title ?? 'Mục không còn'}
-                                by={it?.ownerName}
-                              />
-                              <span className="gt-acts">
-                                {openButton(it)}
-                                {canEdit && it && (
-                                  <a className="ui-btn ui-btn--line" href={resourceHash(it.id)}>
-                                    Chi tiết
-                                  </a>
-                                )}
-                                {canEdit && (
-                                  <>
-                                    <IconButton
-                                      icon="up"
-                                      label={`Đưa ${it?.title ?? 'mục'} lên`}
-                                      disabled={i === 0}
-                                      onClick={() =>
-                                        setLesson(ui, li, { items: move(k.items, i, i - 1) })
-                                      }
-                                    />
-                                    <IconButton
-                                      icon="down"
-                                      label={`Đưa ${it?.title ?? 'mục'} xuống`}
-                                      disabled={i === k.items.length - 1}
-                                      onClick={() =>
-                                        setLesson(ui, li, { items: move(k.items, i, i + 1) })
-                                      }
-                                    />
-                                    <IconButton
-                                      icon="close"
-                                      label={`Gỡ ${it?.title ?? 'mục'} khỏi lesson`}
-                                      onClick={() => void removeItem(ui, li, ref)}
-                                    />
-                                  </>
-                                )}
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                      {canEdit && (
-                        <button
-                          type="button"
-                          className="ui-btn ui-btn--primary"
-                          data-testid="gt-set-add"
-                          onClick={() => setPicking({ ui, li })}
-                        >
-                          + Nội dung
-                        </button>
-                      )}
+                      {itemsList(ui, li, k.items, 'gt-set')}
+                      <InfoFields
+                        key={k.id}
+                        idKey={k.id}
+                        info={k.info}
+                        canEdit={canEdit}
+                        onSave={(key, value) => setInfo(ui, li, key, value)}
+                      />
                       {usersList('gt-lesson-users')}
                     </div>
                   );
@@ -856,19 +979,13 @@ export function GiaoTrinh() {
           </div>
         </section>
       )}
-      {picking && cur && (
+      {picking && cur && pickList && pickTitle && (
         <LessonPicker
           lib={lib}
-          have={cur.units[picking.ui].lessons[picking.li].items}
-          context={[
-            cur.units[picking.ui].lessons[picking.li].code,
-            cur.units[picking.ui].lessons[picking.li].name,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          have={pickList}
+          context={[pickTitle.code, pickTitle.name].filter(Boolean).join(' · ')}
           onClose={() => setPicking(null)}
           onPick={(picked) => {
-            const k = cur.units[picking.ui].lessons[picking.li];
             const added: Record<string, LessonItem> = {};
             for (const x of picked)
               added[x.originId ?? x.id] = {
@@ -877,10 +994,10 @@ export function GiaoTrinh() {
                 kind: x.kind,
                 rev: x.rev,
               };
-            setLesson(
+            setItems(
               picking.ui,
               picking.li,
-              { items: [...new Set([...k.items, ...Object.keys(added)])] },
+              [...new Set([...pickList, ...Object.keys(added)])],
               added,
             );
           }}
