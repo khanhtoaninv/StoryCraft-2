@@ -172,8 +172,7 @@ test('tài nguyên: cùng ảnh tải 2 lần chỉ 1 tệp R2; không có data:
     expect(JSON.stringify(r).includes('data:')).toBe(false);
   }
   // Mở bài: ảnh đọc qua đường tài nguyên của Worker và hiện được.
-  await page.getByTestId('kho-item').first().getByTestId('more').click();
-  await page.getByTestId('lib-act-edit').click();
+  await page.getByTestId('kho-item').first().getByRole('button', { name: /^Sửa:/ }).click();
   await expect(page.getByTestId('topbar')).toBeVisible();
   const img = page.locator('[data-testid="canvas"] img[src*="/api/v1/lib/assets/"]').first();
   await expect(img).toBeVisible();

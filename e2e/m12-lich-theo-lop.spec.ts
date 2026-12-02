@@ -75,9 +75,10 @@ test('thanh lịch: nút icon trước / sau, chip tháng có tên lớp bên tr
   await qt.dispose();
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await expect(page.getByTestId('cal-prev')).toHaveAccessibleName('Tuần trước');
-  await expect(page.getByTestId('cal-next')).toHaveAccessibleName('Tuần sau');
-  await expect(page.getByTestId('cal-prev')).toHaveText('');
+  const week = page.getByTestId('week');
+  await expect(week.getByTestId('cal-prev')).toHaveAccessibleName('Tuần trước');
+  await expect(week.getByTestId('cal-next')).toHaveAccessibleName('Tuần sau');
+  await expect(week.getByTestId('cal-prev')).toHaveText('');
   await page.getByRole('button', { name: 'Tháng', exact: true }).click();
   const chip = page.getByTestId('month-item');
   await expect(chip).toHaveCount(1);

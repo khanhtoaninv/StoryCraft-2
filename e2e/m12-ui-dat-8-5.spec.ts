@@ -133,7 +133,7 @@ test('D màn 3: hàng lesson một dòng có số mục; cây ghi số mục; kh
   await row.getByTestId('gt-lesson-open').click();
   await expect(page.getByTestId('gt-crumbs')).toContainText('Unit 1');
   await expect(page.getByTestId('gt-lesson-hint')).toBeVisible();
-  await expect(page.getByTestId('gt-lesson-users')).toBeVisible();
+  await expect(page.getByTestId('gt-lesson-users')).toHaveCount(0);
   await hv.del(`/curricula/${cu.id}`);
   await hv.dispose();
 });
