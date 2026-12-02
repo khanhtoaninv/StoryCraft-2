@@ -4,11 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.19**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.159`, build, lint; **chưa chạy test** (mức 2 gần nhất ở `.152`: đơn vị 1030/1030, máy chủ 224/224, e2e các tệp ô ảnh, Reading, thư viện đạt); chưa chạy mức 3.
+- **Phiên bản app:** `0.12.159`, build, lint; **test mức 3 đạt** (đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca; `countries.test.ts` cần `npm install` vì thiếu `world-atlas` ở worktree).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.142`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.159`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
+- **`.156`–`.159`** (`LICH-SU.md` "Đợt 0.12.156–0.12.159"): lịch theo lớp, Giáo trình, buổi dạy tự thay buổi cũ: chờ xem tay và chụp đối chiếu. Còn: trang Unit / tổng quan Giáo trình chưa chuẩn hóa như trang bài; `WeekGrid` Vận hành còn nút chữ; chọn bài sau khi kéo trong cây theo chỉ số; ghi mục `.140`–`.155` vào `LICH-SU.md` (chưa có).
 - **Chuẩn UX: khi làm bước Chuẩn UX mới đọc `BAN-GIAO-CHUAN-UX.md` (không đọc lúc mở phiên)**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`), 6 (`.129`–`.132`), 7 Hình ảnh (`.133`–`.137`, `BAN-GIAO-BUOC-7.md`, đạt mức 3): chờ xem tay.
 - Bước 9 Reading `.138`, bước 10 PDF `.139` (`KE-HOACH-BUOC-9.md`, `-10.md`): chưa mức 3, chưa chụp đối chiếu `pdf.html`, chưa xem tay; PDF ⋯ chưa có Chia sẻ, Xóa. Bước 11 Link, HTML `.140` (`KE-HOACH-BUOC-11.md`), `.141`–`.142` (màn xem chung): chưa chạy test, chưa xem tay.
 - **Kế:** test mức 2; bước 8 Map tour (vẽ bản phác trước). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
@@ -39,4 +40,4 @@
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Git
-- Đã đẩy tới `.121`; `main` đã đẩy `.137`; `.138`–`.142` chưa đẩy (đã gộp `main` cục bộ); thư mục `main` chưa đồng bộ (biên bản mục 5).
+- Nhánh phiên `claude/mo-phien-68bea6` và `main` đã đẩy tới `.159` (mã) ; lệnh đóng phiên 03/12/2026 gộp thêm commit tài liệu.

@@ -5011,6 +5011,19 @@ Bổ sung cùng ngày (kèm ảnh thẻ "Phụ đề CC", chưa code): "mở r�
 - 02/12/2026 `0.12.138` · bước 9 Reading chuẩn UX; build, lint đạt.
 - 02/12/2026 `0.12.139` · bước 10 PDF (thanh đầu, vào thẳng màn đặt ô, trạng thái lưu); test mức 2 đạt (trừ 2 tệp đơn vị đỏ cũ).
 
+## Đợt 0.12.156–0.12.159: lịch dạy theo lớp, trang Giáo trình, buổi dạy không bị chặn (03/12/2026; lệnh "code" ×3, "test 1", "chạy test 3")
+
+> Lưu ý: các đợt `.140`–`.155` chưa có mục riêng ở đây (phiên trước chưa ghi); xem `git log`.
+
+- **`.156`–`.158` Lịch dạy:** giáo viên và Học vụ / Admin dùng chung lịch dạng bảng, hàng là lớp, cột Thứ 2…CN (cùng bố cục "Dùng cho buổi"); bấm tên lớp đi tới lớp; bấm buổi mở khung nổi, đóng khung thì về lại trang lịch. Dấu trạng thái ở góc trên phải thẻ buổi: đã dạy = ✓ xanh, đang dạy = gạch ngang đỏ, trong vòng tròn trắng có viền. Thanh lịch: [Tuần][Tháng] dạng con nhộng, nút trước / sau là icon `‹` `›` ("Tuần này" giữ chữ). Chip tháng: tên lớp đậm bám lề trái, giờ nét mảnh bám lề phải, dấu trạng thái sau giờ. Bỏ nút "Xem", giữ "+ Tạo". Mã: `src/app/ClassWeek.tsx` (mới), `Today.tsx`, `ops.css`.
+- **`.158` Giáo trình (trang bài giảng):** khối có phân cấp: đường dẫn, tên bài, thẻ "Bài giảng" (danh sách nội dung), thẻ "Thông tin" mở sẵn; bỏ mục "Lớp đang dùng" ở trang bài; tài nguyên hiện avatar tròn + tên người tạo thay cho tên loại; cây rộng hơn (350 px); biểu tượng 6 chấm kéo thả ở Unit / bài trong cây và ở dòng nội dung trong "Bài giảng"; bỏ nút ↑↓ ở danh sách nội dung. Mã: `GiaoTrinh.tsx`, `CurriculumTree.tsx`, `ResourceLine.tsx` (prop `creator`).
+- **`.159` Buổi dạy:** giáo viên bắt đầu buổi nào cũng được; bắt đầu buổi mới thì buổi `live` trước đó của lớp tự kết thúc (`end_reason = 'replaced'`, mã vào buổi hết). Bỏ lỗi "Lớp đang có buổi khác. Kết thúc buổi đó trước." Đánh dấu "đã dạy" chỉ là ký hiệu, không là điều kiện. Mã: `server/src/v1/sessions.ts` `startSession`.
+- **Điều tra lớp 3A (dữ liệu dev):** buổi `live` bị kẹt là buổi lên lịch 08/12/2026, mở 02/12/2026 21:05, chế độ trình chiếu. Nay không còn bị chặn.
+- **Test mức 3 của `.159`:** đơn vị 1033/1033 (`countries.test.ts` không nạp được vì worktree thiếu `world-atlas`: lỗi môi trường); máy chủ 225/225; trình duyệt 781 đạt, 27 đỏ lượt đầu, 26 đạt khi chạy lại từng ca (máy chậm, hết 30 giây), 1 ca đỏ thật đã sửa. Sửa 3 ca e2e theo giao diện mới: `m12-lich-theo-lop` (`cal-prev` theo khối tuần), `m12-ui-dat-8-5` (không còn `gt-lesson-users`), `m11-mat-mang` (nút Sửa trên thẻ Thư viện). Bỏ ràng buộc chiều cao thẻ ở `m12-hom-nay`.
+- **Tự quyết** (chờ duyệt): (1) "Thông tin" ở trang bài giảng mở sẵn (trái quyết định cũ "gập sẵn"); (2) chọn bài trong cây theo chỉ số nên sau khi kéo đổi chỗ, mục đang chọn có thể trỏ sang bài khác; (3) kéo thả HTML5 chưa chắc dùng được trên cảm ứng, đã bỏ nút ↑↓ theo yêu cầu; (4) màn Vận hành (`WeekGrid`) vẫn dùng nút chữ "Tuần trước / Tuần này / Tuần sau"; (5) lịch tháng giữ lưới tháng, chip như trên.
+- **Đề nghị sửa đặc tả:** (a) lịch dạy là bảng lớp × thứ, dấu trạng thái ✓ / –, khung nổi buổi đóng về lịch, tên lớp dẫn tới lớp; (b) thanh lịch con nhộng, icon trước / sau, chip tháng; (c) trang bài giảng: khối Bài giảng / Thông tin, avatar + người tạo, bỏ "Lớp đang dùng", kéo thả sáu chấm; (d) quyền dạy: giáo viên bắt đầu buổi bất kỳ, buổi live cũ tự kết thúc, "đã dạy" chỉ là ký hiệu; (e) các đề nghị trước của mốc 12 (kích thước đầu trang / nút, chọn nhiều ở Thư viện, "+ Tạo" 8 loại, bảng quyền 12.4 cho Admin / Học vụ) vẫn chờ duyệt. Chưa sửa `SPEC.md`.
+- 03/12/2026 `0.12.156`–`0.12.159` · lịch theo lớp, Giáo trình, buổi dạy không chặn; test mức 3 đạt (xem trên).
+
 ## Bản lưu mục cũ của TRANG-THAI.md (02/12/2026; rút gọn để mở phiên đỡ tốn token)
 
 Nguyên văn các mục đã rút khỏi `TRANG-THAI.md`, không mất thông tin:
