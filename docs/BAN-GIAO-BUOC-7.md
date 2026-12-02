@@ -4,7 +4,7 @@ Cho phiên mới. App `0.12.137`. Đặc tả (`SPEC.md`) thắng mọi tài li�
 
 ## 1. Kết quả
 - Hình ảnh đã chuyển sang chuẩn §11.8, code xong năm lần (`.133`–`.137`), **test mức 3 đạt** (02/12/2026): đơn vị 1025/1025, máy chủ 213/213, trình duyệt 774 đạt (24 ca đỏ lượt đầu: 2 lỗi thật đã sửa, phần còn lại do dữ liệu cũ của máy chủ thử, chạy lại 60/60 đạt).
-- Commit cuối `ab6391b`; `main` **cục bộ** đã tiến tới đó, **chưa đẩy** lên remote.
+- Đã đẩy nhánh `claude/ux-step-4-plan-2e074d` và `main` lên remote (đóng phiên 02/12/2026).
 - Chưa có người dùng xem tay, chưa duyệt các điểm tự quyết.
 
 ## 2. Việc đã làm
@@ -33,7 +33,7 @@ Cho phiên mới. App `0.12.137`. Đặc tả (`SPEC.md`) thắng mọi tài li�
 - **Dữ liệu v:2 không đọc được bằng bản app cũ:** sao lưu trước khi dùng với dữ liệu thật (`sys/0020`, `0021`).
 
 ## 5. Việc kế
-1. **Đồng bộ thư mục `main`:** nhánh `main` đã trỏ `ab6391b` nhưng thư mục `D:\Project\Claude Code\StoryCraft-2` còn nội dung cũ (kiểm: không có sửa tay nào ngoài nội dung cũ). Chạy `git -C "D:\Project\Claude Code\StoryCraft-2" reset --hard HEAD` khi chắc.
+1. **Đồng bộ thư mục `main`:** nhánh `main` đã tiến tới commit mới nhất nhưng thư mục `D:\Project\Claude Code\StoryCraft-2` còn nội dung cũ (kiểm: không có sửa tay nào ngoài nội dung cũ). Chạy `git -C "D:\Project\Claude Code\StoryCraft-2" reset --hard HEAD` khi chắc.
 2. Người dùng xem tay bước 7; tùy chọn: viết thêm ca kiểm nhóm "làm được" ở mục 4.
 3. **Bước 8, Map tour** (`KE-HOACH-CHUAN-UX.md`, cỡ V): dùng lại khối của Hình ảnh; việc cần quyết là công cụ bản đồ đặt ở đâu. Theo trình tự: bản phác → duyệt → `KE-HOACH-BUOC-8.md` → "code".
 4. Bước 4 (khung 1920 × 1080 cho dạy, Xem thử, Toàn màn hình) vẫn **chưa lập kế hoạch**; bước 9–13 chưa làm.

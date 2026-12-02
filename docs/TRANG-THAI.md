@@ -58,4 +58,4 @@
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Git
-- Đã đẩy tới `.121`. `main` cục bộ: `.137` (`ab6391b`), **chưa đẩy**; thư mục `main` chưa đồng bộ (biên bản mục 5).
+- Đã đẩy tới `.121`. `main`: `.137` đã đẩy; thư mục `main` chưa đồng bộ (biên bản mục 5).
