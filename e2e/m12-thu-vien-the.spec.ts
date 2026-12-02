@@ -42,11 +42,12 @@ test('KB1b.2 Dùng cho buổi…: chọn buổi → mục hiện ở thẻ buổ
   await first.waitFor();
   const title = (await first.locator('.lib-card__title').textContent()) ?? '';
   await first.getByTestId('kho-use').click();
-  await page.getByTestId('use-session').first().getByRole('radio').check();
-  await page.getByTestId('use-add').click();
-  // Chờ ghi xong rồi mới rời trang (rời sớm thì lượt thêm bị bỏ dở).
-  await expect(page.getByText(/Đã gắn .* vào buổi/)).toBeVisible();
-  await page.goto(`/#/truong/${s.sid}/lop/${s.classId}`);
+  // Lịch tuần: buổi nằm ở tuần này hoặc tuần sau; bấm ô có buổi thì gắn và mở thẳng Bài giảng của buổi.
+  await expect(page.getByTestId('wk-grid')).toBeVisible();
+  const cells = page.getByTestId('wk-session');
+  if ((await cells.count()) === 0) await page.getByTestId('wk-next').click();
+  await cells.first().click();
+  await expect(page).toHaveURL(/buoi=.*&tab=bai-giang/);
   await expect(page.getByTestId('session-items').first()).toContainText(title.trim());
 });
 
