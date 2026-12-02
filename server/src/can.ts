@@ -69,7 +69,7 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
   {
     action: 'course.author',
     label: 'Soạn bài, tạo nháp, trình duyệt',
-    cells: r('none', 'none', 'none', 'M', 'none'),
+    cells: r('M', 'M', 'none', 'M', 'none'),
   },
   {
     action: 'people.manage',

@@ -455,7 +455,7 @@ Phạm vi: **T** = cả trường (các trường được giao), **L** = lớp 
 |---|---|---|---|---|---|
 | Lập trường, gán vai Học vụ / Vận hành | H | — | — | — | — |
 | Duyệt bài, quản thư viện chung, giáo trình, mẫu báo cáo | H (thay khi cần) | H | — | — | — |
-| Soạn bài, tạo nháp, trình duyệt | — | — | — | M | — |
+| Soạn bài, tạo nháp, trình duyệt | M | M | — | M | — |
 | Tạo, sửa, ngừng, xóa giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh (không xóa học sinh) | — | — | T | — | — |
 | Lập lớp, gán giáo trình, lập lịch, phân công chủ nhiệm / dạy thay | — | — | T | — | — |
 | Lập, sửa, xóa phiên phụ đạo; quản sổ phụ đạo | — | — | T | — | — |

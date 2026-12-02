@@ -50,3 +50,15 @@ test('đầu trang có "+ Thư mục" và "+ Tạo"', async ({ page }) => {
   await page.getByTestId('lib-create-open').click();
   await expect(page.getByTestId('lib-create-audio')).toBeVisible();
 });
+
+test('"+ Tạo" ở Thư viện: giáo viên và Học vụ đều thấy đủ 8 loại', async ({ page }) => {
+  const s = await freshSchool();
+  const kinds = ['course', 'storyline', 'audio', 'video', 'image', 'pdf', 'reading', 'maptour'];
+  for (const email of [s.teacher.email, 'hocvu@thu.local']) {
+    await loginPage(page, email);
+    await page.goto('/#/kho/cua-toi');
+    await page.getByTestId('lib-create-open').click();
+    for (const k of kinds) await expect(page.getByTestId(`lib-create-${k}`)).toBeVisible();
+    await page.reload();
+  }
+});

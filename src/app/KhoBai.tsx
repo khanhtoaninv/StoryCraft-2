@@ -31,7 +31,6 @@ import {
   type LibEntry,
 } from './libActions';
 import {
-  KINDS,
   LibBar,
   LibCardBox,
   libDay as day,
@@ -42,6 +41,7 @@ import {
   useLibView,
   type LibSort,
 } from './LibCards';
+import { createKinds } from './CreateDialog';
 import { LibTabs, type LibTab } from './libTabs';
 import { DRAG_ITEMS, FolderStrip, MoveDialog } from './LibFolders';
 import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './LibParts';
@@ -146,6 +146,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const me = account.status === 'in' ? account.me : null;
   const author = canAuthor(me);
   const manager = isManagerMe(me);
+  /** Soạn bài app và bài HTML: giáo viên, Học vụ, Admin (bảng phân quyền KIEN-TRUC 12.4). */
+  const maker = author || manager;
   const teacher = !!me && me.schools.some((x) => x.roles.includes('teacher'));
   const hasMine = hasMineMe(me);
   const tab: LibTab =
@@ -579,7 +581,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     const own = ownsEntry(me, x);
     const course = x.kind === 'course';
     const draft = x.libStatus ? x.libStatus === 'my' : x.visibility === 'private';
-    const edits = own && x.submit !== 'wait' && (x.system ? manager : author);
+    const edits = own && x.submit !== 'wait' && (x.system ? manager : maker);
     return own && x.submit !== 'wait' && (course ? edits && (!x.system || draft) : true);
   };
   const editNow = (x: LibCard) =>
@@ -588,7 +590,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     });
   /** Nhân bản về "Của tôi": mục của người khác cũng được (đã chia sẻ chung). Bài app chỉ người soạn bài. */
   const canCopy = (x: LibCard) =>
-    hasMine && !x.fresh && x.submit !== 'wait' && (x.kind !== 'course' || author);
+    hasMine && !x.fresh && x.submit !== 'wait' && (x.kind !== 'course' || maker);
   /** Hỏi trước khi nhân bản: tạo thêm một mục ở Của tôi, bản gốc không đổi. */
   const sureCopy = async (x: LibCard) =>
     (
@@ -616,7 +618,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     const mineOnly = !!me && x.ownerId === me.user.id && !x.system;
     const canTag = (own || manager) && (!waiting || manager);
     /** Sửa được bài app: chủ bài soạn bài, hoặc Học vụ với mục Hệ thống. */
-    const edits = own && !waiting && (x.system ? manager : author);
+    const edits = own && !waiting && (x.system ? manager : maker);
     const items: ReactNode[] = [];
     const add = (id: string, label: string, run: () => void, danger = false) =>
       !skip.includes(id) &&
@@ -648,7 +650,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     // Loại đã chuyển sang §11.8: "Dạy" chỉ từ buổi học; ở Thư viện là "Toàn màn hình".
     if (isFramed(x.kind) && author)
       add('teach', usesView(x.kind) ? 'Toàn màn hình' : 'Dạy', () => teach(x));
-    if (mineOnly && author && !waiting && !x.hasParent && x.rejected == null && !x.fresh)
+    if (mineOnly && maker && !waiting && !x.hasParent && x.rejected == null && !x.fresh)
       add('submit', 'Trình duyệt', () => act(() => submitEntry(lib, x)));
     if (mineOnly && waiting) add('withdraw', 'Rút lại', () => act(() => withdrawEntry(lib, x)));
     if (manager && mineOnly && !x.hasParent && !x.fresh)
@@ -702,7 +704,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
         }),
       );
     // Bài app Hệ thống: bản sao luôn về "Của tôi", bản gốc không đổi (SPEC 3.1).
-    if (course && author)
+    if (course && maker)
       add(
         'clone',
         own && !x.system ? 'Nhân bản' : 'Nhân bản về Của tôi',
@@ -1137,11 +1139,11 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           onOpen={() => setCreateOpen(true)}
           onClose={() => setCreateOpen(false)}
           // Bài app, Storyline chỉ người soạn bài.
-          kinds={KINDS.filter((k) => author || (k !== 'course' && k !== 'storyline'))}
+          kinds={createKinds(maker)}
           onKind={createKind}
           onMade={madeFromFile}
           foot={
-            (manager || author) && (
+            maker && (
               <span className="acc-row create-foot">
                 {manager && (
                   <label className="acc-check">
@@ -1154,7 +1156,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
                     Đưa vào Hệ thống
                   </label>
                 )}
-                {author && (
+                {maker && (
                   <button
                     type="button"
                     className="ui-btn ui-btn--line"

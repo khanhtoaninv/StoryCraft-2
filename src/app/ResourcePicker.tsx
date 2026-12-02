@@ -14,7 +14,8 @@ import type { PickGroup } from './PickFrame';
 import { guard } from './resourceActions';
 import { usesDraft } from '../core/draftKit';
 import { go } from './accountRoutes';
-import { CreateDialog } from './CreateDialog';
+import { CreateDialog, RESOURCE_KINDS } from './CreateDialog';
+import { blankInSession } from './SessionCreate';
 import { editHash } from './editEntry';
 import { keepSessionLink, selectNameNext, type SessionLink } from './newItem';
 
@@ -366,8 +367,14 @@ export function ResourcePicker({
           onOpen={() => setCreateOpen(true)}
           onClose={() => setCreateOpen(false)}
           // Loại soạn trong app và gói HTML tạo ở Thư viện.
-          kinds={['audio', 'video', 'pdf', 'image', 'link']}
-          onKind={(k) => k === 'link' && addLink()}
+          kinds={RESOURCE_KINDS}
+          onKind={(k) => {
+            if (k === 'link') addLink();
+            else if ((k === 'reading' || k === 'maptour') && create)
+              void guard(async () => {
+                if (await blankInSession(libApi()!, create, k)) setCreateOpen(false);
+              });
+          }}
           onMade={(made, f) => {
             if (usesDraft(made.kind)) {
               keepSessionLink(made.id, create);
