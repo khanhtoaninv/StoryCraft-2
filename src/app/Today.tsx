@@ -17,8 +17,10 @@ import {
 import { toast } from '../ui/overlay';
 import { NeedLogin, Shell } from './AccountShell';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
+import { ClassWeek, classHash, StatusMark } from './ClassWeek';
 import { Badge, SoonList } from './OpsKit';
 import { SessionCreate } from './SessionCreate';
+import { SessionPanel } from './SessionPanel';
 import { sessionHash } from './sessionLinks';
 import { startAndTeach } from './TeachShell';
 
@@ -51,7 +53,6 @@ interface Week {
   }[];
 }
 
-const short = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
 const full = (d: string) => d.split('-').reverse().join('/');
 const dayText = (date: string) =>
   `${WEEKDAY_NAME[localWeekday(atLocal(date, '12:00'))]} ${full(date)}`;
@@ -255,6 +256,8 @@ function Calendar({ today }: { today: string }) {
   const [month, setMonth] = useState(() => monthStart(today));
   const [data, setData] = useState<Week | null>(null);
   const [making, setMaking] = useState<WeekSession | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [nonce, setNonce] = useState(0);
   const from = view === 'week' ? monday : mondayOf(month);
   const count = view === 'week' ? 7 : 42;
   useEffect(() => {
@@ -265,8 +268,9 @@ function Calendar({ today }: { today: string }) {
     return () => {
       stale = true;
     };
-  }, [from, count]);
+  }, [from, count, nonce]);
   const sessions = data?.from === from && data.days === count ? data.sessions : [];
+  const open = sessions.find((s) => s.id === openId) ?? null;
   const schools = new Set(sessions.map((s) => s.schoolId)).size;
   const days = Array.from({ length: count }, (_, i) => addDays(from, i));
   const on = (d: string) => sessions.filter((s) => localDate(s.scheduledAt!) === d);
@@ -284,6 +288,18 @@ function Calendar({ today }: { today: string }) {
             session: whenText(making.scheduledAt),
           }}
           onClose={() => setMaking(null)}
+        />
+      )}
+      {open && (
+        <SessionPanel
+          sid={open.schoolId}
+          cid={open.classId}
+          className={open.className}
+          s={open}
+          canTeach
+          manage={false}
+          onClose={() => setOpenId(null)}
+          onChange={() => setNonce((n) => n + 1)}
         />
       )}
       <div className="acc-row acc-row--between">
@@ -324,57 +340,43 @@ function Calendar({ today }: { today: string }) {
         </span>
       </div>
       {view === 'week' ? (
-        <div className="week-grid">
-          {days.map((d, i) => (
-            <div
-              key={d}
-              className={d === today ? 'week-day week-day--today' : 'week-day'}
-              data-testid="week-day"
-              data-date={d}
-            >
-              <div className="week-day__head">
-                {WEEKDAY_NAME[i + 1]} {short(d)}
-              </div>
-              {on(d).map((s) => (
-                <article
-                  key={s.id}
-                  className="cal-card"
-                  data-testid="week-item"
-                  data-state={stateKey(s)}
+        <ClassWeek
+          monday={monday}
+          today={today}
+          items={sessions}
+          cell={(s) => (
+            <div className="wk-sess" data-testid="week-item" data-state={stateKey(s)}>
+              <StatusMark status={s.status} />
+              <button
+                type="button"
+                className="wk-sess__open"
+                data-testid="week-open"
+                title={lessonText(s)}
+                onClick={() => setOpenId(s.id)}
+              >
+                <b>{localTime(s.scheduledAt!)}</b>
+                <span className="wk-sess__lesson">
+                  {lessonText(s)}
+                  {schools > 1 ? ` · ${s.schoolName}` : ''}
+                </span>
+                <span className="wk-sess__state">
+                  {stateText(s)}
+                  {s.role === 'substitute' ? ' · dạy thay' : ''}
+                </span>
+              </button>
+              {(s.status === 'planned' || s.status === 'live') && (
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="week-create"
+                  onClick={() => setMaking(s)}
                 >
-                  <b>
-                    {localTime(s.scheduledAt!)} · {s.className}
-                  </b>
-                  <span className="cal-card__lesson" title={lessonText(s)}>
-                    {lessonText(s)}
-                  </span>
-                  <span className="cal-card__sub">
-                    {schools > 1 ? s.schoolName : MODE_NAME[s.mode]}
-                    {s.role === 'substitute' ? ' · dạy thay' : ''}
-                  </span>
-                  <span className="cal-card__state">{stateText(s)}</span>
-                  <a
-                    className={toPrepare(s) ? 'ui-btn ui-btn--primary' : 'ui-btn ui-btn--line'}
-                    href={hashOf(s)}
-                    data-testid="week-open"
-                  >
-                    {toPrepare(s) ? 'Chuẩn bị' : 'Xem'}
-                  </a>
-                  {(s.status === 'planned' || s.status === 'live') && (
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      data-testid="week-create"
-                      onClick={() => setMaking(s)}
-                    >
-                      + Tạo
-                    </button>
-                  )}
-                </article>
-              ))}
+                  + Tạo
+                </button>
+              )}
             </div>
-          ))}
-        </div>
+          )}
+        />
       ) : (
         <div className="cal-month" data-testid="cal-month">
           {[1, 2, 3, 4, 5, 6, 7].map((w) => (
@@ -395,17 +397,26 @@ function Calendar({ today }: { today: string }) {
             >
               <span className="cal-cell__n">{Number(d.slice(8))}</span>
               {on(d).map((s) => (
-                <a
+                <span
                   key={s.id}
                   className="cal-chip"
                   data-testid="month-item"
                   data-state={stateKey(s)}
-                  href={hashOf(s)}
                   title={`${lessonText(s)} · ${stateText(s)}`}
-                  aria-label={`${toPrepare(s) ? 'Chuẩn bị' : 'Xem'} buổi ${localTime(s.scheduledAt!)} lớp ${s.className}`}
                 >
-                  {localTime(s.scheduledAt!)} {s.className}
-                </a>
+                  <button
+                    type="button"
+                    className="cal-chip__open"
+                    aria-label={`Mở buổi ${localTime(s.scheduledAt!)} lớp ${s.className}`}
+                    onClick={() => setOpenId(s.id)}
+                  >
+                    {localTime(s.scheduledAt!)}
+                  </button>
+                  <a className="cal-chip__cls" href={classHash(s.schoolId, s.classId)}>
+                    {s.className}
+                  </a>
+                  <StatusMark status={s.status} />
+                </span>
               ))}
             </div>
           ))}
@@ -424,6 +435,8 @@ export function SchoolWeek({ sid }: { sid: string }) {
   const [week, setWeek] = useState<Week | null>(null);
   const [teachers, setTeachers] = useState<{ id: string; name: string }[]>([]);
   const [who, setWho] = useState('');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [nonce, setNonce] = useState(0);
   useEffect(() => {
     void api<{ id: string; name: string; roles: string[] }[]>(
       'GET',
@@ -452,7 +465,8 @@ export function SchoolWeek({ sid }: { sid: string }) {
           })),
         }),
     );
-  }, [sid, monday]);
+  }, [sid, monday, nonce]);
+  const open = week?.sessions.find((s) => s.id === openId) ?? null;
   const names = new Map(teachers.map((t) => [t.id, t.name]));
   const shown = week
     ? { ...week, sessions: week.sessions.filter((s) => !who || s.teacherId === who) }
@@ -483,7 +497,21 @@ export function SchoolWeek({ sid }: { sid: string }) {
         onPrev={() => setMonday(addDays(monday, -7))}
         onNext={() => setMonday(addDays(monday, 7))}
         onToday={() => setMonday(mondayOf(localDate(Date.now())))}
+        onOpen={setOpenId}
       />
+      {open && (
+        <SessionPanel
+          sid={sid}
+          cid={open.classId}
+          className={open.className}
+          s={open}
+          canTeach={false}
+          manage
+          teachers={teachers}
+          onClose={() => setOpenId(null)}
+          onChange={() => setNonce((n) => n + 1)}
+        />
+      )}
     </>
   );
 }
@@ -522,6 +550,7 @@ function WeekGrid({
   onPrev,
   onNext,
   onToday,
+  onOpen,
 }: {
   monday: string;
   week: Week | null;
@@ -530,6 +559,7 @@ function WeekGrid({
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
+  onOpen?: (id: string) => void;
 }) {
   const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(monday, i));
   const [today] = useState(() => localDate(Date.now()));
@@ -553,49 +583,44 @@ function WeekGrid({
           </button>
         </span>
       </div>
-      <div className="week-grid">
-        {days.map((d, i) => {
-          const list = (week?.sessions ?? []).filter((s) => localDate(s.scheduledAt!) === d);
-          return (
-            <div
-              key={d}
-              className={d === today ? 'week-day week-day--today' : 'week-day'}
-              data-testid="week-day"
-              data-date={d}
+      <ClassWeek
+        monday={monday}
+        today={today}
+        items={week?.sessions ?? []}
+        cell={(s) => (
+          <div
+            className={
+              s.status === 'cancelled'
+                ? 'wk-sess week-item--off'
+                : clash.has(s.id)
+                  ? 'wk-sess week-item--clash'
+                  : 'wk-sess'
+            }
+            data-testid="week-item"
+            data-clash={clash.has(s.id) ? '1' : undefined}
+          >
+            <StatusMark status={s.status} />
+            <button
+              type="button"
+              className="wk-sess__open"
+              title={lessonText(s)}
+              disabled={!onOpen}
+              onClick={() => onOpen?.(s.id)}
             >
-              <div className="week-day__head">
-                {WEEKDAY_NAME[i + 1]} {d.slice(8)}/{d.slice(5, 7)}
-              </div>
-              {list.map((s) => (
-                <div
-                  key={s.id}
-                  className={
-                    s.status === 'cancelled'
-                      ? 'week-item week-item--off'
-                      : clash.has(s.id)
-                        ? 'week-item week-item--clash'
-                        : 'week-item'
-                  }
-                  data-testid="week-item"
-                  data-clash={clash.has(s.id) ? '1' : undefined}
-                  title={lessonText(s)}
-                >
-                  <b>{localTime(s.scheduledAt!)}</b> {s.className}
-                  {names && s.teacherId && <div>{names.get(s.teacherId) ?? ''}</div>}
-                  {clash.has(s.id) && <div className="acc-warn">trùng giờ</div>}
-                  <div className="acc-muted">
-                    {s.schoolName || MODE_NAME[s.mode]}
-                    {s.role === 'substitute' || (!s.schoolName && s.substituteId)
-                      ? ' · dạy thay'
-                      : ''}
-                    {s.status === 'cancelled' ? ' · nghỉ' : ''}
-                  </div>
-                </div>
-              ))}
-            </div>
-          );
-        })}
-      </div>
+              <b>{localTime(s.scheduledAt!)}</b>
+              {names && s.teacherId && (
+                <span className="wk-sess__lesson">{names.get(s.teacherId) ?? ''}</span>
+              )}
+              {clash.has(s.id) && <span className="acc-warn">trùng giờ</span>}
+              <span className="wk-sess__state">
+                {s.schoolName || MODE_NAME[s.mode]}
+                {s.role === 'substitute' || (!s.schoolName && s.substituteId) ? ' · dạy thay' : ''}
+                {s.status === 'cancelled' ? ' · nghỉ' : ''}
+              </span>
+            </button>
+          </div>
+        )}
+      />
     </section>
   );
 }
