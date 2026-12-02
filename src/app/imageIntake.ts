@@ -118,7 +118,7 @@ function onPaste(e: ClipboardEvent) {
   const t = e.target as HTMLElement | null;
   // Đang gõ chữ trong ô nhập: để ô đó tự dán (Reading, ghi chú có xử lý riêng).
   if (t?.isContentEditable || (t && ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
-  if (e.defaultPrevented) return;
+  if (e.defaultPrevented || t?.closest?.('[data-intake="off"]')) return;
   const files = [...(e.clipboardData?.files ?? [])];
   if (!files.length) return;
   for (const el of aimed()) {

@@ -483,6 +483,7 @@ export function ReadingVocab({
   const imageCell = (v: Vocab) => (
     <div
       className="rd-vocab__pic"
+      data-intake="off"
       onPaste={(e: ClipboardEvent) => {
         e.preventDefault();
         giveImage(
