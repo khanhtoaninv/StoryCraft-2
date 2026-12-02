@@ -54,8 +54,9 @@ test('C màn 2: hàng đầu trang có nút, không còn thẻ "Thao tác"; "Đa
   await expect(page.getByTestId('res-session')).toHaveCount(1);
   await expect(page.getByTestId('res-session')).toContainText('thêm vào buổi');
   await page.getByRole('tab', { name: 'Chia sẻ' }).click();
-  // Chủ bài không đổi chế độ: thẻ chọn tắt, có câu giải thích.
-  await expect(page.getByTestId('res-vis-public')).toBeDisabled();
+  // Chủ bài không đổi chế độ: không có thẻ chọn, chỉ có dòng "Đang là" kèm khóa.
+  await expect(page.getByTestId('res-visibility')).toContainText('Đang là');
+  await expect(page.getByTestId('res-vis-public')).toHaveCount(0);
   await expect(page.getByTestId('res-vis-apply')).toHaveCount(0);
 });
 
