@@ -181,17 +181,23 @@ const W = 1920;
 const M = 40;
 /** Mật độ chữ của khung (Gọn, SPEC §11.7). */
 export const AUDIO_DENSITY = 'compact';
-/** Chiều cao header (tên và menu của khung); không còn đường kẻ ngăn (bản phác `chuan-ux/audio-header.html`). */
-export const HEAD_LINE = 64;
-export const TOP = HEAD_LINE + 12;
+/**
+ * Khoảng hở từ mép khung to đến khung nội dung: chuẩn chung của trên và dưới. Header nằm giữa khoảng hở trên,
+ * hàng chân nằm giữa khoảng hở dưới (bản phác `chuan-ux/audio-header.html`; không còn đường kẻ ngăn).
+ */
+export const TOP = 76;
+/** Chiều cao dải header = khoảng hở trên (nội dung header canh giữa dải). */
+export const HEAD_LINE = TOP;
+/** Mép dưới của khung nội dung: hở dưới bằng hở trên. */
+export const BOTTOM = 1080 - TOP;
 /** Cỡ nút ở menu khung và các viên cùng hàng (đồng đều mọi tài nguyên dùng khung). */
 export const CTRL = 40;
 /** Hàng chân: thanh phát và cụm tốc độ, thấp hơn trước. */
 export const BAR_H = 44;
-export const BAR_Y = 1080 - M - BAR_H;
+export const BAR_Y = BOTTOM + (TOP - BAR_H) / 2;
 /** Chỗ của cụm chuyển trang ở bên phải hàng chân. */
 export const PAGER_W = 220;
-const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BAR_Y - TOP - 24 };
+const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BOTTOM - TOP };
 /** Khe giữa hai nửa ở Chung màn; mỗi nửa rộng `HALF_W`. */
 export const GAP = 24;
 export const HALF_W = (AREA.w - GAP) / 2;

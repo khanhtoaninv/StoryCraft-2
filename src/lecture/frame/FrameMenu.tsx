@@ -41,7 +41,7 @@ export function FrameMenu({
   const theme = course.theme;
   const u = unit(course.frame);
   const type = typeOf(theme) ?? DEFAULT_TYPE;
-  const size = (role: 'h3' | 'label') => roleSize(type, role, type.density[AUDIO_DENSITY]) * u;
+  const size = (role: 'h3' | 'label' | 'aux') => roleSize(type, role, type.density[AUDIO_DENSITY]) * u;
   // Tên bài cỡ vai trò Nhãn để vừa header thấp.
   const titleRole = 'label' as const;
   const line = colorOf(theme, 'line');
@@ -119,7 +119,7 @@ export function FrameMenu({
                       data-testid={`frame-${c.id}`}
                       style={{
                         minWidth: 110 * u,
-                        fontSize: size('label'),
+                        fontSize: size('aux'),
                         fontWeight: type.roles.h3.w,
                       }}
                     >
@@ -141,7 +141,7 @@ export function FrameMenu({
                         minWidth: CTRL * u,
                         padding: `0 ${9 * u}px`,
                         borderColor: line,
-                        fontSize: size('label'),
+                        fontSize: size('aux'),
                         fontWeight: type.roles.label.w,
                         background: c.active ? colorOf(theme, 'primary') : 'transparent',
                         color: colorOf(theme, c.active ? 'onPrimary' : 'ink'),

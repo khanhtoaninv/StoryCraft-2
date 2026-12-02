@@ -15,7 +15,7 @@ import {
 import type { MapPoint } from '../../core/mapKit';
 import type { Course, Layer, Obj, Theme } from '../../core/types';
 import type { QuizData } from '../card/quiz';
-import { AUDIO_DENSITY, HEAD_LINE, quizData, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './audioFrame';
+import { AUDIO_DENSITY, BOTTOM, quizData, TOP, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './audioFrame';
 import type { FrameCommand, FrameKind, QuizRuns } from './types';
 
 export const TOUR_IDS = { stage: 'mt_stage' } as const;
@@ -113,9 +113,9 @@ export function mapTourCourse(src: TourSource, theme: Theme): Course {
     type,
     name,
     x: 0,
-    y: HEAD_LINE + 2,
+    y: TOP,
     w: 1920,
-    h: 1080 - HEAD_LINE - 2,
+    h: BOTTOM - TOP,
     ...extra,
   });
   const objects: Obj[] = [

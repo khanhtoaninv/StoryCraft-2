@@ -10,7 +10,7 @@ import type { MapBox, MapPoint } from '../../core/mapKit';
 import type { Course, Layer, Obj, ScriptLine, Theme } from '../../core/types';
 import type { QuizData } from '../card/quiz';
 import type { SetStagePin } from '../SetStage';
-import { AUDIO_DENSITY, quizData, TOP, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './audioFrame';
+import { AUDIO_DENSITY, BOTTOM, quizData, TOP, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './audioFrame';
 import type { FrameCommand, FrameKind, QuizRuns } from './types';
 
 export const IMAGE_IDS = { stage: 'im_stage' } as const;
@@ -116,7 +116,7 @@ export function imageCourse(src: ImageSource, theme: Theme): Course {
     x: 40,
     y: TOP,
     w: 1840,
-    h: 1080 - 40 - TOP,
+    h: BOTTOM - TOP,
     ...extra,
   });
   // Thẻ ảnh chưa có tệp (bản đang sửa) thì không hiện khi dạy.

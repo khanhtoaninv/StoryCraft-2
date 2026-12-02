@@ -21,6 +21,7 @@ import {
   AUDIO_IDS,
   BAR_H,
   BAR_Y,
+  BOTTOM,
   GAP,
   HALF_W,
   PAGER_W,
@@ -162,12 +163,12 @@ export interface ReadingState {
   proof: string[];
 }
 
-/** Mở lên luôn hiện bài đọc; Lần lượt; Quiz bật nếu có. */
+/** Mở lên luôn hiện bài đọc; Chung màn (khi có quiz và màn đủ rộng); Từng câu; Quiz bật nếu có. */
 export const READING_INITIAL: ReadingState = {
   quiz: true,
-  split: false,
+  split: true,
   page: 0,
-  oneByOne: false,
+  oneByOne: true,
   zoom: 100,
   reveal: false,
   mask: false,
@@ -191,7 +192,7 @@ function facts(objs: Obj[], s: ReadingState, narrow: boolean) {
 }
 
 const M = 40;
-const AREA = { x: M, y: TOP, w: 1920 - M * 2, h: BAR_Y - TOP - 24 };
+const AREA = { x: M, y: TOP, w: 1920 - M * 2, h: BOTTOM - TOP };
 
 /** Câu hỏi đã Submit (hoặc đang "Hiện đáp án") có câu dẫn chứng: các câu này có nút "Evidence". */
 function shownEvidence(objs: Obj[], s: ReadingState, runs: QuizRuns): string[] {
@@ -283,11 +284,11 @@ function commands(layer: Layer, s: ReadingState, narrow: boolean): FrameCommand[
       !f.hasQuiz,
       f.hasQuiz ? 'Hiện / ẩn quiz' : 'Mục chưa có quiz',
     ),
-    toggle('seq', 'Lần lượt', 'pages', 'layout', !f.split, !f.quiz),
+    toggle('seq', 'Lần lượt', 'onePage', 'layout', !f.split, !f.quiz),
     toggle(
       'split',
       'Chung màn',
-      'split',
+      'twoPages',
       'layout',
       f.split,
       !f.quiz || narrow,

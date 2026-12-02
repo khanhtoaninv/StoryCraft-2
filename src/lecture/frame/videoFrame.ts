@@ -16,6 +16,7 @@ import {
   AUDIO_DENSITY,
   BAR_H,
   BAR_Y,
+  BOTTOM,
   GAP,
   HALF_W,
   PAGER_W,
@@ -217,7 +218,7 @@ type Rect = FrameRect;
 const W = 1920;
 const H = 1080;
 const M = 40;
-const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BAR_Y - TOP - 24 };
+const AREA: Rect = { x: M, y: TOP, w: W - M * 2, h: BOTTOM - TOP };
 /** Lề trong của khung chứa video. */
 const PAD = 24;
 /** Khung video khi dưới còn script: rộng bằng cột một màn (trừ lề), tỉ lệ 16:9. */

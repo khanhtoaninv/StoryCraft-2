@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { DEFAULT_TYPE, roleSize, typeOf } from '../core/typeScale';
 import type { Obj } from '../core/types';
-import { BAR_H, CTRL, HALF_W } from './frame/audioFrame';
+import { AUDIO_DENSITY, BAR_H, CTRL, HALF_W } from './frame/audioFrame';
 import { longPress } from './frame/holdTip';
 import { Tip } from './frame/tip';
 import { ControlButton } from './LayerMedia';
@@ -93,7 +93,7 @@ export function AudioBarView({ obj, ctx }: { obj: Obj; ctx: ViewCtx }) {
   const playing = !!st && !st.paused;
   const size = CTRL * u;
   const type = typeOf(theme) ?? DEFAULT_TYPE;
-  const fs = roleSize(type, 'aux', ctx.density ?? 1) * u;
+  const fs = roleSize(type, 'aux', type.density[AUDIO_DENSITY]) * u;
   const cues = (obj.config?.cues as BarCue[] | undefined) ?? [];
   const total = st?.d || dur || length;
   // Viên bo tròn, cùng kiểu với menu của khung.

@@ -274,7 +274,7 @@ function TourCard({
       media.removeAttribute('popover');
     };
   }, [mediaFull, media]);
-  const size = (role: 'body' | 'label') => roleSize(type, role, type.density[AUDIO_DENSITY]) * u;
+  const size = (role: 'body' | 'label' | 'aux') => roleSize(type, role, type.density[AUDIO_DENSITY]) * u;
   const line = colorOf(theme, 'line');
   const pill: CSSProperties = {
     height: CTRL * u,
@@ -285,7 +285,7 @@ function TourCard({
     background: colorOf(theme, 'card'),
     color: colorOf(theme, 'ink'),
     border: `${Math.max(1, 2 * u)}px solid ${line}`,
-    fontSize: size('label'),
+    fontSize: size('aux'),
     fontWeight: type.roles.label.w,
   };
   const round: CSSProperties = { ...pill, width: CTRL * u, padding: 10 * u, flex: 'none' };

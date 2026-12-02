@@ -40,18 +40,18 @@ describe('khung Video', () => {
   });
   it('chỉ video: khung dài, video cao hết khung và giữ tỉ lệ', () => {
     const r = at({});
-    expect(r.panels).toEqual([{ x: 40, y: 142, w: 1840, h: 818 }]);
-    expect(r.of(VIDEO_IDS.video)).toMatchObject({ y: 166, h: 770 });
-    expect(at({}, 9 / 16).of(VIDEO_IDS.video)).toMatchObject({ h: 770, w: 433 });
+    expect(r.panels).toEqual([{ x: 40, y: 76, w: 1840, h: 928 }]);
+    expect(r.of(VIDEO_IDS.video)).toMatchObject({ y: 100, h: 880 });
+    expect(at({}, 9 / 16).of(VIDEO_IDS.video)).toMatchObject({ h: 880, w: 495 });
   });
   it('video và script: video 860 × 484 ở cột giữa, script dưới', () => {
     const r = at({ script: true });
-    expect(r.of(VIDEO_IDS.video)).toMatchObject({ x: 530, y: 166, w: 860, h: 484 });
-    expect(r.of(VIDEO_IDS.script)).toMatchObject({ x: 530, w: 860, y: 666 });
+    expect(r.of(VIDEO_IDS.video)).toMatchObject({ x: 530, y: 100, w: 860, h: 484 });
+    expect(r.of(VIDEO_IDS.script)).toMatchObject({ x: 530, w: 860, y: 600 });
   });
   it('Chung màn: hai khung 908; trang quiz của Lần lượt dùng khung dài', () => {
     const split = at({ quiz: true, split: true, script: true });
-    expect(split.panels).toEqual([{ x: 40, y: 142, w: 908, h: 818 }]);
+    expect(split.panels).toEqual([{ x: 40, y: 76, w: 908, h: 928 }]);
     expect(split.of(VIDEO_IDS.video)).toMatchObject({ x: 64, w: 860 });
     expect(split.of(VIDEO_IDS.quiz)).toMatchObject({ x: 972, w: 908 });
     const page = at({ quiz: true, page: 1 });

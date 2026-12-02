@@ -466,7 +466,7 @@ test('khung 1920 × 1080 đúng vị trí ở ba cỡ cửa sổ', async ({ page
           };
         }),
       )
-      .toEqual({ panel: [40, 142, 1840, 818], image: [530, 229, 860, 645] });
+      .toEqual({ panel: [40, 76, 1840, 928], image: [530, 218, 860, 645] });
   }
 });
 

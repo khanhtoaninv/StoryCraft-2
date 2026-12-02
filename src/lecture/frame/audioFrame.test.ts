@@ -49,9 +49,9 @@ describe('course tạm của Audio', () => {
     const l = view(base(full()), INITIAL);
     expect(ids(l)).toEqual([AUDIO_IDS.bar, AUDIO_IDS.image].sort());
     // Cột 908 giữa khung 1840, lề trong 24; ảnh rộng 860, giữa khung theo chiều cao.
-    expect(box(l, AUDIO_IDS.image)).toMatchObject({ x: 530, y: 229, w: 860, h: 645 });
+    expect(box(l, AUDIO_IDS.image)).toMatchObject({ x: 530, y: 218, w: 860, h: 645 });
     expect(AUDIO_FRAME.panels!(base(full()), INITIAL, false)).toEqual([
-      { x: 40, y: 142, w: 1840, h: 818 },
+      { x: 40, y: 76, w: 1840, h: 928 },
     ]);
     expect(AUDIO_FRAME.pages(base(full()), INITIAL, false)).toEqual({ page: 0, count: 1 });
     expect(INITIAL.oneByOne).toBe(true);
@@ -84,7 +84,7 @@ describe('course tạm của Audio', () => {
     expect(box(l, AUDIO_IDS.script)).toMatchObject({ x: 64, w: 860 });
     expect(box(l, AUDIO_IDS.quiz)).toMatchObject({ x: 972, w: 908 });
     // Chung màn: hai khung 908 cách 24 (khung quiz tự vẽ nền).
-    expect(AUDIO_FRAME.panels!(layer, s, false)).toEqual([{ x: 40, y: 142, w: 908, h: 818 }]);
+    expect(AUDIO_FRAME.panels!(layer, s, false)).toEqual([{ x: 40, y: 76, w: 908, h: 928 }]);
     // Trang quiz ở Lần lượt: chỉ có khung quiz.
     expect(AUDIO_FRAME.panels!(layer, run(layer, INITIAL, 'quiz'), false)).toEqual([]);
     expect(AUDIO_FRAME.pages(layer, s, false).count).toBe(1);
@@ -123,8 +123,8 @@ describe('course tạm của Audio', () => {
     expect(validateCourse(course).ok).toBe(true);
     const layer = base(course);
     const l = AUDIO_FRAME.layer(course, layer, run(layer, INITIAL, 'script'), false);
-    expect(box(l, AUDIO_IDS.image)).toMatchObject({ x: 530, y: 166, w: 860, h: 400 });
-    expect(box(l, AUDIO_IDS.script)).toMatchObject({ x: 530, y: 582, w: 860, h: 362 });
+    expect(box(l, AUDIO_IDS.image)).toMatchObject({ x: 530, y: 100, w: 860, h: 400 });
+    expect(box(l, AUDIO_IDS.script)).toMatchObject({ x: 530, y: 516, w: 860, h: 472 });
     expect(AUDIO_FRAME.picture(l)).toMatchObject({ id: AUDIO_IDS.image, w: 860, h: 400 });
     expect(box(l, AUDIO_IDS.image).img?.items?.[0].crop).toEqual(crop);
   });
