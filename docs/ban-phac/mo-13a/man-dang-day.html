@@ -177,7 +177,7 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .dlg{position:fixed;inset:0;z-index:180;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center}.dlg.show{display:flex}.dlgb{background:var(--sf);border-radius:16px;box-shadow:var(--pop);padding:20px;width:min(400px,92vw)}.dlgb h4{margin:0 0 8px;font-size:16px}.dlgb p{margin:0 0 18px;color:var(--mu)}.dlgr{display:flex;justify-content:flex-end;gap:8px}.b.dg{background:var(--dg);border-color:var(--dg);color:#fff}
 .nsub{position:absolute;right:-5px;top:-5px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--pr);color:var(--on);border:2px solid #fff;font-size:11px;font-weight:600;line-height:1;display:grid;place-items:center;padding:0;font-variant-numeric:tabular-nums}
 .pk{position:absolute;left:14px;right:14px;z-index:20;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--pop);padding:8px}
-.pk h5{margin:0 0 4px;padding:0 6px;font-size:13px}.pk .sr{min-height:40px}
+.pk .pr{min-height:40px}.pk .sc1{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.pk .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk h5{margin:0 0 4px;padding:0 6px;font-size:13px}.pk .sr{min-height:40px}
 .ac{border:1px solid var(--bd);border-radius:12px;overflow:hidden;flex:none}.ach{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--sf);padding:10px 12px;text-align:left}.ach:hover{background:var(--alt)}.ach .t{font-weight:600;line-height:1.25}.ach .m{font-size:12px;color:var(--mu)}.ach svg{width:16px;height:16px;flex:none;color:var(--mu)}.acb .box{min-width:0;padding:8px 10px}.acb .big{font-size:22px}.acb{padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--bd)}
 .rw{display:flex;align-items:center;gap:8px;min-height:40px}.rwb{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;text-align:left;flex:1;min-width:0;border-radius:8px}.rwb:hover .nm{text-decoration:underline}.rwb .av{position:relative}.rwb .nsub{width:18px;height:18px;right:-6px;top:-6px;font-size:10px}
 .rw.no .av{filter:grayscale(1);opacity:.5}.rw.no .nm{color:var(--mu)}.rw .avg{min-width:64px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
@@ -654,7 +654,7 @@ function drawer(){
  dr.querySelectorAll('[data-gs]').forEach(b=>b.onclick=e=>{const i=+b.dataset.gs,L=resOf(i);
   e.stopPropagation();S.pick=S.pick==i?null:i;dr.querySelectorAll('.pk').forEach(n=>n.remove());if(S.pick==null)return;
   const pk=document.createElement('div');pk.className='pk';const br0=b.getBoundingClientRect();
-  pk.innerHTML='<h5>'+NAMES[i]+' · '+L.length+' tài nguyên</h5>'+L.map((o,j)=>'<div class="sr"><div class="grow"><div class="t">'+o.r[1]+'</div><div class="m">'+o.r[2]+(o.n>1?' · nộp lại lần '+o.n:'')+' · '+scTxt(o.x)+'</div></div><button class="b sm s" data-pk="'+j+'">Chiếu</button></div>').join('');
+  pk.innerHTML=L.map((o,j)=>'<div class="sr pr"><span class="grow t">'+o.r[1]+'</span><b class="sc1">'+scTxt(o.x)+'</b><button class="b sm s" data-pk="'+j+'">Chiếu</button></div>').join('');
   dr.appendChild(pk);
   /* đặt thích ứng: ưu tiên dưới avatar, không đủ chỗ thì đặt trên; vẫn không đủ thì co chiều cao và cuộn */
   {const bd=dr.querySelector('.dbody').getBoundingClientRect(),dr0=dr.getBoundingClientRect(),br=b.getBoundingClientRect(),G=6,below=bd.bottom-br.bottom-G-4,above=br.top-bd.top-G-4,h=pk.scrollHeight+2;
