@@ -65,7 +65,7 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ear.act{opacity:1;background:var(--pr);color:var(--on);border-color:var(--pr)}
 .ear svg.i{width:14px;height:14px}
 .ear .cdot{right:6px;bottom:3px;width:8px;height:8px}
-.ear2{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:15;width:24px;padding:14px 0;border:1px solid var(--bd);border-right:0;border-radius:12px 0 0 12px;background:var(--sf);box-shadow:var(--pop);opacity:.6;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;transition:right .1s,opacity .15s}
+.ear2{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:15;width:24px;padding:14px 0;border:1px solid var(--bd);border-right:0;border-radius:12px 0 0 12px;background:var(--sf);box-shadow:var(--pop);opacity:.9;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;transition:right .1s,opacity .15s}
 .ear2:hover{opacity:1}
 .ear2 span{writing-mode:vertical-rl}
 .dx{margin-left:auto;align-self:center;width:28px;height:28px;flex:none;border:0;border-radius:999px;background:transparent;display:grid;place-items:center}
@@ -254,7 +254,7 @@ undo:'<path d="M3 7v6h6M3 13a9 9 0 119 8"/>',check:'<path d="M20 6L9 17l-5-5"/>'
 l:'<path d="M15 6l-6 6 6 6"/>',r:'<path d="M9 6l6 6-6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const ic=n=>'<svg class="i" viewBox="0 0 24 24">'+IC[n]+'</svg>';
 const NAMES=['Minh Khang','Thanh Tùng','Diệp Chi','Việt Hùng','Bảo An','Gia Hân','Quốc Bảo','Ngọc Mai','Đức Anh','Phương Linh','Hoàng Nam','Khánh Vy'];
-const init=()=>({content:'lesson',page:0,tool:'cur',color:'#dc2626',size:10,strokes:{},texts:{},covers:{},drawer:true,tab:'att',open:false,screen:null,board:0,boards:1,
+const init=()=>({content:'lesson',page:0,tool:'cur',color:'#dc2626',size:10,strokes:{},texts:{},covers:{},drawer:false,tab:'att',open:false,screen:null,board:0,boards:1,
  spot:{x:.5,y:.5,r:170},zoom:null,timer:null,hw:null,pop:null,
  att:NAMES.map((n,i)=>i<6||i==8?1:(i==7?2:0)),
  hwk:[['d',8],['d',6],['d',9],['d',10],['w',7],['d',9],['n'],['w',5],['d',7],['n'],['w',8],['n']],
