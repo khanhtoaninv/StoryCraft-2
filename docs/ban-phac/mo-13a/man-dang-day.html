@@ -677,7 +677,7 @@ function drawer(){
   if(S.q.trim()&&document.activeElement===sq)paint()}
  dr.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;drawer()});
  dr.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const[t,v]=b.dataset.sc.split(',').map(Number);S.score[t]=Math.max(0,S.score[t]+v);S.log.push((t?'Đội Gấu':'Đội Sư tử')+' '+(v>0?'+':'')+v+' · hai đội');fx(v>0);drawer()});
- q('#call',()=>{let pool=present().filter(i=>!S.called.includes(i));if(!pool.length){S.called=[];pool=present()}const i=pool[Math.floor(Math.random()*pool.length)];S.last=i;S.called.push(i);fx(true);drawer()});
+ q('#call',()=>{let pool=present().filter(i=>!S.called.includes(i));if(!pool.length){S.called=[];pool=present()}const i=pool[Math.floor(Math.random()*pool.length)];S.last=i;S.called.push(i);drawer()});
  q('#callR',()=>{S.called=[];S.last=null;drawer()});
  dr.querySelectorAll('[data-acc]').forEach(b=>b.onchange=()=>{S.acc=b.dataset.acc});
  q('#fxOn',()=>{S.fxOn=!S.fxOn;drawer()});q('#negFx',()=>{S.negFx=!S.negFx;drawer()});
