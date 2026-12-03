@@ -52,7 +52,7 @@ export function CurriculumPickBox({
   onAdd: (curriculumId: string, lessonId: string) => Promise<void>;
 }) {
   const [branches, setBranches] = useState<
-    { id: string; curriculumId: string; name: string }[] | null
+    { id: string; curriculumId: string; name: string; isDefault?: boolean }[] | null
   >(null);
   const [bid, setBid] = useState('');
   // `null`: chưa chọn tay, dùng lesson gợi ý; `''`: đã thu hết.
@@ -60,51 +60,70 @@ export function CurriculumPickBox({
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    void api<{ branches: { id: string; curriculumId: string; name: string }[] }>(
-      'GET',
-      `/schools/${sid}/classes/${cid}/schedules`,
-    ).then((r) => {
+    void api<{
+      branches: { id: string; curriculumId: string; name: string; isDefault?: boolean }[];
+    }>('GET', `/schools/${sid}/classes/${cid}/schedules`).then((r) => {
       setBranches(r.ok ? r.data.branches : []);
-      if (r.ok) setBid(r.data.branches[0]?.id ?? '');
+      // Mặc định: giáo trình mặc định của lớp, không có thì giáo trình đầu.
+      if (r.ok) setBid((r.data.branches.find((b) => b.isDefault) ?? r.data.branches[0])?.id ?? '');
     });
   }, [sid, cid]);
-  const c = cur.find((x) => x.id === branches?.find((b) => b.id === bid)?.curriculumId);
-  const lessons = (c?.units ?? []).flatMap((u) =>
-    unitEntries(u).map((k) => ({ ...k, unit: u.name, unitId: u.id })),
-  );
+  const curOf = (id?: string) => cur.find((x) => x.id === id);
+  const lessonsOf = (cu?: Curriculum) =>
+    (cu?.units ?? []).flatMap((u) =>
+      unitEntries(u).map((k) => ({
+        ...k,
+        unit: u.name,
+        unitId: u.id,
+        cid: cu!.id,
+        cname: cu!.name,
+        key: `${cu!.id}:${k.id}`,
+      })),
+    );
+  /** Giáo trình đang chọn ở ô xổ xuống. */
+  const c = curOf(branches?.find((b) => b.id === bid)?.curriculumId);
+  const lessons = lessonsOf(c);
+  /** Mọi giáo trình đã gán cho lớp (mỗi giáo trình một lần): ô tìm tìm trong tất cả. */
+  const everyCur = [...new Set((branches ?? []).map((b) => b.curriculumId))]
+    .map((id) => curOf(id))
+    .filter((x): x is Curriculum => !!x);
+  const everyLesson = everyCur.flatMap((x) => lessonsOf(x));
   // Lesson gợi ý: đang dạy dở, không thì lesson đầu chưa dạy.
   const suggested =
     lessons.find((l) => history?.taughtRefs.includes(l.id) && !history.doneRefs.includes(l.id)) ??
     lessons.find((l) => !history?.taughtRefs.includes(l.id)) ??
     null;
-  const ref = chosen ?? (history ? (suggested?.id ?? '') : '');
+  const ref = chosen ?? (history ? (suggested?.key ?? '') : '');
   const needle = norm(q.trim());
-  const shown = lessons.filter(
-    (l) => !needle || norm(`${l.code} ${l.name} ${l.unit}`).includes(needle),
+  const shown = (needle ? everyLesson : lessons).filter(
+    (l) => !needle || norm(`${l.code} ${l.name} ${l.unit} ${l.cname}`).includes(needle),
   );
-  const open = lessons.find((l) => l.id === ref);
-  const had = have.find((h) => h.curriculumId === c?.id && h.lessonId === ref && !h.gone);
+  const open = everyLesson.find((l) => l.key === ref);
+  const oc = curOf(open?.cid);
+  const had = have.find((h) => h.curriculumId === open?.cid && h.lessonId === open?.id && !h.gone);
   const full = !!had && had.removed === 0;
-  const count = open?.items.filter((r) => c?.items[r]).length ?? 0;
+  const count = open?.items.filter((r) => oc?.items[r]).length ?? 0;
   // Cả Unit: nội dung riêng rồi từng lesson (mục đã có đủ trong buổi thì bỏ qua).
-  const wholeUnit = open ? lessons.filter((l) => l.unitId === open.unitId) : [];
+  const wholeUnit = open
+    ? everyLesson.filter((l) => l.cid === open.cid && l.unitId === open.unitId)
+    : [];
   const addUnit = async () => {
-    if (!c) return;
+    if (!oc) return;
     setBusy(true);
     for (const k of wholeUnit)
       if (
         !have.some(
-          (h) => h.curriculumId === c.id && h.lessonId === k.id && !h.gone && h.removed === 0,
+          (h) => h.curriculumId === oc.id && h.lessonId === k.id && !h.gone && h.removed === 0,
         )
       )
-        await onAdd(c.id, k.id);
+        await onAdd(oc.id, k.id);
     setBusy(false);
     onClose();
   };
   const add = async () => {
-    if (!c || !open) return;
+    if (!oc || !open) return;
     setBusy(true);
-    await onAdd(c.id, open.id);
+    await onAdd(oc.id, open.id);
     setBusy(false);
     onClose();
   };
@@ -155,23 +174,22 @@ export function CurriculumPickBox({
       )}
       <div className="pickc-top">
         {(branches?.length ?? 0) > 1 && (
-          <div className="acc-tabs" role="group" aria-label="Giáo trình đã gán cho lớp">
+          <select
+            className="ui-input pickc-select"
+            aria-label="Giáo trình đã gán cho lớp"
+            data-testid="curriculum-box-select"
+            value={bid}
+            onChange={(e) => {
+              setBid(e.target.value);
+              setChosen(null);
+            }}
+          >
             {branches!.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                className="acc-tab"
-                aria-pressed={b.id === bid}
-                aria-selected={b.id === bid}
-                onClick={() => {
-                  setBid(b.id);
-                  setChosen(null);
-                }}
-              >
+              <option key={b.id} value={b.id}>
                 {b.name}
-              </button>
+              </option>
             ))}
-          </div>
+          </select>
         )}
         <input
           className="ui-input pickc-search"
@@ -186,9 +204,9 @@ export function CurriculumPickBox({
       <ul className="pickbox__lessons" data-testid="curriculum-box-set">
         {shown.map((l) => {
           const st = lessonStatus(history, l.id);
-          const isOpen = l.id === ref;
+          const isOpen = l.key === ref;
           return (
-            <li key={l.id} className="pickbox__lesson">
+            <li key={l.key} className="pickbox__lesson">
               <button
                 type="button"
                 className="gt-node"
@@ -196,25 +214,30 @@ export function CurriculumPickBox({
                 aria-expanded={isOpen}
                 data-testid="curriculum-box-lesson"
                 title={`${l.code} · ${l.name} (${l.unit})`}
-                onClick={() => setChosen(isOpen ? '' : l.id)}
+                onClick={() => {
+                  setChosen(isOpen ? '' : l.key);
+                  // Chọn từ kết quả tìm của giáo trình khác: chuyển ô xổ xuống sang giáo trình đó.
+                  const b = branches?.find((x) => x.curriculumId === l.cid);
+                  if (b && b.id !== bid && !isOpen) setBid(b.id);
+                }}
               >
                 <span className="gt-node__code">{l.code}</span>
-                <span className="gt-node__name">
-                  {l.name}
-                  {l.own && <span className="acc-muted"> · nội dung chung của Unit</span>}
-                </span>
-                {suggested?.id === l.id && <Badge tone="info">Gợi ý</Badge>}
-                {st.tone === 'muted' ? (
-                  <Badge tone={st.tone}>{st.text}</Badge>
-                ) : (
-                  <LessonMark done={st.tone === 'ok'} label={st.text} />
+                <span className="gt-node__name">{l.name}</span>
+                {needle && everyCur.length > 1 && (
+                  <span className="acc-muted pickbox__cur" data-testid="curriculum-box-cur">
+                    {l.cname}
+                  </span>
                 )}
-                <span className="acc-muted pickbox__n">{l.items.length} mục</span>
+                {suggested?.key === l.key && <Badge tone="info">Gợi ý</Badge>}
+                {st.tone !== 'muted' && <LessonMark done={st.tone === 'ok'} label={st.text} />}
+                <span className="acc-muted pickbox__n">
+                  {l.items.filter((r) => curOf(l.cid)?.items[r]).length} mục
+                </span>
               </button>
               {isOpen && (
                 <ul className="pickbox__setlist" data-testid="curriculum-box-items">
                   {l.items.map((r, i) => {
-                    const it = c?.items[r];
+                    const it = curOf(l.cid)?.items[r];
                     return (
                       <li key={r} className={i ? 'gt-row--sub' : undefined}>
                         <span className="pickbox__item">
@@ -246,7 +269,7 @@ export function CurriculumPickBox({
             </li>
           );
         })}
-        {c && !shown.length && <li className="acc-muted">Không có lesson khớp.</li>}
+        {(c || needle) && !shown.length && <li className="acc-muted">Không có lesson khớp.</li>}
       </ul>
     </PickFrame>
   );

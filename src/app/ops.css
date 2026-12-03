@@ -2282,9 +2282,27 @@ button.brief-card:hover {
 }
 .pickbox__lesson {
   flex: none;
+  /* Cắt nền hàng đang chọn theo góc bo của khung (không để góc vuông đè lên viền). */
+  overflow: hidden;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
   background: var(--ui-surface);
+}
+.pickbox__lesson > .gt-node {
+  border-radius: 0;
+}
+.pickbox__cur {
+  flex: none;
+  max-width: 160px;
+  overflow: hidden;
+  font-size: var(--ui-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickc-select {
+  flex: none;
+  width: auto;
+  max-width: 240px;
 }
 .pickbox__lesson:has(> .gt-node[aria-expanded='true']) {
   border-color: var(--ui-primary);

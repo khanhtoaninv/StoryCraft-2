@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.163: thanh chọn giáo trình ở hộp Chọn từ giáo trình (03/12/2026; chưa chạy test)
+- Yêu cầu của người dùng: chọn giáo trình bằng ô xổ xuống, mặc định là giáo trình mặc định; ô tìm không phân biệt hoa thường và tìm trong **mọi** giáo trình đã gán cho lớp; sửa khung viền lỗi của lesson đang mở; bỏ chữ "Chưa dạy"; bỏ "nội dung chung của Unit".
+- Mã (`CurriculumPickBox.tsx`, `ops.css`): `select` thay hàng tab (hiện khi lớp có từ hai giáo trình), mặc định `isDefault` rồi giáo trình đầu; tìm trên toàn bộ giáo trình của lớp (bỏ dấu, không phân biệt hoa thường, tính cả tên giáo trình), kết quả ghi thêm tên giáo trình khi lớp có nhiều giáo trình; chọn một kết quả thì ô xổ xuống chuyển sang giáo trình đó; khóa lesson là `giáo trình:lesson`. Viền: `.pickbox__lesson` cắt nền theo góc bo (`overflow: hidden`). "Chưa dạy" bỏ nhãn (chỉ còn tích xanh, gạch cam, "Gợi ý"). Số mục ở hàng chỉ đếm mục còn trong thư viện, khớp số ở chân hộp.
+- Tự quyết: "giáo trình mặc định" hiểu là nhánh `isDefault` của lớp, không có thì nhánh đầu; ô xổ xuống chỉ hiện khi lớp có hai giáo trình trở lên; nhãn "nội dung chung của Unit" (`own`) bỏ hẳn vì Unit không chia lesson nay là đơn vị giảng dạy. Chưa chụp đối chiếu.
+
 ## Đợt 0.12.162: "+ Tạo" đủ tám loại ở mọi nơi; trang Chọn từ giáo trình (03/12/2026; chưa chạy test)
 - Yêu cầu của người dùng: (1) "+ Tạo" ở ô buổi của Lịch, ở sidebar (Giáo viên, Quản lý Vận hành) hiện **đủ 8 loại** như Thư viện (thêm Bài App, Bài HTML); (2) trang Chọn từ giáo trình: "Sản phẩm học sinh" đổi thành "Học sinh"; "Đã dạy xong" thành dấu tích xanh, "Dạy dở" thành gạch ngang cam, mỗi dấu trong ô tròn trắng có viền; dấu gạch ngang ở buổi đang dạy trên Lịch đổi từ đỏ sang cam cho đồng nhất.
 - Mã: `ALL_KINDS` thay `createKinds(maker)` và `RESOURCE_KINDS` ở KhoBai, SessionCreate, ResourcePicker. Trong ngữ cảnh buổi (ô Lịch, hộp chọn), Bài App và Bài HTML đi qua `SessionNew` (`SessionCreate.tsx`): hộp tên/tỉ lệ (`NewCourseDrawer` thêm `onMade`) hoặc hộp "Thêm bài HTML", tạo xong thì thêm vào buổi (`attachToSession`) rồi mở màn sửa. `LessonMark` (`ClassWeek.tsx`) dùng lại kiểu `sess-mark`; `sess-mark--live` dùng `--ui-warning`.
