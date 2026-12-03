@@ -172,6 +172,8 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bday .bsn svg{width:20px;height:20px}
 .bday .bhint{position:absolute;bottom:18px;font-size:13px;color:#a1a1aa}
 .cf{position:absolute;top:-24px;width:10px;height:16px;border-radius:2px;animation:cfall linear infinite}
+#wcf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99999}
+#wcf .cf{animation:cfall linear forwards}
 @keyframes cfall{to{transform:translateY(112vh) rotate(720deg)}}
 @keyframes bpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .dlg{position:fixed;inset:0;z-index:180;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center}.dlg.show{display:flex}.dlgb{background:var(--sf);border-radius:16px;box-shadow:var(--pop);padding:20px;width:min(400px,92vw)}.dlgb h4{margin:0 0 8px;font-size:16px}.dlgb p{margin:0 0 18px;color:var(--mu)}.dlgr{display:flex;justify-content:flex-end;gap:8px}.b.dg{background:var(--dg);border-color:var(--dg);color:#fff}
@@ -627,12 +629,15 @@ function wheelInner(items){const w=S.wh,N=items.length;if(!N)return '<div class=
 function wresHTML(){const l=S.wh.last;if(!l)return '<span class="mu">Chưa quay lần nào</span>';return l.i!=null?'<div class="row">'+av(l.i)+'<b style="font-size:20px">'+NAMES[l.i]+'</b></div>':'<div class="wn">'+l.t+'</div>'}
 function wheelPanel(){const w=S.wh,items=wItems();return '<div class="whp"><div class="wh"><div class="wheel">'+wheelInner(items)+'</div><div class="wptr"></div><button class="whub wq" '+(items.length&&!w.spin?'':'disabled')+' aria-label="Quay vòng quay" title="Bấm vào giữa vòng để quay"></button></div><div class="box wres">'+wresHTML()+'</div></div>'}
 function bindW(root){const b=root.querySelector('.wq');if(b)b.onclick=()=>spinW(root)}
+function winFx(){try{const cols=['#f87171','#fbbf24','#34d399','#60a5fa','#c084fc','#f472b6'];let c='';for(let k=0;k<90;k++)c+='<i class="cf" style="left:'+Math.random()*100+'%;background:'+cols[k%6]+';animation-duration:'+(2+Math.random()*2).toFixed(2)+'s;animation-delay:'+(Math.random()*.6).toFixed(2)+'s"></i>';const d=document.createElement('div');d.id='wcf';d.innerHTML=c;document.body.appendChild(d);setTimeout(()=>d.remove(),4800);
+ AC=AC||new AudioContext();const n=AC.sampleRate*2.6,buf=AC.createBuffer(1,n,AC.sampleRate),dt=buf.getChannelData(0);for(let i=0;i<n;i++){const t=i/AC.sampleRate,claps=(Math.random()<.012+.02*Math.min(1,t*3))?1:0;dt[i]=(Math.random()*2-1)*(.15+claps*.9)}
+ const src=AC.createBufferSource();src.buffer=buf;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2200;fl.Q.value=.7;const g=AC.createGain(),T=AC.currentTime;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.5,T+.15);g.gain.setValueAtTime(.5,T+1.4);g.gain.linearRampToValueAtTime(0,T+2.6);src.connect(fl);fl.connect(g);g.connect(AC.destination);src.start()}catch(e){}}
 function spinW(root){const w=S.wh,items=wItems();if(!items.length||w.spin)return;w.spin=true;
  const k=Math.floor(Math.random()*items.length),a=360/items.length,wheel=root.querySelector('.wheel');wheel.innerHTML=wheelInner(items);const svg=wheel.querySelector('svg');
  root.querySelectorAll('.wq').forEach(x=>x.disabled=true);
  const fin=360*5-(k+.5)*a+(Math.random()-.5)*a*.6;svg.style.transition='none';svg.style.transform='rotate(0deg)';svg.getBoundingClientRect();
  svg.style.transition='transform 4.2s cubic-bezier(.12,.7,.1,1)';svg.style.transform='rotate('+fin.toFixed(1)+'deg)';
- setTimeout(()=>{w.spin=false;const win=items[k];w.last=win;w.hist.push(win.t);if(w.noRep)w.won.push(win.id);
+ setTimeout(()=>{w.spin=false;winFx();const win=items[k];w.last=win;w.hist.push(win.t);if(w.noRep)w.won.push(win.id);
   document.querySelectorAll('.wres').forEach(e=>e.innerHTML=wresHTML());document.querySelectorAll('.wq').forEach(x=>x.disabled=!wItems().length);
   document.querySelectorAll('.wlog').forEach(e=>e.textContent=w.hist.length?'Đã quay: '+w.hist.join(', '):'')},4400)}
 function renderWBig(){const e=$('#wbig');if(!S.wh.big){e.className='wbig';e.innerHTML='';return}e.className='wbig show';e.innerHTML='<button class="cl" id="wbX" title="Đóng (Esc)" aria-label="Đóng">'+ic('x')+'</button>'+wheelPanel();$('#wbX').onclick=()=>{S.wh.big=false;renderWBig()};bindW(e)}
