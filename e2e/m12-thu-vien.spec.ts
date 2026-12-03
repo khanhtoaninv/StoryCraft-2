@@ -45,13 +45,15 @@ test('Tạo bài app; mở khóa thì bài khóa nội dung, đồng nghiệp th
   await expect(lock).toHaveAttribute('data-state', 'lock');
   await lock.click();
   await confirm(page, 'Chia sẻ');
-  await expect(lock).toHaveAttribute('data-state', 'unlock');
+  // 0.12.172: trên thẻ luôn là khóa đóng; trạng thái đọc ở nhãn.
+  await expect(lock).toHaveAttribute('data-state', 'lock');
+  await expect(lock).toHaveAttribute('aria-label', /Công khai/);
   const gv = await as(a.teacher.email);
   expect((await gv.get(`/lib/courses/${id}`)).course.status).toBe('done');
   const gvB = await as(b.teacher.email);
   expect(await gvB.status('GET', `/lib/courses/${id}`)).toBe(200);
   await lock.click();
-  await expect(lock).toHaveAttribute('data-state', 'lock');
+  await expect(lock).toHaveAttribute('aria-label', /Riêng tư/);
   expect((await gv.get(`/lib/courses/${id}`)).course.status).toBe('draft');
   expect(await gvB.status('GET', `/lib/courses/${id}`)).toBe(404);
   await gv.dispose();

@@ -624,6 +624,7 @@ export function GiaoTrinh() {
                 kind={it?.kind}
                 title={it?.title ?? 'Mục không còn'}
                 by={it?.ownerName}
+                byId={it?.ownerId}
               />
               <span className="gt-acts">
                 {openButton(it)}

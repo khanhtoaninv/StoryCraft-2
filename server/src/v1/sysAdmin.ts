@@ -9,6 +9,9 @@ import { checkNewPassword, createSchool, type Ctx, type Handler } from './api';
 import { fail, str } from './http';
 
 const now = () => Date.now();
+/** Chữ thường, bỏ dấu tiếng Việt (đ → d) để tìm không phân biệt dấu. */
+const foldVi = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 const DAY = 86_400_000;
 const RESET_DAYS = 3;
 export const SCHOOL_STATES = ['active', 'locked', 'archived'] as const;
@@ -164,34 +167,27 @@ export const SYS2_H: Record<string, Handler> = {
     if (!paged && q.length < 2) return [];
     const size = Math.min(100, Math.max(1, Number(c.url.searchParams.get('size')) || 25));
     const page = Math.max(0, Number(c.url.searchParams.get('page')) || 0);
-    const like = `%${q}%`;
-    const total = paged
-      ? ((
-          await c.env.SYS.prepare(
-            'SELECT COUNT(*) AS n FROM users WHERE lower(email) LIKE ? OR lower(name) LIKE ?',
-          )
-            .bind(like, like)
-            .first<{ n: number }>()
-        )?.n ?? 0)
-      : 0;
-    const rows = (
+    // 0.12.172: tìm không phân biệt hoa thường và dấu ("Lê thi hoa" thấy "Lê Thị Hoa"): SQLite không bỏ dấu được nên lọc bằng JS rồi mới chia trang.
+    const needle = foldVi(q);
+    const every = (
       await c.env.SYS.prepare(
-        `SELECT id, email, name, status, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar FROM users
-         WHERE lower(email) LIKE ? OR lower(name) LIKE ? ORDER BY name LIMIT ? OFFSET ?`,
-      )
-        .bind(like, like, paged ? size : 50, paged ? page * size : 0)
-        .all<{
-          id: string;
-          email: string;
-          name: string;
-          status: string;
-          sys_admin: number;
-          is_academic: number;
-          last_login_at: number | null;
-          created_at: number;
-          has_avatar: number;
-        }>()
-    ).results;
+        `SELECT id, email, name, status, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar FROM users ORDER BY name`,
+      ).all<{
+        id: string;
+        email: string;
+        name: string;
+        status: string;
+        sys_admin: number;
+        is_academic: number;
+        last_login_at: number | null;
+        created_at: number;
+        has_avatar: number;
+      }>()
+    ).results.filter(
+      (u) => !needle || foldVi(u.email).includes(needle) || foldVi(u.name).includes(needle),
+    );
+    const total = every.length;
+    const rows = every.slice(paged ? page * size : 0, paged ? (page + 1) * size : 50);
     const out = [];
     for (const u of rows) {
       const m = (

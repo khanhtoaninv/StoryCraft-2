@@ -619,4 +619,27 @@ describe('0.12.171 · hồ sơ tài khoản', () => {
     const t = await login(srv, A().users.teacher);
     expect((await t.get('/sys/users?q=&page=0')).status).toBe(403);
   });
+
+  it('0.12.172 · tìm tài khoản không phân biệt hoa thường và dấu; lấy ảnh theo lô', async () => {
+    const t = await login(srv, A().users.teacher);
+    const admin = await login(srv, data.sysAdmin);
+    const me = (await t.get('/profile/me')).data;
+    expect((await call(t, 'PATCH', '/profile/me', { name: 'Lê Thị Hoa Đặng' })).status).toBe(200);
+    for (const q of ['le thi hoa dang', 'LÊ THỊ HOA ĐẶNG', 'Lê thi Hoa', 'hoa dang']) {
+      const r = await admin.get(`/sys/users?q=${encodeURIComponent(q)}&page=0&size=25`);
+      expect(
+        r.data.rows.some((u: { id: string }) => u.id === me.id),
+        q,
+      ).toBe(true);
+    }
+    // Ảnh theo lô: chỉ người có ảnh; mọi tài khoản đăng nhập đều gọi được.
+    const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    await call(t, 'PATCH', '/profile/me', { avatar: png });
+    const other = await login(srv, A().users.ops);
+    const got = await other.get(`/avatars?ids=${me.id},khong-co`);
+    expect(got.status).toBe(200);
+    expect(got.data).toEqual({ [me.id]: png });
+    expect((await other.get('/avatars')).data).toEqual({});
+  });
 });

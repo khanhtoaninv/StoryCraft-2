@@ -753,7 +753,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       }
       path={foldersOn && searching && folderOf(x) ? pathLabel(folders, folderOf(x)) : undefined}
       // Bài mới chưa áp dụng chưa chia sẻ được.
-      lock={!x.fresh && <LockButton lib={lib} me={me} item={x} onChanged={refresh} />}
+      lock={!x.fresh && <LockButton lib={lib} me={me} item={x} onChanged={refresh} card />}
       banner={
         x.pending && (
           <PendingBanner

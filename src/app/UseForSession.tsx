@@ -91,19 +91,7 @@ export function UseForSession({
   };
 
   return (
-    <Drawer
-      title={`Dùng "${item.title}" cho buổi`}
-      onClose={onClose}
-      testId="use-for-session"
-      wide
-      footer={
-        <span className="acc-row use-foot">
-          <button type="button" className="ui-btn ui-btn--line" onClick={onClose}>
-            Thôi
-          </button>
-        </span>
-      }
-    >
+    <Drawer title={`Dùng "${item.title}" cho buổi`} onClose={onClose} testId="use-for-session" wide>
       {classes === null && <p className="acc-muted">Đang tải…</p>}
       {classes?.length === 0 && (
         <Empty

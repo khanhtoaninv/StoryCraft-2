@@ -29,18 +29,31 @@ export function LockButton({
   me,
   item,
   onChanged,
+  card,
 }: {
   lib: LibApi;
   me: Me | null;
   item: LibEntry;
   onChanged: () => void;
+  /** Trên thẻ / hàng (0.12.172): luôn khóa đóng; chỉ chủ mục có nút đổi, Học vụ / Admin đổi ở trang chi tiết. */
+  card?: boolean;
 }) {
   const base = lockState(me, item);
+  const own = !!me && !item.system && ownsEntry(me, item);
+  const cardState = card && {
+    ...base,
+    button: own && base.button,
+    icon: item.visibility === 'curriculum' ? ('book' as const) : ('lock' as const),
+  };
   // 0.12.171: mục công khai của người khác chỉ xem được: khóa đóng (chỉ đọc với người xem).
   const readOnlyShared = !base.button && item.visibility === 'public';
-  const s = readOnlyShared
-    ? { ...base, icon: 'lock' as const, label: `${base.label}. Chỉ xem, không sửa được` }
-    : base;
+  const s = cardState
+    ? cardState.button
+      ? cardState
+      : { ...cardState, label: `${base.label.split('. ')[0]}. Chỉ xem, không sửa được` }
+    : readOnlyShared
+      ? { ...base, icon: 'lock' as const, label: `${base.label}. Chỉ xem, không sửa được` }
+      : base;
   const data = { 'data-testid': 'lib-lock', 'data-state': s.icon };
   if (!s.button)
     return (
@@ -107,6 +120,7 @@ export function SetTree({
   lib: LibApi;
   item: Pick<SetBrief, 'id' | 'originId' | 'kind' | 'title' | 'visibility'> & {
     ownerName?: string | null;
+    ownerId?: string | null;
   };
   set: SetInfo;
   setSet: (f: (s: SetInfo | null) => SetInfo | null) => void;
@@ -122,8 +136,9 @@ export function SetTree({
   const dragged = useRef<string | null>(null);
   const kids = set.children;
   if (!kids.length) return null;
-  const list: Pick<SetBrief, 'id' | 'originId' | 'kind' | 'title' | 'ownerName' | 'visibility'>[] =
-    [{ ...item, ownerName: '' }, ...kids];
+  const list: (Pick<SetBrief, 'id' | 'originId' | 'kind' | 'title' | 'ownerName' | 'visibility'> & {
+    ownerId?: string | null;
+  })[] = [{ ...item, ownerName: '' }, ...kids];
   const save = (order: string[]) =>
     void guard(async () => {
       await lib.setChildren(item.id, order, clientId());
@@ -205,6 +220,7 @@ export function SetTree({
                     kind={x.kind}
                     title={x.title}
                     by={by}
+                    byId={x.ownerId}
                     extra={x.visibility === 'private' ? 'đang khóa' : undefined}
                   />
                 </button>

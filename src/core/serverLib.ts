@@ -363,6 +363,7 @@ export interface LessonItem {
   ratio?: string;
   visibility?: Visibility;
   ownerName?: string;
+  ownerId?: string;
 }
 export interface Curriculum {
   id: string;

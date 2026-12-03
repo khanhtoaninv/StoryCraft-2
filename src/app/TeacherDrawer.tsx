@@ -135,7 +135,7 @@ export function TeacherDrawer({
   return (
     <Drawer title={member.name} onClose={onClose} testId="teacher-drawer">
       <div className="enroll-head">
-        <Avatar name={member.name} size={48} />
+        <Avatar name={member.name} size={48} userId={member.id} />
         <span className="ops-person__text">
           <span className="acc-muted">{member.email}</span>
           <Badge tone={member.stopped ? 'bad' : 'ok'}>

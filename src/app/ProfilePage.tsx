@@ -6,6 +6,7 @@ import { api, ROLE_NAME, type SchoolRole } from '../core/apiClient';
 import { toast } from '../ui/overlay';
 import { refreshMe } from './accountState';
 import { Denied, NeedLogin, Shell } from './AccountShell';
+import { setAvatarOf } from './avatarStore';
 import { Avatar, Card } from './OpsKit';
 
 export interface Profile {
@@ -106,6 +107,7 @@ export function ProfileBody({
     setBusy(false);
     if (!r.ok) return toast(r.message, 'error');
     apply(r.data);
+    setAvatarOf(r.data.id, r.data.avatar);
     if (r.data.self) void refreshMe();
     toast(done);
   };

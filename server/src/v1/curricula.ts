@@ -192,6 +192,7 @@ async function out(c: Ctx, rows: CurriculumRow[], classes?: Map<string, string[]
                 ratio: it.ratio,
                 visibility: it.visibility,
                 ownerName: names.get(it.owner_id) ?? '',
+                ownerId: it.owner_id,
               }
             : null,
         ];

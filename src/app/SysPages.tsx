@@ -375,7 +375,7 @@ function Users() {
                   onClick={() => go(`#/ho-so/${u.id}`)}
                 >
                   <td>
-                    <Avatar name={u.name} size={28} />{' '}
+                    <Avatar name={u.name} size={28} userId={u.id} />{' '}
                     <a
                       href={`#/ho-so/${u.id}`}
                       data-testid="sys-user-open"

@@ -207,6 +207,7 @@ export function CurriculumPickBox({
                             kind={it?.kind}
                             title={it?.title ?? 'Mục không còn'}
                             by={it?.ownerName}
+                            byId={it?.ownerId}
                           />
                           {it && (
                             <button

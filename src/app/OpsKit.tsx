@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { api } from '../core/apiClient';
 import { localDate, localTime } from '../core/schedule';
 import { Icon } from '../ui/Icon';
+import { useAvatarOf } from './avatarStore';
 import './ops.css';
 
 /** Lấy dữ liệu một đường GET, kèm hàm tải lại. `path` null: chưa gọi. */
@@ -121,12 +122,17 @@ export function Avatar({
   name,
   size = 32,
   src,
+  userId,
 }: {
   name: string;
   size?: number;
   /** Ảnh đại diện (data URL); không có thì hai chữ đầu của tên. */
   src?: string | null;
+  /** Mã tài khoản người lớn: lấy ảnh đại diện thật (học sinh không có tài khoản nên không truyền). */
+  userId?: string | null;
 }) {
+  const fetched = useAvatarOf(src ? null : userId);
+  const shown = src || fetched;
   const parts = name.trim().split(/\s+/);
   const text = (
     parts.length > 1 ? parts.at(-2)![0] + parts.at(-1)![0] : (parts[0] ?? '?').slice(0, 2)
@@ -137,7 +143,7 @@ export function Avatar({
       style={{ width: size, height: size, fontSize: size * 0.38 }}
       aria-hidden
     >
-      {src ? <img className="ops-avatar__img" src={src} alt="" /> : text}
+      {shown ? <img className="ops-avatar__img" src={shown} alt="" /> : text}
     </span>
   );
 }
@@ -511,7 +517,8 @@ export interface Filter<T> {
   test: (r: T, value: string) => boolean;
 }
 
-const norm = (s: string) => s.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu, '');
+const norm = (s: string) =>
+  s.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
 
 /**
  * Bảng dữ liệu: tìm (không dấu), lọc, sắp theo cột, chọn nhiều dòng (thanh thao tác hiện khi có dòng chọn),

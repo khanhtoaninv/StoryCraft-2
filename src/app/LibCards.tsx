@@ -100,18 +100,20 @@ export function LibBar({
   return (
     <div className="lib-bar">
       {bulk && (
-        <input
-          type="checkbox"
-          className="lib-bar__all"
-          aria-label="Chọn tất cả mục đang hiển thị"
-          title="Chọn tất cả mục đang hiển thị"
-          checked={bulk.checked}
-          ref={(el) => {
-            if (el) el.indeterminate = bulk.some && !bulk.checked;
-          }}
-          data-testid="lib-pick-all"
-          onChange={bulk.onToggle}
-        />
+        <label className="lib-pick-hit lib-pick-hit--bar">
+          <input
+            type="checkbox"
+            className="lib-bar__all"
+            aria-label="Chọn tất cả mục đang hiển thị"
+            title="Chọn tất cả mục đang hiển thị"
+            checked={bulk.checked}
+            ref={(el) => {
+              if (el) el.indeterminate = bulk.some && !bulk.checked;
+            }}
+            data-testid="lib-pick-all"
+            onChange={bulk.onToggle}
+          />
+        </label>
       )}
       <span className="lib-bar__left">
         {bulk?.actions}
@@ -224,14 +226,17 @@ export function LibCardBox({
       onDragStart={onDrag}
     >
       {pick && (
-        <input
-          type="checkbox"
-          className="lib-pick"
-          aria-label={`Chọn: ${item.title}`}
-          checked={pick.checked}
-          data-testid="lib-pick"
-          onChange={pick.onToggle}
-        />
+        // 0.12.172: ô 20 px nằm trong vùng bấm 36 px (hàng: cột 40 px), bấm đâu trong vùng cũng chọn.
+        <label className="lib-pick-hit">
+          <input
+            type="checkbox"
+            className="lib-pick"
+            aria-label={`Chọn: ${item.title}`}
+            checked={pick.checked}
+            data-testid="lib-pick"
+            onChange={pick.onToggle}
+          />
+        </label>
       )}
       <button
         type="button"
@@ -246,33 +251,38 @@ export function LibCardBox({
         <button type="button" className="lib-card__title" onClick={onOpen}>
           {item.title}
         </button>
-        <ByLine name={by} />
+        {/* 0.12.172: mỗi dòng một ô giữ chỗ cố định ở thẻ lưới; thiếu thông tin thì ô để trống. */}
+        <div className="lib-card__slot">
+          <ByLine name={by} userId={item.system ? null : item.ownerId} />
+        </div>
         {path && (
           <span className="lib-card__path" data-testid="lib-card-path">
             {path}
           </span>
         )}
-        {item.parent ? (
-          <button
-            type="button"
-            className="lib-card__parent"
-            data-testid="lib-card-parent"
-            onClick={() => setSetOpen(true)}
-          >
-            Set: <u>{item.parent.title}</u>
-          </button>
-        ) : (
-          sets > 0 && (
+        <div className="lib-card__slot">
+          {item.parent ? (
             <button
               type="button"
               className="lib-card__parent"
-              data-testid="lib-setmark"
+              data-testid="lib-card-parent"
               onClick={() => setSetOpen(true)}
             >
-              <u>Set · {sets} mục con</u>
+              Set: <u>{item.parent.title}</u>
             </button>
-          )
-        )}
+          ) : (
+            sets > 0 && (
+              <button
+                type="button"
+                className="lib-card__parent"
+                data-testid="lib-setmark"
+                onClick={() => setSetOpen(true)}
+              >
+                <u>Set · {sets} mục con</u>
+              </button>
+            )
+          )}
+        </div>
       </div>
       <div className="lib-tagrow">
         <Tags tags={tags.slice(0, 3)} onPick={onTag} />

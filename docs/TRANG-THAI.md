@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.171`; mức 2 đạt: máy chủ 230/230, e2e cổng riêng 44 đạt, 1 bỏ qua; đơn vị chỉ đỏ `countries.test.ts` (thiếu `world-atlas`) và ca dung lượng tệp này (đã rút gọn). `.171`: Set gọn + hộp "Set", khóa đóng, nút viền mảnh, menu, Tài khoản Admin, hồ sơ CV, `sys/0022`. Mức 3 gần nhất đạt ở `0.12.159`.
+- **Phiên bản app:** `0.12.172` (chưa chạy test). Mức 2 của `.171` đạt: máy chủ 230/230, e2e 44 đạt, 1 bỏ qua; đơn vị chỉ đỏ `countries.test.ts` (thiếu `world-atlas`, môi trường). `.172`: ảnh đại diện thật mọi nơi (`GET /avatars`), tìm không dấu, khóa đóng ở thẻ, thẻ lưới cao đều, hàng như thẻ, hộp "Dùng cho buổi" bỏ chân, ô tích to. Mức 3 gần nhất đạt ở `0.12.159`.
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.171`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.172`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 1. **Chạy test mức 3** (đã đề xuất, người dùng chưa chọn). `.165` đổi cách mở và thoát dùng chung. Mức 2 nếu chọn: `m12-thoat` (mới, chưa chạy lần nào), `m12-ui-chuan-bi`, `m12-ui-dat-8-5`, `m12-giao-trinh`, `m12-lich`, `m12-lich-theo-lop`, `m12-van-hanh`, `m12-mot-loi-day`, `m12-hom-nay`, `m12-vao-buoi`, `m12-thu-vien`, `m12-audio`, `m12-pdf`, `m5-player`. `countries.test.ts` đỏ do thiếu `world-atlas` (môi trường).

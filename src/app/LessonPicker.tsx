@@ -55,6 +55,7 @@ export function LessonPicker({
     kind: x.kind,
     title: x.title,
     by: x.ownerName,
+    byId: x.system ? null : x.ownerId,
     at: x.doneAt,
     tags: x.tags ?? [],
     parent: x.parent,

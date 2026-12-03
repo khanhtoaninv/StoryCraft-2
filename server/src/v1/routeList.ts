@@ -77,6 +77,7 @@ export const ROUTES: RouteDef[] = [
   d('sysSchoolPatch', 'PATCH', '/sys/schools/:sid', 'sys', 'school.create'),
   d('sysUsers', 'GET', '/sys/users', 'sys', 'school.create'),
   // Hồ sơ tài khoản (0.12.171): `:uid` là mã tài khoản hoặc `me`; mình xem / sửa hồ sơ mình, Admin xem / sửa mọi người.
+  d('avatarsGet', 'GET', '/avatars', 'user'),
   d('profileGet', 'GET', '/profile/:uid', 'user'),
   d('profileSet', 'PATCH', '/profile/:uid', 'user'),
   d('sysUserLock', 'POST', '/sys/users/:uid/lock', 'sys', 'school.create'),

@@ -80,6 +80,29 @@ async function view(c: Parameters<Handler>[0], u: Row) {
 }
 
 export const PROFILE_H: Record<string, Handler> = {
+  /** Ảnh đại diện của nhiều người (0.12.172): `?ids=a,b,c`, tối đa 60 mã; chỉ trả người có ảnh. Mọi tài khoản đăng nhập đều xem được (ảnh hiện cùng tên người tạo). */
+  avatarsGet: async (c) => {
+    const ids = [
+      ...new Set(
+        (c.url.searchParams.get('ids') ?? '')
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean),
+      ),
+    ].slice(0, 60);
+    const out: Record<string, string> = {};
+    if (!ids.length) return out;
+    const rows = (
+      await c.env.SYS.prepare(
+        `SELECT id, avatar FROM users WHERE avatar IS NOT NULL AND id IN (${ids.map(() => '?').join(',')})`,
+      )
+        .bind(...ids)
+        .all<{ id: string; avatar: string }>()
+    ).results;
+    for (const r of rows) out[r.id] = r.avatar;
+    return out;
+  },
+
   profileGet: async (c) => view(c, await target(c)),
 
   profileSet: async (c) => {

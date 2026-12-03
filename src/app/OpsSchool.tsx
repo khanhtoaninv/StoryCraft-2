@@ -3,6 +3,7 @@
 // để dời lộ trình, dạy thay), trình lập lớp 4 bước (thông tin → giáo trình → lịch → học sinh).
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../core/apiClient';
+import { foldText } from './cmdkLogic';
 import type { Curriculum } from '../core/serverLib';
 import {
   addDays,
@@ -542,7 +543,7 @@ export function ClassWizard({ sid }: { sid: string }) {
   const setSlot = (i: number, p: Partial<Slot>) =>
     setSlots(slots.map((s, k) => (k === i ? { ...s, ...p } : s)));
   const freePool = (pool.data ?? []).filter(
-    (p) => !q.trim() || p.name.toLocaleLowerCase('vi').includes(q.trim().toLocaleLowerCase('vi')),
+    (p) => !q.trim() || foldText(p.name).includes(foldText(q.trim())),
   );
   return (
     <Card testId="class-wizard">

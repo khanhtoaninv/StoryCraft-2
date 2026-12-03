@@ -5,11 +5,20 @@ import { Avatar } from './OpsKit';
 import { KindCover } from './resourceActions';
 
 /** Dòng dưới tên của mọi thẻ tài nguyên: ảnh đại diện nhỏ và tên người tạo (không ghi loại, ngày). */
-export function ByLine({ name, extra }: { name?: string | null; extra?: string }) {
+export function ByLine({
+  name,
+  extra,
+  userId,
+}: {
+  name?: string | null;
+  extra?: string;
+  /** Mã tài khoản người tạo: để hiện ảnh đại diện thật. */
+  userId?: string | null;
+}) {
   if (!name) return null;
   return (
     <span className="res-line__by" data-testid="res-by">
-      <Avatar name={name} size={18} />
+      <Avatar name={name} size={18} userId={userId} />
       <span className="acc-muted">{extra ? `${name} · ${extra}` : name}</span>
     </span>
   );
@@ -19,12 +28,14 @@ export function ResourceLine({
   kind,
   title,
   by,
+  byId,
   extra,
 }: {
   /** Không có: mục không còn trong thư viện. */
   kind?: ItemKind | null;
   title: string;
   by?: string | null;
+  byId?: string | null;
   /** Ghi chú nối sau tên người tạo (ví dụ "đang khóa"). */
   extra?: string;
 }) {
@@ -35,7 +46,7 @@ export function ResourceLine({
         <b className="res-line__title" title={title}>
           {title}
         </b>
-        <ByLine name={by} extra={extra} />
+        <ByLine name={by} extra={extra} userId={byId} />
       </span>
     </span>
   );

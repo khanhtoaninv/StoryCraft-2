@@ -24,6 +24,8 @@ export interface PickEntry {
   title: string;
   /** Tác giả hoặc nơi để. */
   by: string;
+  /** Mã tài khoản người tạo (hiện ảnh đại diện thật). */
+  byId?: string | null;
   at: number;
   tags: string[];
   parent?: { originId: string; title: string } | null;
@@ -173,7 +175,7 @@ export function ContentPicker({
       <KindCover kind={e.kind} />
       <span className="pickc-row__text">
         <b>{e.title}</b>
-        <ByLine name={e.by} extra={e.state} />
+        <ByLine name={e.by} extra={e.state} userId={e.byId} />
       </span>
       {!view && (
         <span className="pickc-row__tags">
@@ -372,7 +374,7 @@ export function ContentPicker({
                 />
               )}
             </div>
-            <ByLine name={view.by} extra={view.state} />
+            <ByLine name={view.by} extra={view.state} userId={view.byId} />
             {view.tags.length > 0 && (
               <span className="acc-muted">{view.tags.map((t) => `#${t}`).join(' ')}</span>
             )}

@@ -247,7 +247,7 @@ export function AdminPeople({
             onClose={() => setOpenId(null)}
           >
             <div className="enroll-head">
-              <Avatar name={open.name} size={48} />
+              <Avatar name={open.name} size={48} userId={open.id} />
               <span className="ops-person__text sys-side__who">
                 <b>{open.name}</b>
                 <span className="acc-muted">{open.email}</span>

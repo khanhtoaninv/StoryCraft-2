@@ -426,6 +426,7 @@ function Queue({ me }: { me: Me }) {
                       me={part === 'fresh' ? me : null}
                       item={x}
                       onChanged={load}
+                      card
                     />
                   }
                   actions={cardActions(x)}

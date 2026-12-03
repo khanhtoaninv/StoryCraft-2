@@ -2,6 +2,7 @@
 // thành tệp của bài.
 import { useEffect, useState } from 'react';
 import type { LibApi } from '../core/serverLib';
+import { foldText } from './cmdkLogic';
 import { guard } from './resourceActions';
 
 interface Choice {
@@ -46,7 +47,7 @@ export function ReadingImagePick({
       const ext = blob.type.split('/')[1] ?? 'png';
       onPick(new File([blob], `${x.title}.${ext}`, { type: blob.type }));
     });
-  const shown = list?.filter((x) => x.title.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = list?.filter((x) => foldText(x.title).includes(foldText(q.trim())));
   return (
     <div
       className="rd-pick"
