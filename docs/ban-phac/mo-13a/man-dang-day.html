@@ -286,7 +286,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
     <tr><td><b>Mở / thu công cụ</b></td><td><kbd>Tab</kbd></td><td>Kéo thanh đáy lên / hạ xuống (không tự hạ); <kbd>Esc</kbd> cũng hạ</td><td>1</td><td>—</td></tr>
     <tr><td><b>Đổi màu</b></td><td><kbd>1</kbd>–<kbd>5</kbd></td><td>Đỏ, xanh dương, xanh lá, đen, vàng; áp cho bút, dạ quang hoặc hình khối đang chọn, không cần mở thanh</td><td>1</td><td>—</td></tr>
   </table>
-  <p class="mu" style="margin-top:10px"><b>Ngăn Quản lớp.</b> Điểm danh: thanh tiến độ chuyển xanh khi đủ lớp; nút Reset đưa cả lớp về chưa đến (có Hoàn tác); bạn có sinh nhật trong tuần có icon pháo giấy ở avatar, bấm vào thì phủ màn đen, avatar và tên giữa màn, pháo giấy bay, nhạc ngắn (mặc định tắt, bật bằng nút loa), bấm hoặc Esc để đóng. Bấm avatar lần 1 = có mặt, lần 2 = muộn, lần 3 = về chưa đến; không có bước chốt: hệ thống lưu kết quả cuối cùng, em chưa đến tính là Vắng; giáo viên bổ sung sau trong khung nổi buổi học. BTVN (13a): chỉ xem điểm, thống kê, "Chiếu để chữa"; chấm bài làm ở mốc 13b. Bài giảng: ô tìm trong thư viện (khung nổi kết quả, nút + Thêm đưa vào cuối nhóm Thư viện); bấm một mục là chiếu và ghi "đã chiếu"; sản phẩm học sinh hiện dạng lưới avatar (hợp lớp khoảng 15 em), có thể thu gọn. Gamification: điểm theo buổi, không cộng dồn sang buổi sau.</p>
+  <p class="mu" style="margin-top:10px"><b>Ngăn Quản lớp.</b> Điểm danh: thanh tiến độ chuyển xanh khi đủ lớp; nút Reset đưa cả lớp về chưa đến (có Hoàn tác); bạn có sinh nhật trong tuần có icon pháo giấy ở avatar, bấm vào thì phủ màn đen, avatar và tên giữa màn, pháo giấy bay, nhạc ngắn (mặc định tắt, bật bằng nút loa), bấm hoặc Esc để đóng. Bấm avatar lần 1 = có mặt, lần 2 = muộn, lần 3 = về chưa đến; không có bước chốt: hệ thống lưu kết quả cuối cùng, em chưa đến tính là Vắng; giáo viên bổ sung sau trong khung nổi buổi học. BTVN (13a): chỉ xem điểm, thống kê, "Chiếu để chữa"; chấm bài làm ở mốc 13b. Bài giảng: ô tìm trong thư viện (khung nổi kết quả, nút + Thêm đưa vào cuối nhóm Thư viện); bấm một mục là chiếu và ghi "đã chiếu"; nhóm Học sinh hiện dạng lưới avatar (hợp lớp khoảng 15 em). Gamification: điểm theo buổi, không cộng dồn sang buổi sau.</p>
   <p class="mu" style="margin-top:6px"><b>Cơ chế điều khiển (đợt 6, chưa vẽ):</b> mọi loại tài nguyên khai báo bốn lệnh chung (tiếp, lùi, phát / dừng, màn đen). Bút trình chiếu dùng phím; điện thoại sẽ gửi cùng bốn lệnh qua phòng buổi.</p>
 </div></div>
 <script>
@@ -590,9 +590,9 @@ function drawer(){
   h+='<div class="sch">'+ic('search')+'<input id="sq" type="search" placeholder="Tìm trong thư viện để thêm vào buổi…" value="'+S.q.replace(/"/g,'&quot;')+'" autocomplete="off" aria-label="Tìm nội dung trong thư viện"></div>';
   S.groups.forEach((g,gi)=>{h+='<div class="gh">'+g[0]+' <span class="pill">'+g[1].length+'</span></div>'+g[1].map(it=>'<button class="li '+(S.cur==it[0]?'cur':'')+'" data-it="'+it[0]+'"><span class="g">⋮⋮</span><span class="grow">'+it[1]+'</span>'+(S.cur==it[0]?'<span class="pill d">Đang chiếu</span>':S.shown[it[0]]?'<span class="pill g">Đã chiếu</span>':'')+'</button>').join('')});
   const subm=S.hwk.filter(x=>x[0]!='n').length;
-  h+='<div class="gh">Sản phẩm học sinh <span class="pill">'+subm+'/'+NAMES.length+' đã nộp</span><button class="tg" id="prodT">'+(S.prodOpen?'Thu gọn':'Mở ra')+'</button></div>';
-  if(S.prodOpen)h+='<div class="grid">'+NAMES.map((nm,i)=>{const x=S.hwk[i],ok=x[0]!='n';return '<button class="stu '+(ok?'':'no')+' '+(S.hw==nm?'cur':'')+'" '+(ok?'data-hw="'+nm+'"':'disabled')+' aria-label="'+nm+(ok?'':' (chưa nộp)')+'">'+av(i)+'<small>'+nm+'</small><small class="sc">'+(x[0]=='d'?x[1]+'/10':x[0]=='w'?'AI '+x[1]+'/10':'chưa nộp')+'</small></button>'}).join('')+'</div>';
-  foot='Bấm một mục để chiếu và ghi "đã chiếu". Kéo ⋮⋮ để đổi thứ tự. Gõ vào ô tìm để thêm tài nguyên từ thư viện; mục thêm vào cuối nhóm Thư viện và cũng hiện ở màn Sau buổi.';}
+  h+='<div class="gh">Học sinh <span class="pill">'+subm+'/'+NAMES.length+' đã nộp</span></div>';
+  h+='<div class="grid">'+NAMES.map((nm,i)=>{const x=S.hwk[i],ok=x[0]!='n';return '<button class="stu '+(ok?'':'no')+' '+(S.hw==nm?'cur':'')+'" '+(ok?'data-hw="'+nm+'"':'disabled')+' aria-label="'+nm+(ok?'':' (chưa nộp)')+'">'+av(i)+'<small>'+nm+'</small><small class="sc">'+(x[0]=='d'?x[1]+'/10':x[0]=='w'?'AI '+x[1]+'/10':'chưa nộp')+'</small></button>'}).join('')+'</div>';
+  foot='';}
  if(S.tab=='gam'){
   h+='<div class="seg"><button data-m="duo" aria-pressed="'+(S.mode=='duo')+'">Hai đội</button><button data-m="call" aria-pressed="'+(S.mode=='call')+'">Gọi ngẫu nhiên</button></div>';
   if(S.mode=='duo'){h+=['Đội Sư tử','Đội Gấu'].map((t,i)=>'<div class="team"><div class="nm"><span>'+t+'</span><span class="big">'+S.score[i]+'</span></div><div class="tb"><button class="b" data-sc="'+i+',-1">−1</button><button class="b p" data-sc="'+i+',1">+1</button><button class="b p" data-sc="'+i+',2">+2</button><button class="b p" data-sc="'+i+',5">+5</button></div></div>').join('')+
@@ -601,7 +601,7 @@ function drawer(){
   h+='<div class="box" style="display:flex;flex-direction:column;gap:6px"><b>Khi dùng nhiều chế độ</b><div class="opt"><input type="radio" name="acc" data-acc="all" '+(S.acc=='all'?'checked':'')+'>Cộng dồn cả buổi</div><div class="opt"><input type="radio" name="acc" data-acc="sep" '+(S.acc=='sep'?'checked':'')+'>Tính riêng từng chế độ</div></div>'+
   '<div class="row"><span class="grow">Hiệu ứng âm thanh và hình</span><button class="sw2" id="fxOn" aria-pressed="'+S.fxOn+'" aria-label="Hiệu ứng"></button></div><div class="row"><span class="grow">Hiệu ứng khi trừ điểm</span><button class="sw2" id="negFx" aria-pressed="'+S.negFx+'" aria-label="Hiệu ứng khi trừ điểm"></button></div>';
   foot='Điểm theo buổi, không sang buổi sau. Âm và hình lấy ngẫu nhiên từ kho do Admin quản lý.';}
- dr.innerHTML=h+'</div><div class="dfoot">'+foot+'</div>';
+ dr.innerHTML=h+'</div>'+(foot?'<div class="dfoot">'+foot+'</div>':'');
  dr.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;drawer()});
  dr.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const i=+b.dataset.st;S.att[i]=(S.att[i]+1)%3;drawer()});
  dr.querySelectorAll('[data-bd]').forEach(b=>b.onclick=e=>{e.stopPropagation();bdayOpen(+b.dataset.bd)});
@@ -612,7 +612,6 @@ function drawer(){
  dr.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>{S.hw=b.dataset.hw;S.board=0;S.tool='cur';render()});
  dr.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{const id=b.dataset.it,it=S.groups.flatMap(g=>g[1]).find(x=>x[0]==id);S.cur=id;S.shown[id]=1;S.board=0;S.zoom=null;
   if(it[2].startsWith('hw:'))S.hw=it[2].slice(3);else{S.hw=null;S.content=it[2];S.page=0}render()});
- q('#prodT',()=>{S.prodOpen=!S.prodOpen;drawer()});
  const sq=dr.querySelector('#sq');if(sq){const res=document.createElement('div');res.className='sres';res.id='sres';dr.appendChild(res);
   const paint=()=>{const k=nrm(S.q.trim());if(!k){res.classList.remove('show');return}
    const have=t=>S.groups.some(g=>g[1].some(x=>x[1]==t)),rs=LIB.filter(x=>nrm(x[1]).includes(k)||nrm(x[3]).includes(k));
