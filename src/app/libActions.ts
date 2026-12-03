@@ -16,6 +16,8 @@ export interface LibEntry extends LinkInfo {
   kind: ItemKind;
   title: string;
   ownerId: string;
+  /** Tên người tạo (các thẻ, trang một mục đều có; ngăn xem ở Kiểm duyệt có thể thiếu). */
+  ownerName?: string;
   visibility: Visibility;
   /** Ảnh bìa tải lên của Video. */
   coverUrl?: string;
