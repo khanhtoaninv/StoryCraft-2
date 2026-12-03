@@ -41,7 +41,7 @@ import {
   useLibView,
   type LibSort,
 } from './LibCards';
-import { createKinds } from './CreateDialog';
+import { ALL_KINDS } from './CreateDialog';
 import { LibTabs, type LibTab } from './libTabs';
 import { DRAG_ITEMS, FolderStrip, MoveDialog } from './LibFolders';
 import { LibDrawer, LockButton, NewCourseDrawer, SetPicker, TagDialog } from './LibParts';
@@ -1139,8 +1139,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           open={createOpen}
           onOpen={() => setCreateOpen(true)}
           onClose={() => setCreateOpen(false)}
-          // Bài app, Storyline chỉ người soạn bài.
-          kinds={createKinds(maker)}
+          kinds={ALL_KINDS}
           onKind={createKind}
           onMade={madeFromFile}
           foot={

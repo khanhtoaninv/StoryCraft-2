@@ -4,11 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.161`; typecheck, lint đạt; **chưa chạy test** (`.160` đạt mức 2; mức 3 gần nhất đạt ở `0.12.159`: đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca).
+- **Phiên bản app:** `0.12.162`; typecheck, lint đạt; **chưa chạy test** (`.160` đạt mức 2; mức 3 gần nhất đạt ở `0.12.159`: đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.161`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.162`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
+- **`.162` "+ Tạo" đủ 8 loại (`SessionNew`), trang Chọn từ giáo trình (ký hiệu tích xanh / gạch cam, "Học sinh")** (`LICH-SU.md` "Đợt 0.12.162"): chưa chạy test, chưa chụp.
 - **`.161` thẻ tài nguyên chỉ ảnh đại diện + tên người tạo** (`LICH-SU.md` "Đợt 0.12.161"): chạy test, chụp đối chiếu Thư viện, hộp chọn, lesson.
 - **`.160` cây Giáo trình theo đơn vị giảng dạy** (`LICH-SU.md` "Đợt 0.12.160", đề nghị sửa đặc tả ở mục thảo luận ngay dưới; bản phác `docs/ban-phac/giao-trinh/cay-giao-trinh.html`): chạy **test mức 3** (nhất là máy chủ và e2e Giáo trình, lesson trống nay không vào lộ trình), xem tay (chế độ tối, kéo thả, dấu + ở Unit nhóm, ô liên kết), rồi đưa đề nghị vào SPEC §11.5 khi người dùng duyệt.
 - **`.156`–`.159`** (`LICH-SU.md` "Đợt 0.12.156–0.12.159"): lịch theo lớp, Giáo trình, buổi dạy tự thay buổi cũ: chờ xem tay và chụp đối chiếu. Còn: trang Unit / tổng quan Giáo trình chưa chuẩn hóa như trang bài; `WeekGrid` Vận hành còn nút chữ; chọn bài sau khi kéo trong cây theo chỉ số.

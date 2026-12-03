@@ -18,7 +18,7 @@ export interface CalItem {
 
 const dm = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
 
-/** Đã dạy: dấu tích xanh; đang dạy: gạch ngang đỏ. Buổi khác không có dấu. */
+/** Đã dạy: dấu tích xanh; đang dạy (dạy dở): gạch ngang cam. Buổi khác không có dấu. */
 export function StatusMark({ status }: { status: SessionStatus }) {
   if (status !== 'done' && status !== 'live') return null;
   return (
@@ -31,6 +31,22 @@ export function StatusMark({ status }: { status: SessionStatus }) {
       title={status === 'done' ? 'Đã dạy' : 'Đang dạy'}
     >
       {status === 'done' ? '✓' : '–'}
+    </span>
+  );
+}
+
+/** Ký hiệu trong hàng lesson (hộp Chọn từ giáo trình): đã dạy xong, dạy dở; cùng dạng với ký hiệu ở Lịch. */
+export function LessonMark({ done, label }: { done: boolean; label: string }) {
+  return (
+    <span
+      className={`sess-mark sess-mark--inline sess-mark--${done ? 'done' : 'live'}`}
+      data-testid="lesson-mark"
+      data-status={done ? 'done' : 'partial'}
+      role="img"
+      aria-label={label}
+      title={label}
+    >
+      {done ? '✓' : '–'}
     </span>
   );
 }

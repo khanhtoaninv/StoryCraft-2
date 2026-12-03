@@ -4476,7 +4476,12 @@ button.vid-group__head {
   color: var(--ui-ok);
 }
 .sess-mark--live {
-  color: var(--ui-danger);
+  color: var(--ui-warning);
+}
+/* Cùng ký hiệu nằm trong hàng (hộp Chọn từ giáo trình). */
+.sess-mark--inline {
+  position: static;
+  flex: none;
 }
 .cal-chip .sess-mark {
   position: static;

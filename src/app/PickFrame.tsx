@@ -1,5 +1,5 @@
 // Khung chọn nội dung dùng chung cho ba hộp của Chuẩn bị buổi (0.12.45; màn 6a, 6b, 6c bản phác): ngăn rộng,
-// tiêu đề nêu buổi nào, cột trái chuyển nhóm Giáo trình / Thư viện / Sản phẩm học sinh, chân hộp cố định.
+// tiêu đề nêu buổi nào, cột trái chuyển nhóm Giáo trình / Thư viện / Học sinh, chân hộp cố định.
 import type { ReactNode } from 'react';
 import { Drawer } from './OpsKit';
 
@@ -7,7 +7,7 @@ export type PickGroup = 'curriculum' | 'library' | 'student';
 const GROUP_NAME: Record<PickGroup, string> = {
   curriculum: 'Giáo trình',
   library: 'Thư viện',
-  student: 'Sản phẩm học sinh',
+  student: 'Học sinh',
 };
 /** Mã kiểm của nút chuyển sang từng nhóm (giữ tên cũ của 0.12.3x). */
 const GROUP_TEST: Record<PickGroup, string> = {

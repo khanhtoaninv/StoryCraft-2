@@ -21,9 +21,8 @@ const KINDS: [ItemKind, string, string][] = [
 
 /** Loại tài nguyên (không phải bài app, bài HTML): tạo được ở mọi nút "+ Tạo", kể cả trang buổi và bộ chọn. */
 export const RESOURCE_KINDS: ItemKind[] = ['audio', 'video', 'image', 'pdf', 'reading', 'maptour'];
-/** Loại tạo được ở Thư viện: người soạn bài (giáo viên, Học vụ, Admin) có thêm Bài App và Bài HTML. */
-export const createKinds = (maker: boolean): ItemKind[] =>
-  maker ? ['course', 'storyline', ...RESOURCE_KINDS] : RESOURCE_KINDS;
+/** Mọi nút "+ Tạo" (sidebar, Thư viện, ô buổi của Lịch, hộp chọn) hiện đủ tám loại. */
+export const ALL_KINDS: ItemKind[] = ['course', 'storyline', ...RESOURCE_KINDS];
 
 export interface CreateHandle {
   /** Tải một tệp đã chọn thành bài mới (hộp mở ở bước "Đang tải lên…"). */

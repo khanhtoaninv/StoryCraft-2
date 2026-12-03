@@ -14,8 +14,8 @@ import type { PickGroup } from './PickFrame';
 import { guard } from './resourceActions';
 import { usesDraft } from '../core/draftKit';
 import { go } from './accountRoutes';
-import { CreateDialog, RESOURCE_KINDS } from './CreateDialog';
-import { blankInSession } from './SessionCreate';
+import { ALL_KINDS, CreateDialog } from './CreateDialog';
+import { blankInSession, SessionNew } from './SessionCreate';
 import { editHash } from './editEntry';
 import { keepSessionLink, selectNameNext, type SessionLink } from './newItem';
 
@@ -125,6 +125,8 @@ export function ResourcePicker({
   });
   const upload = useRef<HTMLInputElement>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  /** Bài App, Bài HTML tạo ngay trong buổi. */
+  const [more, setMore] = useState<'course' | 'storyline' | null>(null);
   const [failed, setFailed] = useState(0);
   const missing = !lists[src];
 
@@ -360,6 +362,7 @@ export function ResourcePicker({
         onAdd={() => void done()}
         onClose={onClose}
       />
+      {create && more && <SessionNew kind={more} link={create} onClose={() => setMore(null)} />}
       {create && libApi() && (
         <CreateDialog
           lib={libApi()!}
@@ -367,9 +370,12 @@ export function ResourcePicker({
           onOpen={() => setCreateOpen(true)}
           onClose={() => setCreateOpen(false)}
           // Loại soạn trong app và gói HTML tạo ở Thư viện.
-          kinds={RESOURCE_KINDS}
+          kinds={ALL_KINDS}
           onKind={(k) => {
-            if (k === 'link') addLink();
+            if (k === 'course' || k === 'storyline') {
+              setCreateOpen(false);
+              setMore(k);
+            } else if (k === 'link') addLink();
             else if ((k === 'reading' || k === 'maptour') && create)
               void guard(async () => {
                 if (await blankInSession(libApi()!, create, k)) setCreateOpen(false);

@@ -7,6 +7,7 @@ import { unitEntries } from '../core/curriculumData';
 import type { Curriculum } from '../core/serverLib';
 import type { LessonHead } from './journeyTypes';
 import { teach, viewItem } from './KhoBai';
+import { LessonMark } from './ClassWeek';
 import { Badge } from './OpsKit';
 import { PickFrame, type PickGroup } from './PickFrame';
 import { ResourceLine } from './ResourceLine';
@@ -203,7 +204,11 @@ export function CurriculumPickBox({
                   {l.own && <span className="acc-muted"> · nội dung chung của Unit</span>}
                 </span>
                 {suggested?.id === l.id && <Badge tone="info">Gợi ý</Badge>}
-                <Badge tone={st.tone}>{st.text}</Badge>
+                {st.tone === 'muted' ? (
+                  <Badge tone={st.tone}>{st.text}</Badge>
+                ) : (
+                  <LessonMark done={st.tone === 'ok'} label={st.text} />
+                )}
                 <span className="acc-muted pickbox__n">{l.items.length} mục</span>
               </button>
               {isOpen && (

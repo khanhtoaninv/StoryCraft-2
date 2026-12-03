@@ -551,7 +551,14 @@ export function TagDialog({
 }
 
 /** "+ Tạo mới" → Bài app: tên, tỉ lệ rồi mở trình soạn (bài vào "Của tôi", đang khóa). */
-export function NewCourseDrawer({ onClose }: { onClose: () => void }) {
+export function NewCourseDrawer({
+  onClose,
+  onMade,
+}: {
+  onClose: () => void;
+  /** Có thì gọi thay cho việc mở trình soạn (tạo ngay trong một buổi). */
+  onMade?: (course: { id: string; title: string }) => void | Promise<void>;
+}) {
   const [title, setTitle] = useState('');
   const [ratio, setRatio] = useState<Ratio>('16:9');
   const [busy, setBusy] = useState(false);
@@ -563,7 +570,8 @@ export function NewCourseDrawer({ onClose }: { onClose: () => void }) {
         const theme = (await systemTheme()) ?? DEFAULT_THEME;
         const course = newCourse(title.trim() || 'Course chưa đặt tên', ratio, theme);
         await storage.save(course);
-        go(`#/c/${encodeURIComponent(course.id)}`);
+        if (onMade) await onMade(course);
+        else go(`#/c/${encodeURIComponent(course.id)}`);
       } finally {
         setBusy(false);
       }

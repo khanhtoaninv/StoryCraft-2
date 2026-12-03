@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.162: "+ Tạo" đủ tám loại ở mọi nơi; trang Chọn từ giáo trình (03/12/2026; chưa chạy test)
+- Yêu cầu của người dùng: (1) "+ Tạo" ở ô buổi của Lịch, ở sidebar (Giáo viên, Quản lý Vận hành) hiện **đủ 8 loại** như Thư viện (thêm Bài App, Bài HTML); (2) trang Chọn từ giáo trình: "Sản phẩm học sinh" đổi thành "Học sinh"; "Đã dạy xong" thành dấu tích xanh, "Dạy dở" thành gạch ngang cam, mỗi dấu trong ô tròn trắng có viền; dấu gạch ngang ở buổi đang dạy trên Lịch đổi từ đỏ sang cam cho đồng nhất.
+- Mã: `ALL_KINDS` thay `createKinds(maker)` và `RESOURCE_KINDS` ở KhoBai, SessionCreate, ResourcePicker. Trong ngữ cảnh buổi (ô Lịch, hộp chọn), Bài App và Bài HTML đi qua `SessionNew` (`SessionCreate.tsx`): hộp tên/tỉ lệ (`NewCourseDrawer` thêm `onMade`) hoặc hộp "Thêm bài HTML", tạo xong thì thêm vào buổi (`attachToSession`) rồi mở màn sửa. `LessonMark` (`ClassWeek.tsx`) dùng lại kiểu `sess-mark`; `sess-mark--live` dùng `--ui-warning`.
+- Tự quyết: "Chưa dạy" giữ nhãn xám; "Gợi ý" giữ nhãn; hộp "+ Tạo" ở sidebar mở Thư viện (Của tôi) như cũ, nay hiện đủ tám loại kể cả với người không phải người soạn bài (quyền tạo thật vẫn do máy chủ). Chưa chụp đối chiếu.
+- Đề nghị sửa đặc tả (SPEC §11.8 "Vận hành: tạo mới, thêm vào buổi"): mọi nút "+ Tạo" hiện đủ tám loại; ký hiệu buổi đang dạy / lesson dạy dở là gạch ngang cam.
+
 ## Đợt 0.12.161: dòng thông tin thẻ tài nguyên chỉ còn ảnh đại diện và tên người tạo (03/12/2026; test mức 2 đạt ở .160, .161 chưa chạy)
 - Yêu cầu của người dùng: dòng dưới tên ở mọi thẻ tài nguyên trong app bỏ tên loại và ngày, chỉ còn **ảnh đại diện nhỏ + tên người tạo**; thẻ vốn chỉ có tên người tạo cũng đổi sang cùng kiểu; phạm vi toàn app; tài nguyên luôn có tài khoản tạo (kể cả admin), không có nhánh "không tác giả".
 - Mã: `ByLine` (`ResourceLine.tsx`) dùng chung; `ResourceLine` bỏ props `meta`, `creator` (luôn dạng người tạo); `LibCardBox` đổi `meta` thành `by` (Thư viện, Kiểm duyệt); hộp chọn nội dung (`ContentPicker`, dòng và khung xem; `state` Đang khóa/Đang chia sẻ đi sau tên); tệp của lớp (`ClassFiles`); nguồn "Của tôi" của `ResourcePicker` lấy `ownerName` thay chữ "bản N".

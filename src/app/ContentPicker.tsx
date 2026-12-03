@@ -92,7 +92,7 @@ export function ContentPicker({
   /** Dòng phụ tiêu đề: buổi nào, lesson nào. */
   context?: string;
   testId: string;
-  /** Có thì hiện cột nhóm Giáo trình / Thư viện / Sản phẩm học sinh. */
+  /** Có thì hiện cột nhóm Giáo trình / Thư viện / Học sinh. */
   onGroup?: (g: PickGroup) => void;
   tabs: { id: string; label: string }[];
   tab: string;
