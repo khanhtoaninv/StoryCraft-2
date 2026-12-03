@@ -3,6 +3,7 @@
 import { openAbove } from '../ui/covered';
 import { useEffect, useState } from 'react';
 import type { LibApi } from '../core/serverLib';
+import { youtubeEmbed } from './linkEmbed';
 import './web-stage.css';
 
 /** Mở trang ngoài ở tab mới (không gửi gốc của app, không cho trang đọc cửa sổ gọi). */
@@ -35,6 +36,8 @@ export function WebFrame({
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   }, [onEscape]);
+  // Nguồn link là YouTube: chiếu bản nhúng, vì trang xem thường bị YouTube chặn khung (0.12.175).
+  const embed = external ? youtubeEmbed(external) : null;
   if (kind === 'link')
     return (
       <div className="wstage wstage--card" data-testid="web-link">
@@ -64,11 +67,13 @@ export function WebFrame({
       <iframe
         className="wstage__frame"
         title={title}
-        src={url}
+        src={embed ?? url}
         // Nguồn link giữ gốc của trang (nhiều trang cần lưu trữ cục bộ); bài của app thì không (gốc rỗng, §16c).
         sandbox={`allow-scripts allow-forms allow-popups allow-pointer-lock allow-modals${external ? ' allow-same-origin' : ''}`}
-        referrerPolicy={external ? 'no-referrer' : undefined}
-        allow="autoplay; fullscreen"
+        referrerPolicy={
+          embed ? 'strict-origin-when-cross-origin' : external ? 'no-referrer' : undefined
+        }
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
         data-testid="web-frame"
       />
       {external && (

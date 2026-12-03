@@ -38,9 +38,9 @@ export async function setLiveMode(s: Fresh, sesId: string, liveMode = 'live_cour
   await gv.dispose();
 }
 
-/** Lịch dạy: mở Trang buổi của "Buổi tới" rồi bấm "Giảng bài" (buổi nằm trong khung giờ dạy). */
+/** Lịch dạy: mở Trang buổi đầu tiên trong lịch tuần rồi bấm "Giảng bài" (buổi nằm trong khung giờ dạy). */
 export async function startFromSchedule(page: import('@playwright/test').Page) {
-  await page.getByTestId('today-next-open').click();
+  await page.getByTestId('week-open').first().click();
   await page.getByTestId('panel-start').click();
 }
 

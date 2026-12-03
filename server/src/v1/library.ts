@@ -578,13 +578,15 @@ export async function insertCourse(
 export const LIB_COURSE_H: Record<string, Handler> = {
   /** "Của tôi": mọi mục của mình (mọi trạng thái), chưa vào Thùng rác. */
   async libMine(c) {
-    const rows = await sys(c).all<ItemRow>(
-      `SELECT * FROM library_items WHERE owner_id = ? AND deleted_at IS NULL
+    const [rows, names] = await Promise.all([
+      sys(c).all<ItemRow>(
+        `SELECT * FROM library_items WHERE owner_id = ? AND deleted_at IS NULL
        AND origin_id NOT IN (SELECT origin_id FROM library_flags WHERE system = 1)
        ORDER BY updated_at DESC`,
-      [me(c)],
-    );
-    const names = await userNames(c, [me(c)]);
+        [me(c)],
+      ),
+      userNames(c, [me(c)]),
+    ]);
     return withFolders(
       c,
       rows,
@@ -884,30 +886,30 @@ export const LIB_FLOW_H: Record<string, Handler> = {
     const manager = isManager(c);
     if (system && !manager)
       throw fail(403, 'forbidden', 'Mục Hệ thống chỉ dành cho Học vụ và Quản trị.');
-    const all = await flags(c);
-    const usedIn = await lessonCounts(c);
-    const tagged = new Set(
+    // Các truy vấn độc lập chạy song song (0.12.175): mỗi truy vấn D1 là một lượt đi về mạng.
+    const [all, usedIn, taggedRows, found] = await Promise.all([
+      flags(c),
+      lessonCounts(c),
       q
-        ? (
-            await sys(c).all<{ origin_id: string }>(
-              'SELECT origin_id FROM library_tags WHERE instr(tag, ?) > 0',
-              [q.replace(/^#+/, '')],
-            )
-          ).map((t) => t.origin_id)
-        : [],
-    );
-    const found = await sys(c).all<ItemRow>(
-      system
-        ? `SELECT * FROM library_items i WHERE i.deleted_at IS NULL
+        ? sys(c).all<{ origin_id: string }>(
+            'SELECT origin_id FROM library_tags WHERE instr(tag, ?) > 0',
+            [q.replace(/^#+/, '')],
+          )
+        : Promise.resolve([] as { origin_id: string }[]),
+      sys(c).all<ItemRow>(
+        system
+          ? `SELECT * FROM library_items i WHERE i.deleted_at IS NULL
            AND i.origin_id IN (SELECT origin_id FROM library_flags WHERE system = 1)
            AND i.rev = (SELECT max(j.rev) FROM library_items j WHERE j.origin_id = i.origin_id
                         AND j.deleted_at IS NULL)
            ORDER BY i.title`
-        : `SELECT * FROM library_items i WHERE i.status = 'approved' AND i.deleted_at IS NULL
+          : `SELECT * FROM library_items i WHERE i.status = 'approved' AND i.deleted_at IS NULL
            AND i.rev = (SELECT max(j.rev) FROM library_items j WHERE j.origin_id = i.origin_id
                         AND j.status = 'approved' AND j.deleted_at IS NULL)
            ORDER BY i.title`,
-    );
+      ),
+    ]);
+    const tagged = new Set(taggedRows.map((t) => t.origin_id));
     const names = await userNames(
       c,
       found.map((r) => r.owner_id),

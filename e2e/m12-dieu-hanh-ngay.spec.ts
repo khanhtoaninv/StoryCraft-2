@@ -16,7 +16,7 @@ test('KB2a.1 buổi quá giờ → Nhắc giáo viên chốt → giáo viên th�
   await page.context().clearCookies();
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await expect(page.getByTestId('backlog-notice')).toContainText('Vận hành nhắc');
+  await expect(page.getByTestId('backlog-session')).toContainText('Chưa điểm danh');
 });
 
 test('KB2a.2 trang giáo viên → Xếp dạy thay theo khoảng ngày → người dạy thay thấy buổi', async ({
@@ -51,8 +51,10 @@ test('KB2a.2 trang giáo viên → Xếp dạy thay theo khoảng ngày → ngư
   await page.context().clearCookies();
   await loginPage(page, `hoa-${tag}@e2e.local`);
   await page.goto('/#/hom-nay');
-  // Kiểm ở "Buổi tới" (14 ngày): lịch tuần hiện tại không có buổi nào khi ca chạy vào Chủ nhật.
-  await expect(page.getByTestId('today-session')).toContainText('Dạy thay');
+  // Kiểm qua máy chủ (14 ngày): lịch tuần hiện tại có thể không có buổi nào khi ca chạy vào Chủ nhật.
+  const wk = await page.request.get(`/api/v1/me/week?from=${vnDate(Date.now())}&days=14`);
+  const list = (await wk.json()).sessions as { role: string }[];
+  expect(list.some((x) => x.role === 'substitute')).toBe(true);
 });
 
 test('KB2b.1 lịch tuần lọc theo giáo viên', async ({ page }) => {

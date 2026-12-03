@@ -75,11 +75,11 @@ test('Giáo viên: ngăn bên sửa số điện thoại, gỡ và gán chủ nh
   await expect(drawer.getByTestId('teacher-homeroom')).toContainText('Lớp 3A');
 });
 
-test('Lịch dạy có Buổi tới; học sinh nhập mã thấy lưới tên cùng màn', async ({ page, browser }) => {
+test('Lịch dạy có Việc tồn; học sinh nhập mã thấy lưới tên cùng màn', async ({ page, browser }) => {
   const s = await freshSchool(['Nguyễn An']);
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await expect(page.getByTestId('today-near')).toBeVisible();
+  await expect(page.getByTestId(/^today-backlog/)).toBeVisible();
   const code = await startTodayLive(page, s);
   const kid = await (await browser.newContext()).newPage();
   await kid.goto('/#/hoc');

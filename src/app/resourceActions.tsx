@@ -93,7 +93,7 @@ export async function editItemInfo(
 }
 
 /** Nét vẽ theo loại tài nguyên (khung 24 × 24, nét 1,5 px như bộ icon của app). */
-const KIND_PATH: Record<ItemKind, string> = {
+export const KIND_PATH: Record<ItemKind, string> = {
   course: 'M3 5h18v12H3zM8 21h8M12 17v4M10 8l5 3-5 3z',
   storyline: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
   pdf: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',

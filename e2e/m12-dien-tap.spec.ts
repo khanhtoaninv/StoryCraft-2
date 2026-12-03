@@ -41,7 +41,7 @@ test('diễn tập rút gọn: giáo trình → lịch → dạy → sự cố �
   await page.context().clearCookies();
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await page.getByTestId('backlog-notice').getByRole('link', { name: 'Xử lý' }).click();
+  await page.getByTestId('backlog-session').first().click();
   await page.getByTestId('panel-late').click();
   await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
   await page.getByRole('button', { name: /còn lại là có mặt/ }).click();

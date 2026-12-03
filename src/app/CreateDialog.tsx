@@ -5,18 +5,19 @@ import { usesDraft } from '../core/draftKit';
 import { type ItemInfo, type ItemKind, type LibApi } from '../core/serverLib';
 import { ACCEPT, FILE_MSG, kindOfFile, uploadBlob } from './libUpload';
 import { Drawer } from './OpsKit';
+import { KIND_PATH } from './resourceActions';
 import './ops.css';
 
 /** Các loại theo thứ tự hiện, không chia nhóm; Link nằm trong Bài HTML. */
 const KINDS: [ItemKind, string, string][] = [
-  ['course', 'Bài App', 'Slide, hoạt động, trò chơi'],
-  ['storyline', 'Bài HTML', 'Link, trang hoặc gói bài làm sẵn'],
-  ['audio', 'Audio', 'Bài nghe, script, câu hỏi'],
-  ['video', 'Video', 'Video có mốc dừng và câu hỏi'],
+  ['course', 'Bài App', 'Slide, trò chơi'],
+  ['storyline', 'Bài HTML', 'Link, trang, gói bài'],
+  ['audio', 'Audio', 'Bài nghe, câu hỏi'],
+  ['video', 'Video', 'Mốc dừng, câu hỏi'],
   ['image', 'Hình ảnh', 'Ảnh có điểm bấm'],
-  ['pdf', 'PDF', 'Phiếu bài tập có ô đáp án'],
-  ['reading', 'Reading', 'Bài đọc, từ mới, câu hỏi'],
-  ['maptour', 'Map Tour', 'Tham quan trên bản đồ'],
+  ['pdf', 'PDF', 'Phiếu bài tập'],
+  ['reading', 'Reading', 'Bài đọc, từ mới'],
+  ['maptour', 'Map Tour', 'Tham quan bản đồ'],
 ];
 
 /** Loại tài nguyên (không phải bài app, bài HTML): tạo được ở mọi nút "+ Tạo", kể cả trang buổi và bộ chọn. */
@@ -169,8 +170,24 @@ export function CreateDialog({
                   data-testid={`lib-create-${k}`}
                   onClick={() => pick(k)}
                 >
-                  <b>{name}</b>
-                  <span className="acc-muted">{note}</span>
+                  <span className="create-kind__icon" data-kind={k} aria-hidden="true">
+                    <svg
+                      width="28"
+                      height="28"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d={KIND_PATH[k]} />
+                    </svg>
+                  </span>
+                  <span className="create-kind__text">
+                    <b>{name}</b>
+                    <span className="acc-muted">{note}</span>
+                  </span>
                 </button>
               ))}
             </div>

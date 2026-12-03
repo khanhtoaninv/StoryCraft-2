@@ -26,6 +26,14 @@ const hm = (t: string) => {
   return `${Number(h)}h${m ?? '00'}`;
 };
 
+/** Tên chia dòng, mỗi dòng tối đa 3 chữ ("Nguyễn Thị Lan Anh" → "Nguyễn Thị Lan" / "Anh"). */
+const threeWords = (name: string) => {
+  const w = name.trim().split(/\s+/).filter(Boolean);
+  const out: string[] = [];
+  for (let i = 0; i < w.length; i += 3) out.push(w.slice(i, i + 3).join(' '));
+  return out;
+};
+
 export function MyClasses() {
   return (
     <NeedLogin title="Lớp học">
@@ -136,7 +144,11 @@ function ClassCard({ sid, school, c }: { sid: string; school: string; c: MyClass
             title={`Giáo viên chủ nhiệm: ${c.teacher.name}`}
             data-testid="class-teacher"
           >
-            <span className="acc-muted">{c.teacher.name}</span>
+            <span className="acc-muted acc-sumcard__tname">
+              {threeWords(c.teacher.name).map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </span>
             <Avatar name={c.teacher.name} size={48} userId={c.teacher.id} />
           </span>
         )}

@@ -157,7 +157,6 @@ export function ProfileBody({
             }}
           >
             <Avatar name={shown} size={120} src={p.avatar} />
-            <span className="acc-muted">Kéo ảnh vào đây, dán (Ctrl+V) hoặc chọn tệp</span>
             <span className="acc-row">
               <button
                 type="button"

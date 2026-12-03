@@ -9,6 +9,7 @@ import { Icon, type IconName } from '../ui/Icon';
 import { goBack } from './navBack';
 import { libApi } from './ctx';
 import { NeedSchool } from './KhoBai';
+import { youtubeEmbed } from './linkEmbed';
 import './account.css';
 import './htmlPlay.css';
 
@@ -219,6 +220,9 @@ export function HtmlPlay({ id, onExit }: { id: string; onExit?: () => void }) {
         { key: 'exit', icon: 'close', label: 'Thoát bài HTML', run: exit },
       ]
     : [];
+  // Link YouTube: YouTube chặn khung cho trang xem thường (`watch?v=`), nên chiếu bản nhúng (0.12.175).
+  const embed = info?.isLink ? youtubeEmbed(info.url) : null;
+  const frameSrc = embed ?? info?.url;
   return (
     <div className="sl-play" data-testid="sl-play" ref={root}>
       {error && (
@@ -235,12 +239,14 @@ export function HtmlPlay({ id, onExit }: { id: string; onExit?: () => void }) {
           key={nonce}
           className="sl-play__frame"
           title={info.title}
-          src={info.url}
+          src={frameSrc}
           // Nguồn link: trang ở gốc riêng của nó nên được giữ gốc đó (nhiều trang cần lưu trữ cục bộ); bài của
           // app thì không (gốc rỗng, SPEC §16c).
           sandbox={`allow-scripts allow-forms allow-popups allow-pointer-lock allow-modals${info.isLink ? ' allow-same-origin' : ''}`}
-          referrerPolicy={info.isLink ? 'no-referrer' : undefined}
-          allow="autoplay; fullscreen"
+          referrerPolicy={
+            embed ? 'strict-origin-when-cross-origin' : info.isLink ? 'no-referrer' : undefined
+          }
+          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
           data-testid="sl-frame"
         />
       )}

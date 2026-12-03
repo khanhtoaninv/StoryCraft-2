@@ -211,20 +211,16 @@ test('E màn 5: tab Thông tin có "Buổi trước" một khung và "Xem trang 
   );
 });
 
-test('E màn 14: Lịch dạy một cột: Buổi tới → Việc tồn → lịch; lịch chuyển tuần / tháng', async ({
-  page,
-}) => {
+test('E màn 14: Lịch dạy một cột: Việc tồn → lịch; lịch chuyển tuần / tháng', async ({ page }) => {
   const s = await freshSchool(['An']);
   await sessionsOn(s, [3]);
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await expect(page.getByTestId('today-next-open')).toHaveText('Chuẩn bị');
-  const near = (await page.getByTestId('today-near').boundingBox())!;
+  await expect(page.getByTestId('today-near')).toHaveCount(0);
   const backlog = (await page.getByTestId('today-backlog-empty').boundingBox())!;
   const week = (await page.getByTestId('week').boundingBox())!;
-  expect(near.y).toBeLessThan(backlog.y);
   expect(backlog.y).toBeLessThan(week.y);
-  expect(Math.abs(week.width - near.width)).toBeLessThan(2);
+  expect(Math.abs(week.width - backlog.width)).toBeLessThan(2);
   await page.getByRole('button', { name: 'Tháng', exact: true }).click();
   await expect(page.getByTestId('month-day')).toHaveCount(42);
   await expect(page.getByTestId('month-item')).toHaveCount(1);

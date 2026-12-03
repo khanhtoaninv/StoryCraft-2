@@ -850,10 +850,16 @@ a.acc-sumcard:hover {
 }
 .acc-sumcard__teacher {
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ui-space-3);
+  font-size: var(--ui-size-xs);
+}
+.acc-sumcard__tname {
+  display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
-  font-size: var(--ui-size-xs);
+  text-align: right;
 }
 .acc-sumcard__school {
   font-size: var(--ui-size-sm);
@@ -4068,15 +4074,14 @@ button.vid-group__head {
 }
 .create-kinds {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--ui-space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
 }
 .create-kind {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: var(--ui-space-2) var(--ui-space-3);
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   background: var(--ui-surface);
@@ -4087,6 +4092,45 @@ button.vid-group__head {
 }
 .create-kind:hover {
   background: var(--ui-surfaceAlt);
+}
+/* Ô hình đại diện (0.12.175): ô vuông bo góc 52 px, màu đậm theo loại, nét vẽ trắng. */
+.create-kind__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-res-course);
+  color: var(--ui-resText);
+}
+.create-kind__icon[data-kind='storyline'] {
+  background: var(--ui-res-storyline);
+}
+.create-kind__icon[data-kind='reading'] {
+  background: var(--ui-res-reading);
+}
+.create-kind__icon[data-kind='audio'] {
+  background: var(--ui-res-audio);
+}
+.create-kind__icon[data-kind='image'] {
+  background: var(--ui-res-image);
+}
+.create-kind__icon[data-kind='maptour'] {
+  background: var(--ui-res-maptour);
+}
+.create-kind__icon[data-kind='video'] {
+  background: var(--ui-res-video);
+}
+.create-kind__icon[data-kind='pdf'] {
+  background: var(--ui-res-pdf);
+}
+.create-kind__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
 }
 .create-foot {
   justify-content: space-between;
@@ -4496,20 +4540,22 @@ button.vid-group__head {
   height: 20px;
   margin: 0;
   border: 1.5px solid var(--ui-textMuted);
-  border-radius: 50%;
+  border-radius: 5px;
   background: var(--ui-surface);
   cursor: pointer;
 }
+/* Chọn: nền đen, dấu tích trắng; chọn một phần: nền đen, vạch ngang trắng (0.12.175). */
 .lib-pick-hit > input:checked {
   border-color: var(--ui-primary);
-  background: var(--ui-primary);
-  box-shadow: inset 0 0 0 3px var(--ui-surface);
+  background: var(--ui-primary)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
 }
 .lib-pick-hit > input:indeterminate {
   border-color: var(--ui-primary);
-  box-shadow:
-    inset 0 0 0 7px var(--ui-primary),
-    inset 0 0 0 9px var(--ui-surface);
+  background: var(--ui-primary)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10h9' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
 }
 .lib-pick-hit > input:focus-visible {
   outline: 2px solid var(--ui-focus);
