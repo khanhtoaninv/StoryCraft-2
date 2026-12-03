@@ -77,6 +77,15 @@ export function ensureAccount(): Promise<Me | null> {
   return (first ??= refreshMe());
 }
 
+/**
+ * Tài khoản đang đăng nhập lúc này (chờ lần đọc đầu tiên xong). Khác `ensureAccount`: không giữ kết quả lúc
+ * mở app, nên đăng nhập / đổi tài khoản không tải lại trang vẫn thấy đúng.
+ */
+export async function currentMe(): Promise<Me | null> {
+  await ensureAccount();
+  return state.status === 'in' ? state.me : null;
+}
+
 /** Gọi `fn` mỗi khi tài khoản đổi (đăng nhập, đăng xuất, đọc lại). */
 export function watchAccount(fn: (me: Me | null) => void): () => void {
   watchers.add(fn);

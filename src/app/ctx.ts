@@ -30,7 +30,7 @@ import { EditorStore, type EditorState } from '../core/store';
 import { LocalCourseSync, replayCheck, type CourseSync } from '../core/sync';
 import type { Course } from '../core/types';
 import { toast } from '../ui/overlay';
-import { accountOffline, ensureAccount, refreshMe, watchAccount } from './accountState';
+import { accountOffline, currentMe, ensureAccount, refreshMe, watchAccount } from './accountState';
 import { geom } from './geom';
 import { initTemplateLib, templateStore } from './templateLib';
 
@@ -245,7 +245,7 @@ export function setWhere(choice: 'account' | 'local'): Promise<void> {
   } catch {
     /* không nhớ được: vẫn đổi trong lần chạy này */
   }
-  return ensureAccount().then((me) => choose(me));
+  return currentMe().then((me) => choose(me));
 }
 
 /** Nơi lưu hiện tại (đọc ngay, ngoài React). */
@@ -290,7 +290,7 @@ export async function openForEdit(
   const local = await localStorageBox.load(id);
   if (local) return { course: local };
   // Không có trên máy: bài của tài khoản (mở bằng địa chỉ khi đang ở "Course trên máy").
-  if (canAuthor(await ensureAccount())) {
+  if (canAuthor(await currentMe())) {
     await setWhere('account');
     return (server as ServerCourses | null)?.open(id) ?? null;
   }
