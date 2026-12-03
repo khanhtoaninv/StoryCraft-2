@@ -98,6 +98,8 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cx{position:absolute;top:-11px;right:-11px;width:24px;height:24px;border-radius:999px;background:#fff;border:1.5px solid #a1a1aa;color:#dc2626;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .cx svg.i{width:14px;height:14px;stroke-width:2.4}
 .cover{overflow:visible}
+.fcur .tx,.fcur .cover{cursor:move}
+.fcur .cover .cx{cursor:pointer}
 .mini{position:absolute;display:none;background:#fff;border:2px solid #71717a;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.28);z-index:7;touch-action:none}
 .mini .mh{position:absolute;left:0;right:0;top:0;height:26px;background:#f4f4f5;border-bottom:1px solid #d4d4d8;border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 10px;font:500 12px Inter,sans-serif;color:#52525b;cursor:move}
 .mini .mh button{width:20px;height:20px;border:0;border-radius:999px;background:transparent;display:grid;place-items:center;padding:0;color:#52525b}
@@ -237,7 +239,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
   <p class="mu" style="margin-top:6px"><b>Một thanh đáy, nhô lên khi cần.</b> Bình thường thanh tụt xuống, chỉ còn cái tai mờ ở giữa mép đáy. Bấm tai (hoặc phím <kbd>Tab</kbd>) thì cả thanh nhô lên, đè lên đáy slide: trái là ‹ Trước · n / N · Sau › · tên slide, giữa là công cụ, phải là Thoát. Thanh chỉ hạ xuống khi bấm tai lần nữa (hoặc <kbd>Tab</kbd>/<kbd>Esc</kbd>), không tự hạ khi vẽ. Khi thanh tụt mà đang dùng công cụ, cái tai hiện công cụ đó (kèm chấm màu nếu là bút). Quen tay thì chỉ cần phím tắt: chọn công cụ hiện nhãn nhỏ 1,3 giây; <kbd>1</kbd>–<kbd>5</kbd> đổi màu bút. Ngăn Quản lớp mở bằng cái tai ở mép phải (hoặc <kbd>Q</kbd>), đóng bằng nút X ở góc phải trên của ngăn. Luật "một chạm": mỗi thao tác tối đa 2 bấm. Nét vẽ chỉ lưu theo buổi và theo trang, không vào dữ liệu bài.</p>
   <table>
     <tr><th>Công cụ</th><th>Phím</th><th>Cách dùng</th><th>Số bấm</th><th>Lưu ở đâu</th></tr>
-    <tr><td><b>Con trỏ</b></td><td><kbd>V</kbd></td><td>Trả chuột về bài (bấm quiz, nút loa, video như bình thường)</td><td>1</td><td>—</td></tr>
+    <tr><td><b>Con trỏ</b></td><td><kbd>V</kbd></td><td>Trả chuột về bài (bấm quiz, nút loa, video như bình thường). Rê vào nét vẽ, hình khối, chữ hoặc ô che thì kéo để di chuyển (nét / hình được viền nét đứt khi chọn); chữ: bấm không kéo là sửa chữ</td><td>1</td><td>—</td></tr>
     <tr><td><b>Bút</b></td><td><kbd>P</kbd></td><td>Kéo để vẽ tự do, mặc định nét mỏng, đỏ. Giữ <kbd>Shift</kbd> khi kéo: đường thẳng ngang hoặc dọc. Giữ <kbd>Shift</kbd>+<kbd>Ctrl</kbd>: đường chéo 45°. Hộp nhỏ: màu (5), nét mỏng / vừa / đậm. <kbd>Ctrl</kbd>+<kbd>Z</kbd> bỏ nét vừa vẽ</td><td>1 để bật, 1 để đổi màu</td><td>Theo buổi và trang (máy giáo viên)</td></tr>
     <tr><td><b>Hình khối</b></td><td><kbd>R</kbd></td><td>Kéo để vẽ hình chữ nhật (mặc định); hộp nhỏ chọn Hình chữ nhật / Hình tròn, màu (mặc định đỏ), nét (mặc định mỏng). Giữ <kbd>Shift</kbd> khi kéo: thành hình tròn, thả <kbd>Shift</kbd> thì về chữ nhật. Chỉ vẽ viền, không tô</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Dạ quang</b></td><td><kbd>H</kbd></td><td>Như bút (kể cả <kbd>Shift</kbd> và <kbd>Shift</kbd>+<kbd>Ctrl</kbd>), mặc định vàng, nét vừa, trong suốt</td><td>1</td><td>Như bút</td></tr>
@@ -316,14 +318,15 @@ function draw(){
   else{s.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(s.p.length==1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1])}
   ctx.stroke();}
  ctx.globalAlpha=1;
+ if(S.tool=='cur'&&S.sel&&(S.strokes[key()]||[]).includes(S.sel)){const pts=S.sel.t=='s'?outline(S.sel):S.sel.p;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])});ctx.save();ctx.setLineDash([10,8]);ctx.strokeStyle='#0b8ce9';ctx.lineWidth=3;ctx.strokeRect(x0-16,y0-16,x1-x0+32,y1-y0+32);ctx.restore()}
 }
 function ann(){
  const k=key(),a=$('#ann');a.innerHTML='';
  (S.texts[k]||[]).forEach((t,i)=>{const d=document.createElement('div');d.className='tx';d.contentEditable=true;d.textContent=t.t;d.style.left=t.x/19.2+'%';d.style.top=t.y/10.8+'%';d.style.color=t.c;d.style.fontSize='calc(var(--s)*'+(t.z||54)+'px)';
-  d.onfocus=()=>showTq(t,d);d.onblur=()=>{hideTq();t.t=d.textContent;if(!t.t.trim()){const j=S.texts[k].indexOf(t);if(j>=0)S.texts[k].splice(j,1);ann()}};d.onpointerdown=e=>e.stopPropagation();a.appendChild(d);t.el=d});
+  d.onfocus=()=>showTq(t,d);d.onblur=()=>{hideTq();t.t=d.textContent;if(!t.t.trim()){const j=S.texts[k].indexOf(t);if(j>=0)S.texts[k].splice(j,1);ann()}};d.onpointerdown=e=>{e.stopPropagation();if(S.tool!='cur'||document.activeElement===d)return;e.preventDefault();dragObj(e,t,d,()=>d.focus())};a.appendChild(d);t.el=d});
  (S.covers[k]||[]).forEach(c=>{const d=document.createElement('div');d.className='cover'+(c.o?' open':'');d.style.cssText+='left:'+c.x/19.2+'%;top:'+c.y/10.8+'%;width:'+c.w/19.2+'%;height:'+c.h/10.8+'%';d.textContent=c.o?'':'Bấm để hiện';
-  d.onclick=()=>{c.o=!c.o;ann()};
-  const x=document.createElement('button');x.className='cx';x.title='Bỏ ô che';x.setAttribute('aria-label','Bỏ ô che');x.innerHTML=ic('x');x.onclick=e=>{e.stopPropagation();S.covers[k].splice(S.covers[k].indexOf(c),1);ann()};d.appendChild(x);a.appendChild(d)});
+  d.onpointerdown=e=>{e.stopPropagation();dragObj(e,c,d,()=>{c.o=!c.o;ann()})};
+  const x=document.createElement('button');x.className='cx';x.title='Bỏ ô che';x.setAttribute('aria-label','Bỏ ô che');x.innerHTML=ic('x');x.onpointerdown=e=>e.stopPropagation();x.onclick=e=>{e.stopPropagation();S.covers[k].splice(S.covers[k].indexOf(c),1);ann()};d.appendChild(x);a.appendChild(d)});
 }
 /* quickmenu cỡ chữ + màu, đi cùng ô chữ đang gõ */
 function showTq(t,d){const q=$('#tq'),fw=frame.clientWidth,fh=frame.clientHeight;
@@ -333,6 +336,11 @@ function showTq(t,d){const q=$('#tq'),fw=frame.clientWidth,fh=frame.clientHeight
  q.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{t.z=TSZ[b.dataset.z];S.tsize=b.dataset.z;d.style.fontSize='calc(var(--s)*'+t.z+'px)';showTq(t,d)});
  q.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{t.c=b.dataset.c;S.cols.txt=t.c;d.style.color=t.c;showTq(t,d)})}
 function hideTq(){$('#tq').classList.remove('show')}
+/* kéo-thả đối tượng khi đang ở con trỏ (V): chữ, ô che; nét vẽ và hình khối ở bộ nghe trên khung */
+function dragObj(e,o,el,onClick){const r=cv.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;let moved=false;
+ const mv=ev=>{const dx=(ev.clientX-sx)/r.width*1920,dy=(ev.clientY-sy)/r.height*1080;if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;moved=true;o.x=ox+dx;o.y=oy+dy;el.style.left=o.x/19.2+'%';el.style.top=o.y/10.8+'%'};
+ const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(!moved&&onClick)onClick()};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)}
 function setScale(){frame.style.setProperty('--s',frame.clientWidth/1920)}
 new ResizeObserver(setScale).observe(frame);
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1920,(e.clientY-r.top)/r.height*1080]}
@@ -350,13 +358,13 @@ function setTool(t){
  if(t=='blk'){S.screen='black';render();return}
  if(t=='brd'){const m=S.minis[key()];if(S.board){S.board=0;S.pop=null}else if(m&&m.on){m.on=false;S.pop=null}else S.pop=S.pop=='board'?null:'board';S.tool='cur';S.zoom=null;render();return}
  if(t=='tim'){S.pop=S.pop=='tim'?null:'tim';render();return}
- S.tool=t;S.pop=(t=='pen'||t=='hl')?'ink':t=='shape'?'shape':t=='text'?'text':t=='spot'?'spot':null;if(!S.open)flash(TM[t][2]+(TK(t)?' · '+CN[COLS.indexOf(S.cols[TK(t)])]:t=='spot'?' · '+(S.spotMode=='dim'?'nền mờ':'đen đặc'):''));render();
+ S.sel=null;S.tool=t;S.pop=(t=='pen'||t=='hl')?'ink':t=='shape'?'shape':t=='text'?'text':t=='spot'?'spot':null;if(!S.open)flash(TM[t][2]+(TK(t)?' · '+CN[COLS.indexOf(S.cols[TK(t)])]:t=='spot'?' · '+(S.spotMode=='dim'?'nền mờ':'đen đặc'):''));render();
 }
 function render(){
  $('#slide').innerHTML=slideHTML();draw();ann();setScale();
 
  const drawing=['pen','shape','hl','er','text','cover','zoom','spot'].includes(S.tool);
- hit.className='hit'+(drawing?' on':'');hit.style.cursor=S.tool=='cur'?'default':S.tool=='text'?'text':S.tool=='spot'?'none':'crosshair';
+ hit.className='hit'+(drawing?' on':'');frame.classList.toggle('fcur',S.tool=='cur');hit.style.cursor=S.tool=='cur'?'default':S.tool=='text'?'text':S.tool=='spot'?'none':'crosshair';
  const sp=$('#spot');sp.style.display=S.tool=='spot'?'block':'none';spotMove();
  const sc=$('#screen');sc.className='screen '+(S.screen||'black')+(S.screen?' show':'');
  $('#zw').style.transform=S.zoom?'translate('+S.zoom[0]+'px,'+S.zoom[1]+'px) scale('+S.zoom[2]+')':'none';
@@ -441,7 +449,7 @@ new ResizeObserver(drawMini).observe($('#mc'));
  $('#mr').addEventListener('pointermove',e=>{if(!rs)return;const m=S.minis[key()],r=fr();m.w=Math.max(.2,Math.min(1-m.x,rs.ow+(e.clientX-rs.x)/r.width));m.h=Math.max(.2,Math.min(1-m.y,rs.oh+(e.clientY-rs.y)/r.height));renderMini()});
  $('#mr').addEventListener('pointerup',()=>{rs=null});
 })();
-function nav(d){if(S.board){const b=S.board+d;if(b>=1&&b<=S.boards){S.board=b;render()}return}const n=COUNT[S.content],p=S.page+d;if(p>=0&&p<n){S.page=p;render()}}
+function nav(d){S.sel=null;if(S.board){const b=S.board+d;if(b>=1&&b<=S.boards){S.board=b;render()}return}const n=COUNT[S.content],p=S.page+d;if(p>=0&&p<n){S.page=p;render()}}
 function undo(){const mm=S.minis[key()];if(mm&&mm.on&&mm.strokes.length){mm.strokes.pop();drawMini();return}const a=S.strokes[key()];if(a&&a.length){a.pop();draw()}}
 function spotMove(){const s=S.spot,sp=$('#spot'),w=frame.clientWidth,h=frame.clientHeight;sp.style.background='radial-gradient(circle '+s.r+'px at '+s.x*w+'px '+s.y*h+'px,transparent '+(s.r-2)+'px,rgba(0,0,0,'+(S.spotMode=='solid'?1:.84)+') '+(s.r+3)+'px)'}
 /* ---------- chuột ---------- */
@@ -469,6 +477,16 @@ hit.addEventListener('pointerup',e=>{
  cur=null});
 hit.addEventListener('wheel',e=>{if(S.tool=='spot'){e.preventDefault();S.spot.r=Math.max(70,Math.min(420,S.spot.r+(e.deltaY<0?20:-20)));spotMove()}},{passive:false});
 function erase(p){const k=key(),a=S.strokes[k]||[],n=a.length;S.strokes[k]=a.filter(s=>!(s.t=='s'?outline(s):dense(s.p)).some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<34));if(S.strokes[k].length!=n)draw()}
+frame.addEventListener('pointerdown',e=>{
+ if(S.tool!='cur'||S.board||S.hw&&false)return;if(e.target.closest('.tx,.cover,.mini,.chip,.tq,.tbig,.screen,.fx'))return;
+ const p=pt(e),a=S.strokes[key()]||[];let hitS=null;
+ for(let i=a.length-1;i>=0&&!hitS;i--){const s=a[i],thr=Math.max(18,(s.t=='h'?s.w*3.2:s.w)/2+12);if((s.t=='s'?outline(s):dense(s.p)).some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<thr))hitS=s}
+ if(!hitS){if(S.sel){S.sel=null;draw()}return}
+ e.preventDefault();e.stopPropagation();S.sel=hitS;draw();
+ const orig=hitS.p.map(q=>q.slice()),sx=e.clientX,sy=e.clientY,r=cv.getBoundingClientRect();
+ const mv=ev=>{const dx=(ev.clientX-sx)/r.width*1920,dy=(ev.clientY-sy)/r.height*1080;hitS.p=orig.map(q=>[q[0]+dx,q[1]+dy]);draw()};
+ const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up)};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)},true);
 $('#screen').onclick=()=>{S.screen=null;render()};
 document.addEventListener('keydown',e=>{
  if(e.target.isContentEditable||e.target.tagName=='INPUT'||e.target.tagName=='SELECT')return;const k=e.key;
