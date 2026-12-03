@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.171`; typecheck, lint đạt, **chưa chạy test** cho `.171` (đổi: sửa token chữ trắng bìa thẻ, Set gọn + hộp nổi "Set", khóa đóng ở thẻ của người khác, nút Dùng cho buổi viền mảnh, menu Giáo trình trên Thư viện, trang Tài khoản Admin có sẵn danh sách, hồ sơ kiểu CV cho mọi vai, thêm `sys/0022`). Mức 2 của `.170`: đơn vị 1048/1049 (đỏ: `tokens.test.ts` do `#fff` cứng, đã sửa ở `.171`; `countries.test.ts` thiếu `world-atlas`), máy chủ 228/228, e2e cổng riêng 39 đạt, 1 bỏ qua. Mức 3 gần nhất đạt ở `0.12.159`.
+- **Phiên bản app:** `0.12.171`; mức 2 đạt: máy chủ 230/230, e2e cổng riêng 44 đạt, 1 bỏ qua; đơn vị chỉ đỏ `countries.test.ts` (thiếu `world-atlas`) và ca dung lượng tệp này (đã rút gọn). `.171`: Set gọn + hộp "Set", khóa đóng, nút viền mảnh, menu, Tài khoản Admin, hồ sơ CV, `sys/0022`. Mức 3 gần nhất đạt ở `0.12.159`.
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.171`; chờ duyệt.
 
@@ -16,7 +16,7 @@
 - `.156`–`.159`: chờ xem tay, chụp đối chiếu; trang Unit / tổng quan Giáo trình chưa chuẩn hóa; `WeekGrid` Vận hành còn nút chữ; chọn bài sau khi kéo trong cây theo chỉ số.
 - **Chuẩn UX** (làm bước mới mới đọc `BAN-GIAO-CHUAN-UX.md`): `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md`. Bước 1, 2 đã duyệt; bước 3, 4, 6, 7 (`.119`–`.137`) chờ xem tay. Bước 9–11 (`.138`–`.142`): chưa mức 3 / chưa chạy test, chưa chụp `pdf.html`, chưa xem tay; PDF ⋯ chưa có Chia sẻ, Xóa. Kế: bước 8 Map tour (vẽ bản phác trước).
 - `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
-- Xem tay cũ: Map tour `.116`, Ảnh tương tác `.113`, PDF `.88`, `.107`, HTML `.86`, Thư mục `.90`, Reading `.82`–`.83`, `.50`–`.67`, chấm lại 18 màn, `KIEM-TAY-MOC-12.md` (cập nhật theo SPEC 3.3). Chi tiết: `LICH-SU.md` "Bản lưu mục cũ của TRANG-THAI.md".
+- Xem tay cũ (Map tour, Ảnh tương tác, PDF, HTML, Thư mục, Reading, chấm lại 18 màn, `KIEM-TAY-MOC-12.md`): `LICH-SU.md` "Bản lưu mục cũ của TRANG-THAI.md".
 - **E2e phải chạy cổng riêng** (`playwright.tam.config.ts`, 4173 / 8887, xem `docs/CHUP-CHAM-LAI-UI.md`): cấu hình gốc dùng lại máy chủ 8787 của người dùng và ghi dữ liệu thử vào đó (phiên 03/12/2026 đã lỡ chạy hai lượt như vậy).
 - Theme: người dùng chọn ở Cài đặt › Theme. E2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`; 5173/8787 của người dùng. Không commit `*.tam.config.ts`.
 
