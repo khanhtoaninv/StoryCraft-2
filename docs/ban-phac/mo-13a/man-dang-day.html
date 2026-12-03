@@ -641,9 +641,14 @@ function drawer(){
  const rs=dr.querySelector('#rsel');if(rs)rs.onchange=()=>{S.res=rs.value;S.pick=null;drawer()};
  dr.querySelectorAll('[data-gs]').forEach(b=>b.onclick=e=>{const i=+b.dataset.gs,L=subsOf(S.res,i);if(L.length==1){S.hw=NAMES[i];S.board=0;S.tool='cur';S.pick=null;render();return}
   e.stopPropagation();S.pick=S.pick==i?null:i;dr.querySelectorAll('.pk').forEach(n=>n.remove());if(S.pick==null)return;
-  const pk=document.createElement('div');pk.className='pk';const br=b.getBoundingClientRect(),dr0=dr.getBoundingClientRect();pk.style.top=(br.bottom-dr0.top+4)+'px';
+  const pk=document.createElement('div');pk.className='pk';const br0=b.getBoundingClientRect();
   pk.innerHTML='<h5>'+NAMES[i]+' · '+L.length+' bản nộp</h5>'+L.slice().reverse().map((x,j)=>'<div class="sr"><div class="grow"><div class="t">'+x[2]+'</div><div class="m">'+scTxt(x)+'</div></div><button class="b sm s" data-pk="'+j+'">Chiếu</button></div>').join('');
-  dr.appendChild(pk);pk.querySelectorAll('[data-pk]').forEach(c=>c.onclick=()=>{S.hw=NAMES[i];S.board=0;S.tool='cur';S.pick=null;render()})});
+  dr.appendChild(pk);
+  /* đặt thích ứng: ưu tiên dưới avatar, không đủ chỗ thì đặt trên; vẫn không đủ thì co chiều cao và cuộn */
+  {const bd=dr.querySelector('.dbody').getBoundingClientRect(),dr0=dr.getBoundingClientRect(),br=b.getBoundingClientRect(),G=6,below=bd.bottom-br.bottom-G-4,above=br.top-bd.top-G-4,h=pk.scrollHeight+2;
+   let top,mh;if(h<=below){top=br.bottom+G-dr0.top;mh=h}else if(h<=above){top=br.top-G-h-dr0.top;mh=h}else if(below>=above){top=br.bottom+G-dr0.top;mh=Math.max(120,below)}else{mh=Math.max(120,above);top=br.top-G-mh-dr0.top}
+   pk.style.top=top+'px';pk.style.maxHeight=mh+'px';pk.style.overflowY='auto'}
+  pk.querySelectorAll('[data-pk]').forEach(c=>c.onclick=()=>{S.hw=NAMES[i];S.board=0;S.tool='cur';S.pick=null;render()})});
  dr.onpointerdown=e=>{if(S.pick!=null&&!e.target.closest('.pk,[data-gs]')){S.pick=null;dr.querySelectorAll('.pk').forEach(n=>n.remove())}};
  dr.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{const id=b.dataset.it,it=S.groups.flatMap(g=>g[1]).find(x=>x[0]==id);S.cur=id;S.shown[id]=1;S.board=0;S.zoom=null;
   if(it[2].startsWith('hw:'))S.hw=it[2].slice(3);else{S.hw=null;S.content=it[2];S.page=0}render()});
