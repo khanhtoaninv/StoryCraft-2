@@ -19,11 +19,14 @@ export function ResourceLine({
   kind,
   title,
   by,
+  extra,
 }: {
   /** Không có: mục không còn trong thư viện. */
   kind?: ItemKind | null;
   title: string;
   by?: string | null;
+  /** Ghi chú nối sau tên người tạo (ví dụ "đang khóa"). */
+  extra?: string;
 }) {
   return (
     <span className="res-line">
@@ -32,7 +35,7 @@ export function ResourceLine({
         <b className="res-line__title" title={title}>
           {title}
         </b>
-        <ByLine name={by} />
+        <ByLine name={by} extra={extra} />
       </span>
     </span>
   );

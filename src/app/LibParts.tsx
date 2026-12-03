@@ -13,13 +13,14 @@ import type { Ratio } from '../core/types';
 import { DEFAULT_THEME } from '../lecture/theme';
 import { systemTheme } from './systemTheme';
 import { Icon } from '../ui/Icon';
-import { toast } from '../ui/overlay';
+import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { clientId, setWhere, storage } from './ctx';
 import { lockState, ownsEntry, toggleLock, type LibEntry } from './libActions';
 import { Drawer, Empty } from './OpsKit';
 import { PendingBanner } from './PendingBanner';
 import { guard, resourceHash } from './resourceActions';
+import { ResourceLine } from './ResourceLine';
 import { ReviewPreview } from './ReviewPreview';
 
 /** Icon khóa của một mục: bấm được (chủ mục, Học vụ) hoặc chỉ để xem. */
@@ -86,7 +87,7 @@ const Grip = () => (
   </svg>
 );
 
-/** Mục cha và các mục con: chọn để xem; chủ mục cha kéo (hoặc phím lên, xuống) xếp thứ tự, "Bỏ" khỏi set. */
+/** Set: mục cha ở trên, mục con thụt vào; bấm để xem; chủ kéo (hoặc phím lên, xuống) xếp thứ tự; ✕ gỡ con, ✕ trên cha giải tán set. */
 export function SetTree({
   lib,
   item,
@@ -126,9 +127,22 @@ export function SetTree({
     );
     save(order);
   };
+  /** ✕ trên mục cha: giải tán set (các mục con vẫn còn, thành tài nguyên đơn). */
+  const dissolve = () =>
+    void guard(async () => {
+      const r = await confirmDialog({
+        title: `Giải tán set của "${item.title}"?`,
+        body: `${kids.length} mục con vẫn còn trong Thư viện, chỉ mất liên kết với mục cha. Không xóa mục nào.`,
+        confirmLabel: 'Giải tán',
+        danger: true,
+      });
+      if (!r.ok) return;
+      await lib.setChildren(item.id, [], clientId());
+      onChanged();
+    });
   return (
-    <>
-      <h3 className="acc-h3">Mục cha và {kids.length} mục con</h3>
+    <section className="lib-setbox" data-testid="lib-setbox">
+      <h3 className="acc-h3">Set</h3>
       {own && (
         <p className="acc-muted">
           Kéo nút 6 chấm để xếp thứ tự (hoặc chọn nút rồi bấm mũi tên lên, xuống).
@@ -137,6 +151,7 @@ export function SetTree({
       <ul className="lib-set lib-set--tree" data-testid="lib-set">
         {list.map((x, i) => {
           const movable = own && i > 0;
+          const by = i === 0 ? item.ownerName : x.ownerName;
           return (
             <li
               key={x.id}
@@ -151,54 +166,59 @@ export function SetTree({
               }}
               data-testid="lib-set-row"
             >
-              {movable && (
-                <button
-                  type="button"
-                  className="lib-grip"
-                  aria-label={`Đổi thứ tự: ${x.title}`}
-                  onKeyDown={(e) => {
-                    const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
-                    if (!step) return;
-                    e.preventDefault();
-                    move(x.originId, i - 1 + step);
-                  }}
-                >
-                  <Grip />
-                </button>
-              )}
-              <button
-                type="button"
-                className="lib-set__item"
-                aria-current={x.id === current ? 'true' : undefined}
-                onClick={() => onPick(x.id)}
-              >
-                <b>{x.title}</b>
-                <span className="acc-muted">
-                  {[
-                    i === 0 ? 'Mục cha' : null,
-                    KIND_NAME[x.kind],
-                    x.ownerName || null,
-                    x.visibility === 'private' ? 'đang khóa' : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+              {i > 0 && (
+                <span className="lib-grip-slot">
+                  {movable && (
+                    <button
+                      type="button"
+                      className="lib-grip"
+                      aria-label={`Đổi thứ tự: ${x.title}`}
+                      onKeyDown={(e) => {
+                        const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+                        if (!step) return;
+                        e.preventDefault();
+                        move(x.originId, i - 1 + step);
+                      }}
+                    >
+                      <Grip />
+                    </button>
+                  )}
                 </span>
-              </button>
-              {movable && (
+              )}
+              <span className="lib-set__card">
                 <button
                   type="button"
-                  className="ui-btn ui-btn--line"
-                  aria-label={`Bỏ khỏi set: ${x.title}`}
-                  onClick={() => save(kids.map((k) => k.originId).filter((o) => o !== x.originId))}
+                  className={i === 0 ? 'lib-set__item lib-set__item--parent' : 'lib-set__item'}
+                  aria-current={x.id === current ? 'true' : undefined}
+                  onClick={() => onPick(x.id)}
                 >
-                  Bỏ
+                  <ResourceLine
+                    kind={x.kind}
+                    title={x.title}
+                    by={by}
+                    extra={x.visibility === 'private' ? 'đang khóa' : undefined}
+                  />
                 </button>
-              )}
+                {own && (
+                  <button
+                    type="button"
+                    className="lib-set__x"
+                    aria-label={i === 0 ? `Giải tán set: ${x.title}` : `Gỡ khỏi set: ${x.title}`}
+                    onClick={() =>
+                      i === 0
+                        ? dissolve()
+                        : save(kids.map((k) => k.originId).filter((o) => o !== x.originId))
+                    }
+                  >
+                    ✕
+                  </button>
+                )}
+              </span>
             </li>
           );
         })}
       </ul>
-    </>
+    </section>
   );
 }
 
