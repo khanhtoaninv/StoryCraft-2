@@ -531,7 +531,7 @@ export function GiaoTrinh() {
 
   const unitIndex = sel.k === 'gt' ? -1 : (cur?.units.findIndex((u) => u.id === sel.uid) ?? -1);
 
-  /** Nút Dạy / Xem của một tài nguyên. */
+  /** Nút "Xem" của một tài nguyên (0.12.168: bài app, Storyline vẫn mở màn dạy, nhưng nút đề "Xem"). */
   const openButton = (it: LessonItem | null) => {
     const play = !it || it.kind === 'course' || it.kind === 'storyline';
     return (
@@ -542,7 +542,7 @@ export function GiaoTrinh() {
         title={it ? undefined : 'Lesson chưa có tài nguyên dùng được'}
         onClick={() => it && (play ? teach(it) : void viewItem(it.id))}
       >
-        {play ? 'Dạy' : 'Xem'}
+        Xem
       </button>
     );
   };
@@ -1055,10 +1055,6 @@ export function GiaoTrinh() {
                               `Bài giảng (${k.items.length} mục)`,
                               addContentButton(ui, li, true, 'gt-set-add'),
                             )}
-                            <p className="acc-muted" data-testid="gt-lesson-hint">
-                              Thêm lesson vào buổi là thêm đủ các mục này; sửa ở đây thì mọi buổi đã
-                              thêm đổi theo.
-                            </p>
                             {itemsList(ui, li, k.items, 'gt-set')}
                           </>
                         }

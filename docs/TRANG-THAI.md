@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.167`; typecheck, lint đạt, **chưa chạy test** (`.166`, `.167` chỉ đổi CSS: thanh lesson hộp Chọn từ giáo trình; nút "+ Tạo" thanh bên cao gấp đôi; ô buổi lưới `.wk` canh trên; `.164` đạt mức 2: đơn vị 1043/1043, máy chủ 228/228, e2e 60/60; mức 3 gần nhất đạt ở `0.12.159`).
+- **Phiên bản app:** `0.12.168`; typecheck, lint đạt, **chưa chạy test** cho `.168` (đổi: cây Giáo trình, bỏ dòng gợi ý lesson, nút Xem, thanh Thư viện một hàng, Link YouTube xem trong app; chưa có ca e2e Link). Mức 2 của `.166`–`.167` (e2e cổng riêng): đơn vị 1043/1043, máy chủ 228/228, e2e 27 đạt / 1 đỏ (`m12-thoat`, ca sai tên nút, đã sửa, chưa chạy lại) / 1 bỏ qua. Mức 3 gần nhất đạt ở `0.12.159`.
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.167`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.168`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 1. **Chạy test mức 3** (đã đề xuất, người dùng chưa chọn). `.165` đổi cách mở và thoát dùng chung. Mức 2 nếu chọn: `m12-thoat` (mới, chưa chạy lần nào), `m12-ui-chuan-bi`, `m12-ui-dat-8-5`, `m12-giao-trinh`, `m12-lich`, `m12-lich-theo-lop`, `m12-van-hanh`, `m12-mot-loi-day`, `m12-hom-nay`, `m12-vao-buoi`, `m12-thu-vien`, `m12-audio`, `m12-pdf`, `m5-player`. `countries.test.ts` đỏ do thiếu `world-atlas` (môi trường).
@@ -17,6 +17,7 @@
 - **Chuẩn UX** (làm bước mới mới đọc `BAN-GIAO-CHUAN-UX.md`): `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md`. Bước 1, 2 đã duyệt; bước 3, 4, 6, 7 (`.119`–`.137`) chờ xem tay. Bước 9–11 (`.138`–`.142`): chưa mức 3 / chưa chạy test, chưa chụp `pdf.html`, chưa xem tay; PDF ⋯ chưa có Chia sẻ, Xóa. Kế: bước 8 Map tour (vẽ bản phác trước).
 - `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - Xem tay cũ: Map tour `.116`, Ảnh tương tác `.113`, PDF `.88`, `.107`, HTML `.86`, Thư mục `.90`, Reading `.82`–`.83`, `.50`–`.67`, chấm lại 18 màn, `KIEM-TAY-MOC-12.md` (cập nhật theo SPEC 3.3). Chi tiết: `LICH-SU.md` "Bản lưu mục cũ của TRANG-THAI.md".
+- **E2e phải chạy cổng riêng** (`playwright.tam.config.ts`, 4173 / 8887, xem `docs/CHUP-CHAM-LAI-UI.md`): cấu hình gốc dùng lại máy chủ 8787 của người dùng và ghi dữ liệu thử vào đó (phiên 03/12/2026 đã lỡ chạy hai lượt như vậy).
 - Theme: người dùng chọn ở Cài đặt › Theme. E2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`; 5173/8787 của người dùng. Không commit `*.tam.config.ts`.
 
 ## Việc khác còn lại
@@ -27,7 +28,7 @@
 5. Còn mở: mẫu báo cáo, bộ khởi đầu, dạy thử; nền mốc 10.
 
 ## Chờ duyệt
-- Đề nghị sửa SPEC: §11.8 (`.162`, `.164`, `.165`: "+ Tạo" trong buổi bớt loại; "Xem" / "Dạy" mở đè; vòng đời buổi theo giờ), §11.5 (`.160`).
+- Đề nghị sửa SPEC: §11.8 (`.162`, `.164`, `.165`: "+ Tạo" trong buổi bớt loại; "Xem" / "Dạy" mở đè; vòng đời buổi theo giờ), §11.5 (`.160`), §11.7 / §11.8 (`.168`: Link YouTube xem trong app; bỏ dòng gợi ý lesson; nút Xem; thanh Thư viện một hàng).
 - Ảnh tương tác `.108`–`.113`; 7 điểm tự quyết ở SPEC 3.3.
 - "Tự quyết", "Đề nghị sửa đặc tả" của các đợt `.1`–`.72`, `.140`: "Bản lưu mục cũ" trong `LICH-SU.md`.
 

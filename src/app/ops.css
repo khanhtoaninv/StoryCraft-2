@@ -1378,21 +1378,24 @@ a.acc-sumcard:hover {
   background: var(--ui-selection);
   font-weight: 600;
 }
+/* 0.12.168: dòng Giáo trình cỡ chữ bằng Unit và Lesson, màu đen. */
 .gt-node--root {
   flex: none;
   min-height: 24px;
-  color: var(--ui-textMuted);
-  font-size: var(--ui-size-xs);
+  color: var(--ui-text);
+  font-size: var(--ui-size-sm);
 }
 .gt-node--unit {
   font-weight: 500;
 }
+/* 0.12.168: khối nền Lesson trùng mép trái và mép phải với khối nền Unit (Unit: nút mở 28px bên trái, chỗ dấu + 24px bên phải), nên chữ hai cấp dóng hàng. */
 .gt-node--lesson {
   flex: 1;
-  margin-left: 4px;
+  margin-left: 8px;
 }
 .gt-node-row:has(.gt-node--lesson) {
   margin-left: 20px;
+  padding-right: 24px;
 }
 .gt-node__code {
   flex: none;
@@ -2836,6 +2839,24 @@ button.brief-card:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--ui-space-2) var(--ui-space-3);
+}
+/* 0.12.168: thanh thao tác một hàng; chip loại sát lề phải (chỉ xuống hàng khi màn quá hẹp). */
+.lib-bar__left {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.lib-bar__left .ui-input {
+  width: auto;
+}
+.lib-bar__left [data-testid='lib-bulk'] {
+  max-width: 9.5rem;
+  text-overflow: ellipsis;
+}
+.lib-bar .lib-kinds {
+  flex-wrap: nowrap;
+  margin-left: auto;
 }
 .lib-bar__all {
   flex: none;

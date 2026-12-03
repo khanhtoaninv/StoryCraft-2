@@ -68,7 +68,10 @@ test('C màn 2: Học vụ chọn thẻ chế độ rồi mới xác nhận', as
   test.skip(!(await first.count()), 'thư viện trống');
   // Bấm thẻ là vào thẳng trang chi tiết (loại chưa chuyển trang vẫn qua ngăn xem nhanh).
   await first.getByTestId('kho-open').click();
-  await page.getByTestId('lib-detail').click({ timeout: 2000 }).catch(() => undefined);
+  await page
+    .getByTestId('lib-detail')
+    .click({ timeout: 2000 })
+    .catch(() => undefined);
   await page.getByRole('tab', { name: 'Chia sẻ' }).click();
   const apply = page.getByTestId('res-vis-apply');
   await expect(apply).toBeDisabled();
@@ -133,7 +136,6 @@ test('D màn 3: hàng lesson một dòng có số mục; cây ghi số mục; kh
   await row.getByTestId('gt-lesson-open').click();
   await expect(page.getByTestId('gt-crumbs')).toContainText('Unit 1');
   await page.getByTestId('gt-tab-lecture').click();
-  await expect(page.getByTestId('gt-lesson-hint')).toBeVisible();
   await expect(page.getByTestId('gt-lesson-users')).toHaveCount(0);
   await hv.del(`/curricula/${cu.id}`);
   await hv.dispose();

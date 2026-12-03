@@ -45,7 +45,7 @@ test('buổi bấm ở Hôm nay mở Trang buổi đủ nội dung; "Thoát" v�
     await expect(page.getByTestId(`lib-create-${k}`)).toHaveCount(0);
   await page.getByTestId('lib-create-storyline').click();
   await expect(page.getByTestId('html-add')).toBeVisible();
-  await page.getByTestId('html-add').getByRole('button', { name: 'Hủy' }).click();
+  await page.getByTestId('html-add').getByRole('button', { name: 'Thôi' }).click();
   await expect(page.getByTestId('html-add')).toHaveCount(0);
   await panel.getByTestId('panel-exit').click();
   await expect(page).toHaveURL(/#\/hom-nay/);

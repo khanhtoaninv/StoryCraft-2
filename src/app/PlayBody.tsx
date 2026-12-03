@@ -3,6 +3,7 @@ import type { ItemKind } from '../core/serverLib';
 import { Teach } from '../player/Teach';
 import { eventSink, notes, storage } from './ctx';
 import { HtmlPlay } from './HtmlPlay';
+import { LinkPlay } from './LinkPlay';
 import { MapTourPlay } from './MapTourPlay';
 import { MediaFull } from './MediaFull';
 import { PdfPlay } from './PdfPlay';
@@ -17,6 +18,7 @@ export function PlayBody({ kind, id, onExit }: { kind: ItemKind; id: string; onE
   if (kind === 'reading') return <ReadingPlay id={id} onExit={onExit} />;
   if (kind === 'maptour') return <MapTourPlay id={id} onExit={onExit} />;
   if (kind === 'pdf') return <PdfPlay id={id} onExit={onExit} />;
+  if (kind === 'link') return <LinkPlay id={id} onExit={onExit} />;
   return (
     <Teach
       id={id}

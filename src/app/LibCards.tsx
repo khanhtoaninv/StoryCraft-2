@@ -65,7 +65,7 @@ export function useLibView(): [LibView, () => void] {
   ];
 }
 
-/** Hàng chip loại, ô sắp xếp, nút lưới / hàng. */
+/** Một hàng (0.12.168): ô chọn hết, thao tác mục chọn, số mục mỗi trang, sắp xếp, lưới / hàng; chip loại sát lề phải. */
 export function LibBar({
   kind,
   onKind,
@@ -112,21 +112,7 @@ export function LibBar({
           onChange={bulk.onToggle}
         />
       )}
-      <div className="acc-chips lib-kinds" role="group" aria-label="Loại" data-testid="lib-kind">
-        {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
-          <button
-            key={k || 'all'}
-            type="button"
-            className="ops-filter-chip"
-            aria-pressed={kind === k}
-            data-testid={`lib-kind-${k || 'all'}`}
-            onClick={() => onKind(k)}
-          >
-            {k ? KIND_NAME[k] : 'Tất cả'}
-          </button>
-        ))}
-      </div>
-      <span className="lib-bar__right">
+      <span className="lib-bar__left">
         {bulk?.actions}
         {pageSize && onPageSize && (
           <select
@@ -165,6 +151,20 @@ export function LibBar({
           <Icon name={view === 'grid' ? 'list' : 'grid'} />
         </button>
       </span>
+      <div className="acc-chips lib-kinds" role="group" aria-label="Loại" data-testid="lib-kind">
+        {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
+          <button
+            key={k || 'all'}
+            type="button"
+            className="ops-filter-chip"
+            aria-pressed={kind === k}
+            data-testid={`lib-kind-${k || 'all'}`}
+            onClick={() => onKind(k)}
+          >
+            {k ? KIND_NAME[k] : 'Tất cả'}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

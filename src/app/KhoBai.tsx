@@ -62,6 +62,7 @@ import { forgetFolder, peekFolder, TAB_NAME } from './libPlace';
 import { ScreenHead } from './ScreenHead';
 import { CreateDialog } from './CreateDialog';
 import { openLayer } from './playStore';
+import { youtubeEmbed } from './linkEmbed';
 import { selectNameNext } from './newItem';
 
 /** Đường khung tương tác theo loại mục (SPEC §11.7). */
@@ -100,6 +101,8 @@ export async function viewItem(id: string) {
     const at = FRAME_PATH[it.kind];
     // PDF, Hình ảnh: "Xem" vẫn mở thẻ mới; "Dạy" mở màn dạy của app (SPEC §11.7).
     if (at && it.kind !== 'pdf' && it.kind !== 'image') return openLayer({ kind: it.kind, id });
+    // Link YouTube xem ngay trong khung của app (0.12.168); link khác vẫn mở thẻ mới.
+    if (it.kind === 'link' && youtubeEmbed(it.url)) return openLayer({ kind: it.kind, id });
     const href = it.url ?? it.fileUrl;
     if (href) window.open(href, '_blank', 'noopener');
   } catch (e) {
@@ -925,11 +928,19 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
               <option value="">
                 {picked.length ? `Đã chọn ${picked.length} mục` : 'Thao tác với mục chọn'}
               </option>
-              <option value="move" disabled={!moveOk}>
-                Chuyển vào thư mục…{moveOk ? '' : ' (không áp dụng cho mục đã chọn)'}
+              <option
+                value="move"
+                disabled={!moveOk}
+                title={moveOk ? undefined : 'Không áp dụng cho mục đã chọn'}
+              >
+                Chuyển vào…
               </option>
-              <option value="delete" disabled={!delOk}>
-                Xóa…{delOk ? '' : ' (có mục không có quyền xóa)'}
+              <option
+                value="delete"
+                disabled={!delOk}
+                title={delOk ? undefined : 'Có mục không có quyền xóa'}
+              >
+                Xóa…
               </option>
               <option value="clear">Bỏ chọn</option>
             </select>

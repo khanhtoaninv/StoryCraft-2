@@ -130,7 +130,11 @@ test('Học vụ: tạo giáo trình, thêm Unit, lesson, tài nguyên Hệ th�
   await expect(page.getByText('Học vụ sửa giáo trình')).toBeVisible();
   await expect(page.getByTestId('gt-add-unit')).toHaveCount(0);
   await expect(page.getByTestId('gt-milestone')).toContainText('Mốc giữa kỳ');
-  await page.getByTestId('gt-lesson').getByRole('button', { name: 'Dạy' }).click();
+  await page
+    .getByTestId('gt-lesson')
+    .getByRole('button', { name: 'Xem', exact: true })
+    .first()
+    .click();
   await expect(page.getByTestId('player')).toBeVisible();
 });
 
@@ -178,5 +182,5 @@ test('bài bị xóa khỏi thư viện: lesson báo thiếu mục, không lỗi
   await page.getByTestId('gt-select').selectOption({ label: name });
   const lesson = page.getByTestId('gt-lesson');
   await expect(lesson.getByTestId('gt-missing')).toContainText('không còn trong thư viện');
-  await expect(lesson.getByRole('button', { name: 'Dạy' })).toBeDisabled();
+  await expect(lesson.getByRole('button', { name: 'Xem', exact: true }).first()).toBeDisabled();
 });
