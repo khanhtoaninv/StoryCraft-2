@@ -178,6 +178,8 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .nsub{position:absolute;right:-5px;top:-5px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--pr);color:var(--on);border:2px solid #fff;font-size:11px;font-weight:600;line-height:1;display:grid;place-items:center;padding:0;font-variant-numeric:tabular-nums}
 .pk{position:absolute;left:14px;right:14px;z-index:20;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--pop);padding:8px}
 .pk h5{margin:0 0 4px;padding:0 6px;font-size:13px}.pk .sr{min-height:40px}
+.ac{border:1px solid var(--bd);border-radius:12px;overflow:hidden;flex:none}.ach{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--sf);padding:10px 12px;text-align:left}.ach:hover{background:var(--alt)}.ach .t{font-weight:600;line-height:1.25}.ach .m{font-size:12px;color:var(--mu)}.ach svg{width:16px;height:16px;flex:none;color:var(--mu)}.acb .box{min-width:0;padding:8px 10px}.acb .big{font-size:22px}.acb{padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--bd)}
+.rw{display:flex;align-items:center;gap:8px;min-height:40px}.rwb{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;text-align:left;flex:1;min-width:0;border-radius:8px}.rwb:hover .nm{text-decoration:underline}.rwb .av{position:relative}.rwb .nsub{width:18px;height:18px;right:-6px;top:-6px;font-size:10px}
 .snack{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:150;background:var(--pr);color:var(--on);border-radius:999px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:12px;box-shadow:var(--pop)}
 .snack.show{display:flex}.snack button{border:1px solid rgba(255,255,255,.5);background:none;color:inherit;border-radius:999px;height:26px;padding:0 12px;font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
@@ -291,7 +293,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
     <tr><td><b>Mở / thu công cụ</b></td><td><kbd>Tab</kbd></td><td>Kéo thanh đáy lên / hạ xuống (không tự hạ); <kbd>Esc</kbd> cũng hạ</td><td>1</td><td>—</td></tr>
     <tr><td><b>Đổi màu</b></td><td><kbd>1</kbd>–<kbd>5</kbd></td><td>Đỏ, xanh dương, xanh lá, đen, vàng; áp cho bút, dạ quang hoặc hình khối đang chọn, không cần mở thanh</td><td>1</td><td>—</td></tr>
   </table>
-  <p class="mu" style="margin-top:10px"><b>Ngăn Quản lớp.</b> Điểm danh: thanh tiến độ chuyển xanh khi đủ lớp; nút Reset đưa cả lớp về chưa đến (có Hoàn tác); bạn có sinh nhật trong tuần có icon pháo giấy ở avatar, bấm vào thì phủ màn đen, avatar và tên giữa màn, pháo giấy bay, nhạc ngắn (mặc định tắt, bật bằng nút loa), bấm hoặc Esc để đóng. Bấm avatar lần 1 = có mặt, lần 2 = muộn, lần 3 = về chưa đến; không có bước chốt: hệ thống lưu kết quả cuối cùng, em chưa đến tính là Vắng; giáo viên bổ sung sau trong khung nổi buổi học. BTVN (13a): chỉ xem điểm, thống kê, "Chiếu để chữa"; chấm bài làm ở mốc 13b. Bài giảng: ô tìm trong thư viện (khung nổi kết quả, nút + Thêm đưa vào cuối nhóm Thư viện); bấm một mục là chiếu và ghi "đã chiếu"; nhóm Học sinh hiện dạng lưới avatar (hợp lớp khoảng 15 em), em nộp nhiều bài (nhiều tài nguyên hoặc nộp lại) thì avatar có số, bấm ra khung liệt kê để chọn bài chiếu; em chỉ có một bài thì bấm là chiếu. Gamification: điểm theo buổi, không cộng dồn sang buổi sau.</p>
+  <p class="mu" style="margin-top:10px"><b>Ngăn Quản lớp.</b> Điểm danh: thanh tiến độ chuyển xanh khi đủ lớp; nút Reset đưa cả lớp về chưa đến (có Hoàn tác); bạn có sinh nhật trong tuần có icon pháo giấy ở avatar, bấm vào thì phủ màn đen, avatar và tên giữa màn, pháo giấy bay, nhạc ngắn (mặc định tắt, bật bằng nút loa), bấm hoặc Esc để đóng. Bấm avatar lần 1 = có mặt, lần 2 = muộn, lần 3 = về chưa đến; không có bước chốt: hệ thống lưu kết quả cuối cùng, em chưa đến tính là Vắng; giáo viên bổ sung sau trong khung nổi buổi học. BTVN (13a): mỗi bài giao một thẻ (mở một thẻ một lúc), trong thẻ có thống kê và danh sách em; bấm tên em để xem mọi bài của em; chỉ xem điểm, thống kê, "Chiếu để chữa"; chấm bài làm ở mốc 13b. Bài giảng: ô tìm trong thư viện (khung nổi kết quả, nút + Thêm đưa vào cuối nhóm Thư viện); bấm một mục là chiếu và ghi "đã chiếu"; nhóm Học sinh hiện dạng lưới avatar (hợp lớp khoảng 15 em), em nộp nhiều bài (nhiều tài nguyên hoặc nộp lại) thì avatar có số, bấm ra khung liệt kê để chọn bài chiếu; em chỉ có một bài thì bấm là chiếu. Gamification: điểm theo buổi, không cộng dồn sang buổi sau.</p>
   <p class="mu" style="margin-top:6px"><b>Cơ chế điều khiển (đợt 6, chưa vẽ):</b> mọi loại tài nguyên khai báo bốn lệnh chung (tiếp, lùi, phát / dừng, màn đen). Bút trình chiếu dùng phím; điện thoại sẽ gửi cùng bốn lệnh qua phòng buổi.</p>
 </div></div>
 <script>
@@ -318,7 +320,7 @@ const init=()=>({content:'lesson',page:0,tool:'cur',tsize:'M',cols:{pen:'#dc2626
  spot:{x:.5,y:.5,r:170},zoom:null,timer:null,hw:null,pop:null,
  att:NAMES.map((n,i)=>i<6||i==8?1:(i==7?2:0)),
  hwk:[['d',8],['d',6],['d',9],['d',10],['w',7],['d',9],['n'],['w',5],['d',7],['n'],['w',8],['n'],['d',9],['n'],['d',7]],
- cur:'g1',shown:{g1:1},H:{},pick:null,q:'',prodOpen:true,mode:'duo',acc:'all',fxOn:true,negFx:true,score:[0,0],log:[],called:[],last:null,
+ cur:'g1',shown:{g1:1},H:{},hwOpen:'ws',pick:null,q:'',prodOpen:true,mode:'duo',acc:'all',fxOn:true,negFx:true,score:[0,0],log:[],called:[],last:null,
  groups:[['Giáo trình',[['g1','OW-3-2 · Animals (bài giảng)','lesson'],['g2','Bài hát Animals','av'],['g3','Phiếu từ vựng','pdf']]],
   ['Thư viện',[['l1','Reading: At the zoo','pdf'],['l2','Trò chơi ôn từ vựng','lesson']]],
   ]});
@@ -586,12 +588,12 @@ function present(){return S.att.map((a,i)=>a?i:-1).filter(i=>i>=0)}
 const BD={5:3,9:5};
 function bdate(i){const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)+BD[i]);return String(m.getDate()).padStart(2,'0')+'/'+String(m.getMonth()+1).padStart(2,'0')}
 /* tài nguyên học sinh nộp: mỗi em có thể có nhiều bản nộp cho một tài nguyên (nộp lại, sửa) */
-const RES=[['ws','Worksheet U3 · Animals'],['sp','Bài nói: My pet'],['vd','Video giới thiệu bản thân']];
+const RES=[['ws','Worksheet U3 · Animals','Phiếu bài','04/12'],['sp','Bài nói: My pet','Ghi âm','06/12'],['vd','Video giới thiệu bản thân','Video','08/12']];
 const PREV={ws:{0:[['d',6,'Lần 1']],5:[['w',5,'Lần 1'],['d',7,'Lần 2']]},sp:{2:[['d',6,'Lần 1']]},vd:{}};
 function subsOf(res,i){const pre=(PREV[res]&&PREV[res][i])||[];let cur;if(res=='ws'){const x=S.hwk[i];cur=x[0]=='n'?[]:[[x[0],x[1],pre.length?'Lần '+(pre.length+1)+' (mới nhất)':'Bản nộp']]}
  else if(res=='sp')cur=(i%5==0||i==2)?[['d',5+(i*3)%5,pre.length?'Lần 2 (mới nhất)':'Bản nộp']]:[];else cur=(i%6==1)?[['w',6+(i%4),'Bản nộp']]:[];return pre.concat(cur)}
 function allSubs(i){return RES.flatMap(r=>subsOf(r[0],i).map(e=>[e[0],e[1],e[2],r[1]]))}
-const scTxt=e=>e[0]=='d'?e[1]+'/10':'AI '+e[1]+'/10';
+const scTxt=e=>e[0]=='d'?e[1]+'/10':'chờ chấm';
 const nrm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
 const LIB=[['b1','Flashcards Animals','lesson','Bài giảng · 24 thẻ'],['b2','Trò chơi nối từ: Animals','lesson','Game · khoảng 5 phút'],['b3','Video: Farm animals song','av','Video · 3:12'],['b4','Reading: At the zoo','pdf','PDF · 2 trang'],['b5','Phiếu bài tập: Animals','pdf','PDF · 2 trang'],['b6','Quiz nhanh: Wild animals','lesson','Quiz · 10 câu'],['b7','Bài hát: Old MacDonald','av','Âm thanh · 2:40'],['b8','Ảnh minh họa: At the zoo','img','Ảnh · bộ 6 ảnh']];
 let snT=0;function snack(t,undo){const e=$('#snack');e.innerHTML='<span>'+t+'</span><button>Hoàn tác</button>';e.classList.add('show');e.querySelector('button').onclick=()=>{undo();e.classList.remove('show')};clearTimeout(snT);snT=setTimeout(()=>e.classList.remove('show'),5000)}
@@ -609,11 +611,15 @@ function drawer(){
   h+='<div class="row"><div class="grow"><div class="big">'+n+'/'+NAMES.length+'</div><div class="mu">đi học</div></div><button class="b sm s" id="rst" title="Đưa tất cả về chưa đến">'+ic('undo')+'Reset</button><button class="b sm" id="allp">Có mặt hết</button></div><div class="bar"><i class="'+(n==12?'full':'')+'" style="width:'+n/NAMES.length*100+'%"></i></div>'+
   '<div class="grid">'+NAMES.map((nm,i)=>'<button class="stu '+(S.att[i]?'':'no')+'" data-st="'+i+'" aria-label="'+nm+'">'+av(i,'',(S.att[i]?'<span class="tick '+(S.att[i]==2?'late':'')+'">'+ic(S.att[i]==2?'timer':'check')+'</span>':'')+(BD[i]!=null?'<span class="bdg" data-bd="'+i+'" role="button" title="Sinh nhật '+nm+' · '+bdate(i)+'" aria-label="Chúc mừng sinh nhật '+nm+'">'+ic('party')+'</span>':''))+'<small>'+nm+'</small></button>').join('')+'</div>';
   foot='Bấm avatar: có mặt, bấm nữa: muộn, bấm nữa: chưa đến. Hệ thống tự lưu kết quả cuối; bổ sung sau ở khung buổi học.';}
- if(S.tab=='hw'){const d=S.hwk.filter(x=>x[0]=='d'),w=S.hwk.filter(x=>x[0]=='w'),sub=d.length+w.length,avg=d.reduce((a,x)=>a+x[1],0)/(d.length||1),bins=Array(6).fill(0);d.forEach(x=>bins[Math.min(5,Math.floor(x[1]/2))]++);
-  h+='<div class="row"><b class="grow">Worksheet U3 · Animals</b><span class="pill">hạn 04/12</span></div><div class="row"><div class="box grow"><div class="big">'+sub+'/'+NAMES.length+'</div><div class="mu">đã nộp</div></div><div class="box grow"><div class="big">'+d.length+'</div><div class="mu">đã chấm</div></div><div class="box grow"><div class="big">'+avg.toFixed(1).replace('.',',')+'</div><div class="mu">điểm TB</div></div></div>'+
-  '<div><div class="hist">'+bins.map(b=>'<i style="height:'+Math.max(4,b*22)+'px"></i>').join('')+'</div><div class="row mu" style="justify-content:space-between;font-size:12px"><span>0–1</span><span>2–3</span><span>4–5</span><span>6–7</span><span>8–9</span><span>10</span></div></div>'+
-  NAMES.map((nm,i)=>{const x=S.hwk[i];return '<div class="row" style="min-height:40px">'+av(i,'sm')+'<span class="grow">'+nm+'</span>'+(x[0]=='d'?'<b>'+x[1]+'/10</b><button class="b sm s" data-hw="'+nm+'">Chiếu</button>':x[0]=='w'?'<span class="pill w">AI nháp '+x[1]+'/10</span><span class="mu">chờ duyệt</span>':'<span class="mu">chưa nộp</span>')+'</div>'}).join('');
-  foot='Chấm bài làm ở màn Bài về nhà (mốc 13b). Ở đây chỉ xem, thống kê và chiếu để chữa.';}
+ if(S.tab=='hw'){
+  h+=RES.map(r=>{const Ls=NAMES.map((n,i)=>subsOf(r[0],i)),last=Ls.map(L=>L[L.length-1]),sub=Ls.filter(L=>L.length).length,open=S.hwOpen==r[0];
+   let h2='<div class="ac"><button class="ach" data-ac="'+r[0]+'" aria-expanded="'+open+'"><span class="grow"><div class="t">'+r[1]+'</div><div class="m">'+r[2]+' · hạn '+r[3]+' · '+sub+'/'+NAMES.length+' đã nộp</div></span>'+ic(open?'up':'down')+'</button>';
+   if(open){const d=last.filter(x=>x&&x[0]=='d'),w=last.filter(x=>x&&x[0]=='w'),avg=d.reduce((t,x)=>t+x[1],0)/(d.length||1),bins=Array(6).fill(0);d.forEach(x=>bins[Math.min(5,Math.floor(x[1]/2))]++);
+    h2+='<div class="acb"><div class="row" style="margin-top:10px"><div class="box grow"><div class="big">'+sub+'/'+NAMES.length+'</div><div class="mu">đã nộp</div></div><div class="box grow"><div class="big">'+d.length+'</div><div class="mu">đã chấm</div></div><div class="box grow"><div class="big">'+(d.length?avg.toFixed(1).replace('.',','):'–')+'</div><div class="mu">điểm TB</div></div></div>'+
+    '<div><div class="hist">'+bins.map(b=>'<i style="height:'+Math.max(4,Math.round(b/Math.max(1,...bins)*44))+'px"></i>').join('')+'</div><div class="row mu" style="justify-content:space-between;font-size:12px"><span>0–1</span><span>2–3</span><span>4–5</span><span>6–7</span><span>8–9</span><span>10</span></div></div>'+
+    '<div>'+NAMES.map((nm,i)=>{const L=Ls[i],x=L[L.length-1];return '<div class="rw"><button class="rwb" data-gs="'+i+'" aria-label="Các bài của '+nm+'">'+av(i,'sm',L.length>1?'<span class="nsub" title="'+L.length+' lần nộp">'+L.length+'</span>':'')+'<span class="nm grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+nm+'</span></button>'+(x?(x[0]=='d'?'<b>'+x[1]+'/10</b>':'<span class="pill w">chờ chấm</span>')+'<button class="b sm s" data-hw="'+nm+'">Chiếu</button>':'<span class="mu">chưa nộp</span>')+'</div>'}).join('')+'</div></div>'}
+   return h2+'</div>'}).join('');
+  foot='Mỗi bài giao một thẻ. Bấm tên em để xem mọi bài của em. Chấm bài làm ở mốc 13b; ở đây chỉ xem, thống kê và chiếu để chữa.';}
  if(S.tab=='les'){
   h+='<div class="sch">'+ic('search')+'<input id="sq" type="search" placeholder="Tìm trong thư viện để thêm vào buổi…" value="'+S.q.replace(/"/g,'&quot;')+'" autocomplete="off" aria-label="Tìm nội dung trong thư viện"></div>';
   S.groups.forEach((g,gi)=>{h+='<div class="gh">'+g[0]+' <span class="pill">'+g[1].length+'</span></div>'+g[1].map(it=>'<button class="li '+(S.cur==it[0]?'cur':'')+'" data-it="'+it[0]+'"><span class="g">⋮⋮</span><span class="grow">'+it[1]+'</span>'+(S.cur==it[0]?'<span class="pill d">Đang chiếu</span>':S.shown[it[0]]?'<span class="pill g">Đã chiếu</span>':'')+'</button>').join('')});
@@ -637,6 +643,7 @@ function drawer(){
  q('#dX',()=>{S.drawer=false;render()});
  q('#allp',()=>{S.att=S.att.map(()=>1);drawer()});
  q('#rst',()=>{const old=S.att.slice();S.att=S.att.map(()=>0);drawer();snack('Đã đưa cả lớp về chưa đến',()=>{S.att=old;drawer()})});
+ dr.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{S.hwOpen=S.hwOpen==b.dataset.ac?null:b.dataset.ac;S.pick=null;drawer()});
  dr.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>{S.hw=b.dataset.hw;S.board=0;S.tool='cur';render()});
  dr.querySelectorAll('[data-gs]').forEach(b=>b.onclick=e=>{const i=+b.dataset.gs,L=allSubs(i);if(L.length==1){S.hw=NAMES[i];S.board=0;S.tool='cur';S.pick=null;render();return}
   e.stopPropagation();S.pick=S.pick==i?null:i;dr.querySelectorAll('.pk').forEach(n=>n.remove());if(S.pick==null)return;
