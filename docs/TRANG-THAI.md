@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.174` (chưa chạy test). `.173` mức 2 đạt (đơn vị 1049, máy chủ 231, e2e 33; chỉ `countries.test.ts` đỏ, thiếu `world-atlas`). `.174`: thẻ lớp (lịch gạch đầu dòng xám, "Bài tới" chỉ tên bài, nút viền, avatar 48 px kèm tên GVCN), ô tích tròn, lề card trong hộp giáo trình, bỏ dòng gợi ý Giáo trình. `.173`: tạo Link / HTML vào thẳng màn xem (sửa tên, địa chỉ ở panel), thẻ bỏ nút Sửa với HTML, Link, Video, Ảnh; ô tích sát góc bìa, bỏ nền; tab Thư viện trong con nhộng xám; bìa màu đậm ở Set, Thêm mục con; "Lớp học" với thẻ lớp mới. Mức 3 gần nhất đạt ở `0.12.159`.
+- **Phiên bản app:** `0.12.174` (chưa chạy test). `.173` mức 2 đạt (`countries.test.ts` đỏ do thiếu `world-atlas`). `.174`: thẻ lớp, ô tích tròn, lề card hộp giáo trình. `.173`: tạo Link / HTML vào thẳng màn xem (sửa tên, địa chỉ ở panel), thẻ bỏ nút Sửa với HTML, Link, Video, Ảnh; ô tích sát góc bìa, bỏ nền; tab Thư viện trong con nhộng xám; bìa màu đậm ở Set, Thêm mục con; "Lớp học" với thẻ lớp mới. Mức 3 gần nhất đạt ở `0.12.159`.
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.174`; chờ duyệt.
 
@@ -12,8 +12,7 @@
 1. **Chạy test mức 3** (đã đề xuất, người dùng chưa chọn). `.165` đổi cách mở và thoát dùng chung. Mức 2 nếu chọn: `m12-thoat` (mới, chưa chạy lần nào), `m12-ui-chuan-bi`, `m12-ui-dat-8-5`, `m12-giao-trinh`, `m12-lich`, `m12-lich-theo-lop`, `m12-van-hanh`, `m12-mot-loi-day`, `m12-hom-nay`, `m12-vao-buoi`, `m12-thu-vien`, `m12-audio`, `m12-pdf`, `m5-player`. `countries.test.ts` đỏ do thiếu `world-atlas` (môi trường).
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch. PDF ở máy thử từng báo `Invalid workerSrc type` (nghi do môi trường).
 3. **Còn hạn chế:** từ trang một mục vào "Sửa" rồi thoát ra Thư viện thì mất chữ tìm.
-- `.160`–`.164` (`LICH-SU.md` từng đợt): `.160` cần mức 3 và xem tay cây Giáo trình; `.161`–`.163` chưa chạy test; chưa chụp đối chiếu.
-- `.156`–`.159`: chờ xem tay, chụp đối chiếu; trang Unit / tổng quan Giáo trình chưa chuẩn hóa; `WeekGrid` Vận hành còn nút chữ; chọn bài sau khi kéo trong cây theo chỉ số.
+- `.156`–`.164` (`LICH-SU.md` từng đợt): chờ xem tay, chụp đối chiếu; `.160` cần mức 3; `.161`–`.163` chưa chạy test; trang Unit / tổng quan Giáo trình chưa chuẩn hóa; `WeekGrid` còn nút chữ.
 - **Chuẩn UX** (làm bước mới mới đọc `BAN-GIAO-CHUAN-UX.md`): `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md`. Bước 1, 2 đã duyệt; bước 3, 4, 6, 7 (`.119`–`.137`) chờ xem tay. Bước 9–11 (`.138`–`.142`): chưa mức 3 / chưa chạy test, chưa chụp `pdf.html`, chưa xem tay; PDF ⋯ chưa có Chia sẻ, Xóa. Kế: bước 8 Map tour (vẽ bản phác trước).
 - `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - Xem tay cũ (Map tour, Ảnh tương tác, PDF, HTML, Thư mục, Reading, chấm lại 18 màn, `KIEM-TAY-MOC-12.md`): `LICH-SU.md` "Bản lưu mục cũ của TRANG-THAI.md".
