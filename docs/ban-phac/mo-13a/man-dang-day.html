@@ -40,7 +40,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .crumb b{color:var(--tx);font-size:14px;font-weight:600}
 .body{flex:1;min-height:0;display:flex;gap:8px}
 .stagewrap{flex:1;min-width:0;background:var(--alt);display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
-.frame{position:relative;width:min(100%,calc((100vh - 190px)*16/9));aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.18);--s:.5}
+.frame{position:relative;width:min(100%,calc((100vh - 176px)*16/9));aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.18);--s:.5}
 .zw{position:absolute;inset:0;transform-origin:0 0;transition:transform .25s}
 .slide{position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(var(--s));transform-origin:0 0;overflow:hidden;font-family:Georgia,serif}
 .slide *{user-select:none}
@@ -94,6 +94,25 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .core:hover,.cap.open .core{opacity:1}
 .core.act{opacity:1;background:var(--pr);color:var(--on)}
 .cdot{position:absolute;right:2px;bottom:2px;width:10px;height:10px;border-radius:999px;border:2px solid var(--sf)}
+.b[aria-pressed=true]{background:var(--pr);color:var(--on);border-color:var(--pr)}
+.cx{position:absolute;top:-11px;right:-11px;width:24px;height:24px;border-radius:999px;background:#fff;border:1.5px solid #a1a1aa;color:#dc2626;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.cx svg.i{width:14px;height:14px;stroke-width:2.4}
+.cover{overflow:visible}
+.mini{position:absolute;display:none;background:#fff;border:2px solid #71717a;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.28);z-index:7;touch-action:none}
+.mini .mh{position:absolute;left:0;right:0;top:0;height:26px;background:#f4f4f5;border-bottom:1px solid #d4d4d8;border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 10px;font:500 12px Inter,sans-serif;color:#52525b;cursor:move}
+.mini .mh button{width:20px;height:20px;border:0;border-radius:999px;background:transparent;display:grid;place-items:center;padding:0;color:#52525b}
+.mini .mh button:hover{background:#e4e4e7}
+.mini canvas{position:absolute;left:0;right:0;top:26px;width:100%;height:calc(100% - 26px);cursor:crosshair}
+.mini .mr{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 50%,#71717a 50% 56%,transparent 56% 66%,#71717a 66% 72%,transparent 72%);border-radius:0 0 8px 0}
+.tbig{position:absolute;inset:0;background:rgba(0,0,0,.97);z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*40px);color:#fff;font-family:Inter,sans-serif}
+.tbig.show{display:flex}
+.tbig .tt{font-size:calc(var(--s)*340px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.tbig.bad .tt{color:#f87171}
+.tbig .row2{display:flex;gap:10px;align-items:center}
+.tbig button{border:1px solid #52525b;background:transparent;color:#fff;border-radius:999px;height:36px;padding:0 16px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.tbig button:hover{background:#27272a}
+.tbig button.cl{position:absolute;right:16px;top:16px;width:36px;padding:0;justify-content:center}
+.tbig button.sp{width:36px;padding:0;justify-content:center}
 .hint{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:var(--pr);color:var(--on);font-size:12px;padding:3px 12px;border-radius:999px;z-index:10;white-space:nowrap;opacity:.92;pointer-events:none}
 .pop{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--pop);padding:10px 12px;z-index:11;display:flex;gap:14px;align-items:center}
 .sw{width:24px;height:24px;border-radius:999px;border:2px solid #fff;box-shadow:0 0 0 1px var(--bds);padding:0}
@@ -184,12 +203,6 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
   <button id="bReset">Làm lại</button>
 </div>
 <div id="app">
-  <div class="card head">
-    <button class="b ic s" id="hBack" style="display:none" title="Thoát về trang buổi" aria-label="Thoát"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <div class="crumb"><span>Lớp 3A</span><span>›</span><span>Thứ Tư 15:30</span><span>›</span><b id="leaf">Animals around us</b></div>
-    <span class="pill d">Đang dạy</span>
-    <button class="b" id="bFull"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg>Toàn màn hình</button>
-  </div>
   <div class="body">
     <div class="card stagewrap">
       <div class="frame" id="frame">
@@ -202,6 +215,8 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
         <div class="hit" id="hit"></div>
         <div class="screen black" id="screen">Màn đen · bấm hoặc nhấn Esc để quay lại</div>
         <div id="chips"></div>
+        <div class="mini" id="mini"><div class="mh" id="mh"><span>Bảng nhỏ</span><button id="mx" title="Đóng bảng nhỏ" aria-label="Đóng bảng nhỏ"></button></div><canvas id="mc"></canvas><div class="mr" id="mr" title="Kéo để đổi cỡ"></div></div>
+        <div class="tbig" id="tbig"></div>
         <div class="hint" id="hint" style="display:none"></div>
         <div id="popw"></div>
       </div>
@@ -217,21 +232,22 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
   <table>
     <tr><th>Công cụ</th><th>Phím</th><th>Cách dùng</th><th>Số bấm</th><th>Lưu ở đâu</th></tr>
     <tr><td><b>Con trỏ</b></td><td><kbd>V</kbd></td><td>Trả chuột về bài (bấm quiz, nút loa, video như bình thường)</td><td>1</td><td>—</td></tr>
-    <tr><td><b>Bút</b></td><td><kbd>P</kbd></td><td>Kéo để vẽ; hộp nhỏ hiện màu (5) và cỡ (3); <kbd>Ctrl</kbd>+<kbd>Z</kbd> bỏ nét vừa vẽ</td><td>1 để bật, 1 để đổi màu</td><td>Theo buổi và trang (máy giáo viên)</td></tr>
-    <tr><td><b>Dạ quang</b></td><td><kbd>H</kbd></td><td>Như bút, nét to và trong suốt</td><td>1</td><td>Như bút</td></tr>
+    <tr><td><b>Bút</b></td><td><kbd>P</kbd></td><td>Kéo để vẽ tự do, mặc định nét mỏng, đỏ. Giữ <kbd>Shift</kbd> khi kéo: đường thẳng. Giữ <kbd>Shift</kbd>+<kbd>Ctrl</kbd>: đường thẳng bám góc 0° / 45° / 90°. Hộp nhỏ: màu (5), nét mỏng / vừa / đậm. <kbd>Ctrl</kbd>+<kbd>Z</kbd> bỏ nét vừa vẽ</td><td>1 để bật, 1 để đổi màu</td><td>Theo buổi và trang (máy giáo viên)</td></tr>
+    <tr><td><b>Hình khối</b></td><td><kbd>R</kbd></td><td>Kéo để vẽ hình chữ nhật (mặc định); hộp nhỏ chọn Hình chữ nhật / Hình tròn, màu (mặc định đỏ), nét (mặc định mỏng). Giữ <kbd>Shift</kbd> khi kéo: thành hình tròn, thả <kbd>Shift</kbd> thì về chữ nhật. Chỉ vẽ viền, không tô</td><td>1</td><td>Như bút</td></tr>
+    <tr><td><b>Dạ quang</b></td><td><kbd>H</kbd></td><td>Như bút, mặc định vàng, nét vừa, trong suốt</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Tẩy</b></td><td><kbd>E</kbd></td><td>Rê qua nét nào thì xóa nét đó</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Xóa hết</b></td><td><kbd>Delete</kbd></td><td>Xóa nét, chữ, ô che của trang đang xem (hỏi lại nếu trang có nhiều nét)</td><td>1 (+1 xác nhận)</td><td>Trang đang xem</td></tr>
-    <tr><td><b>Đèn soi</b></td><td><kbd>S</kbd></td><td>Làm tối cả màn, chỉ sáng một vòng theo chuột; cuộn chuột đổi cỡ vòng; chọn công cụ khác để tắt</td><td>1</td><td>Không lưu</td></tr>
+    <tr><td><b>Đèn soi</b></td><td><kbd>S</kbd></td><td>Làm tối cả màn, chỉ sáng một vòng theo chuột. Hộp nhỏ chọn "Nền đen mờ" (mặc định) hoặc "Đen đặc"; cuộn chuột đổi cỡ vòng; chọn công cụ khác để tắt</td><td>1</td><td>Không lưu</td></tr>
     <tr><td><b>Phóng to vùng</b></td><td><kbd>Z</kbd></td><td>Kéo khung chữ nhật, vùng đó phóng đầy màn; chip "Thu về" hoặc <kbd>Esc</kbd> để thoát; vẽ tiếp được khi đang phóng</td><td>1 (+kéo)</td><td>Không lưu (nét vẽ vẫn đúng chỗ)</td></tr>
-    <tr><td><b>Chữ</b></td><td><kbd>T</kbd></td><td>Bấm chỗ cần ghi rồi gõ; bấm ra ngoài để xong</td><td>1 (+gõ chữ: ngoại lệ của luật không gõ phím)</td><td>Như bút</td></tr>
-    <tr><td><b>Che / hiện</b></td><td><kbd>C</kbd></td><td>Kéo ô che đáp án; bấm vào ô để hiện, bấm lại để che</td><td>1 (+kéo)</td><td>Như bút</td></tr>
+    <tr><td><b>Chữ</b></td><td><kbd>T</kbd></td><td>Bấm chỗ cần ghi rồi gõ (màu theo bút); bấm ra ngoài để xong; ô để trống thì tự bỏ</td><td>1 (+gõ chữ: ngoại lệ của luật không gõ phím)</td><td>Như bút</td></tr>
+    <tr><td><b>Che / hiện</b></td><td><kbd>C</kbd></td><td>Kéo ô che đáp án; bấm vào ô để hiện, bấm lại để che; dấu × đỏ trong vòng tròn trắng ở góc trên phải để bỏ ô</td><td>1 (+kéo)</td><td>Như bút</td></tr>
     <tr><td><b>Màn đen / trắng</b></td><td><kbd>B</kbd> / <kbd>Shift</kbd>+<kbd>B</kbd></td><td>Che cả màn tạm thời; bấm hoặc <kbd>Esc</kbd> để quay lại đúng chỗ</td><td>1</td><td>Không lưu</td></tr>
-    <tr><td><b>Bảng trắng</b></td><td><kbd>W</kbd></td><td>Chuyển sang bảng trắng để viết tự do; nút "+" thêm bảng; bấm lại để về bài</td><td>1</td><td>Theo buổi (bảng 1, 2, …)</td></tr>
-    <tr><td><b>Hẹn giờ</b></td><td>—</td><td>Chọn 1 / 3 / 5 / 10 phút; đồng hồ hiện góc phải màn chiếu; hết giờ chip đỏ</td><td>2</td><td>Không lưu</td></tr>
+    <tr><td><b>Bảng trắng</b></td><td><kbd>W</kbd></td><td>Hộp nhỏ chọn: "Toàn màn hình" (có nút + thêm bảng) hoặc "Bảng nhỏ trong bài": kéo thanh tiêu đề để dời, kéo góc dưới phải để phóng to, viết / vẽ / tẩy trực tiếp trên bảng; bấm × hoặc <kbd>W</kbd> để đóng (nét giữ lại)</td><td>2</td><td>Toàn màn hình: theo buổi (bảng 1, 2, …); bảng nhỏ: theo trang</td></tr>
+    <tr><td><b>Hẹn giờ</b></td><td>—</td><td>Chọn 1 / 3 / 5 / 10 phút; đồng hồ nhỏ hiện góc phải màn chiếu. Nút phóng to: phủ lớp đen lên bài, đồng hồ lớn giữa màn, có nút loa bật / tắt tiếng tíc tắc đếm ngược và chọn nhanh 1 / 3 / 5 / 10 phút ngay trên đồng hồ; <kbd>Esc</kbd> hoặc × thu nhỏ. Hết giờ chữ đỏ</td><td>2 (+1 phóng to)</td><td>Không lưu</td></tr>
     <tr><td><b>Lật trang</b></td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Chung cho mọi loại (slide, Task, trang PDF, điểm Map tour…); bút trình chiếu gửi đúng các phím này nên dùng được ngay. Đổi trang thì nét vẽ trang cũ ẩn, quay lại thì hiện lại</td><td>1</td><td>—</td></tr>
     <tr><td><b>Quản lớp</b></td><td><kbd>Q</kbd></td><td>Mở / đóng ngăn bên phải (Điểm danh, BTVN, Bài giảng, Gamification)</td><td>1</td><td>—</td></tr>
     <tr><td><b>Mở / thu công cụ</b></td><td><kbd>Tab</kbd></td><td>Kéo thanh đáy lên / hạ xuống (không tự hạ); <kbd>Esc</kbd> cũng hạ</td><td>1</td><td>—</td></tr>
-    <tr><td><b>Đổi màu bút</b></td><td><kbd>1</kbd>–<kbd>5</kbd></td><td>Đỏ, xanh dương, xanh lá, đen, vàng; không cần mở con nhộng</td><td>1</td><td>—</td></tr>
+    <tr><td><b>Đổi màu</b></td><td><kbd>1</kbd>–<kbd>5</kbd></td><td>Đỏ, xanh dương, xanh lá, đen, vàng; áp cho bút, dạ quang hoặc hình khối đang chọn, không cần mở thanh</td><td>1</td><td>—</td></tr>
   </table>
   <p class="mu" style="margin-top:10px"><b>Ngăn Quản lớp.</b> Điểm danh: bấm avatar lần 1 = có mặt, lần 2 = muộn, lần 3 = về chưa đến; chốt buổi thì em chưa đến thành Vắng, sửa được ở Sau buổi. BTVN (13a): chỉ xem điểm, thống kê, "Chiếu để chữa"; chấm bài làm ở mốc 13b. Bài giảng: bấm là chiếu và ghi "đã chiếu". Gamification: điểm theo buổi, không cộng dồn sang buổi sau.</p>
   <p class="mu" style="margin-top:6px"><b>Cơ chế điều khiển (đợt 6, chưa vẽ):</b> mọi loại tài nguyên khai báo bốn lệnh chung (tiếp, lùi, phát / dừng, màn đen). Bút trình chiếu dùng phím; điện thoại sẽ gửi cùng bốn lệnh qua phòng buổi.</p>
@@ -253,10 +269,10 @@ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
 users:'<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>',
 down:'<path d="M6 9l6 6 6-6"/>',right:'<path d="M9 6l6 6-6 6"/>',left:'<path d="M15 6l-6 6 6 6"/>',up:'<path d="M6 15l6-6 6 6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/>',
 undo:'<path d="M3 7v6h6M3 13a9 9 0 119 8"/>',check:'<path d="M20 6L9 17l-5-5"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',
-l:'<path d="M15 6l-6 6 6 6"/>',r:'<path d="M9 6l6 6-6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+shape:'<rect x="3" y="3" width="10" height="10" rx="1"/><circle cx="15" cy="15" r="6"/>',rect:'<rect x="3" y="6" width="18" height="12" rx="1"/>',circ:'<circle cx="12" cy="12" r="9"/>',vol:'<path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/>',mute:'<path d="M11 5L6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6"/>',expand:'<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/>',l:'<path d="M15 6l-6 6 6 6"/>',r:'<path d="M9 6l6 6-6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const ic=n=>'<svg class="i" viewBox="0 0 24 24">'+IC[n]+'</svg>';
 const NAMES=['Minh Khang','Thanh Tùng','Diệp Chi','Việt Hùng','Bảo An','Gia Hân','Quốc Bảo','Ngọc Mai','Đức Anh','Phương Linh','Hoàng Nam','Khánh Vy'];
-const init=()=>({content:'lesson',page:0,tool:'cur',color:'#dc2626',size:10,strokes:{},texts:{},covers:{},drawer:false,tab:'att',open:false,screen:null,board:0,boards:1,
+const init=()=>({content:'lesson',page:0,tool:'cur',cols:{pen:'#dc2626',hl:'#eab308',shp:'#dc2626'},sizes:{pen:4,hl:10,shp:4},shape:'rect',spotMode:'dim',minis:{},tbig:false,tick:false,strokes:{},texts:{},covers:{},drawer:false,tab:'att',open:false,screen:null,board:0,boards:1,
  spot:{x:.5,y:.5,r:170},zoom:null,timer:null,hw:null,pop:null,
  att:NAMES.map((n,i)=>i<6||i==8?1:(i==7?2:0)),
  hwk:[['d',8],['d',6],['d',9],['d',10],['w',7],['d',9],['n'],['w',5],['d',7],['n'],['w',8],['n']],
@@ -289,36 +305,41 @@ function draw(){
  ctx.clearRect(0,0,1920,1080);
  for(const s of S.strokes[key()]||[]){
   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=s.c;ctx.globalAlpha=s.t=='h'?.35:1;ctx.lineWidth=s.t=='h'?s.w*3.2:s.w;
-  ctx.beginPath();s.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(s.p.length==1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);ctx.stroke();}
+  ctx.beginPath();
+  if(s.t=='s'){const a=s.p[0],b=s.p[1];if(s.k=='circle')ctx.ellipse((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(b[0]-a[0])/2,Math.abs(b[1]-a[1])/2,0,0,7);else ctx.rect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))}
+  else{s.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(s.p.length==1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1])}
+  ctx.stroke();}
  ctx.globalAlpha=1;
 }
 function ann(){
  const k=key(),a=$('#ann');a.innerHTML='';
  (S.texts[k]||[]).forEach((t,i)=>{const d=document.createElement('div');d.className='tx';d.contentEditable=true;d.textContent=t.t;d.style.left=t.x/19.2+'%';d.style.top=t.y/10.8+'%';d.style.color=t.c;
-  d.onblur=()=>{t.t=d.textContent;if(!t.t.trim()){S.texts[k].splice(i,1);ann()}};d.onpointerdown=e=>e.stopPropagation();a.appendChild(d);t.el=d});
+  d.onblur=()=>{t.t=d.textContent;if(!t.t.trim()){const j=S.texts[k].indexOf(t);if(j>=0)S.texts[k].splice(j,1);ann()}};d.onpointerdown=e=>e.stopPropagation();a.appendChild(d);t.el=d});
  (S.covers[k]||[]).forEach(c=>{const d=document.createElement('div');d.className='cover'+(c.o?' open':'');d.style.cssText+='left:'+c.x/19.2+'%;top:'+c.y/10.8+'%;width:'+c.w/19.2+'%;height:'+c.h/10.8+'%';d.textContent=c.o?'':'Bấm để hiện';
-  d.onclick=()=>{c.o=!c.o;ann()};a.appendChild(d)});
+  d.onclick=()=>{c.o=!c.o;ann()};
+  const x=document.createElement('button');x.className='cx';x.title='Bỏ ô che';x.setAttribute('aria-label','Bỏ ô che');x.innerHTML=ic('x');x.onclick=e=>{e.stopPropagation();S.covers[k].splice(S.covers[k].indexOf(c),1);ann()};d.appendChild(x);a.appendChild(d)});
 }
 function setScale(){frame.style.setProperty('--s',frame.clientWidth/1920)}
 new ResizeObserver(setScale).observe(frame);
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1920,(e.clientY-r.top)/r.height*1080]}
 /* ---------- chọn công cụ ---------- */
-const TOOLS=[['cur','cursor','Con trỏ','V','Trả chuột về bài'],['pen','pen','Bút','P','Kéo để vẽ'],['hl','hl','Dạ quang','H','Kéo để tô nổi'],['er','er','Tẩy','E','Rê qua nét để xóa'],
- ['clr','tr','Xóa hết','Del','Xóa nét, chữ, ô che của trang này'],0,['spot','spot','Đèn soi','S','Rê chuột; cuộn để đổi cỡ vòng'],['zoom','zoom','Phóng to vùng','Z','Kéo khung chữ nhật'],['text','text','Chữ','T','Bấm chỗ cần ghi rồi gõ'],['cover','cover','Che / hiện','C','Kéo ô che; bấm ô để hiện'],0,
- ['blk','moon','Màn đen','B','Che cả màn tạm thời'],['brd','board','Bảng trắng','W','Viết tự do'],['tim','timer','Hẹn giờ','','Chọn số phút']];
+const TOOLS=[['cur','cursor','Con trỏ','V','Trả chuột về bài'],['pen','pen','Bút','P','Kéo để vẽ'],['shape','shape','Hình khối','R','Kéo để vẽ; giữ Shift để đổi chữ nhật ↔ tròn'],['hl','hl','Dạ quang','H','Kéo để tô nổi'],['er','er','Tẩy','E','Rê qua nét để xóa'],
+ ['clr','tr','Xóa hết','Del','Xóa nét, chữ, ô che của trang này'],0,['spot','spot','Đèn soi','S','Rê chuột; cuộn để đổi cỡ vòng'],['zoom','zoom','Phóng to vùng','Z','Kéo khung chữ nhật'],['text','text','Chữ','T','Bấm chỗ cần ghi rồi gõ'],['cover','cover','Che / hiện','C','Kéo ô che; bấm ô để hiện; × để bỏ ô'],0,
+ ['blk','moon','Màn đen','B','Che cả màn tạm thời'],['brd','board','Bảng trắng','W','Toàn màn hình hoặc bảng nhỏ trong bài'],['tim','timer','Hẹn giờ','','Chọn số phút']];
 const TM=Object.fromEntries(TOOLS.filter(Boolean).map(t=>[t[0],t]));
+const TK=t=>t=='pen'?'pen':t=='hl'?'hl':t=='shape'?'shp':null;
 const COLS=['#dc2626','#2563eb','#16a34a','#18181b','#eab308'],CN=['đỏ','xanh dương','xanh lá','đen','vàng'];
 let ft;function flash(m){const h=$('#hint');h.textContent=m;h.style.display='block';clearTimeout(ft);ft=setTimeout(()=>h.style.display='none',1300)}
 function setTool(t){
- if(t=='clr'){const k=key();if((S.strokes[k]||[]).length+(S.texts[k]||[]).length+(S.covers[k]||[]).length>3&&!confirm('Xóa hết nét, chữ, ô che của trang này?'))return;S.strokes[k]=[];S.texts[k]=[];S.covers[k]=[];draw();ann();render();return}
+ if(t=='clr'){const k=key();if((S.strokes[k]||[]).length+(S.texts[k]||[]).length+(S.covers[k]||[]).length>3&&!confirm('Xóa hết nét, chữ, ô che của trang này?'))return;S.strokes[k]=[];S.texts[k]=[];S.covers[k]=[];if(S.minis[k])S.minis[k].strokes=[];draw();ann();drawMini();render();return}
  if(t=='blk'){S.screen='black';render();return}
- if(t=='brd'){if(S.board){S.board=0}else{S.board=1;S.hw=null}S.tool='cur';S.zoom=null;render();return}
+ if(t=='brd'){const m=S.minis[key()];if(S.board){S.board=0;S.pop=null}else if(m&&m.on){m.on=false;S.pop=null}else S.pop=S.pop=='board'?null:'board';S.tool='cur';S.zoom=null;render();return}
  if(t=='tim'){S.pop=S.pop=='tim'?null:'tim';render();return}
- S.tool=t;S.pop=(t=='pen'||t=='hl')?'ink':null;if(!S.open)flash(TM[t][2]+(t=='pen'||t=='hl'?' · '+CN[COLS.indexOf(S.color)]:''));render();
+ S.tool=t;S.pop=(t=='pen'||t=='hl')?'ink':t=='shape'?'shape':t=='spot'?'spot':null;if(!S.open)flash(TM[t][2]+(TK(t)?' · '+CN[COLS.indexOf(S.cols[TK(t)])]:t=='spot'?' · '+(S.spotMode=='dim'?'nền mờ':'đen đặc'):''));render();
 }
 function render(){
  $('#slide').innerHTML=slideHTML();draw();ann();setScale();
- $('#leaf').textContent=S.hw?'Bài của '+S.hw:S.board?'Bảng trắng':S.content=='av'?'Bài hát Animals':S.content=='pdf'?'Reading: At the zoo':'Animals around us';
+
  const drawing=['pen','hl','er','text','cover','zoom','spot'].includes(S.tool);
  hit.className='hit'+(drawing?' on':'');hit.style.cursor=S.tool=='cur'?'default':S.tool=='text'?'text':S.tool=='spot'?'none':'crosshair';
  const sp=$('#spot');sp.style.display=S.tool=='spot'?'block':'none';spotMove();
@@ -327,9 +348,9 @@ function render(){
  /* thanh đáy: lật trang (trái), con nhộng công cụ (giữa), Thoát (phải) */
  const act=S.tool!='cur'?TM[S.tool]:null;
  const tb=id=>{const t=TM[id];return '<button class="t" data-t="'+id+'" title="'+t[2]+(t[3]?' ('+t[3]+')':'')+' · '+t[4]+'" aria-label="'+t[2]+'" aria-pressed="'+(S.tool==id||(id=='brd'&&!!S.board)||(id=='tim'&&S.pop=='tim'))+'">'+ic(t[1])+(t[3]&&t[3].length==1?'<span class="k">'+t[3]+'</span>':'')+'</button>'};
- const Lh=['cur','pen','hl','er','clr'].map(tb).join('')+'<span class="sep"></span>'+['spot','zoom'].map(tb).join('');
+ const Lh=['cur','pen','shape','hl','er','clr'].map(tb).join('')+'<span class="sep"></span>'+['spot','zoom'].map(tb).join('');
  const Rh=['text','cover'].map(tb).join('')+'<span class="sep"></span>'+['blk','brd','tim'].map(tb).join('')+'<span class="sep"></span><button class="t" id="bHelp" title="Bảng công cụ" aria-label="Xem cách vận hành">'+ic('help')+'</button>';
- const dot=act&&(S.tool=='pen'||S.tool=='hl')?'<i class="cdot" style="background:'+S.color+'"></i>':'';
+ const dot=act&&TK(S.tool)?'<i class="cdot" style="background:'+S.cols[TK(S.tool)]+'"></i>':'';
  const dk=$('#dock');dk.className='cap open';$('#foot').className='foot'+(S.open?' up':'');
  dk.innerHTML='<div class="side l">'+Lh+'</div><div class="side r">'+Rh+'</div>';
  const ear=$('#bCore');ear.className='ear'+(S.open?' up':act?' act':'');ear.setAttribute('aria-expanded',S.open);ear.title=(S.open?'Hạ thanh xuống':'Kéo thanh lên')+' (Tab)';ear.setAttribute('aria-label','Thanh công cụ dạy');
@@ -340,11 +361,19 @@ function render(){
  $('#bEar').onclick=()=>{S.drawer=!S.drawer;render()};$('#bHelp').onclick=()=>$('#spec').classList.add('show');
  /* hộp phụ: chỉ khi con nhộng đang mở */
  let pw='';
- if(S.open&&S.pop=='ink'&&(S.tool=='pen'||S.tool=='hl'))pw='<div class="pop">'+COLS.map(c=>'<button class="sw" data-col="'+c+'" style="background:'+c+'" aria-label="Màu" aria-pressed="'+(S.color==c)+'"></button>').join('')+'<span style="width:1px;height:22px;background:var(--bd)"></span>'+[[6,6],[10,10],[18,16]].map(z=>'<button class="sz" data-sz="'+z[0]+'" aria-label="Cỡ nét" aria-pressed="'+(S.size==z[0])+'"><i style="width:'+z[1]+'px;height:'+z[1]+'px"></i></button>').join('')+'<button class="b ic s" id="bUndo" title="Bỏ nét vừa vẽ (Ctrl+Z)" aria-label="Bỏ nét vừa vẽ">'+ic('undo')+'</button></div>';
+ const SEP='<span style="width:1px;height:22px;background:var(--bd)"></span>',kk=TK(S.tool);
+ const inkBar=(shape)=>'<div class="pop">'+(shape?[['rect','Hình chữ nhật'],['circle','Hình tròn']].map(x=>'<button class="sz" data-shape="'+x[0]+'" title="'+x[1]+'" aria-label="'+x[1]+'" aria-pressed="'+(S.shape==x[0])+'">'+ic(x[0]=='rect'?'rect':'circ')+'</button>').join('')+SEP:'')+COLS.map(c=>'<button class="sw" data-col="'+c+'" style="background:'+c+'" aria-label="Màu '+CN[COLS.indexOf(c)]+'" aria-pressed="'+(S.cols[kk]==c)+'"></button>').join('')+SEP+[[4,5,'Nét mỏng'],[10,10,'Nét vừa'],[18,16,'Nét đậm']].map(z=>'<button class="sz" data-sz="'+z[0]+'" title="'+z[2]+'" aria-label="'+z[2]+'" aria-pressed="'+(S.sizes[kk]==z[0])+'"><i style="width:'+z[1]+'px;height:'+z[1]+'px"></i></button>').join('')+'<button class="b ic s" id="bUndo" title="Bỏ nét vừa vẽ (Ctrl+Z)" aria-label="Bỏ nét vừa vẽ">'+ic('undo')+'</button></div>';
+ if(S.open&&S.pop=='ink'&&(S.tool=='pen'||S.tool=='hl'))pw=inkBar(false);
+ if(S.open&&S.pop=='shape'&&S.tool=='shape')pw=inkBar(true);
+ if(S.open&&S.pop=='spot'&&S.tool=='spot')pw='<div class="pop"><span class="mu">Đèn soi</span><button class="b s" data-spm="dim" aria-pressed="'+(S.spotMode=='dim')+'">Nền đen mờ</button><button class="b s" data-spm="solid" aria-pressed="'+(S.spotMode=='solid')+'">Đen đặc</button><span class="mu">Cuộn chuột để đổi cỡ</span></div>';
+ if(S.pop=='board')pw='<div class="pop"><span class="mu">Bảng trắng</span><button class="b s" data-bm="full">'+ic('expand')+'Toàn màn hình</button><button class="b s" data-bm="mini">'+ic('board')+'Bảng nhỏ trong bài</button></div>';
  if(S.open&&S.pop=='tim')pw='<div class="pop"><span class="mu">Hẹn giờ</span>'+[1,3,5,10].map(m=>'<button class="b s" data-min="'+m+'">'+m+' phút</button>').join('')+'</div>';
  $('#popw').innerHTML=pw;
- document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{S.color=b.dataset.col;render()});
- document.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{S.size=+b.dataset.sz;render()});
+ document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{S.cols[TK(S.tool)]=b.dataset.col;render()});
+ document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{S.shape=b.dataset.shape;render()});
+ document.querySelectorAll('[data-spm]').forEach(b=>b.onclick=()=>{S.spotMode=b.dataset.spm;render()});
+ document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{if(b.dataset.bm=='full'){S.board=1;S.hw=null}else{const k=key();S.minis[k]=Object.assign({x:.3,y:.18,w:.42,h:.5,strokes:[]},S.minis[k],{on:true})}S.pop=null;render()});
+ document.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{S.sizes[TK(S.tool)]=+b.dataset.sz;render()});
  if($('#bUndo'))$('#bUndo').onclick=undo;
  document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{S.timer={end:Date.now()+b.dataset.min*60000};S.pop=null;render()});
  /* trang */
@@ -352,53 +381,88 @@ function render(){
  const nmv=S.hw?'Bài của '+S.hw:S.board?'Bảng trắng':S.content=='lesson'?['Mở đầu','Từ mới','Quiz','Task'][S.page]:S.content=='pdf'?'Reading: At the zoo':'Bài hát Animals';
  $('#pager').innerHTML=(S.hw||(S.content=='av'&&!S.board))?'<span class="nm" style="margin:0">'+nmv+'</span>':'<button class="nb" id="pL" '+(p==0?'disabled':'')+'>‹ Trước</button><span class="cnt">'+(p+1)+' / '+n+'</span><button class="nb" id="pR" '+(p>=n-1?'disabled':'')+'>Sau ›</button>'+(S.board?'<button class="nb" id="pA">+ Bảng</button>':'')+'<span class="nm">'+nmv+'</span>';
  if($('#pL'))$('#pL').onclick=()=>nav(-1);if($('#pR'))$('#pR').onclick=()=>nav(1);if($('#pA'))$('#pA').onclick=()=>{S.boards++;S.board=S.boards;render()};
- $('#hBack').style.display=S.content=='av'?'':'none';$('#bExit').style.display=S.content=='av'?'none':'';
+ $('#bExit').style.display='';
  /* chip */
  let ch='';
  if(S.hw)ch+='<div class="chip l">Bài của '+S.hw+' · đã chấm<button class="b sm s" id="bBack">Quay lại bài</button></div>';
  if(S.zoom)ch+='<div class="chip l">Đang phóng to<button class="x" id="zOut" aria-label="Thu về">'+ic('x')+'</button></div>';
- if(S.timer){const r=Math.max(0,S.timer.end-Date.now()),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);ch+='<div class="chip r'+(r==0?' bad':'')+'" id="tchip">'+ic('timer')+'<span id="tt">'+(r==0?'Hết giờ':m+':'+String(s).padStart(2,'0'))+'</span><button class="x" id="tOut" aria-label="Tắt hẹn giờ">'+ic('x')+'</button></div>'}
- $('#chips').innerHTML=ch;if($('#bBack'))$('#bBack').onclick=()=>{S.hw=null;render()};if($('#zOut'))$('#zOut').onclick=()=>{S.zoom=null;render()};if($('#tOut'))$('#tOut').onclick=()=>{S.timer=null;render()};
+ if(S.timer&&!S.tbig){const r=Math.max(0,S.timer.end-Date.now()),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);ch+='<div class="chip r'+(r==0?' bad':'')+'" id="tchip">'+ic('timer')+'<span id="tt">'+(r==0?'Hết giờ':m+':'+String(s).padStart(2,'0'))+'</span><button class="x" id="tBigB" title="Phóng to đồng hồ" aria-label="Phóng to đồng hồ">'+ic('expand')+'</button><button class="x" id="tOut" aria-label="Tắt hẹn giờ">'+ic('x')+'</button></div>'}
+ $('#chips').innerHTML=ch;if($('#bBack'))$('#bBack').onclick=()=>{S.hw=null;render()};if($('#zOut'))$('#zOut').onclick=()=>{S.zoom=null;render()};if($('#tOut'))$('#tOut').onclick=()=>{S.timer=null;S.tbig=false;render()};if($('#tBigB'))$('#tBigB').onclick=()=>{S.tbig=true;render()};
+ renderTbig();renderMini();
  $('#drawer').className='card drawer'+(S.drawer?'':' off');if(S.drawer)drawer();
  document.querySelectorAll('.mock [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==S.content));
  setTimeout(setScale,0);
 }
-setInterval(()=>{if(!S.timer)return;const r=Math.max(0,S.timer.end-Date.now()),t=$('#tt');if(!t)return;if(r==0&&!$('#tchip').classList.contains('bad'))render();else t.textContent=r==0?'Hết giờ':Math.floor(r/60000)+':'+String(Math.floor(r%60000/1000)).padStart(2,'0')},250);
+setInterval(()=>{if(!S.timer)return;const r=Math.max(0,S.timer.end-Date.now()),sec=Math.ceil(r/1000);if(S.tick&&r>0&&sec!=lastSec)tickSnd();lastSec=sec;const bad=S.tbig?$('#tbig').classList.contains('bad'):($('#tchip')&&$('#tchip').classList.contains('bad'));if(r==0&&!bad){render();return}const t=$('#tt'),tb=$('#tbt');if(t)t.textContent=r==0?'Hết giờ':fmt(r);if(tb)tb.textContent=r==0?'Hết giờ':fmt(r)},250);
+const fmt=r=>Math.floor(r/60000)+':'+String(Math.floor(r%60000/1000)).padStart(2,'0');
+function renderTbig(){const t=$('#tbig');if(!S.tbig||!S.timer){S.tbig=false;t.className='tbig';t.innerHTML='';return}
+ const r=Math.max(0,S.timer.end-Date.now());t.className='tbig show'+(r==0?' bad':'');
+ t.innerHTML='<button class="cl" id="tbX" title="Thu nhỏ đồng hồ (Esc)" aria-label="Thu nhỏ đồng hồ">'+ic('x')+'</button><div class="tt" id="tbt">'+(r==0?'Hết giờ':fmt(r))+'</div><div class="row2">'+[1,3,5,10].map(m=>'<button data-tm="'+m+'">'+m+' phút</button>').join('')+'<button class="sp" id="tbS" title="'+(S.tick?'Tắt tiếng tíc tắc':'Bật tiếng tíc tắc')+'" aria-label="Tiếng tíc tắc">'+ic(S.tick?'vol':'mute')+'</button></div>';
+ $('#tbX').onclick=()=>{S.tbig=false;render()};$('#tbS').onclick=()=>{S.tick=!S.tick;if(S.tick)tickSnd();renderTbig()};
+ t.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{S.timer={end:Date.now()+b.dataset.tm*60000};lastSec=-1;renderTbig()})}
+let AC=null,lastSec=-1;function tickSnd(){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=1100;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.04)}catch(e){}}
+/* bảng nhỏ trong bài */
+function renderMini(){const m=S.minis[key()],el=$('#mini');if(!m||!m.on||S.board||S.hw){el.style.display='none';return}
+ el.style.display='block';el.style.left=m.x*100+'%';el.style.top=m.y*100+'%';el.style.width=m.w*100+'%';el.style.height=m.h*100+'%';$('#mx').innerHTML=ic('x');drawMini()}
+function drawMini(){const m=S.minis[key()],c=$('#mc');if(!m||!m.on)return;const w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!=w||c.height!=h){c.width=w;c.height=h}
+ const g=c.getContext('2d'),u=frame.clientWidth/1920;g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';
+ for(const s of m.strokes){g.strokeStyle=s.c;g.globalAlpha=s.a;g.lineWidth=s.w*u;g.beginPath();s.p.forEach((q,i)=>i?g.lineTo(q[0]*w,q[1]*h):g.moveTo(q[0]*w,q[1]*h));if(s.p.length==1)g.lineTo(s.p[0][0]*w+.1,s.p[0][1]*h);g.stroke()}g.globalAlpha=1}
+new ResizeObserver(drawMini).observe($('#mc'));
+(function(){const el=$('#mini'),mc=$('#mc');let d=null;
+ const fr=()=>frame.getBoundingClientRect(),mp=e=>{const r=mc.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ mc.addEventListener('pointerdown',e=>{const m=S.minis[key()];if(!m)return;mc.setPointerCapture(e.pointerId);const p=mp(e);
+  if(S.tool=='er'){d={er:1};eraseMini(p);return}
+  const hl=S.tool=='hl';d={s:{c:S.cols[hl?'hl':'pen'],w:S.sizes[hl?'hl':'pen']*(hl?3.2:1),a:hl?.35:1,p:[p]}};m.strokes.push(d.s);drawMini()});
+ mc.addEventListener('pointermove',e=>{if(!d)return;const p=mp(e);if(d.er)eraseMini(p);else{d.s.p.push(p);drawMini()}});
+ mc.addEventListener('pointerup',()=>{d=null});
+ function eraseMini(p){const m=S.minis[key()],w=mc.clientWidth,h=mc.clientHeight,n=m.strokes.length;m.strokes=m.strokes.filter(s=>!s.p.some(q=>Math.hypot((q[0]-p[0])*w,(q[1]-p[1])*h)<16));if(m.strokes.length!=n)drawMini()}
+ $('#mx').onclick=()=>{const m=S.minis[key()];if(m)m.on=false;render()};
+ let mv=null;$('#mh').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const m=S.minis[key()];$('#mh').setPointerCapture(e.pointerId);mv={x:e.clientX,y:e.clientY,ox:m.x,oy:m.y}});
+ $('#mh').addEventListener('pointermove',e=>{if(!mv)return;const m=S.minis[key()],r=fr();m.x=Math.max(0,Math.min(1-m.w,mv.ox+(e.clientX-mv.x)/r.width));m.y=Math.max(0,Math.min(1-m.h,mv.oy+(e.clientY-mv.y)/r.height));renderMini()});
+ $('#mh').addEventListener('pointerup',()=>{mv=null});
+ let rs=null;$('#mr').addEventListener('pointerdown',e=>{const m=S.minis[key()];$('#mr').setPointerCapture(e.pointerId);rs={x:e.clientX,y:e.clientY,ow:m.w,oh:m.h}});
+ $('#mr').addEventListener('pointermove',e=>{if(!rs)return;const m=S.minis[key()],r=fr();m.w=Math.max(.2,Math.min(1-m.x,rs.ow+(e.clientX-rs.x)/r.width));m.h=Math.max(.2,Math.min(1-m.y,rs.oh+(e.clientY-rs.y)/r.height));renderMini()});
+ $('#mr').addEventListener('pointerup',()=>{rs=null});
+})();
 function nav(d){if(S.board){const b=S.board+d;if(b>=1&&b<=S.boards){S.board=b;render()}return}const n=COUNT[S.content],p=S.page+d;if(p>=0&&p<n){S.page=p;render()}}
-function undo(){const a=S.strokes[key()];if(a&&a.length){a.pop();draw()}}
-function spotMove(){const s=S.spot,sp=$('#spot'),w=frame.clientWidth,h=frame.clientHeight;sp.style.background='radial-gradient(circle '+s.r+'px at '+s.x*w+'px '+s.y*h+'px,transparent '+(s.r-2)+'px,rgba(0,0,0,.84) '+(s.r+3)+'px)'}
+function undo(){const mm=S.minis[key()];if(mm&&mm.on&&mm.strokes.length){mm.strokes.pop();drawMini();return}const a=S.strokes[key()];if(a&&a.length){a.pop();draw()}}
+function spotMove(){const s=S.spot,sp=$('#spot'),w=frame.clientWidth,h=frame.clientHeight;sp.style.background='radial-gradient(circle '+s.r+'px at '+s.x*w+'px '+s.y*h+'px,transparent '+(s.r-2)+'px,rgba(0,0,0,'+(S.spotMode=='solid'?1:.84)+') '+(s.r+3)+'px)'}
 /* ---------- chuột ---------- */
 let cur=null;
+const dense=pts=>{const r=[];pts.forEach((q,i)=>{if(i){const a=pts[i-1],n=Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/20);for(let j=1;j<n;j++)r.push([a[0]+(q[0]-a[0])*j/n,a[1]+(q[1]-a[1])*j/n])}r.push(q)});return r};
+const outline=s=>{const a=s.p[0],b=s.p[1],r=[];if(s.k=='circle'){for(let i=0;i<40;i++){const t=i/40*6.2832;r.push([(a[0]+b[0])/2+Math.cos(t)*(b[0]-a[0])/2,(a[1]+b[1])/2+Math.sin(t)*(b[1]-a[1])/2])}return r}return dense([a,[b[0],a[1]],b,[a[0],b[1]],a])};
 hit.addEventListener('pointerdown',e=>{
  if(S.zoom&&S.tool=='zoom')return;hit.setPointerCapture(e.pointerId);const p=pt(e),k=key(),t=S.tool;
- if(t=='pen'||t=='hl'){cur={t:t=='hl'?'h':'p',c:t=='hl'&&S.color=='#18181b'?'#eab308':S.color,w:S.size,p:[p]};(S.strokes[k]=S.strokes[k]||[]).push(cur);draw()}
+ if(t=='pen'||t=='hl'){const kk=TK(t);cur={t:t=='hl'?'h':'p',c:S.cols[kk],w:S.sizes[kk],p:[p],raw:[p]};(S.strokes[k]=S.strokes[k]||[]).push(cur);draw()}
+ else if(t=='shape'){cur={t:'s',k:S.shape,c:S.cols.shp,w:S.sizes.shp,p:[p,p]};(S.strokes[k]=S.strokes[k]||[]).push(cur);draw()}
  else if(t=='er'){cur='er';erase(p)}
- else if(t=='text'){(S.texts[k]=S.texts[k]||[]).push({x:p[0],y:p[1],t:'',c:S.color});ann();S.texts[k].at(-1).el.focus();S.tool='cur';render();setTimeout(()=>{const l=S.texts[k].at(-1);if(l&&l.el)l.el.focus()},0)}
+ else if(t=='text'){const o={x:p[0],y:p[1],t:'',c:S.cols.pen};(S.texts[k]=S.texts[k]||[]).push(o);S.tool='cur';render();setTimeout(()=>{if(o.el)o.el.focus()},60)}
  else if(t=='cover'||t=='zoom'){cur={r:1,x:p[0],y:p[1],w:0,h:0};const d=document.createElement('div');d.className='rubber';$('#ann').appendChild(d);cur.el=d}
 });
 hit.addEventListener('pointermove',e=>{
  const fr=frame.getBoundingClientRect();if(S.tool=='spot'){S.spot.x=(e.clientX-fr.left)/fr.width;S.spot.y=(e.clientY-fr.top)/fr.height;spotMove();return}
  if(!cur)return;const p=pt(e);
  if(cur=='er'){erase(p)}else if(cur.r){cur.w=p[0]-cur.x;cur.h=p[1]-cur.y;const d=cur.el;d.style.left=Math.min(cur.x,p[0])/19.2+'%';d.style.top=Math.min(cur.y,p[1])/10.8+'%';d.style.width=Math.abs(cur.w)/19.2+'%';d.style.height=Math.abs(cur.h)/10.8+'%'}
- else{cur.p.push(p);draw()}});
+ else if(cur.t=='s'){cur.p[1]=p;cur.k=e.shiftKey?(S.shape=='rect'?'circle':'rect'):S.shape;draw()}
+ else{cur.raw.push(p);if(cur.t=='p'&&e.shiftKey){let q=p;const o=cur.raw[0];if(e.ctrlKey){const dx=p[0]-o[0],dy=p[1]-o[1],Ln=Math.hypot(dx,dy),a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;q=[o[0]+Math.cos(a)*Ln,o[1]+Math.sin(a)*Ln]}cur.p=[o,q]}else cur.p=cur.raw.slice();draw()}});
 hit.addEventListener('pointerup',e=>{
  if(cur&&cur.r){const c=cur,k=key(),x=Math.min(c.x,c.x+c.w),y=Math.min(c.y,c.y+c.h),w=Math.abs(c.w),h=Math.abs(c.h);c.el.remove();
   if(w>60&&h>40){if(S.tool=='cover'){(S.covers[k]=S.covers[k]||[]).push({x,y,w,h,o:false});ann()}else{
    const fw=frame.clientWidth,fh=frame.clientHeight,rx=x/1920*fw,ry=y/1080*fh,rw=w/1920*fw,rh=h/1080*fh,kk=Math.min(fw/rw,fh/rh);S.zoom=[-rx*kk+(fw-rw*kk)/2,-ry*kk+(fh-rh*kk)/2,kk];S.tool='cur';render()}}}
  cur=null});
 hit.addEventListener('wheel',e=>{if(S.tool=='spot'){e.preventDefault();S.spot.r=Math.max(70,Math.min(420,S.spot.r+(e.deltaY<0?20:-20)));spotMove()}},{passive:false});
-function erase(p){const k=key(),a=S.strokes[k]||[],n=a.length;S.strokes[k]=a.filter(s=>!s.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<34));if(S.strokes[k].length!=n)draw()}
+function erase(p){const k=key(),a=S.strokes[k]||[],n=a.length;S.strokes[k]=a.filter(s=>!(s.t=='s'?outline(s):dense(s.p)).some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<34));if(S.strokes[k].length!=n)draw()}
 $('#screen').onclick=()=>{S.screen=null;render()};
 document.addEventListener('keydown',e=>{
  if(e.target.isContentEditable||e.target.tagName=='INPUT'||e.target.tagName=='SELECT')return;const k=e.key;
- if(k=='Escape'){if(S.screen)S.screen=null;else if(S.zoom)S.zoom=null;else if(S.open){S.open=false;S.pop=null}else if(S.pop)S.pop=null;else S.tool='cur';$('#spec').classList.remove('show');render();return}
+ if(k=='Escape'){if(S.tbig)S.tbig=false;else if(S.screen)S.screen=null;else if(S.zoom)S.zoom=null;else if(S.open){S.open=false;S.pop=null}else if(S.pop)S.pop=null;else S.tool='cur';$('#spec').classList.remove('show');render();return}
  if((e.ctrlKey||e.metaKey)&&k=='z'){undo();return}
  if(k=='ArrowRight'||k=='PageDown'){nav(1);return}if(k=='ArrowLeft'||k=='PageUp'){nav(-1);return}
  if(k=='Tab'){e.preventDefault();S.open=!S.open;if(!S.open)S.pop=null;render();return}
- if(k.length==1&&'12345'.includes(k)&&(S.tool=='pen'||S.tool=='hl')){S.color=COLS[+k-1];flash('Màu '+CN[+k-1]);render();return}
+ if(k.length==1&&'12345'.includes(k)&&TK(S.tool)){S.cols[TK(S.tool)]=COLS[+k-1];flash('Màu '+CN[+k-1]);render();return}
  if(k=='Delete'){setTool('clr');return}
  if(k=='B'&&e.shiftKey){S.screen='white';render();return}
- const m={v:'cur',p:'pen',h:'hl',e:'er',s:'spot',z:'zoom',t:'text',c:'cover',b:'blk',w:'brd'}[k.toLowerCase()];
+ const m={v:'cur',p:'pen',r:'shape',h:'hl',e:'er',s:'spot',z:'zoom',t:'text',c:'cover',b:'blk',w:'brd'}[k.toLowerCase()];
  if(m){e.preventDefault();setTool(m)}if(k.toLowerCase()=='q'){S.drawer=!S.drawer;render()}});
 /* ---------- hiệu ứng ---------- */
 function fx(pos){if(!S.fxOn||(!pos&&!S.negFx))return;const d=document.createElement('div');d.className='fx '+(pos?'pos':'neg');
@@ -455,7 +519,7 @@ document.querySelectorAll('.mock [data-c]').forEach(b=>b.onclick=()=>{S.content=
 $('#bSpec').onclick=()=>$('#spec').classList.add('show');$('#xSpec').onclick=()=>$('#spec').classList.remove('show');
 $('#bReset').onclick=()=>{S=init();render()};
 $('#bExit').onclick=()=>flash('Thoát về trang buổi (bản phác)');
-$('#bFull').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+
 render();
 </script>
 </body>
