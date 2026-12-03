@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt sửa lỗi gộp từ phiên khác (số `0.12.166` trùng với đợt `.166` của phiên này): "Thư viện có khi dùng tài khoản" sau đăng nhập không tải lại trang (03/12/2026; chưa chạy test)
+- **Lỗi:** mở app lúc chưa đăng nhập, đăng nhập rồi vào Thư viện (`#/kho`) thì báo "Thư viện có khi dùng tài khoản"; F5 hết.
+- **Nguyên nhân:** `setWhere` dùng `ensureAccount()` giữ kết quả đọc tài khoản lúc mở app (null), nên `choose(null)` xóa `libApi()`.
+- **Sửa:** thêm `currentMe()` ở `accountState.ts`; `setWhere` và `openForEdit` ở `ctx.ts` dùng nó. Test mới `src/app/accountCurrent.test.ts` (3 ca). Commit `389c415` trên `main`. Hai phiên cùng đánh số `.166`; sau khi gộp, số hiện hành là `0.12.169`.
+
 ## Đợt 0.12.169: phần Set trong tab Thông tin của tài nguyên; bìa thẻ Set vẽ phẳng (03/12/2026; chưa chạy test)
 - **Yêu cầu:** (1) thẻ Set ở Thư viện lệch khung (bìa thu hẹp, đẩy xuống 5px, viền ma): bỏ hiệu ứng xếp chồng (hướng 2); (2) định nghĩa Set: nhóm tài nguyên đi chung, cha là "leader", gọi cha thì nhận các con, giữa chúng không có quan hệ nào khác; (3) tab Thông tin: đường gạch ngang ngăn phần thông tin với phần Set; tiêu đề "Set" (không "Mục cha và N mục con"); cha ở trên cùng, con thụt vào; bấm thẻ để "Xem"; ✕ góc trên phải thẻ con để gỡ; nút 6 chấm sát lề trái ở chỗ trống do thụt vào; thẻ cha và con đều là biểu tượng loại, tên, Avatar + tên tác giả; (4) ✕ trên thẻ cha phá Set; (5) Set chỉ gồm tài nguyên Của tôi, muốn dùng tài nguyên chung thì nhân bản về Của tôi trước; Set cũ giữ nguyên.
 - **Làm:** `ops.css` bỏ quy tắc `.kho-card__open--set .kho-card__cover` (nhãn "Set N" giữ làm dấu hiệu); `LibParts.tsx` `SetTree` viết lại: khung `lib-setbox` (đường ngăn + tiêu đề "Set"), mỗi thẻ dùng `ResourceLine` (thêm tham số `extra` ở `ResourceLine.tsx`), ✕ cho chủ (con: gỡ, cha: hộp xác nhận "Giải tán set", gọi `setChildren(cha, [])`), chỗ 6 chấm `lib-grip-slot` 24px. Dùng ở cả ngăn xem (`LibDrawer`) và trang một mục (`ResourceView`). Chặn tài nguyên chung đã có sẵn: server kiểm cùng chủ (`libShare.ts` `checkChild`), hộp "+ Thêm mục con" chỉ liệt kê mục Của tôi nên không đổi mã.
