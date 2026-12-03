@@ -17,7 +17,7 @@
 - `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - Xem tay cũ (Map tour, Ảnh tương tác, PDF, HTML, Thư mục, Reading, chấm lại 18 màn, `KIEM-TAY-MOC-12.md`): `LICH-SU.md` "Bản lưu mục cũ của TRANG-THAI.md".
 - **E2e phải chạy cổng riêng** (`playwright.tam.config.ts`, 4173 / 8887, xem `docs/CHUP-CHAM-LAI-UI.md`): cấu hình gốc dùng lại máy chủ 8787 của người dùng và ghi dữ liệu thử vào đó (phiên 03/12/2026 đã lỡ chạy hai lượt như vậy).
-- Theme: người dùng chọn ở Cài đặt › Theme. E2e cổng riêng: `docs/CHUP-CHAM-LAI-UI.md`; 5173/8787 của người dùng. Không commit `*.tam.config.ts`.
+- Không commit `*.tam.config.ts`.
 
 ## Việc khác còn lại
 1. Portfolio trong hồ sơ học sinh (3.2).
