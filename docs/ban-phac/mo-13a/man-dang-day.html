@@ -59,15 +59,16 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 /* khung tạm của app (lớp ngoài bài giảng) */
 .foot{position:fixed;left:0;right:0;bottom:0;z-index:20;height:46px;background:var(--sf);border-top:1px solid var(--bd);box-shadow:0 -4px 16px rgba(0,0,0,.08);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px;gap:12px;transform:translateY(100%);transition:transform .22s ease}
 .foot.up{transform:none}
-.ear{position:fixed;left:50%;bottom:0;z-index:21;transform:translateX(-50%);width:64px;height:22px;border:1px solid var(--bd);border-bottom:0;border-radius:12px 12px 0 0;background:rgba(244,244,245,.8);color:var(--tx);opacity:.5;display:grid;place-items:center;position:fixed;transition:bottom .22s ease,opacity .15s}
-.ear:hover,.ear.up{opacity:1}
-.ear.up{bottom:46px;background:var(--sf)}
-.ear.act{opacity:1;background:var(--pr);color:var(--on);border-color:var(--pr)}
-.ear svg.i{width:14px;height:14px}
-.ear .cdot{right:6px;bottom:3px;width:8px;height:8px}
-.ear2{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:15;width:24px;padding:14px 0;border:1px solid var(--bd);border-right:0;border-radius:12px 0 0 12px;background:var(--sf);box-shadow:var(--pop);opacity:.9;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;transition:right .1s,opacity .15s}
-.ear2:hover{opacity:1}
-.ear2 span{writing-mode:vertical-rl}
+.ear,.ear2{position:fixed;z-index:21;background:var(--sf);color:var(--tx);border:1px solid var(--bds);box-shadow:var(--pop);display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:500;white-space:nowrap;padding:0}
+.ear{left:50%;bottom:0;transform:translateX(-50%);width:104px;height:26px;border-bottom:0;border-radius:13px 13px 0 0;transition:bottom .22s ease}
+.ear.up{bottom:46px}
+.ear2{right:0;top:50%;transform:translateY(-50%);width:26px;height:104px;border-right:0;border-radius:13px 0 0 13px;flex-direction:column;writing-mode:vertical-rl;transition:right .22s ease}
+.ear2 svg.i{writing-mode:horizontal-tb}
+.ear:hover,.ear2:hover{background:var(--alt)}
+.ear.act{background:var(--pr);color:var(--on);border-color:var(--pr)}
+.ear svg.i,.ear2 svg.i{width:14px;height:14px}
+.ear .cdot{right:10px;bottom:3px;width:8px;height:8px}
+.dh{display:flex;align-items:center;padding:8px 8px 4px 14px;flex:none;font-size:14px}
 .dx{margin-left:auto;align-self:center;width:28px;height:28px;flex:none;border:0;border-radius:999px;background:transparent;display:grid;place-items:center}
 .dx:hover{background:var(--alt)}
 .fl{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;white-space:nowrap}
@@ -331,8 +332,8 @@ function render(){
  const dk=$('#dock');dk.className='cap open';$('#foot').className='foot'+(S.open?' up':'');
  dk.innerHTML='<div class="side l">'+Lh+'</div><div class="side r">'+Rh+'</div>';
  const ear=$('#bCore');ear.className='ear'+(S.open?' up':act?' act':'');ear.setAttribute('aria-expanded',S.open);ear.title=(S.open?'Hạ thanh xuống':'Kéo thanh lên')+' (Tab)';ear.setAttribute('aria-label','Thanh công cụ dạy');
- ear.innerHTML=S.open?ic('down'):act?ic(act[1])+dot:ic('up');
- const e2=$('#bEar');e2.style.right=S.drawer?'368px':'0';e2.title='Quản lớp (Q)';e2.setAttribute('aria-label','Quản lớp');e2.innerHTML=ic(S.drawer?'right':'users')+(S.drawer?'':'<span>Quản lớp</span>');e2.style.display=S.drawer?'none':'';
+ ear.innerHTML=S.open?ic('down')+'Hạ xuống':act?ic(act[1])+dot+act[2]:ic('up')+'Công cụ';
+ const e2=$('#bEar');e2.style.right=S.drawer?'369px':'0';e2.title='Quản lớp (Q)';e2.setAttribute('aria-label','Quản lớp');e2.innerHTML=ic(S.drawer?'right':'users')+'<span>'+(S.drawer?'Đóng':'Quản lớp')+'</span>';
  dk.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
  $('#bCore').onclick=()=>{S.open=!S.open;if(!S.open)S.pop=null;render()};
  $('#bEar').onclick=()=>{S.drawer=!S.drawer;render()};$('#bHelp').onclick=()=>$('#spec').classList.add('show');
@@ -406,7 +407,7 @@ function present(){return S.att.map((a,i)=>a?i:-1).filter(i=>i>=0)}
 /* ---------- ngăn Quản lớp ---------- */
 const TABS=[['att','Điểm danh'],['hw','BTVN'],['les','Bài giảng'],['gam','Gamification'],['live','Live']];
 function drawer(){
- const dr=$('#drawer');let h='<div class="tabs">'+TABS.map(t=>'<button data-tab="'+t[0]+'" aria-selected="'+(S.tab==t[0])+'" '+(t[0]=='live'?'disabled title="Mở ở mốc 14"':'')+'>'+t[1]+'</button>').join('')+'<button class="dx" id="dX" title="Đóng Quản lớp (Q)" aria-label="Đóng Quản lớp">'+ic('x')+'</button></div><div class="dbody">';
+ const dr=$('#drawer');let h='<div class="dh"><b>Quản lớp</b><button class="dx" id="dX" title="Đóng Quản lớp (Q)" aria-label="Đóng Quản lớp">'+ic('x')+'</button></div><div class="tabs">'+TABS.map(t=>'<button data-tab="'+t[0]+'" aria-selected="'+(S.tab==t[0])+'" '+(t[0]=='live'?'disabled title="Mở ở mốc 14"':'')+'>'+t[1]+'</button>').join('')+'</div><div class="dbody">';
  let foot='';
  if(S.tab=='att'){const n=present().length;
   h+='<div class="row"><div class="grow"><div class="big">'+n+'/12</div><div class="mu">đi học</div></div><button class="b sm" id="allp">Có mặt hết</button></div><div class="bar"><i style="width:'+n/12*100+'%"></i></div>'+
