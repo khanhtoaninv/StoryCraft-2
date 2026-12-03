@@ -20,14 +20,11 @@ interface MyClass {
   attention?: number;
 }
 
-const when = (t: number) =>
-  new Date(t).toLocaleString('vi-VN', {
-    weekday: 'short',
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+/** "07:30" → "7h30". */
+const hm = (t: string) => {
+  const [h, m] = t.split(':');
+  return `${Number(h)}h${m ?? '00'}`;
+};
 
 export function MyClasses() {
   return (
@@ -104,23 +101,22 @@ function ClassCard({ sid, school, c }: { sid: string; school: string; c: MyClass
           {`Buổi ${c.done ?? 0}/${c.total}`}
         </span>
       ) : null}
-      <span className="acc-sumcard__slots" data-testid="class-slots">
-        {slots.length
-          ? slots
-              .map((s, i) => `(Buổi ${i + 1}) ${WEEKDAY_NAME[s.weekday] ?? ''}, ${s.start}`)
-              .join(' | ')
-          : 'Chưa có lịch học'}
-      </span>
+      {slots.length ? (
+        <ul className="acc-muted acc-sumcard__slots" data-testid="class-slots">
+          {slots.map((s) => (
+            <li key={`${s.weekday}-${s.start}`}>
+              {WEEKDAY_NAME[s.weekday] ?? ''}, {hm(s.start)}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <span className="acc-muted" data-testid="class-slots">
+          Chưa có lịch học
+        </span>
+      )}
       <span className="acc-sumcard__next" data-testid="class-next">
         <span className="acc-muted">Bài tới: </span>
-        {c.next?.at ? (
-          <>
-            <b>{c.next.title ?? 'Chưa có bài'}</b>
-            <span className="acc-muted"> · {when(c.next.at)}</span>
-          </>
-        ) : (
-          'Chưa có buổi sắp tới'
-        )}
+        {c.next?.at ? <b>{c.next.title ?? 'Chưa có bài'}</b> : 'Chưa có buổi sắp tới'}
       </span>
       {(c.stale ?? 0) > 0 && (
         <span className="acc-warn" data-testid="class-stale">
@@ -131,12 +127,17 @@ function ClassCard({ sid, school, c }: { sid: string; school: string; c: MyClass
         <span className="acc-warn">{c.attention} em vắng nhiều gần đây</span>
       )}
       <span className="acc-sumcard__foot">
-        <span className="ui-btn ui-btn--primary" data-testid="open-class">
+        <span className="ui-btn ui-btn--line" data-testid="open-class">
           Trang lớp
         </span>
         {c.teacher && (
-          <span title={`Giáo viên chủ nhiệm: ${c.teacher.name}`} data-testid="class-teacher">
-            <Avatar name={c.teacher.name} size={32} userId={c.teacher.id} />
+          <span
+            className="acc-sumcard__teacher"
+            title={`Giáo viên chủ nhiệm: ${c.teacher.name}`}
+            data-testid="class-teacher"
+          >
+            <span className="acc-muted">{c.teacher.name}</span>
+            <Avatar name={c.teacher.name} size={48} userId={c.teacher.id} />
           </span>
         )}
       </span>

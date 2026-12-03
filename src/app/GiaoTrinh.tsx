@@ -677,7 +677,6 @@ export function GiaoTrinh() {
   return (
     <Shell title="Giáo trình">
       {canEdit && <CurriculaTabs running={false} />}
-      {!canEdit && <p className="acc-muted">Bạn xem và dạy được; Học vụ sửa giáo trình.</p>}
       {error && (
         <p className="acc-warn" role="alert">
           {error}
