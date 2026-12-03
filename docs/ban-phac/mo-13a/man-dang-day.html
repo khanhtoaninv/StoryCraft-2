@@ -175,6 +175,10 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @keyframes cfall{to{transform:translateY(112vh) rotate(720deg)}}
 @keyframes bpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .dlg{position:fixed;inset:0;z-index:180;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center}.dlg.show{display:flex}.dlgb{background:var(--sf);border-radius:16px;box-shadow:var(--pop);padding:20px;width:min(400px,92vw)}.dlgb h4{margin:0 0 8px;font-size:16px}.dlgb p{margin:0 0 18px;color:var(--mu)}.dlgr{display:flex;justify-content:flex-end;gap:8px}.b.dg{background:var(--dg);border-color:var(--dg);color:#fff}
+.rsel{margin-left:auto;height:26px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);padding:0 8px;font:inherit;font-size:12px;max-width:160px}
+.nsub{position:absolute;right:-3px;top:-3px;min-width:18px;height:18px;border-radius:999px;background:var(--pr);color:var(--on);border:2px solid #fff;font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 3px;box-sizing:content-box}
+.pk{position:absolute;left:14px;right:14px;z-index:20;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--pop);padding:8px}
+.pk h5{margin:0 0 4px;padding:0 6px;font-size:13px}.pk .sr{min-height:40px}
 .snack{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:150;background:var(--pr);color:var(--on);border-radius:999px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:12px;box-shadow:var(--pop)}
 .snack.show{display:flex}.snack button{border:1px solid rgba(255,255,255,.5);background:none;color:inherit;border-radius:999px;height:26px;padding:0 12px;font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
@@ -288,7 +292,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
     <tr><td><b>Mở / thu công cụ</b></td><td><kbd>Tab</kbd></td><td>Kéo thanh đáy lên / hạ xuống (không tự hạ); <kbd>Esc</kbd> cũng hạ</td><td>1</td><td>—</td></tr>
     <tr><td><b>Đổi màu</b></td><td><kbd>1</kbd>–<kbd>5</kbd></td><td>Đỏ, xanh dương, xanh lá, đen, vàng; áp cho bút, dạ quang hoặc hình khối đang chọn, không cần mở thanh</td><td>1</td><td>—</td></tr>
   </table>
-  <p class="mu" style="margin-top:10px"><b>Ngăn Quản lớp.</b> Điểm danh: thanh tiến độ chuyển xanh khi đủ lớp; nút Reset đưa cả lớp về chưa đến (có Hoàn tác); bạn có sinh nhật trong tuần có icon pháo giấy ở avatar, bấm vào thì phủ màn đen, avatar và tên giữa màn, pháo giấy bay, nhạc ngắn (mặc định tắt, bật bằng nút loa), bấm hoặc Esc để đóng. Bấm avatar lần 1 = có mặt, lần 2 = muộn, lần 3 = về chưa đến; không có bước chốt: hệ thống lưu kết quả cuối cùng, em chưa đến tính là Vắng; giáo viên bổ sung sau trong khung nổi buổi học. BTVN (13a): chỉ xem điểm, thống kê, "Chiếu để chữa"; chấm bài làm ở mốc 13b. Bài giảng: ô tìm trong thư viện (khung nổi kết quả, nút + Thêm đưa vào cuối nhóm Thư viện); bấm một mục là chiếu và ghi "đã chiếu"; nhóm Học sinh hiện dạng lưới avatar (hợp lớp khoảng 15 em). Gamification: điểm theo buổi, không cộng dồn sang buổi sau.</p>
+  <p class="mu" style="margin-top:10px"><b>Ngăn Quản lớp.</b> Điểm danh: thanh tiến độ chuyển xanh khi đủ lớp; nút Reset đưa cả lớp về chưa đến (có Hoàn tác); bạn có sinh nhật trong tuần có icon pháo giấy ở avatar, bấm vào thì phủ màn đen, avatar và tên giữa màn, pháo giấy bay, nhạc ngắn (mặc định tắt, bật bằng nút loa), bấm hoặc Esc để đóng. Bấm avatar lần 1 = có mặt, lần 2 = muộn, lần 3 = về chưa đến; không có bước chốt: hệ thống lưu kết quả cuối cùng, em chưa đến tính là Vắng; giáo viên bổ sung sau trong khung nổi buổi học. BTVN (13a): chỉ xem điểm, thống kê, "Chiếu để chữa"; chấm bài làm ở mốc 13b. Bài giảng: ô tìm trong thư viện (khung nổi kết quả, nút + Thêm đưa vào cuối nhóm Thư viện); bấm một mục là chiếu và ghi "đã chiếu"; nhóm Học sinh hiện dạng lưới avatar (hợp lớp khoảng 15 em), chọn tài nguyên ở ô chọn đầu nhóm; em nộp nhiều bản thì avatar có số, bấm để chọn bản chiếu. Gamification: điểm theo buổi, không cộng dồn sang buổi sau.</p>
   <p class="mu" style="margin-top:6px"><b>Cơ chế điều khiển (đợt 6, chưa vẽ):</b> mọi loại tài nguyên khai báo bốn lệnh chung (tiếp, lùi, phát / dừng, màn đen). Bút trình chiếu dùng phím; điện thoại sẽ gửi cùng bốn lệnh qua phòng buổi.</p>
 </div></div>
 <script>
@@ -315,7 +319,7 @@ const init=()=>({content:'lesson',page:0,tool:'cur',tsize:'M',cols:{pen:'#dc2626
  spot:{x:.5,y:.5,r:170},zoom:null,timer:null,hw:null,pop:null,
  att:NAMES.map((n,i)=>i<6||i==8?1:(i==7?2:0)),
  hwk:[['d',8],['d',6],['d',9],['d',10],['w',7],['d',9],['n'],['w',5],['d',7],['n'],['w',8],['n'],['d',9],['n'],['d',7]],
- cur:'g1',shown:{g1:1},H:{},q:'',prodOpen:true,mode:'duo',acc:'all',fxOn:true,negFx:true,score:[0,0],log:[],called:[],last:null,
+ cur:'g1',shown:{g1:1},H:{},res:'ws',pick:null,q:'',prodOpen:true,mode:'duo',acc:'all',fxOn:true,negFx:true,score:[0,0],log:[],called:[],last:null,
  groups:[['Giáo trình',[['g1','OW-3-2 · Animals (bài giảng)','lesson'],['g2','Bài hát Animals','av'],['g3','Phiếu từ vựng','pdf']]],
   ['Thư viện',[['l1','Reading: At the zoo','pdf'],['l2','Trò chơi ôn từ vựng','lesson']]],
   ]});
@@ -582,6 +586,12 @@ function present(){return S.att.map((a,i)=>a?i:-1).filter(i=>i>=0)}
 /* sinh nhật: tuần thứ Hai–Chủ nhật có chứa ngày sinh; số = số ngày kể từ thứ Hai tuần này */
 const BD={5:3,9:5};
 function bdate(i){const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)+BD[i]);return String(m.getDate()).padStart(2,'0')+'/'+String(m.getMonth()+1).padStart(2,'0')}
+/* tài nguyên học sinh nộp: mỗi em có thể có nhiều bản nộp cho một tài nguyên (nộp lại, sửa) */
+const RES=[['ws','Worksheet U3 · Animals'],['sp','Bài nói: My pet'],['vd','Video giới thiệu bản thân']];
+const PREV={ws:{0:[['d',6,'Lần 1']],5:[['w',5,'Lần 1'],['d',7,'Lần 2']]},sp:{2:[['d',6,'Lần 1']]},vd:{}};
+function subsOf(res,i){const pre=(PREV[res]&&PREV[res][i])||[];let cur;if(res=='ws'){const x=S.hwk[i];cur=x[0]=='n'?[]:[[x[0],x[1],pre.length?'Lần '+(pre.length+1)+' (mới nhất)':'Bản nộp']]}
+ else if(res=='sp')cur=(i%4==3||i==14)?[]:[['d',5+(i*3)%5,pre.length?'Lần 2 (mới nhất)':'Bản nộp']];else cur=(i%3==1||i==7)?[['w',6+(i%4),'Bản nộp']]:[];return pre.concat(cur)}
+const scTxt=e=>e[0]=='d'?e[1]+'/10':'AI '+e[1]+'/10';
 const nrm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
 const LIB=[['b1','Flashcards Animals','lesson','Bài giảng · 24 thẻ'],['b2','Trò chơi nối từ: Animals','lesson','Game · khoảng 5 phút'],['b3','Video: Farm animals song','av','Video · 3:12'],['b4','Reading: At the zoo','pdf','PDF · 2 trang'],['b5','Phiếu bài tập: Animals','pdf','PDF · 2 trang'],['b6','Quiz nhanh: Wild animals','lesson','Quiz · 10 câu'],['b7','Bài hát: Old MacDonald','av','Âm thanh · 2:40'],['b8','Ảnh minh họa: At the zoo','img','Ảnh · bộ 6 ảnh']];
 let snT=0;function snack(t,undo){const e=$('#snack');e.innerHTML='<span>'+t+'</span><button>Hoàn tác</button>';e.classList.add('show');e.querySelector('button').onclick=()=>{undo();e.classList.remove('show')};clearTimeout(snT);snT=setTimeout(()=>e.classList.remove('show'),5000)}
@@ -607,9 +617,9 @@ function drawer(){
  if(S.tab=='les'){
   h+='<div class="sch">'+ic('search')+'<input id="sq" type="search" placeholder="Tìm trong thư viện để thêm vào buổi…" value="'+S.q.replace(/"/g,'&quot;')+'" autocomplete="off" aria-label="Tìm nội dung trong thư viện"></div>';
   S.groups.forEach((g,gi)=>{h+='<div class="gh">'+g[0]+' <span class="pill">'+g[1].length+'</span></div>'+g[1].map(it=>'<button class="li '+(S.cur==it[0]?'cur':'')+'" data-it="'+it[0]+'"><span class="g">⋮⋮</span><span class="grow">'+it[1]+'</span>'+(S.cur==it[0]?'<span class="pill d">Đang chiếu</span>':S.shown[it[0]]?'<span class="pill g">Đã chiếu</span>':'')+'</button>').join('')});
-  const subm=S.hwk.filter(x=>x[0]!='n').length;
-  h+='<div class="gh">Học sinh <span class="pill">'+subm+'/'+NAMES.length+' đã nộp</span></div>';
-  h+='<div class="grid">'+NAMES.map((nm,i)=>{const x=S.hwk[i],ok=x[0]!='n';return '<button class="stu '+(ok?'':'no')+' '+(S.hw==nm?'cur':'')+'" '+(ok?'data-hw="'+nm+'"':'disabled')+' aria-label="'+nm+(ok?'':' (chưa nộp)')+'">'+av(i)+'<small>'+nm+'</small><small class="sc">'+(x[0]=='d'?x[1]+'/10':x[0]=='w'?'AI '+x[1]+'/10':'chưa nộp')+'</small></button>'}).join('')+'</div>';
+  const subm=NAMES.filter((n,i)=>subsOf(S.res,i).length).length;
+  h+='<div class="gh">Học sinh <span class="pill">'+subm+'/'+NAMES.length+' đã nộp</span><select class="rsel" id="rsel" aria-label="Chọn tài nguyên học sinh nộp">'+RES.map(r=>'<option value="'+r[0]+'"'+(S.res==r[0]?' selected':'')+'>'+r[1]+'</option>').join('')+'</select></div>';
+  h+='<div class="grid">'+NAMES.map((nm,i)=>{const L=subsOf(S.res,i),ok=L.length,x=L[L.length-1];return '<button class="stu '+(ok?'':'no')+' '+(S.hw==nm?'cur':'')+'" '+(ok?'data-gs="'+i+'"':'disabled')+' aria-label="'+nm+(ok?(L.length>1?', '+L.length+' bản nộp':''):' (chưa nộp)')+'">'+av(i,'',L.length>1?'<span class="nsub" title="'+L.length+' bản nộp">'+L.length+'</span>':'')+'<small>'+nm+'</small><small class="sc">'+(ok?scTxt(x):'chưa nộp')+'</small></button>'}).join('')+'</div>';
   foot='';}
  if(S.tab=='gam'){
   h+='<div class="seg"><button data-m="duo" aria-pressed="'+(S.mode=='duo')+'">Hai đội</button><button data-m="call" aria-pressed="'+(S.mode=='call')+'">Gọi ngẫu nhiên</button></div>';
@@ -628,6 +638,13 @@ function drawer(){
  q('#allp',()=>{S.att=S.att.map(()=>1);drawer()});
  q('#rst',()=>{const old=S.att.slice();S.att=S.att.map(()=>0);drawer();snack('Đã đưa cả lớp về chưa đến',()=>{S.att=old;drawer()})});
  dr.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>{S.hw=b.dataset.hw;S.board=0;S.tool='cur';render()});
+ const rs=dr.querySelector('#rsel');if(rs)rs.onchange=()=>{S.res=rs.value;S.pick=null;drawer()};
+ dr.querySelectorAll('[data-gs]').forEach(b=>b.onclick=e=>{const i=+b.dataset.gs,L=subsOf(S.res,i);if(L.length==1){S.hw=NAMES[i];S.board=0;S.tool='cur';S.pick=null;render();return}
+  e.stopPropagation();S.pick=S.pick==i?null:i;dr.querySelectorAll('.pk').forEach(n=>n.remove());if(S.pick==null)return;
+  const pk=document.createElement('div');pk.className='pk';const br=b.getBoundingClientRect(),dr0=dr.getBoundingClientRect();pk.style.top=(br.bottom-dr0.top+4)+'px';
+  pk.innerHTML='<h5>'+NAMES[i]+' · '+L.length+' bản nộp</h5>'+L.slice().reverse().map((x,j)=>'<div class="sr"><div class="grow"><div class="t">'+x[2]+'</div><div class="m">'+scTxt(x)+'</div></div><button class="b sm s" data-pk="'+j+'">Chiếu</button></div>').join('');
+  dr.appendChild(pk);pk.querySelectorAll('[data-pk]').forEach(c=>c.onclick=()=>{S.hw=NAMES[i];S.board=0;S.tool='cur';S.pick=null;render()})});
+ dr.onpointerdown=e=>{if(S.pick!=null&&!e.target.closest('.pk,[data-gs]')){S.pick=null;dr.querySelectorAll('.pk').forEach(n=>n.remove())}};
  dr.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{const id=b.dataset.it,it=S.groups.flatMap(g=>g[1]).find(x=>x[0]==id);S.cur=id;S.shown[id]=1;S.board=0;S.zoom=null;
   if(it[2].startsWith('hw:'))S.hw=it[2].slice(3);else{S.hw=null;S.content=it[2];S.page=0}render()});
  const sq=dr.querySelector('#sq');if(sq){const res=document.createElement('div');res.className='sres';res.id='sres';dr.appendChild(res);
