@@ -31,6 +31,8 @@
 }
 .ops-nav__create {
   width: 100%;
+  /* 0.12.167: cao gấp đôi nút thường để nổi bật. */
+  min-height: calc(var(--ui-rowH) * 2);
   border-radius: var(--ui-radius-pill);
 }
 /* Lịch tháng ở cuối thanh bên. */
@@ -3984,6 +3986,10 @@ button.vid-group__head {
   padding: var(--ui-space-2) var(--ui-space-1);
   border-bottom: 1px solid var(--ui-border);
   vertical-align: middle;
+}
+/* 0.12.167: ô buổi cố định mép trên (ô nhiều chữ dài xuống dưới); nhãn lớp vẫn ở giữa. */
+.wk td {
+  vertical-align: top;
 }
 .wk tbody tr:last-child th,
 .wk tbody tr:last-child td {

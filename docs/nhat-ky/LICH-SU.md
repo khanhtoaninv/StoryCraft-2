@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.167: nút "+ Tạo" thanh bên cao gấp đôi; ô buổi trong lưới lịch cố định mép trên (03/12/2026; chưa chạy test)
+- **Yêu cầu:** (1) nút "+ Tạo" ở thanh bên cao gấp 2 nút thường; (2) ô buổi trong lịch cố định mép trên, ô nhiều chữ dài xuống dưới.
+- **Làm (chỉ CSS, `ops.css`):** `.ops-nav__create` có `min-height: calc(var(--ui-rowH) * 2)`; `.wk td { vertical-align: top }` (lưới lớp × tuần của Lịch dạy, Hôm nay, "Dùng cho buổi"); ô nhãn lớp (`th`) vẫn căn giữa. Không đổi nút "+ Tạo" nhỏ trong ô buổi.
+- **Tự quyết:** "nút Tạo" hiểu là nút ở thanh bên; chiều cao thường lấy `--ui-rowH`. Ảnh hưởng thêm: lưới `.wk` ở mọi màn dùng chung đều canh trên.
+
 ## Đợt 0.12.166: hộp Chọn từ giáo trình, thanh lesson đang chọn cao hơn nút (03/12/2026; chưa chạy test)
 - **Yêu cầu:** nút "Thêm vào buổi" nằm giữa theo chiều cao dòng tiêu đề lesson; mở rộng dòng tiêu đề cho cân đối. Bản phác trong phiên (bản "Hiện tại" của người dùng duyệt): thanh xám cao hơn nút, nền thân thẻ giữ trắng.
 - **Làm:** `ops.css` `.pickbox__head`: khi lesson mở, nền xám chuyển lên đầu thẻ, có đệm trên dưới; dòng lesson bên trong bỏ nền riêng. Không đổi bố cục khác.

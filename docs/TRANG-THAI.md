@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.166`; typecheck, lint đạt, **chưa chạy test** (`.166` chỉ đổi CSS thanh lesson đang chọn ở hộp Chọn từ giáo trình; `.164` đạt mức 2: đơn vị 1043/1043, máy chủ 228/228, e2e 60/60; mức 3 gần nhất đạt ở `0.12.159`).
+- **Phiên bản app:** `0.12.167`; typecheck, lint đạt, **chưa chạy test** (`.166`, `.167` chỉ đổi CSS: thanh lesson hộp Chọn từ giáo trình; nút "+ Tạo" thanh bên cao gấp đôi; ô buổi lưới `.wk` canh trên; `.164` đạt mức 2: đơn vị 1043/1043, máy chủ 228/228, e2e 60/60; mức 3 gần nhất đạt ở `0.12.159`).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.166`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.167`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 1. **Chạy test mức 3** (đã đề xuất, người dùng chưa chọn). `.165` đổi cách mở và thoát dùng chung. Mức 2 nếu chọn: `m12-thoat` (mới, chưa chạy lần nào), `m12-ui-chuan-bi`, `m12-ui-dat-8-5`, `m12-giao-trinh`, `m12-lich`, `m12-lich-theo-lop`, `m12-van-hanh`, `m12-mot-loi-day`, `m12-hom-nay`, `m12-vao-buoi`, `m12-thu-vien`, `m12-audio`, `m12-pdf`, `m5-player`. `countries.test.ts` đỏ do thiếu `world-atlas` (môi trường).
