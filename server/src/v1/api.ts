@@ -55,7 +55,11 @@ import { SYS2_H, sysLog } from './sysAdmin';
 import { okUrl } from '../../../src/core/workMatch';
 import {
   classPlan,
+  closeLive,
   endSession,
+  liveExpired,
+  liveEnd,
+  settleLive,
   mySub,
   SESSION_H,
   startSession,
@@ -340,8 +344,9 @@ async function classOf(c: Ctx, cid: string): Promise<ClassRow> {
     'Không có lớp này.',
   );
 }
-async function liveOf(store: SchoolStore, classId: string): Promise<LiveRow | null> {
-  return store.first<LiveRow>(
+async function liveOf(c: Ctx, classId: string): Promise<LiveRow | null> {
+  await settleLive(c, classId);
+  return db(c).first<LiveRow>(
     "SELECT * FROM sessions WHERE class_id = ? AND status = 'live' ORDER BY started_at DESC LIMIT 1",
     [classId],
   );
@@ -1542,7 +1547,7 @@ const BASE_H: Record<string, Handler> = {
       out.push({
         id: r.id,
         name: r.name,
-        live: liveOut(await liveOf(db(c), r.id)),
+        live: liveOut(await liveOf(c, r.id)),
         done,
         total: counted.length,
         next: next
@@ -1557,7 +1562,7 @@ const BASE_H: Record<string, Handler> = {
 
   liveGet: async (c) => {
     const cls = await classOf(c, c.params.cid);
-    return { live: liveOut(await liveOf(db(c), cls.id)) };
+    return { live: liveOut(await liveOf(c, cls.id)) };
   },
 
   /**
@@ -1567,7 +1572,7 @@ const BASE_H: Record<string, Handler> = {
    */
   liveOpen: async (c) => {
     const cls = await classOf(c, c.params.cid);
-    const old = await liveOf(db(c), cls.id);
+    const old = await liveOf(c, cls.id);
     // Bản 3.2 D8: buổi trình chiếu đang dạy không có mã: vẫn là buổi đang dạy của lớp.
     if (old) return { live: liveOut(old), joinCode: old.join_code };
     const whole = wholeClass(c, cls.id);
@@ -1821,7 +1826,8 @@ async function sessionByCode(env: V1Env, code: string) {
   if (!jc || jc.status !== 'active') throw fail(404, 'code', MSG.code);
   const store = schoolDb(env, jc.school_id);
   const ses = await store.first<SessionRow>('SELECT * FROM sessions WHERE id = ?', [jc.session_id]);
-  if (!ses || ses.status === 'done' || ses.status === 'cancelled')
+  if (ses && liveExpired(ses)) await closeLive(env, store, ses, 'timeout', liveEnd(ses)!);
+  if (!ses || liveExpired(ses) || ses.status === 'done' || ses.status === 'cancelled')
     throw fail(404, 'code', MSG.code);
   if (ses.status !== 'live') throw fail(409, 'idle', MSG.idle);
   const cls = ses.class_id

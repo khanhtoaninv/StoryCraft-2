@@ -1,14 +1,13 @@
 // S1c, S3 (phiên 47), bản 3.2: một lối dạy: Hôm nay → Bắt đầu buổi (Live Course) → màn dạy có mã, thanh
 // buổi; học sinh vào bằng mã + chọn tên (số "đã vào" tăng), thấy tên bài, tự gửi link sản phẩm; Kết thúc → Sau buổi: em đã vào có mặt; giáo viên
 // dán sản phẩm, khớp tên, hồ sơ em có link.
-/* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { freshSchool, loginPage } from './m11Kit';
-import { sessionsOn, setLiveMode, startFromSchedule } from './m12Ux';
+import { endTeach, sessionsOn, setLiveMode, startFromSchedule } from './m12Ux';
 
 test('KB1c.2 + KB3.2 một lối dạy, học sinh vào và tự gửi sản phẩm', async ({ page, browser }) => {
   const s = await freshSchool(['Nguyễn An', 'Trần Bình']);
-  const today = await sessionsOn(s, [0], '23:00');
+  const today = await sessionsOn(s, [0]);
   await setLiveMode(s, today[0].id);
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
@@ -24,8 +23,8 @@ test('KB1c.2 + KB3.2 một lối dạy, học sinh vào và tự gửi sản ph�
   await kid.getByRole('button', { name: 'Gửi sản phẩm' }).click();
   await expect(kid.getByTestId('learn-work-msg')).toContainText('Đã gửi');
   await expect(page.getByTestId('bar-joined')).toContainText('Đã vào 1', { timeout: 12_000 });
-  await page.getByTestId('bar-end').click();
-  await page.getByRole('button', { name: 'Kết thúc buổi' }).click();
+  await endTeach(page);
+  await page.getByRole('tab', { name: 'Hoạt động' }).click();
   await expect(page.getByTestId('tab-activity')).toBeVisible();
   await expect(page.locator('[data-testid="after-row"][data-state="present"]')).toHaveCount(1);
   await expect(page.getByTestId('work-row')).toContainText('padlet.com/an');
@@ -53,7 +52,7 @@ test('KB3.1 dán sản phẩm: khớp tên, sửa tay dòng chưa khớp, hồ s
 
 test('dạy Audio: mã buổi ở thanh đầu, bấm hiện QR, Esc đóng QR trước', async ({ page }) => {
   const s = await freshSchool();
-  const [ses] = await sessionsOn(s, [0], '23:00');
+  const [ses] = await sessionsOn(s, [0]);
   await setLiveMode(s, ses.id);
   await loginPage(page, s.teacher.email);
   const wav = Buffer.alloc(44 + 16000);

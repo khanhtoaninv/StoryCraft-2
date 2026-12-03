@@ -1,10 +1,10 @@
-// Trang buổi (ngăn rộng ở trang lớp; kế hoạch "Lịch dạy và Trang buổi"): đầu trang là dòng "Theo kế hoạch" cùng
-// hàng nút Bắt đầu buổi (hoặc Ghi sổ buổi này, Vào dạy, Kết thúc); bốn tab Thông tin · Bài giảng · Hoạt động ·
-// Báo cáo. Vận hành: dạy thay, nghỉ (cuối tab Thông tin). Gộp trang "Sau buổi" cũ vào hai tab sau.
+// Trang buổi (ngăn rộng ở trang lớp; kế hoạch "Lịch dạy và Trang buổi"): đầu trang là tên bài (đậm) cùng một nút
+// theo giờ: "Xem bài" (xa giờ) hoặc "Giảng bài" (trong khung giờ; bấm là buổi sang Đang dạy); quá khung giờ chưa dạy
+// thì "Ghi sổ bù". Bốn tab Thông tin · Bài giảng · Hoạt động · Báo cáo. Vận hành: dạy thay, nghỉ (cuối tab Thông tin). Gộp trang "Sau buổi" cũ vào hai tab sau.
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import type { ItemKind } from '../core/serverLib';
-import { MODE_NAME, STATUS_NAME } from '../core/schedule';
+import { STATUS_NAME, teachPhase } from '../core/schedule';
 import { confirmDialog, toast } from '../ui/overlay';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import type { JourneySession } from './journeyTypes';
@@ -124,22 +124,15 @@ export function SessionPanel({
     return r.data;
   };
   // S1c: một lối dạy: bắt đầu là mở thẳng màn dạy (mục đầu của buổi, mã + QR, thanh buổi).
-  const start = async () => {
-    if (await startAndTeach(sid, cid, s.id)) onChange();
-  };
-  const end = async () => {
-    const ok = await confirmDialog({
-      title: 'Kết thúc buổi?',
-      body: 'Mã buổi hết hiệu lực, học sinh không vào thêm được. Điểm danh, điểm, báo cáo vẫn sửa được ở tab Hoạt động và Báo cáo.',
-      confirmLabel: 'Kết thúc buổi',
-    });
-    if (!ok.ok) return;
-    if (await call('POST', `${base}/end`)) setTab('hoat-dong');
-  };
   // S0: buổi đã qua giờ mà chưa bắt đầu: ghi sổ bù (chuyển thẳng sang Đã dạy, có dấu "ghi bù").
-  const [openedAt] = useState(() => Date.now());
-  const overdue =
-    s.status === 'planned' && (s.scheduledAt ?? Infinity) + s.minutes * 60_000 < openedAt;
+  // Giờ hiện tại, cập nhật mỗi 30 giây để nút đổi theo khung giờ.
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setClock(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  const phase = teachPhase(s, clock);
+  const overdue = s.status === 'planned' && phase === 'over';
   const late = async () => {
     const ok = await confirmDialog({
       title: 'Ghi sổ bù buổi này?',
@@ -166,6 +159,8 @@ export function SessionPanel({
   const teacherName = s.substituteId
     ? `Dạy thay: ${teachers.find((t) => t.id === s.substituteId)?.name ?? 'có'}`
     : 'Chủ nhiệm lớp';
+  const firstItem = s.lesson.items.find((i) => i.itemId);
+  const title = s.lesson.items.length || s.lesson.kind !== 'auto' ? lessonText(s) : 'Chưa có bài';
   const lessons = s.lesson.items
     .filter((i) => i.ref)
     .map((i) => i.title ?? '')
@@ -175,7 +170,7 @@ export function SessionPanel({
     <section className="acc-card" data-testid="sb-not-taught">
       <p className="acc-muted">
         {overdue && canTeach
-          ? 'Buổi đã qua giờ mà chưa bắt đầu: bấm "Ghi sổ buổi này" ở trên để điểm danh và viết báo cáo.'
+          ? 'Buổi đã qua giờ mà chưa dạy: bấm "Ghi sổ bù" ở trên để điểm danh và viết báo cáo.'
           : 'Buổi chưa dạy: chưa có gì để ghi.'}
       </p>
     </section>
@@ -245,65 +240,47 @@ export function SessionPanel({
           {s.late ? ' (ghi bù)' : ''}
         </Badge>
         {overdue && <Badge tone="warn">Đã qua giờ, chưa ghi sổ</Badge>}
-        <span className="acc-muted">
-          {s.minutes} phút · {MODE_NAME[s.mode]}
-          {s.isExam ? ' · có kiểm tra' : ''}
-        </span>
+        {s.isExam && <Badge tone="muted">Có kiểm tra</Badge>}
         {s.substituteId && <Badge tone="warn">{teacherName}</Badge>}
       </div>
       <div className="session-actions ses-head" data-testid="session-actions">
         <span className="ses-head__plan" data-testid="panel-lesson">
-          <b>{s.lesson.kind === 'lesson' ? 'Bài của buổi' : 'Theo kế hoạch'}:</b> {lessonText(s)}
-          {s.lesson.items.map(
-            (i) =>
-              i.itemId && (
-                <button
-                  key={i.branch}
-                  type="button"
-                  className="ui-btn ui-btn--line"
-                  onClick={() => teach({ kind: i.kind as ItemKind, id: i.itemId! })}
-                >
-                  Mở bài
-                </button>
-              ),
-          )}
+          <b className="ses-head__title">{title}</b>
         </span>
-        {canTeach && s.status === 'planned' && (
-          <span className="acc-row">
-            {overdue && (
-              <button
-                type="button"
-                className="ui-btn ui-btn--primary"
-                onClick={() => void late()}
-                data-testid="panel-late"
-              >
-                Ghi sổ buổi này
-              </button>
-            )}
-            <button
-              type="button"
-              className={overdue ? 'ui-btn ui-btn--line' : 'ui-btn ui-btn--primary'}
-              onClick={() => void start()}
-              data-testid="panel-start"
-            >
-              Bắt đầu buổi
-            </button>
-          </span>
-        )}
-        {canTeach && live && (
-          <span className="acc-row">
+        <span className="acc-row">
+          {canTeach && overdue && (
             <button
               type="button"
               className="ui-btn ui-btn--primary"
-              onClick={() => void startAndTeach(sid, cid, s.id, true)}
+              onClick={() => void late()}
+              data-testid="panel-late"
             >
-              Vào dạy
+              Ghi sổ bù
             </button>
-            <button type="button" className="ui-btn ui-btn--line" onClick={() => void end()}>
-              Kết thúc buổi
+          )}
+          {canTeach && (live || (s.status === 'planned' && phase === 'now')) && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--primary"
+              onClick={() =>
+                void startAndTeach(sid, cid, s.id, live).then((ok) => ok && onChange())
+              }
+              data-testid="panel-start"
+            >
+              Giảng bài
             </button>
-          </span>
-        )}
+          )}
+          {s.status !== 'cancelled' && firstItem && !(live || phase === 'now') && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={() => teach({ kind: firstItem.kind as ItemKind, id: firstItem.itemId! })}
+              data-testid="panel-view"
+            >
+              Xem bài
+            </button>
+          )}
+        </span>
       </div>
       <Tabs
         label="Phần của buổi"

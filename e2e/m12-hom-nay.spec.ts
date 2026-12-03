@@ -4,7 +4,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage, PASS } from './m11Kit';
-import { startFromSchedule } from './m12Ux';
+import { endTeach, startFromSchedule, vnTime } from './m12Ux';
 
 const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
 const weekday = () => new Date(Date.now() + 7 * 3_600_000).getUTCDay() || 7;
@@ -47,14 +47,14 @@ test('giáo viên dạy 2 trường: Lịch dạy có buổi của cả hai (k�
     data: { password: PASS },
   });
   expect(acc.ok()).toBe(true);
-  const sa = await todayAt(a.admin.email, a.sid, a.classId, '23:50');
+  const sa = await todayAt(a.admin.email, a.sid, a.classId, vnTime());
   // Bản 3.2 D8: buổi Live Course mới có mã vào buổi.
   const gvA = await as(a.teacher.email);
   await gvA.patch(`/schools/${a.sid}/classes/${a.classId}/sessions/${sa.id}`, {
     liveMode: 'live_course',
   });
   await gvA.dispose();
-  const sb = await todayAt(b.admin.email, b.sid, b.classId, '23:55');
+  const sb = await todayAt(b.admin.email, b.sid, b.classId, vnTime(Date.now() + 5 * 60_000));
   const qt = await as(b.admin.email);
   await qt.put(`/schools/${b.sid}/classes/${b.classId}/sessions/${sb.id}/substitute`, {
     userId: a.teacher.id,
@@ -75,8 +75,7 @@ test('giáo viên dạy 2 trường: Lịch dạy có buổi của cả hai (k�
   // Mở buổi tới rồi bắt đầu: hiện mã buổi + QR.
   await startFromSchedule(page);
   await expect(page.getByTestId('session-code')).toHaveText(/^\d{6}$/);
-  await page.getByTestId('bar-end').click();
-  await page.getByRole('button', { name: 'Kết thúc buổi', exact: true }).click();
+  await endTeach(page);
   await expect(page.getByTestId('shell-code')).toHaveCount(0);
 });
 

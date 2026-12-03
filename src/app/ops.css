@@ -2601,6 +2601,18 @@ button.brief-card:hover {
   align-items: center;
   justify-content: space-between;
 }
+.ses-head__title {
+  font-size: var(--ui-size-lg);
+  font-weight: 700;
+}
+/* Khung nổi của buổi: một cỡ cố định cho mọi tab, neo phía trên để tầm nhìn không nhảy. */
+.ops-drawer:has(> .ops-drawer__panel[data-testid='session-panel']) {
+  align-items: flex-start;
+}
+.ops-drawer__panel[data-testid='session-panel'] {
+  width: min(980px, 100%);
+  height: min(90vh, 100%);
+}
 .ses-head__plan {
   display: flex;
   flex-wrap: wrap;

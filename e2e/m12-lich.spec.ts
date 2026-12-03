@@ -74,7 +74,7 @@ test('chủ nhiệm xem buổi ở "Lớp của tôi" và đổi lesson thành �
   await expect(rows).toHaveCount(2);
   await rows.first().click();
   await expect(page.getByLabel('Hình thức')).toHaveValue('remote');
-  await expect(page.getByTestId('panel-lesson')).toContainText('Lớp chưa có giáo trình');
+  await expect(page.getByTestId('panel-lesson')).toContainText('Chưa có bài');
   await page.getByTestId('sb-kind').selectOption({ label: 'Ôn tập' });
   await expect(page.getByTestId('panel-lesson')).toContainText('Ôn tập');
   // Giáo viên không lập lịch, không cho nghỉ buổi.

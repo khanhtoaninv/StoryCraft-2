@@ -320,6 +320,21 @@ export function nearestSession<
   );
 }
 
+/** Khung giờ dạy của buổi: mở trước giờ 30 phút; hết giờ buổi cộng 30 phút đệm thì buổi tự kết thúc. */
+export const TEACH_LEAD_MIN = 30;
+export const TEACH_GRACE_MIN = 30;
+export type TeachPhase = 'early' | 'now' | 'over';
+type Timed = { scheduledAt: number | null; minutes: number };
+/** Mốc tự kết thúc (ms) của buổi có giờ; buổi không có giờ thì null (không tự kết thúc). */
+export const teachEndsAt = (s: Timed): number | null =>
+  s.scheduledAt === null ? null : s.scheduledAt + (s.minutes + TEACH_GRACE_MIN) * 60_000;
+/** Xa giờ (`early`: chỉ xem bài) / trong khung giờ (`now`: Giảng bài) / quá khung (`over`). Không có giờ: `now`. */
+export function teachPhase(s: Timed, now: number): TeachPhase {
+  if (s.scheduledAt === null) return 'now';
+  if (now < s.scheduledAt - TEACH_LEAD_MIN * 60_000) return 'early';
+  return now < teachEndsAt(s)! ? 'now' : 'over';
+}
+
 /** Hạn quyền dạy thay (K15): 3 ngày sau khi buổi dạy thay kết thúc. */
 export const SUB_DAYS = 3;
 export function editUntil(s: { at: number | null; minutes: number; endedAt?: number | null }) {

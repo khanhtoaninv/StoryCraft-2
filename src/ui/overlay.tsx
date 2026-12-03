@@ -1,5 +1,6 @@
 // Hộp xác nhận và thông báo ngắn (toast) gọi theo kiểu lệnh: `await confirmDialog({...})`.
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { FilePick } from './FilePick';
 import './ui.css';
 
 export interface ConfirmOptions {
@@ -223,18 +224,14 @@ function Dialog({ p }: { p: Pending }) {
                   />
                 ) : f.type === 'file' ? (
                   <span className="ui-dialog__file">
-                    <input
-                      data-field
-                      type="file"
+                    <FilePick
+                      dataField
                       accept={f.accept}
-                      className="ui-dialog__file-input"
+                      name={files[i]?.name ?? f.value}
+                      empty="Chưa có"
                       onKeyDown={(e) => onFieldKey(e, i, false)}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0] ?? null;
-                        setFiles(files.map((x, j) => (j === i ? file : x)));
-                      }}
+                      onFile={(file) => setFiles(files.map((x, j) => (j === i ? file : x)))}
                     />
-                    <small>{files[i] ? files[i]!.name : f.value || 'Chưa có'}</small>
                   </span>
                 ) : (
                   <input

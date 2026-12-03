@@ -5,6 +5,7 @@
 // sản phẩm của mọi em theo hàng.
 import { useState } from 'react';
 import { api } from '../core/apiClient';
+import { FilePick } from '../ui/FilePick';
 import { confirmDialog, toast } from '../ui/overlay';
 import { uploadClassFile } from './classUpload';
 import { Avatar, Badge, Tabs } from './OpsKit';
@@ -182,88 +183,87 @@ export function StudentWorkBox({
             </ul>
           </div>
         ) : (
-        <div className="work-box__form">
-          <h3 className="acc-h2">{student?.name ?? 'Chọn học sinh'}</h3>
-          <Tabs
-            label="Cách thêm sản phẩm"
-            value={tab}
-            onChange={setTab}
-            items={[
-              { id: 'link', label: 'Dán link' },
-              { id: 'file', label: 'Tải lên' },
-            ]}
-          />
-          {tab === 'link' ? (
-            <label className="ops-field">
-              <span className="ops-field__label">Link (https://…)</span>
-              <input
-                className="ui-input"
-                data-testid="work-url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-              />
-            </label>
-          ) : (
-            <label className="ops-field">
-              <span className="ops-field__label">Tệp (ảnh, PDF, video, audio; tối đa 50 MB)</span>
-              <input
-                key={round}
-                type="file"
-                className="ui-input"
-                accept="image/*,.pdf,.mp4,.webm,.mov,.mp3,.m4a,.wav,.ogg"
-                data-testid="work-file"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
-            </label>
-          )}
-          <label className="ops-field">
-            <span className="ops-field__label">Tên hiển thị</span>
-            <input
-              className="ui-input"
-              data-testid="work-title"
-              value={title}
-              maxLength={200}
-              onChange={(e) => setTitle(e.target.value)}
+          <div className="work-box__form">
+            <h3 className="acc-h2">{student?.name ?? 'Chọn học sinh'}</h3>
+            <Tabs
+              label="Cách thêm sản phẩm"
+              value={tab}
+              onChange={setTab}
+              items={[
+                { id: 'link', label: 'Dán link' },
+                { id: 'file', label: 'Tải lên' },
+              ]}
             />
-          </label>
-          <div className="acc-row">
-            <button
-              type="button"
-              className="ui-btn ui-btn--primary"
-              data-testid="work-add"
-              disabled={busy || !student}
-              onClick={() => void add()}
-            >
-              {busy ? 'Đang thêm…' : 'Thêm sản phẩm'}
-            </button>
+            {tab === 'link' ? (
+              <label className="ops-field">
+                <span className="ops-field__label">Link (https://…)</span>
+                <input
+                  className="ui-input"
+                  data-testid="work-url"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                />
+              </label>
+            ) : (
+              <label className="ops-field">
+                <span className="ops-field__label">Tệp (ảnh, PDF, video, audio; tối đa 50 MB)</span>
+                <FilePick
+                  key={round}
+                  accept="image/*,.pdf,.mp4,.webm,.mov,.mp3,.m4a,.wav,.ogg"
+                  testId="work-file"
+                  name={file?.name}
+                  onFile={setFile}
+                />
+              </label>
+            )}
+            <label className="ops-field">
+              <span className="ops-field__label">Tên hiển thị</span>
+              <input
+                className="ui-input"
+                data-testid="work-title"
+                value={title}
+                maxLength={200}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </label>
+            <div className="acc-row">
+              <button
+                type="button"
+                className="ui-btn ui-btn--primary"
+                data-testid="work-add"
+                disabled={busy || !student}
+                onClick={() => void add()}
+              >
+                {busy ? 'Đang thêm…' : 'Thêm sản phẩm'}
+              </button>
+            </div>
+            <h3 className="acc-h3">Đã có trong buổi ({mine.length})</h3>
+            <ul className="ops-list">
+              {mine.map((w) => (
+                <li key={w.id} className="gt-row" data-testid="work-have">
+                  <span className="gt-row__name">{w.title || 'Sản phẩm'}</span>
+                  <span className="gt-acts">
+                    <a
+                      className="ui-btn ui-btn--line"
+                      href={w.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
+                      Mở
+                    </a>
+                    <button
+                      type="button"
+                      className="ui-btn ui-btn--danger-line"
+                      onClick={() => void removeWork(base, w).then((ok) => ok && onChanged())}
+                    >
+                      Gỡ
+                    </button>
+                  </span>
+                </li>
+              ))}
+              {!mine.length && <li className="acc-muted">Chưa có sản phẩm.</li>}
+            </ul>
           </div>
-          <h3 className="acc-h3">Đã có trong buổi ({mine.length})</h3>
-          <ul className="ops-list">
-            {mine.map((w) => (
-              <li key={w.id} className="gt-row" data-testid="work-have">
-                <span className="gt-row__name">{w.title || 'Sản phẩm'}</span>
-                <span className="gt-acts">
-                  <a
-                    className="ui-btn ui-btn--line"
-                    href={w.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    Mở
-                  </a>
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn--danger-line"
-                    onClick={() => void removeWork(base, w).then((ok) => ok && onChanged())}
-                  >
-                    Gỡ
-                  </button>
-                </span>
-              </li>
-            ))}
-            {!mine.length && <li className="acc-muted">Chưa có sản phẩm.</li>}
-          </ul>
-        </div>
         )}
       </div>
     </PickFrame>

@@ -3,6 +3,7 @@
 // người tải chọn tệp khởi chạy. Rộng 400 px như mọi hộp thoại (SPEC §9).
 import { useState } from 'react';
 import { standardEntry } from '../core/storyline';
+import { FilePick } from '../ui/FilePick';
 import { readHtmlPack, type HtmlPack } from './storylineUpload';
 import './account.css';
 
@@ -29,11 +30,13 @@ export function HtmlAddDialog({
   const [reading, setReading] = useState(false);
   /** Đang kéo tệp qua hộp. */
   const [over, setOver] = useState(false);
+  const [fileName, setFileName] = useState('');
 
   const pick = async (f: File | undefined) => {
     setPack(null);
     setEntry(null);
     setError('');
+    setFileName(f?.name ?? '');
     if (!f) return;
     setReading(true);
     try {
@@ -138,12 +141,11 @@ export function HtmlAddDialog({
           >
             <span>Tệp</span>
             <p className="html-dlg__hint">Kéo tệp zip hoặc .html thả vào đây, hoặc bấm chọn tệp.</p>
-            <input
-              type="file"
+            <FilePick
               accept=".zip,.html,.htm"
-              className="ui-dialog__file-input"
-              data-testid="html-file"
-              onChange={(e) => void pick(e.target.files?.[0])}
+              testId="html-file"
+              name={fileName}
+              onFile={(f) => void pick(f ?? undefined)}
             />
             <small className="acc-muted">
               Zip: nén cả thư mục của bài, đường dẫn tương đối, tên tệp không dấu, không cách.

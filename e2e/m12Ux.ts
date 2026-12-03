@@ -4,13 +4,15 @@
 import { as, type Fresh } from './m11Kit';
 
 export const vnDate = (ms = Date.now()) => new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10);
+/** Giờ Việt Nam hiện tại (HH:MM): buổi lập lúc này luôn nằm trong khung giờ "Giảng bài". */
+export const vnTime = (ms = Date.now()) => new Date(ms + 7 * 3_600_000).toISOString().slice(11, 16);
 export const vnWeekday = (ms = Date.now()) => new Date(ms + 7 * 3_600_000).getUTCDay() || 7;
 
 /**
  * Lập lịch một buổi / ngày cho lớp ở các ngày `days` (lệch so với hôm nay, ví dụ [-1, 0, 2]) lúc `start`; trả mọi
  * buổi của lớp (theo giờ).
  */
-export async function sessionsOn(s: Fresh, days: number[], start = '08:00', minutes = 45) {
+export async function sessionsOn(s: Fresh, days: number[], start = vnTime(), minutes = 45) {
   const qt = await as(s.admin.email);
   const dates = days.map((d) => Date.now() + d * 86_400_000);
   await qt.put(`/schools/${s.sid}/classes/${s.classId}/schedules`, {
@@ -36,7 +38,7 @@ export async function setLiveMode(s: Fresh, sesId: string, liveMode = 'live_cour
   await gv.dispose();
 }
 
-/** Lịch dạy: mở Trang buổi của "Buổi tới" rồi bấm "Bắt đầu buổi". */
+/** Lịch dạy: mở Trang buổi của "Buổi tới" rồi bấm "Giảng bài" (buổi nằm trong khung giờ dạy). */
 export async function startFromSchedule(page: import('@playwright/test').Page) {
   await page.getByTestId('today-next-open').click();
   await page.getByTestId('panel-start').click();
@@ -46,7 +48,7 @@ export async function startFromSchedule(page: import('@playwright/test').Page) {
  * Giáo viên bắt đầu buổi hôm nay (đã chọn Live Course) từ Lịch dạy → màn dạy hiện mã buổi; trả mã buổi.
  */
 export async function startTodayLive(page: import('@playwright/test').Page, s: Fresh) {
-  const list = await sessionsOn(s, [0], '23:50');
+  const list = await sessionsOn(s, [0]);
   await setLiveMode(s, list[0].id);
   // Nạp lại app: trang có thể đang ở "Lịch dạy" (đổi hash sang chính nó thì không tải lại danh sách buổi).
   await page.goto('about:blank');
@@ -57,8 +59,14 @@ export async function startTodayLive(page: import('@playwright/test').Page, s: F
   return (await code.textContent())!.trim();
 }
 
-/** Kết thúc buổi ở màn dạy (thanh buổi → Kết thúc → xác nhận). */
+/**
+ * Kết thúc buổi đang dạy: màn dạy chỉ có "Thoát" (buổi tự kết thúc khi hết giờ), nên bài kiểm kết thúc buổi bằng
+ * lệnh máy chủ rồi bấm "Thoát" về Trang buổi.
+ */
 export async function endTeach(page: import('@playwright/test').Page) {
-  await page.getByTestId('bar-end').click();
-  await page.getByRole('button', { name: 'Kết thúc buổi', exact: true }).click();
+  const m = /#\/day\/([^/]+)\/([^/]+)\/([^/?]+)/.exec(page.url());
+  if (!m) throw new Error(`Không ở màn dạy: ${page.url()}`);
+  const r = await page.request.post(`/api/v1/schools/${m[1]}/classes/${m[2]}/sessions/${m[3]}/end`);
+  if (!r.ok()) throw new Error(`Kết thúc buổi lỗi ${r.status()}`);
+  await page.getByTestId('bar-exit').click();
 }

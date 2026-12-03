@@ -10,6 +10,8 @@ import {
   localTime,
   localWeekday,
   mondayOf,
+  teachEndsAt,
+  teachPhase,
   nearestSession,
   normDate,
   normMode,
@@ -333,5 +335,23 @@ describe('lesson nhiều buổi (S2b phiên 47)', () => {
     );
     expect(plan.get('s3')!.items[0].ref).toBe('L2');
     expect(plan.get('s4')!.items[0].ref).toBe('L3');
+  });
+});
+
+describe('khung giờ dạy của buổi', () => {
+  const at = atLocal('2026-12-07', '08:00');
+  const s = { scheduledAt: at, minutes: 60 };
+  const MIN = 60_000;
+  it('xa giờ: xem bài; từ 30 phút trước giờ: giảng bài; quá giờ + 30 phút đệm: hết', () => {
+    expect(teachPhase(s, at - 31 * MIN)).toBe('early');
+    expect(teachPhase(s, at - 30 * MIN)).toBe('now');
+    expect(teachPhase(s, at + 90 * MIN - 1)).toBe('now');
+    expect(teachPhase(s, at + 90 * MIN)).toBe('over');
+    expect(teachEndsAt(s)).toBe(at + 90 * MIN);
+  });
+  it('buổi không có giờ: luôn trong khung, không tự kết thúc', () => {
+    const free = { scheduledAt: null, minutes: 45 };
+    expect(teachPhase(free, 0)).toBe('now');
+    expect(teachEndsAt(free)).toBeNull();
   });
 });

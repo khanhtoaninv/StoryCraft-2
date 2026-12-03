@@ -1,14 +1,14 @@
 // Một lối dạy (S1c phiên 47; SPEC 3.1, kéo phần nhẹ của mốc 13 mục 8): "Bắt đầu buổi" mở thẳng mục đầu của buổi
 // toàn màn hình; góc có mã buổi + QR; thanh buổi nhỏ: các mục của buổi (bấm để chuyển), số học sinh đã vào,
-// "Kết thúc". Kết thúc → Trang buổi, tab Hoạt động để ghi sổ. Chiếu PDF / Storyline trong khung có
+// "Thoát" (về Trang buổi; buổi tự kết thúc khi hết khung giờ). Chiếu PDF / Storyline trong khung có
 // thanh công cụ là mốc 13: ở đây PDF, video mở trong khung xem của trình duyệt.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '../core/apiClient';
 import { sessionLink } from '../core/rosterRules';
 import type { ItemInfo } from '../core/serverLib';
 import { Teach } from '../player/Teach';
 import { themed } from './systemTheme';
-import { confirmDialog, toast } from '../ui/overlay';
+import { toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { AudioPlay } from './AudioPlay';
 import { whenText } from './ClassSchedule';
@@ -116,19 +116,6 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
       stale = true;
     };
   }, [item]);
-  const end = useCallback(async () => {
-    const ok = await confirmDialog({
-      title: 'Kết thúc buổi?',
-      body: 'Mã buổi hết hiệu lực. Sang tab Hoạt động để ghi điểm danh, điểm; viết ở tab Báo cáo.',
-      confirmLabel: 'Kết thúc buổi',
-    });
-    if (!ok.ok) return;
-    const r = await api('POST', `${base}/end`);
-    if (!r.ok) return toast(r.message, 'error');
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    go(sessionHash(sid, cid, seid, 'hoat-dong'));
-  }, [base, sid, cid, seid]);
-
   if (err)
     return (
       <div className="teach-shell teach-shell--msg">
@@ -291,10 +278,10 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
             <button
               type="button"
               className="ui-btn ui-btn--primary"
-              onClick={() => void end()}
-              data-testid="bar-end"
+              onClick={leave}
+              data-testid="bar-exit"
             >
-              Kết thúc
+              Thoát
             </button>
           </>
         )}

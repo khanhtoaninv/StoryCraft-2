@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.164: vòng đời buổi theo giờ (Xem bài / Giảng bài / Thoát); Trang buổi gọn; ô chọn tệp dùng chung (03/12/2026; chưa chạy test)
+- **Trang buổi:** khung nổi một cỡ cố định cho cả bốn tab, neo phía trên (trước đó quy tắc CSS viết nhầm thành chọn "con cháu" nên không áp). Dòng đầu chỉ còn tên bài (đậm, 16 px) và một nút; bỏ "Theo kế hoạch", "Mở bài", "Bắt đầu buổi", dòng "45 phút · Tại lớp"; "Chưa có bài" khi buổi chưa gắn bài.
+- **Nút theo giờ** (`teachPhase` ở `src/core/schedule.ts`): xa giờ = "Xem bài" (mở bài, không đổi trạng thái); từ 30 phút trước giờ đến hết giờ buổi + 30 phút đệm = "Giảng bài" (tự bắt đầu buổi, vào màn dạy); quá khung mà chưa dạy = "Ghi sổ bù". Màn dạy chỉ còn "Thoát" (về Trang buổi, buổi vẫn đang dạy; bỏ "Kết thúc" và hộp xác nhận).
+- **Máy chủ tự kết thúc:** `settleLive` / `liveExpired` (`server/src/v1/sessions.ts`) tính khi đọc (đọc kế hoạch lớp, mở buổi, buổi đang dạy của lớp, tra mã vào buổi), không tác vụ nền: hết khung giờ thì buổi sang "Đã dạy" (`end_reason = 'timeout'`), mã hết hiệu lực. Buổi bắt đầu muộn hơn giờ tính khung từ lúc bắt đầu; buổi không có giờ không tự kết thúc. Máy chủ vẫn cho bắt đầu buổi ngoài khung (chỉ app chặn nút).
+- **Ô chọn tệp:** `src/ui/FilePick.tsx` (nút bo tròn "Chọn tệp" + tên tệp mờ, ô thật ẩn) thay ô tệp thô ở `StudentWorkBox`, `HtmlAddDialog`, hộp `overlay` (loại `file`); các ô còn lại đã là nút + ô ẩn.
+- **Test:** thêm ca khung giờ (`schedule.test.ts`) và `server/test/m12-tu-ket-thuc.test.ts` (chưa chạy). E2e cũ chỉnh theo: buổi lập lúc hiện tại (`vnTime`) để nằm trong khung "Giảng bài"; `endTeach` kết thúc bằng lệnh máy chủ rồi bấm `bar-exit`.
+- **Tự quyết:** mốc 30 phút trước giờ và 30 phút đệm (`TEACH_LEAD_MIN`, `TEACH_GRACE_MIN`); mã `end_reason = 'timeout'`.
+- **Đề nghị sửa đặc tả (§11.8, vòng đời buổi):** bỏ "Bắt đầu buổi" và "Kết thúc buổi" thành thao tác thủ công; thay bằng "Xem bài" / "Giảng bài" theo giờ, "Thoát" ở màn dạy, buổi tự sang "Đã dạy" khi hết khung giờ + đệm. Cùng đợt: "+ Tạo" đủ 8 loại, ký hiệu cam cho "dạy dở" (.162).
+
 ## Đợt 0.12.163: thanh chọn giáo trình ở hộp Chọn từ giáo trình (03/12/2026; chưa chạy test)
 - Yêu cầu của người dùng: chọn giáo trình bằng ô xổ xuống, mặc định là giáo trình mặc định; ô tìm không phân biệt hoa thường và tìm trong **mọi** giáo trình đã gán cho lớp; sửa khung viền lỗi của lesson đang mở; bỏ chữ "Chưa dạy"; bỏ "nội dung chung của Unit".
 - Mã (`CurriculumPickBox.tsx`, `ops.css`): `select` thay hàng tab (hiện khi lớp có từ hai giáo trình), mặc định `isDefault` rồi giáo trình đầu; tìm trên toàn bộ giáo trình của lớp (bỏ dấu, không phân biệt hoa thường, tính cả tên giáo trình), kết quả ghi thêm tên giáo trình khi lớp có nhiều giáo trình; chọn một kết quả thì ô xổ xuống chuyển sang giáo trình đó; khóa lesson là `giáo trình:lesson`. Viền: `.pickbox__lesson` cắt nền theo góc bo (`overflow: hidden`). "Chưa dạy" bỏ nhãn (chỉ còn tích xanh, gạch cam, "Gợi ý"). Số mục ở hàng chỉ đếm mục còn trong thư viện, khớp số ở chân hộp.

@@ -10,7 +10,7 @@ test('màn buổi đang chiếu bài: thấy mã và QR, bấm được thanh bu
 }) => {
   await page.setViewportSize({ width: 1280, height: 820 });
   const s = await freshSchool(['Nguyễn An']);
-  const list = await sessionsOn(s, [0], '23:00');
+  const list = await sessionsOn(s, [0]);
   await setLiveMode(s, list[0].id);
   await lessonInSession(s, list[0].id, 'Bài một');
   await lessonInSession(s, list[0].id, 'Bài hai');
@@ -36,7 +36,8 @@ test('màn buổi đang chiếu bài: thấy mã và QR, bấm được thanh bu
   await page.getByRole('button', { name: 'Thu gọn' }).click();
   await expect(items).toHaveCount(0);
   await page.getByRole('button', { name: /toàn màn hình/i }).click();
-  await expectOnTop(page.getByTestId('bar-end'));
-  await page.getByTestId('bar-end').click();
-  await expect(page.getByRole('button', { name: 'Kết thúc buổi', exact: true })).toBeVisible();
+  await expectOnTop(page.getByTestId('bar-exit'));
+  await page.getByTestId('bar-exit').click();
+  // Thoát về Trang buổi; buổi vẫn đang dạy (nút "Giảng bài" để vào lại).
+  await expect(page.getByTestId('panel-start')).toBeVisible();
 });

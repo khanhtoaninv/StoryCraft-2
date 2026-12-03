@@ -786,3 +786,19 @@ select.ui-input:disabled {
   gap: 2px;
   padding: 0 2px 0 4px;
 }
+
+/* Ô chọn tệp dùng chung: nút bo tròn + tên tệp mờ. */
+.ui-filepick {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+.ui-filepick__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
