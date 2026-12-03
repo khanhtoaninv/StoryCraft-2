@@ -122,6 +122,7 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sz i{display:block;border-radius:999px;background:var(--tx)}
 .chip{position:absolute;top:10px;background:var(--sf);border:1px solid var(--bd);border-radius:999px;box-shadow:var(--pop);padding:4px 6px 4px 12px;z-index:10;display:flex;align-items:center;gap:6px;font-weight:600}
 .chip.r{right:10px}.chip.l{left:10px}
+.tpop{position:absolute;right:0;top:calc(100% + 6px);background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--pop);padding:6px;display:flex;gap:4px}
 .chip .x{width:24px;height:24px;border-radius:999px;border:0;background:var(--alt);display:grid;place-items:center}
 .chip.bad{background:var(--dg);color:#fff;border-color:var(--dg)}
 .fx{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:12;background:var(--sf);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--pop);padding:22px 34px;text-align:center;min-width:300px;animation:fx 2.2s forwards;pointer-events:none}
@@ -232,18 +233,18 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
   <table>
     <tr><th>Công cụ</th><th>Phím</th><th>Cách dùng</th><th>Số bấm</th><th>Lưu ở đâu</th></tr>
     <tr><td><b>Con trỏ</b></td><td><kbd>V</kbd></td><td>Trả chuột về bài (bấm quiz, nút loa, video như bình thường)</td><td>1</td><td>—</td></tr>
-    <tr><td><b>Bút</b></td><td><kbd>P</kbd></td><td>Kéo để vẽ tự do, mặc định nét mỏng, đỏ. Giữ <kbd>Shift</kbd> khi kéo: đường thẳng. Giữ <kbd>Shift</kbd>+<kbd>Ctrl</kbd>: đường thẳng bám góc 0° / 45° / 90°. Hộp nhỏ: màu (5), nét mỏng / vừa / đậm. <kbd>Ctrl</kbd>+<kbd>Z</kbd> bỏ nét vừa vẽ</td><td>1 để bật, 1 để đổi màu</td><td>Theo buổi và trang (máy giáo viên)</td></tr>
+    <tr><td><b>Bút</b></td><td><kbd>P</kbd></td><td>Kéo để vẽ tự do, mặc định nét mỏng, đỏ. Giữ <kbd>Shift</kbd> khi kéo: đường thẳng ngang hoặc dọc. Giữ <kbd>Shift</kbd>+<kbd>Ctrl</kbd>: đường chéo 45°. Hộp nhỏ: màu (5), nét mỏng / vừa / đậm. <kbd>Ctrl</kbd>+<kbd>Z</kbd> bỏ nét vừa vẽ</td><td>1 để bật, 1 để đổi màu</td><td>Theo buổi và trang (máy giáo viên)</td></tr>
     <tr><td><b>Hình khối</b></td><td><kbd>R</kbd></td><td>Kéo để vẽ hình chữ nhật (mặc định); hộp nhỏ chọn Hình chữ nhật / Hình tròn, màu (mặc định đỏ), nét (mặc định mỏng). Giữ <kbd>Shift</kbd> khi kéo: thành hình tròn, thả <kbd>Shift</kbd> thì về chữ nhật. Chỉ vẽ viền, không tô</td><td>1</td><td>Như bút</td></tr>
-    <tr><td><b>Dạ quang</b></td><td><kbd>H</kbd></td><td>Như bút, mặc định vàng, nét vừa, trong suốt</td><td>1</td><td>Như bút</td></tr>
+    <tr><td><b>Dạ quang</b></td><td><kbd>H</kbd></td><td>Như bút (kể cả <kbd>Shift</kbd> và <kbd>Shift</kbd>+<kbd>Ctrl</kbd>), mặc định vàng, nét vừa, trong suốt</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Tẩy</b></td><td><kbd>E</kbd></td><td>Rê qua nét nào thì xóa nét đó</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Xóa hết</b></td><td><kbd>Delete</kbd></td><td>Xóa nét, chữ, ô che của trang đang xem (hỏi lại nếu trang có nhiều nét)</td><td>1 (+1 xác nhận)</td><td>Trang đang xem</td></tr>
-    <tr><td><b>Đèn soi</b></td><td><kbd>S</kbd></td><td>Làm tối cả màn, chỉ sáng một vòng theo chuột. Hộp nhỏ chọn "Nền đen mờ" (mặc định) hoặc "Đen đặc"; cuộn chuột đổi cỡ vòng; chọn công cụ khác để tắt</td><td>1</td><td>Không lưu</td></tr>
+    <tr><td><b>Đèn soi</b></td><td><kbd>S</kbd></td><td>Làm tối cả màn, chỉ sáng một vòng theo chuột. Hộp nhỏ chọn "Nền đen mờ" (mặc định) hoặc "Đen đặc"; cuộn chuột đổi cỡ vòng (không ghi chữ trên màn); chọn công cụ khác để tắt</td><td>1</td><td>Không lưu</td></tr>
     <tr><td><b>Phóng to vùng</b></td><td><kbd>Z</kbd></td><td>Kéo khung chữ nhật, vùng đó phóng đầy màn; chip "Thu về" hoặc <kbd>Esc</kbd> để thoát; vẽ tiếp được khi đang phóng</td><td>1 (+kéo)</td><td>Không lưu (nét vẽ vẫn đúng chỗ)</td></tr>
-    <tr><td><b>Chữ</b></td><td><kbd>T</kbd></td><td>Bấm chỗ cần ghi rồi gõ (màu theo bút); bấm ra ngoài để xong; ô để trống thì tự bỏ</td><td>1 (+gõ chữ: ngoại lệ của luật không gõ phím)</td><td>Như bút</td></tr>
+    <tr><td><b>Chữ</b></td><td><kbd>T</kbd></td><td>Bấm chỗ cần ghi rồi gõ; hộp nhỏ chọn cỡ chữ S / M / L (mặc định M) và màu; bấm ra ngoài để xong; ô để trống thì tự bỏ</td><td>1 (+gõ chữ: ngoại lệ của luật không gõ phím)</td><td>Như bút</td></tr>
     <tr><td><b>Che / hiện</b></td><td><kbd>C</kbd></td><td>Kéo ô che đáp án; bấm vào ô để hiện, bấm lại để che; dấu × đỏ trong vòng tròn trắng ở góc trên phải để bỏ ô</td><td>1 (+kéo)</td><td>Như bút</td></tr>
     <tr><td><b>Màn đen / trắng</b></td><td><kbd>B</kbd> / <kbd>Shift</kbd>+<kbd>B</kbd></td><td>Che cả màn tạm thời; bấm hoặc <kbd>Esc</kbd> để quay lại đúng chỗ</td><td>1</td><td>Không lưu</td></tr>
     <tr><td><b>Bảng trắng</b></td><td><kbd>W</kbd></td><td>Hộp nhỏ chọn: "Toàn màn hình" (có nút + thêm bảng) hoặc "Bảng nhỏ trong bài": kéo thanh tiêu đề để dời, kéo góc dưới phải để phóng to, viết / vẽ / tẩy trực tiếp trên bảng; bấm × hoặc <kbd>W</kbd> để đóng (nét giữ lại)</td><td>2</td><td>Toàn màn hình: theo buổi (bảng 1, 2, …); bảng nhỏ: theo trang</td></tr>
-    <tr><td><b>Hẹn giờ</b></td><td>—</td><td>Chọn 1 / 3 / 5 / 10 phút; đồng hồ nhỏ hiện góc phải màn chiếu. Nút phóng to: phủ lớp đen lên bài, đồng hồ lớn giữa màn, có nút loa bật / tắt tiếng tíc tắc đếm ngược và chọn nhanh 1 / 3 / 5 / 10 phút ngay trên đồng hồ; <kbd>Esc</kbd> hoặc × thu nhỏ. Hết giờ chữ đỏ</td><td>2 (+1 phóng to)</td><td>Không lưu</td></tr>
+    <tr><td><b>Hẹn giờ</b></td><td>—</td><td>Chọn 1 / 3 / 5 / 10 phút; đồng hồ nhỏ hiện góc phải màn chiếu, có nút loa (mặc định tắt tiếng), nút chọn lại thời gian và nút phóng to. Nút phóng to: phủ lớp đen lên bài, đồng hồ lớn giữa màn, có nút loa bật / tắt tiếng tíc tắc đếm ngược và chọn nhanh 1 / 3 / 5 / 10 phút ngay trên đồng hồ; <kbd>Esc</kbd> hoặc × thu nhỏ. Hết giờ chữ đỏ</td><td>2 (+1 phóng to)</td><td>Không lưu</td></tr>
     <tr><td><b>Lật trang</b></td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Chung cho mọi loại (slide, Task, trang PDF, điểm Map tour…); bút trình chiếu gửi đúng các phím này nên dùng được ngay. Đổi trang thì nét vẽ trang cũ ẩn, quay lại thì hiện lại</td><td>1</td><td>—</td></tr>
     <tr><td><b>Quản lớp</b></td><td><kbd>Q</kbd></td><td>Mở / đóng ngăn bên phải (Điểm danh, BTVN, Bài giảng, Gamification)</td><td>1</td><td>—</td></tr>
     <tr><td><b>Mở / thu công cụ</b></td><td><kbd>Tab</kbd></td><td>Kéo thanh đáy lên / hạ xuống (không tự hạ); <kbd>Esc</kbd> cũng hạ</td><td>1</td><td>—</td></tr>
@@ -272,7 +273,7 @@ undo:'<path d="M3 7v6h6M3 13a9 9 0 119 8"/>',check:'<path d="M20 6L9 17l-5-5"/>'
 shape:'<rect x="3" y="3" width="10" height="10" rx="1"/><circle cx="15" cy="15" r="6"/>',rect:'<rect x="3" y="6" width="18" height="12" rx="1"/>',circ:'<circle cx="12" cy="12" r="9"/>',vol:'<path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/>',mute:'<path d="M11 5L6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6"/>',expand:'<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/>',l:'<path d="M15 6l-6 6 6 6"/>',r:'<path d="M9 6l6 6-6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const ic=n=>'<svg class="i" viewBox="0 0 24 24">'+IC[n]+'</svg>';
 const NAMES=['Minh Khang','Thanh Tùng','Diệp Chi','Việt Hùng','Bảo An','Gia Hân','Quốc Bảo','Ngọc Mai','Đức Anh','Phương Linh','Hoàng Nam','Khánh Vy'];
-const init=()=>({content:'lesson',page:0,tool:'cur',cols:{pen:'#dc2626',hl:'#eab308',shp:'#dc2626'},sizes:{pen:4,hl:10,shp:4},shape:'rect',spotMode:'dim',minis:{},tbig:false,tick:false,strokes:{},texts:{},covers:{},drawer:false,tab:'att',open:false,screen:null,board:0,boards:1,
+const init=()=>({content:'lesson',page:0,tool:'cur',tsize:'M',cols:{pen:'#dc2626',hl:'#eab308',shp:'#dc2626',txt:'#dc2626'},sizes:{pen:4,hl:10,shp:4},shape:'rect',spotMode:'dim',minis:{},tbig:false,tick:false,strokes:{},texts:{},covers:{},drawer:false,tab:'att',open:false,screen:null,board:0,boards:1,
  spot:{x:.5,y:.5,r:170},zoom:null,timer:null,hw:null,pop:null,
  att:NAMES.map((n,i)=>i<6||i==8?1:(i==7?2:0)),
  hwk:[['d',8],['d',6],['d',9],['d',10],['w',7],['d',9],['n'],['w',5],['d',7],['n'],['w',8],['n']],
@@ -313,7 +314,7 @@ function draw(){
 }
 function ann(){
  const k=key(),a=$('#ann');a.innerHTML='';
- (S.texts[k]||[]).forEach((t,i)=>{const d=document.createElement('div');d.className='tx';d.contentEditable=true;d.textContent=t.t;d.style.left=t.x/19.2+'%';d.style.top=t.y/10.8+'%';d.style.color=t.c;
+ (S.texts[k]||[]).forEach((t,i)=>{const d=document.createElement('div');d.className='tx';d.contentEditable=true;d.textContent=t.t;d.style.left=t.x/19.2+'%';d.style.top=t.y/10.8+'%';d.style.color=t.c;d.style.fontSize='calc(var(--s)*'+(t.z||54)+'px)';
   d.onblur=()=>{t.t=d.textContent;if(!t.t.trim()){const j=S.texts[k].indexOf(t);if(j>=0)S.texts[k].splice(j,1);ann()}};d.onpointerdown=e=>e.stopPropagation();a.appendChild(d);t.el=d});
  (S.covers[k]||[]).forEach(c=>{const d=document.createElement('div');d.className='cover'+(c.o?' open':'');d.style.cssText+='left:'+c.x/19.2+'%;top:'+c.y/10.8+'%;width:'+c.w/19.2+'%;height:'+c.h/10.8+'%';d.textContent=c.o?'':'Bấm để hiện';
   d.onclick=()=>{c.o=!c.o;ann()};
@@ -327,7 +328,8 @@ const TOOLS=[['cur','cursor','Con trỏ','V','Trả chuột về bài'],['pen','
  ['clr','tr','Xóa hết','Del','Xóa nét, chữ, ô che của trang này'],0,['spot','spot','Đèn soi','S','Rê chuột; cuộn để đổi cỡ vòng'],['zoom','zoom','Phóng to vùng','Z','Kéo khung chữ nhật'],['text','text','Chữ','T','Bấm chỗ cần ghi rồi gõ'],['cover','cover','Che / hiện','C','Kéo ô che; bấm ô để hiện; × để bỏ ô'],0,
  ['blk','moon','Màn đen','B','Che cả màn tạm thời'],['brd','board','Bảng trắng','W','Toàn màn hình hoặc bảng nhỏ trong bài'],['tim','timer','Hẹn giờ','','Chọn số phút']];
 const TM=Object.fromEntries(TOOLS.filter(Boolean).map(t=>[t[0],t]));
-const TK=t=>t=='pen'?'pen':t=='hl'?'hl':t=='shape'?'shp':null;
+const TK=t=>t=='pen'?'pen':t=='hl'?'hl':t=='shape'?'shp':t=='text'?'txt':null;
+const TSZ={S:36,M:54,L:80};
 const COLS=['#dc2626','#2563eb','#16a34a','#18181b','#eab308'],CN=['đỏ','xanh dương','xanh lá','đen','vàng'];
 let ft;function flash(m){const h=$('#hint');h.textContent=m;h.style.display='block';clearTimeout(ft);ft=setTimeout(()=>h.style.display='none',1300)}
 function setTool(t){
@@ -335,12 +337,12 @@ function setTool(t){
  if(t=='blk'){S.screen='black';render();return}
  if(t=='brd'){const m=S.minis[key()];if(S.board){S.board=0;S.pop=null}else if(m&&m.on){m.on=false;S.pop=null}else S.pop=S.pop=='board'?null:'board';S.tool='cur';S.zoom=null;render();return}
  if(t=='tim'){S.pop=S.pop=='tim'?null:'tim';render();return}
- S.tool=t;S.pop=(t=='pen'||t=='hl')?'ink':t=='shape'?'shape':t=='spot'?'spot':null;if(!S.open)flash(TM[t][2]+(TK(t)?' · '+CN[COLS.indexOf(S.cols[TK(t)])]:t=='spot'?' · '+(S.spotMode=='dim'?'nền mờ':'đen đặc'):''));render();
+ S.tool=t;S.pop=(t=='pen'||t=='hl')?'ink':t=='shape'?'shape':t=='text'?'text':t=='spot'?'spot':null;if(!S.open)flash(TM[t][2]+(TK(t)?' · '+CN[COLS.indexOf(S.cols[TK(t)])]:t=='spot'?' · '+(S.spotMode=='dim'?'nền mờ':'đen đặc'):''));render();
 }
 function render(){
  $('#slide').innerHTML=slideHTML();draw();ann();setScale();
 
- const drawing=['pen','hl','er','text','cover','zoom','spot'].includes(S.tool);
+ const drawing=['pen','shape','hl','er','text','cover','zoom','spot'].includes(S.tool);
  hit.className='hit'+(drawing?' on':'');hit.style.cursor=S.tool=='cur'?'default':S.tool=='text'?'text':S.tool=='spot'?'none':'crosshair';
  const sp=$('#spot');sp.style.display=S.tool=='spot'?'block':'none';spotMove();
  const sc=$('#screen');sc.className='screen '+(S.screen||'black')+(S.screen?' show':'');
@@ -365,11 +367,13 @@ function render(){
  const inkBar=(shape)=>'<div class="pop">'+(shape?[['rect','Hình chữ nhật'],['circle','Hình tròn']].map(x=>'<button class="sz" data-shape="'+x[0]+'" title="'+x[1]+'" aria-label="'+x[1]+'" aria-pressed="'+(S.shape==x[0])+'">'+ic(x[0]=='rect'?'rect':'circ')+'</button>').join('')+SEP:'')+COLS.map(c=>'<button class="sw" data-col="'+c+'" style="background:'+c+'" aria-label="Màu '+CN[COLS.indexOf(c)]+'" aria-pressed="'+(S.cols[kk]==c)+'"></button>').join('')+SEP+[[4,5,'Nét mỏng'],[10,10,'Nét vừa'],[18,16,'Nét đậm']].map(z=>'<button class="sz" data-sz="'+z[0]+'" title="'+z[2]+'" aria-label="'+z[2]+'" aria-pressed="'+(S.sizes[kk]==z[0])+'"><i style="width:'+z[1]+'px;height:'+z[1]+'px"></i></button>').join('')+'<button class="b ic s" id="bUndo" title="Bỏ nét vừa vẽ (Ctrl+Z)" aria-label="Bỏ nét vừa vẽ">'+ic('undo')+'</button></div>';
  if(S.open&&S.pop=='ink'&&(S.tool=='pen'||S.tool=='hl'))pw=inkBar(false);
  if(S.open&&S.pop=='shape'&&S.tool=='shape')pw=inkBar(true);
- if(S.open&&S.pop=='spot'&&S.tool=='spot')pw='<div class="pop"><span class="mu">Đèn soi</span><button class="b s" data-spm="dim" aria-pressed="'+(S.spotMode=='dim')+'">Nền đen mờ</button><button class="b s" data-spm="solid" aria-pressed="'+(S.spotMode=='solid')+'">Đen đặc</button><span class="mu">Cuộn chuột để đổi cỡ</span></div>';
+ if(S.open&&S.pop=='text'&&S.tool=='text')pw='<div class="pop">'+['S','M','L'].map(z=>'<button class="sz" data-ts="'+z+'" title="Cỡ chữ '+z+'" aria-label="Cỡ chữ '+z+'" aria-pressed="'+(S.tsize==z)+'" style="font-weight:600;font-size:'+(z=='S'?11:z=='M'?13:16)+'px">'+z+'</button>').join('')+SEP+COLS.map(c=>'<button class="sw" data-col="'+c+'" style="background:'+c+'" aria-label="Màu '+CN[COLS.indexOf(c)]+'" aria-pressed="'+(S.cols.txt==c)+'"></button>').join('')+'</div>';
+ if(S.open&&S.pop=='spot'&&S.tool=='spot')pw='<div class="pop"><button class="b s" data-spm="dim" aria-pressed="'+(S.spotMode=='dim')+'">Nền đen mờ</button><button class="b s" data-spm="solid" aria-pressed="'+(S.spotMode=='solid')+'">Đen đặc</button></div>';
  if(S.pop=='board')pw='<div class="pop"><span class="mu">Bảng trắng</span><button class="b s" data-bm="full">'+ic('expand')+'Toàn màn hình</button><button class="b s" data-bm="mini">'+ic('board')+'Bảng nhỏ trong bài</button></div>';
- if(S.open&&S.pop=='tim')pw='<div class="pop"><span class="mu">Hẹn giờ</span>'+[1,3,5,10].map(m=>'<button class="b s" data-min="'+m+'">'+m+' phút</button>').join('')+'</div>';
+ if(S.open&&S.pop=='tim')pw='<div class="pop">'+[1,3,5,10].map(m=>'<button class="b s" data-min="'+m+'">'+m+' phút</button>').join('')+'</div>';
  $('#popw').innerHTML=pw;
  document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{S.cols[TK(S.tool)]=b.dataset.col;render()});
+ document.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{S.tsize=b.dataset.ts;render()});
  document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{S.shape=b.dataset.shape;render()});
  document.querySelectorAll('[data-spm]').forEach(b=>b.onclick=()=>{S.spotMode=b.dataset.spm;render()});
  document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{if(b.dataset.bm=='full'){S.board=1;S.hw=null}else{const k=key();S.minis[k]=Object.assign({x:.3,y:.18,w:.42,h:.5,strokes:[]},S.minis[k],{on:true})}S.pop=null;render()});
@@ -386,8 +390,8 @@ function render(){
  let ch='';
  if(S.hw)ch+='<div class="chip l">Bài của '+S.hw+' · đã chấm<button class="b sm s" id="bBack">Quay lại bài</button></div>';
  if(S.zoom)ch+='<div class="chip l">Đang phóng to<button class="x" id="zOut" aria-label="Thu về">'+ic('x')+'</button></div>';
- if(S.timer&&!S.tbig){const r=Math.max(0,S.timer.end-Date.now()),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);ch+='<div class="chip r'+(r==0?' bad':'')+'" id="tchip">'+ic('timer')+'<span id="tt">'+(r==0?'Hết giờ':m+':'+String(s).padStart(2,'0'))+'</span><button class="x" id="tBigB" title="Phóng to đồng hồ" aria-label="Phóng to đồng hồ">'+ic('expand')+'</button><button class="x" id="tOut" aria-label="Tắt hẹn giờ">'+ic('x')+'</button></div>'}
- $('#chips').innerHTML=ch;if($('#bBack'))$('#bBack').onclick=()=>{S.hw=null;render()};if($('#zOut'))$('#zOut').onclick=()=>{S.zoom=null;render()};if($('#tOut'))$('#tOut').onclick=()=>{S.timer=null;S.tbig=false;render()};if($('#tBigB'))$('#tBigB').onclick=()=>{S.tbig=true;render()};
+ if(S.timer&&!S.tbig){const r=Math.max(0,S.timer.end-Date.now());ch+='<div class="chip r'+(r==0?' bad':'')+'" id="tchip">'+ic('timer')+'<span id="tt">'+(r==0?'Hết giờ':fmt(r))+'</span><button class="x" id="tSnd" title="'+(S.tick?'Tắt tiếng tíc tắc':'Bật tiếng tíc tắc')+'" aria-label="Tiếng tíc tắc">'+ic(S.tick?'vol':'mute')+'</button><button class="x" id="tPick" title="Chọn lại thời gian" aria-label="Chọn lại thời gian" aria-expanded="'+!!S.tpop+'">'+ic('down')+'</button><button class="x" id="tBigB" title="Phóng to đồng hồ" aria-label="Phóng to đồng hồ">'+ic('expand')+'</button><button class="x" id="tOut" aria-label="Tắt hẹn giờ">'+ic('x')+'</button>'+(S.tpop?'<div class="tpop">'+[1,3,5,10].map(m=>'<button class="b sm s" data-tp="'+m+'">'+m+' phút</button>').join('')+'</div>':'')+'</div>'}
+ $('#chips').innerHTML=ch;if($('#bBack'))$('#bBack').onclick=()=>{S.hw=null;render()};if($('#zOut'))$('#zOut').onclick=()=>{S.zoom=null;render()};if($('#tOut'))$('#tOut').onclick=()=>{S.timer=null;S.tbig=false;S.tpop=false;render()};if($('#tBigB'))$('#tBigB').onclick=()=>{S.tbig=true;S.tpop=false;render()};if($('#tSnd'))$('#tSnd').onclick=()=>{S.tick=!S.tick;if(S.tick)tickSnd();render()};if($('#tPick'))$('#tPick').onclick=()=>{S.tpop=!S.tpop;render()};document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{S.timer={end:Date.now()+b.dataset.tp*60000};S.tpop=false;lastSec=-1;render()});
  renderTbig();renderMini();
  $('#drawer').className='card drawer'+(S.drawer?'':' off');if(S.drawer)drawer();
  document.querySelectorAll('.mock [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==S.content));
@@ -436,7 +440,7 @@ hit.addEventListener('pointerdown',e=>{
  if(t=='pen'||t=='hl'){const kk=TK(t);cur={t:t=='hl'?'h':'p',c:S.cols[kk],w:S.sizes[kk],p:[p],raw:[p]};(S.strokes[k]=S.strokes[k]||[]).push(cur);draw()}
  else if(t=='shape'){cur={t:'s',k:S.shape,c:S.cols.shp,w:S.sizes.shp,p:[p,p]};(S.strokes[k]=S.strokes[k]||[]).push(cur);draw()}
  else if(t=='er'){cur='er';erase(p)}
- else if(t=='text'){const o={x:p[0],y:p[1],t:'',c:S.cols.pen};(S.texts[k]=S.texts[k]||[]).push(o);S.tool='cur';render();setTimeout(()=>{if(o.el)o.el.focus()},60)}
+ else if(t=='text'){const o={x:p[0],y:p[1],t:'',c:S.cols.txt,z:TSZ[S.tsize]};(S.texts[k]=S.texts[k]||[]).push(o);S.tool='cur';render();setTimeout(()=>{if(o.el)o.el.focus()},60)}
  else if(t=='cover'||t=='zoom'){cur={r:1,x:p[0],y:p[1],w:0,h:0};const d=document.createElement('div');d.className='rubber';$('#ann').appendChild(d);cur.el=d}
 });
 hit.addEventListener('pointermove',e=>{
@@ -444,7 +448,7 @@ hit.addEventListener('pointermove',e=>{
  if(!cur)return;const p=pt(e);
  if(cur=='er'){erase(p)}else if(cur.r){cur.w=p[0]-cur.x;cur.h=p[1]-cur.y;const d=cur.el;d.style.left=Math.min(cur.x,p[0])/19.2+'%';d.style.top=Math.min(cur.y,p[1])/10.8+'%';d.style.width=Math.abs(cur.w)/19.2+'%';d.style.height=Math.abs(cur.h)/10.8+'%'}
  else if(cur.t=='s'){cur.p[1]=p;cur.k=e.shiftKey?(S.shape=='rect'?'circle':'rect'):S.shape;draw()}
- else{cur.raw.push(p);if(cur.t=='p'&&e.shiftKey){let q=p;const o=cur.raw[0];if(e.ctrlKey){const dx=p[0]-o[0],dy=p[1]-o[1],Ln=Math.hypot(dx,dy),a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;q=[o[0]+Math.cos(a)*Ln,o[1]+Math.sin(a)*Ln]}cur.p=[o,q]}else cur.p=cur.raw.slice();draw()}});
+ else{cur.raw.push(p);if((cur.t=='p'||cur.t=='h')&&e.shiftKey){const o=cur.raw[0],dx=p[0]-o[0],dy=p[1]-o[1];let q;if(e.ctrlKey){const d=(Math.abs(dx)+Math.abs(dy))/2;q=[o[0]+Math.sign(dx)*d,o[1]+Math.sign(dy)*d]}else q=Math.abs(dx)>=Math.abs(dy)?[p[0],o[1]]:[o[0],p[1]];cur.p=[o,q]}else cur.p=cur.raw.slice();draw()}});
 hit.addEventListener('pointerup',e=>{
  if(cur&&cur.r){const c=cur,k=key(),x=Math.min(c.x,c.x+c.w),y=Math.min(c.y,c.y+c.h),w=Math.abs(c.w),h=Math.abs(c.h);c.el.remove();
   if(w>60&&h>40){if(S.tool=='cover'){(S.covers[k]=S.covers[k]||[]).push({x,y,w,h,o:false});ann()}else{
