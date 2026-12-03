@@ -275,6 +275,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
     <tr><td><b>Dạ quang</b></td><td><kbd>H</kbd></td><td>Như bút (kể cả <kbd>Shift</kbd> và <kbd>Shift</kbd>+<kbd>Ctrl</kbd>), mặc định vàng, nét vừa, trong suốt</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Tẩy</b></td><td><kbd>E</kbd></td><td>Rê qua nét nào thì xóa nét đó</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Xóa hết</b></td><td><kbd>Delete</kbd></td><td>Xóa nét, chữ, ô che của trang đang xem (hỏi lại bằng hộp xác nhận nếu trang có hơn 3 đối tượng; trang trống thì báo chưa có gì để xóa)</td><td>1 (+1 xác nhận)</td><td>Trang đang xem</td></tr>
+    <tr><td><b>Hoàn tác / Làm lại</b></td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Hoàn tác từng thao tác trên trang đang xem: vẽ, xóa, thêm / dời / đổi hình chữ và ô che, nhân đôi, Xóa hết (tối đa 60 bước mỗi trang). Chỉ tác động lên lớp ghi chú của giáo viên, không đụng tới bài giảng; không lưu, mất khi thoát buổi dạy</td><td>1</td><td>Không lưu</td></tr>
     <tr><td><b>Đèn soi</b></td><td><kbd>S</kbd></td><td>Làm tối cả màn, chỉ sáng một vòng theo chuột. Hộp nhỏ chọn "Nền đen mờ" (mặc định) hoặc "Đen đặc"; cuộn chuột đổi cỡ vòng (không ghi chữ trên màn); chọn công cụ khác để tắt</td><td>1</td><td>Không lưu</td></tr>
     <tr><td><b>Phóng to vùng</b></td><td><kbd>Z</kbd></td><td>Kéo khung chữ nhật, vùng đó phóng đầy màn; chip "Thu về" hoặc <kbd>Esc</kbd> để thoát; vẽ tiếp được khi đang phóng</td><td>1 (+kéo)</td><td>Không lưu (nét vẽ vẫn đúng chỗ)</td></tr>
     <tr><td><b>Chữ</b></td><td><kbd>T</kbd></td><td>Bấm chỗ cần ghi rồi gõ; hộp nhỏ chọn cỡ chữ S / M / L (mặc định M) và màu; khi đang gõ, một thanh nhỏ cùng cỡ S / M / L và màu hiện ngay trên ô chữ (như Quick menu); bấm ra ngoài để xong; ô để trống thì tự bỏ</td><td>1 (+gõ chữ: ngoại lệ của luật không gõ phím)</td><td>Như bút</td></tr>
@@ -314,7 +315,7 @@ const init=()=>({content:'lesson',page:0,tool:'cur',tsize:'M',cols:{pen:'#dc2626
  spot:{x:.5,y:.5,r:170},zoom:null,timer:null,hw:null,pop:null,
  att:NAMES.map((n,i)=>i<6||i==8?1:(i==7?2:0)),
  hwk:[['d',8],['d',6],['d',9],['d',10],['w',7],['d',9],['n'],['w',5],['d',7],['n'],['w',8],['n'],['d',9],['n'],['d',7]],
- cur:'g1',shown:{g1:1},q:'',prodOpen:true,mode:'duo',acc:'all',fxOn:true,negFx:true,score:[0,0],log:[],called:[],last:null,
+ cur:'g1',shown:{g1:1},H:{},q:'',prodOpen:true,mode:'duo',acc:'all',fxOn:true,negFx:true,score:[0,0],log:[],called:[],last:null,
  groups:[['Giáo trình',[['g1','OW-3-2 · Animals (bài giảng)','lesson'],['g2','Bài hát Animals','av'],['g3','Phiếu từ vựng','pdf']]],
   ['Thư viện',[['l1','Reading: At the zoo','pdf'],['l2','Trò chơi ôn từ vựng','lesson']]],
   ]});
@@ -420,7 +421,7 @@ function setTool(t){
  if(t=='tim'){S.pop=S.pop=='tim'?null:'tim';render();return}
  S.sel=null;S.tool=t;S.pop=(t=='pen'||t=='hl')?'ink':t=='shape'?'shape':t=='text'?'text':t=='spot'?'spot':null;if(!S.open)flash(TM[t][2]+(TK(t)?' · '+CN[COLS.indexOf(S.cols[TK(t)])]:t=='spot'?' · '+(S.spotMode=='dim'?'nền mờ':'đen đặc'):''));render();
 }
-function render(){
+function render(){hh(key());
  $('#slide').innerHTML=slideHTML();draw();ann();setScale();
 
  const drawing=['pen','shape','hl','er','text','cover','zoom','spot'].includes(S.tool);
@@ -512,7 +513,14 @@ new ResizeObserver(drawMini).observe($('#mc'));
  $('#mr').addEventListener('pointerup',()=>{rs=null});
 })();
 function nav(d){S.sel=null;if(S.board){const b=S.board+d;if(b>=1&&b<=S.boards){S.board=b;render()}return}const n=COUNT[S.content],p=S.page+d;if(p>=0&&p<n){S.page=p;render()}}
-function undo(){const mm=S.minis[key()];if(mm&&mm.on&&mm.strokes.length){mm.strokes.pop();drawMini();return}const a=S.strokes[key()];if(a&&a.length){a.pop();draw()}}
+/* Hoàn tác / làm lại theo từng trang: chụp trạng thái nét, chữ, ô che, bảng nhỏ sau mỗi thao tác của người dùng */
+function ser(k){const m=S.minis[k];return JSON.stringify({s:S.strokes[k]||[],t:(S.texts[k]||[]).map(({el,...r})=>r),c:(S.covers[k]||[]).map(({el,...r})=>r),m:m?m.strokes:[]})}
+function hh(k){return S.H[k]=S.H[k]||{last:ser(k),un:[],re:[]}}
+function chk(){const k=key(),h=hh(k),n=ser(k);if(n!==h.last){h.un.push(h.last);if(h.un.length>60)h.un.shift();h.re=[];h.last=n}}
+function applySnap(k,str){const o=JSON.parse(str);S.strokes[k]=o.s;S.texts[k]=o.t;S.covers[k]=o.c;if(S.minis[k])S.minis[k].strokes=o.m;S.sel=null;draw();ann();drawMini();render()}
+function undo(){chk();const k=key(),h=hh(k);if(!h.un.length){flash('Không còn gì để hoàn tác ở trang này');return}h.re.push(h.last);h.last=h.un.pop();applySnap(k,h.last)}
+function redo(){chk();const k=key(),h=hh(k);if(!h.re.length){flash('Không còn gì để làm lại');return}h.un.push(h.last);h.last=h.re.pop();applySnap(k,h.last)}
+['pointerup','click','focusout','keyup'].forEach(ev=>window.addEventListener(ev,()=>setTimeout(chk,30),true));
 function spotMove(){const s=S.spot,sp=$('#spot'),w=frame.clientWidth,h=frame.clientHeight;sp.style.background='radial-gradient(circle '+s.r+'px at '+s.x*w+'px '+s.y*h+'px,transparent '+(s.r-2)+'px,rgba(0,0,0,'+(S.spotMode=='solid'?1:.84)+') '+(s.r+3)+'px)'}
 /* ---------- chuột ---------- */
 let cur=null;
@@ -555,6 +563,8 @@ document.addEventListener('keydown',e=>{
  if(k=='Escape'&&$('#dlg').classList.contains('show')){$('#dlgNo').click();return}
  if(k=='Escape'&&$('#bday').classList.contains('show')){bdayClose();return}
  if(k=='Escape'){if(S.tbig)S.tbig=false;else if(S.screen)S.screen=null;else if(S.zoom)S.zoom=null;else if(S.open){S.open=false;S.pop=null}else if(S.pop)S.pop=null;else S.tool='cur';$('#spec').classList.remove('show');render();return}
+ if((e.ctrlKey||e.metaKey)&&(k=='z'||k=='Z')&&e.shiftKey){redo();return}
+ if((e.ctrlKey||e.metaKey)&&(k=='y'||k=='Y')){redo();return}
  if((e.ctrlKey||e.metaKey)&&k=='z'){undo();return}
  if(k=='ArrowRight'||k=='PageDown'){nav(1);return}if(k=='ArrowLeft'||k=='PageUp'){nav(-1);return}
  if(k=='Tab'){e.preventDefault();S.open=!S.open;if(!S.open)S.pop=null;render();return}
