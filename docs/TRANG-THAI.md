@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.173` (chưa chạy test). `.172` mức 2 đạt (máy chủ, e2e; đơn vị chỉ đỏ `countries.test.ts`, thiếu `world-atlas`). `.173`: tạo Link / HTML vào thẳng màn xem (sửa tên, địa chỉ ở panel), thẻ bỏ nút Sửa với HTML, Link, Video, Ảnh; ô tích sát góc bìa, bỏ nền; tab Thư viện trong con nhộng xám; bìa màu đậm ở Set, Thêm mục con; "Lớp học" với thẻ lớp mới. Mức 3 gần nhất đạt ở `0.12.159`.
+- **Phiên bản app:** `0.12.173` mức 2 đạt: đơn vị 1049/1049, máy chủ 231/231, e2e 33/33 (đơn vị chỉ đỏ `countries.test.ts`, thiếu `world-atlas`). `.173`: tạo Link / HTML vào thẳng màn xem (sửa tên, địa chỉ ở panel), thẻ bỏ nút Sửa với HTML, Link, Video, Ảnh; ô tích sát góc bìa, bỏ nền; tab Thư viện trong con nhộng xám; bìa màu đậm ở Set, Thêm mục con; "Lớp học" với thẻ lớp mới. Mức 3 gần nhất đạt ở `0.12.159`.
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.173`; chờ duyệt.
 
