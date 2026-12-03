@@ -2,6 +2,25 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Thảo luận cây Giáo trình và "Khởi tạo Bài giảng" (03/12/2026; chỉ tài liệu, chưa code)
+Bản phác đã duyệt: `docs/ban-phac/giao-trinh/cay-giao-trinh.html` (6 trạng thái).
+
+### Đề nghị sửa đặc tả (chờ đưa vào SPEC; người dùng đã chốt trong thảo luận)
+- Cây tối đa 3 cấp: Giáo trình / Unit / Lesson. Từng Unit tự chọn có chia Lesson hay không. **Đơn vị giảng dạy** là mục lá: Lesson, hoặc Unit không chia Lesson. Chỉ đơn vị giảng dạy có Nội dung và Bài giảng.
+- Dấu +: ở hàng Giáo trình thêm Unit; ở hàng Unit thêm Lesson (hiện khi di chuột / chọn hàng).
+- Mục mới tạo: khung phải chỉ có tên và nút **Khởi tạo Bài giảng**. Bấm thì hiện hai tab **Nội dung** (một ô soạn duy nhất: B / I / U, bullet, link) và **Bài giảng** (như mục Bài giảng hiện nay: + Nội dung từ Thư viện). Nút đổi thành **Gỡ Bài giảng**.
+- Khóa hai chiều: Unit đã Khởi tạo thì mất dấu +; Unit đã có Lesson thì không Khởi tạo được (là nhóm).
+- Gỡ Bài giảng = **xóa thật**, hỏi xác nhận (8.8) nêu số mục bài giảng và số buổi đã dạy / đã lên lịch bị ảnh hưởng. Buổi đã dạy giữ lịch sử nhưng mất tài nguyên gắn vào; giáo viên tự tìm lại tài nguyên.
+- Mục chưa Khởi tạo không được chọn làm bài khi lên lịch hoặc bắt đầu buổi dạy.
+- Bỏ ba ô Thông tin (Mục tiêu, Nội dung, Hoạt động), thay bằng một ô Nội dung.
+
+### Tự quyết (hỏi lại khi duyệt)
+- Định mức buổi chỉ nhập ở đơn vị giảng dạy; Unit nhóm hiện tổng cộng từ Lesson, chỉ đọc.
+- Khung phải của Unit nhóm: tên, danh sách Lesson con (kéo thả đổi thứ tự), nút + Lesson, không có tab.
+- Chuyển dữ liệu cũ (cần hàm chuyển, tăng `formatVersion`): Unit có Lesson thành nhóm, bài giảng / Thông tin riêng của nó chuyển vào một Lesson mới đứng đầu tên giống Unit; Unit không có Lesson mà có dữ liệu thành "đã khởi tạo", trống thì "chưa khởi tạo"; Mục tiêu / Nội dung / Hoạt động gộp vào ô Nội dung, mỗi phần một tiêu đề.
+- Dấu + ở Unit chưa Khởi tạo và chưa có Lesson vẫn hiện (cả hai hướng còn mở).
+- Chấm trước mã mục: đặc = đã Khởi tạo, rỗng = chưa.
+
 ## Đợt 0.12.140: bước 11 Link và HTML chuẩn UX (02/12/2026)
 Theo `KE-HOACH-BUOC-11.md`; người dùng chốt phạm vi (cả Link, HTML, Storyline; không vẽ bản phác mới; làm theo cách Audio) và đồng ý cả 3 điểm cần chốt. Trong mã, HTML và Storyline là một loại (`kind = 'storyline'`: zip, tệp `.html` lẻ, hoặc trang dán link). **Đã code, chưa chạy test** (có `tsc`, `eslint`, `prettier` sạch).
 - **Lõi** (`draftKit.ts`): `DRAFT_KINDS` thêm `link`, `storyline`; `isWebKind`, `isWebUrl`; `filesOf` đọc tệp của gói HTML (cột `file` là bảng đường dẫn → tệp).

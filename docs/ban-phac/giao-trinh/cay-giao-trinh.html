@@ -1,0 +1,139 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bản phác Giáo trình: cây và Khởi tạo Bài giảng</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Bản phác thảo luận (chưa duyệt). Số px là cỡ màn hình ước chừng; trong mã dùng token --ui-*.
+   Quy tắc: mục lá = đơn vị giảng dạy (Lesson, hoặc Unit không chia Lesson). Unit đã Khởi tạo thì mất dấu +.
+   Unit có Lesson là nhóm: không Khởi tạo được. Gỡ Bài giảng = xóa thật, có hộp xác nhận. */
+:root{--bg:#F4F4F5;--surface:#fff;--alt:#F0F0F2;--hover:#E7E7EA;--border:#E4E4E7;--strong:#D4D4D8;--text:#18181B;--muted:#6B6B74;--primary:#18181B;--onp:#fff;--sel:#E9E9EC;--danger:#DC2626;--dsoft:#FEF2F2;--font:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font);color:var(--text);font-size:13px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;max-width:1100px}
+.nav button{all:unset;cursor:pointer;height:28px;padding:0 12px;border:1px solid var(--border);border-radius:999px;font-size:12px;color:var(--muted)}
+.nav button.on{background:var(--primary);color:var(--onp);border-color:var(--primary)}
+.app{background:var(--bg);border-radius:14px;padding:8px;max-width:1100px;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 6px}
+.top h1{font-size:18px;margin:0;font-weight:700}
+.btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.p{background:var(--primary);color:var(--onp)}
+.btn.o{background:var(--surface);border:1px solid var(--border)}
+.btn.s{background:var(--alt)}
+.btn.d{background:var(--surface);border:1px solid var(--border);color:var(--danger)}
+.btn.dp{background:var(--danger);color:#fff}
+.btn.sm{height:28px;padding:0 12px}
+.ib{all:unset;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;font-size:14px}
+.ib:hover{background:var(--alt)}
+.tabs{display:flex;gap:6px;padding:0 6px 8px}
+.tabs span{height:30px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;font-size:13px;color:var(--muted)}
+.tabs span.on{background:var(--primary);color:var(--onp);font-weight:500}
+.card{background:var(--surface);border-radius:14px;border:1px solid var(--border);display:flex;height:540px;overflow:hidden}
+.tree{width:300px;border-right:1px solid var(--border);padding:12px;flex-shrink:0;overflow:auto}
+.search{height:32px;border-radius:999px;background:var(--alt);padding:0 12px;display:flex;align-items:center;color:var(--muted);margin-bottom:10px}
+.row{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 8px;border-radius:8px;cursor:pointer;position:relative}
+.row:hover{background:var(--alt)}
+.row.sel{background:var(--sel);font-weight:600}
+.row .grip{color:var(--strong);font-size:11px;width:10px}
+.row .code{color:var(--muted);font-weight:600;font-size:12px;min-width:24px}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta{font-size:12px;color:var(--muted);font-weight:400}
+.row .plus{all:unset;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px;cursor:pointer;opacity:0}
+.row:hover .plus,.row.sel .plus{opacity:1}
+.row .plus:hover{background:var(--hover);color:var(--text)}
+.row.root{font-weight:700;margin-bottom:2px}
+.l1{padding-left:14px}.l2{padding-left:40px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.on{background:var(--primary)}
+.dot.off{border:1.5px solid var(--strong)}
+.dot.grp{background:none;border:0;width:8px}
+.legend{margin-top:14px;font-size:11px;color:var(--muted);line-height:1.8;padding:0 8px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.pane{flex:1;min-width:0;padding:16px 24px;overflow:auto;position:relative}
+.bc{font-size:12px;color:var(--muted);margin-bottom:8px}
+.ttl{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ttl h2{margin:0;font-size:18px;flex:1}
+.ttl h2 b{color:var(--muted);font-weight:600;margin-right:6px}
+.empty{border:1px dashed var(--strong);border-radius:12px;padding:40px 20px;text-align:center;color:var(--muted);margin-top:8px}
+.empty p{margin:0 0 14px}
+.t2{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.t2 span{padding:8px 14px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.t2 span.on{color:var(--text);font-weight:600;border-color:var(--primary)}
+.f{display:flex;align-items:center;gap:8px;margin:0 0 14px;color:var(--muted)}
+.f .in{width:90px;height:32px;border-radius:10px;background:var(--alt);padding:0 12px;display:flex;align-items:center;color:var(--text)}
+.ed{border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.edtb{display:flex;gap:2px;padding:6px;border-bottom:1px solid var(--border);background:var(--alt)}
+.edtb span{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.edtb span:hover{background:var(--hover)}
+.edbody{padding:14px;min-height:240px;line-height:1.5}
+.edbody ul{margin:6px 0 6px 18px;padding:0}
+.edbody a{color:var(--text);text-decoration:underline}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.sec b{font-size:14px}
+.item{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.item .k{width:8px;height:8px;border-radius:50%}
+.item .n{flex:1;font-weight:500}
+.item .g{color:var(--strong)}
+.item .tp{font-size:12px;color:var(--muted)}
+.lrow{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.lrow .n{flex:1;font-weight:500}
+.lrow .c{font-size:12px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.scrim{position:absolute;inset:0;background:rgba(24,24,27,.35);border-radius:14px;display:flex;align-items:center;justify-content:center}
+.dlg{width:400px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.dlg h3{margin:0 0 8px;font-size:16px}
+.dlg p{margin:0 0 16px;font-size:14px;color:var(--muted);line-height:1.45}
+.dlg .bt{display:flex;justify-content:flex-end;gap:8px}
+.ann{max-width:1100px;margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6}
+.ann b{color:var(--text)}
+.hide{display:none}
+</style>
+
+<div class="nav" id="nav"></div>
+<div class="app" id="app"></div>
+<div class="ann" id="ann"></div>
+
+<script>
+const dot=(t)=>`<span class="dot ${t}"></span>`;
+const tree=(sel)=>{
+  const r=(cls,id,grip,code,nm,meta,d,plus)=>`<div class="row ${cls} ${sel===id?'sel':''}"><span class="grip">${grip?'⋮⋮':''}</span>${d}<span class="code">${code}</span><span class="nm">${nm}</span><span class="meta">${meta}</span>${plus?'<button class="plus" title="'+plus+'">+</button>':'<span style="width:24px"></span>'}</div>`;
+  return `<div class="tree"><div class="search">Tìm mã hoặc tên…</div>
+  <div class="row root" style="padding-left:8px"><span class="grip"></span><span class="nm">Genki</span><span class="meta">5 Unit</span><button class="plus" style="opacity:1" title="Thêm Unit">+</button></div>
+  ${r('l1','g1',1,'G-1','What\'s your name','6 buổi',dot('on'),'')}
+  ${r('l1','g2',1,'G-2','How are you','12 buổi',dot('grp'),'Thêm Lesson')}
+  ${r('l2','g2a',1,'G-2.1','Chào hỏi','6 buổi',dot('on'),'')}
+  ${r('l2','g2b',1,'G-2.2','Hỏi thăm','6 buổi',dot('off'),'')}
+  ${r('l1','g3',1,'G-3','How old are you','–',dot('off'),'Thêm Lesson')}
+  ${r('l1','g4',1,'G-4','Super hero','6 buổi',dot('on'),'')}
+  ${r('l1','g5',1,'G-5','Weather','–',dot('off'),'Thêm Lesson')}
+  <div class="legend"><div><i class="dot on"></i>Đơn vị giảng dạy đã Khởi tạo Bài giảng (không còn dấu +)</div><div><i class="dot off"></i>Chưa Khởi tạo (chưa dạy được)</div><div>Dấu + hiện khi di chuột hoặc chọn hàng; chỉ ở Giáo trình và Unit chưa Khởi tạo</div></div></div>`};
+const shell=(sel,pane,extra='')=>`<div class="top"><h1>Giáo trình</h1><span class="btn p">Giáo trình mới…</span></div>
+<div class="tabs"><span class="on">Soạn giáo trình</span><span>Đang chạy</span></div>
+<div class="card">${tree(sel)}<div class="pane">${pane}</div></div>${extra}`;
+const tb=`<div class="edtb"><span><b>B</b></span><span><i>I</i></span><span><u>U</u></span><span>•</span><span>🔗</span></div>`;
+const head=(code,nm,right='')=>`<div class="bc">Genki › ${code}</div><div class="ttl"><h2><b>${code}</b>${nm}</h2>${right}</div>`;
+const icons=`<button class="ib" title="Lên">↑</button><button class="ib" title="Xuống">↓</button><button class="ib" title="Sửa tên">✎</button><button class="ib" title="Xóa">🗑</button>`;
+const S={
+ trong:{n:'1. Chưa khởi tạo',a:'<b>Mục mới tạo:</b> chỉ có tên và nút <b>Khởi tạo Bài giảng</b>, chưa có tab. Unit này chưa có Lesson nên vẫn còn dấu + ở hàng Unit (chọn một trong hai: thêm Lesson để chia nhỏ, hoặc Khởi tạo Bài giảng để dạy thẳng).',
+  h:()=>shell('g3',head('G-3','How old are you',icons)+`<div class="empty"><p>Mục này chưa có nội dung giảng dạy.<br>Khởi tạo để soạn Nội dung và Bài giảng, hoặc bấm + ở hàng Unit để chia thành Lesson.</p><span class="btn p">Khởi tạo Bài giảng</span></div>`)},
+ nd:{n:'2. Tab Nội dung',a:'<b>Sau Khởi tạo:</b> hai tab Nội dung / Bài giảng; nút đổi thành <b>Gỡ Bài giảng</b> (kiểu nút viền đỏ, nằm ở hàng tên). Unit G-3 mất dấu + vì đã Khởi tạo. Ô Nội dung duy nhất, thanh B / I / U, bullet, link. Định mức buổi ở hàng trên.',
+  h:()=>shell('g3',head('G-3','How old are you',icons)+`<div class="f">Định mức <span class="in">6</span> buổi <span style="flex:1"></span><span class="btn d sm">Gỡ Bài giảng</span></div><div class="t2"><span class="on">Nội dung</span><span>Bài giảng</span></div><div class="ed">${tb}<div class="edbody"><b>Mục tiêu</b><br>Học sinh hỏi và trả lời về tuổi.<ul><li>Cấu trúc: How old are you?</li><li>Số đếm 1–20</li></ul><b>Hoạt động</b><br>Trò chơi đoán tuổi; xem thêm <a>tài liệu tham khảo</a>.</div></div>`).replace('class="row  sel"','class="row sel"')},
+ bg:{n:'3. Tab Bài giảng',a:'<b>Tab Bài giảng:</b> như mục Bài giảng hiện nay: nút + Nội dung mở Thư viện, danh sách kéo thả, nút Dạy và Xóa khỏi danh sách giữ nguyên.',
+  h:()=>shell('g3',head('G-3','How old are you',icons)+`<div class="f">Định mức <span class="in">6</span> buổi <span style="flex:1"></span><span class="btn d sm">Gỡ Bài giảng</span></div><div class="t2"><span>Nội dung</span><span class="on">Bài giảng</span></div><div class="sec"><b>Bài giảng (3 mục)</b><span class="btn p sm">+ Nội dung</span></div>
+  <div class="item"><span class="g">⋮⋮</span><span class="k" style="background:#2563EB"></span><span class="n">Từ vựng số đếm</span><span class="tp">Slide</span><span class="btn o sm">Dạy</span><button class="ib">✕</button></div>
+  <div class="item"><span class="g">⋮⋮</span><span class="k" style="background:#E11D48"></span><span class="n">Quiz tuổi</span><span class="tp">Quiz</span><span class="btn o sm">Dạy</span><button class="ib">✕</button></div>
+  <div class="item"><span class="g">⋮⋮</span><span class="k" style="background:#0891B2"></span><span class="n">Ảnh gia đình</span><span class="tp">Ảnh</span><span class="btn o sm">Dạy</span><button class="ib">✕</button></div>`)},
+ nhom:{n:'4. Unit nhóm (có Lesson)',a:'<b>Unit có Lesson là nhóm:</b> không có nút Khởi tạo, không có tab. Hiện tổng định mức (chỉ đọc), danh sách Lesson con kéo thả đổi thứ tự, nút + Lesson. Bấm một Lesson để mở nó.',
+  h:()=>shell('g2',head('G-2','How are you',icons)+`<div class="f">Tổng định mức: <b style="color:var(--text)">12 buổi</b> (cộng từ Lesson)</div><div class="sec"><b>Lesson (2)</b><span class="btn o sm">+ Lesson</span></div>
+  <div class="lrow"><span class="g" style="color:var(--strong)">⋮⋮</span>${dot('on')}<span class="n">G-2.1 Chào hỏi</span><span class="c">6 buổi · 3 mục</span><button class="ib">›</button></div>
+  <div class="lrow"><span class="g" style="color:var(--strong)">⋮⋮</span>${dot('off')}<span class="n">G-2.2 Hỏi thăm</span><span class="c">chưa Khởi tạo</span><button class="ib">›</button></div>
+  <p class="note">Unit này không Khởi tạo Bài giảng được vì đã có Lesson. Muốn dạy thẳng Unit thì xóa hết Lesson trước.</p>`)},
+ les:{n:'5. Lesson chưa khởi tạo',a:'<b>Lesson</b> là lá của cây nên không có dấu +. Hành vi giống Unit không chia Lesson: tên, nút Khởi tạo Bài giảng. Breadcrumb có thêm cấp Unit.',
+  h:()=>shell('g2b',`<div class="bc">Genki › G-2 › G-2.2</div><div class="ttl"><h2><b>G-2.2</b>Hỏi thăm</h2>${icons}</div><div class="empty"><p>Mục này chưa có nội dung giảng dạy.</p><span class="btn p">Khởi tạo Bài giảng</span></div>`)},
+ go:{n:'6. Hộp xác nhận Gỡ',a:'<b>Gỡ Bài giảng = xóa thật</b> (SPEC 8.8): nêu số mục bài giảng và số buổi bị ảnh hưởng; buổi đã dạy giữ lịch sử, chỉ mất tài nguyên gắn vào. Nút xác nhận nền đỏ.',
+  h:()=>shell('g3',head('G-3','How old are you',icons)+`<div class="f">Định mức <span class="in">6</span> buổi <span style="flex:1"></span><span class="btn d sm">Gỡ Bài giảng</span></div><div class="t2"><span class="on">Nội dung</span><span>Bài giảng</span></div><div class="ed">${tb}<div class="edbody">…</div></div>`,`<div style="position:absolute;inset:0" class="scrim"><div class="dlg"><h3>Gỡ Bài giảng của "How old are you"?</h3><p>Sẽ xóa Nội dung và 3 mục bài giảng. 2 buổi đã dạy và 1 buổi đã lên lịch sẽ mất tài nguyên gắn vào; giáo viên phải tự tìm lại tài nguyên để dùng. Không hoàn tác được.</p><div class="bt"><span class="btn s">Hủy</span><span class="btn dp">Gỡ Bài giảng</span></div></div></div>`)}
+};
+const nav=document.getElementById('nav');
+function show(k){document.getElementById('app').innerHTML=S[k].h();document.getElementById('ann').innerHTML=S[k].a;[...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+Object.keys(S).forEach(k=>{const b=document.createElement('button');b.textContent=S[k].n;b.dataset.k=k;b.onclick=()=>show(k);nav.appendChild(b)});
+show('trong');
+</script>
