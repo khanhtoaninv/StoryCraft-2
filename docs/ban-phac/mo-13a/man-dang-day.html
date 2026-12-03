@@ -268,7 +268,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
   <p class="mu" style="margin-top:6px"><b>Một thanh đáy, nhô lên khi cần.</b> Bình thường thanh tụt xuống, chỉ còn cái tai mờ ở giữa mép đáy. Bấm tai (hoặc phím <kbd>Tab</kbd>) thì cả thanh nhô lên, đè lên đáy slide: trái là ‹ Trước · n / N · Sau › · tên slide, giữa là công cụ, phải là Thoát. Thanh chỉ hạ xuống khi bấm tai lần nữa (hoặc <kbd>Tab</kbd>/<kbd>Esc</kbd>), không tự hạ khi vẽ. Khi thanh tụt mà đang dùng công cụ, cái tai hiện công cụ đó (kèm chấm màu nếu là bút). Quen tay thì chỉ cần phím tắt: chọn công cụ hiện nhãn nhỏ 1,3 giây; <kbd>1</kbd>–<kbd>5</kbd> đổi màu bút. Ngăn Quản lớp mở bằng cái tai ở mép phải (hoặc <kbd>Q</kbd>), đóng bằng nút X ở góc phải trên của ngăn. Luật "một chạm": mỗi thao tác tối đa 2 bấm. Nét vẽ chỉ lưu theo buổi và theo trang, không vào dữ liệu bài.</p>
   <table>
     <tr><th>Công cụ</th><th>Phím</th><th>Cách dùng</th><th>Số bấm</th><th>Lưu ở đâu</th></tr>
-    <tr><td><b>Con trỏ</b></td><td><kbd>V</kbd></td><td>Trả chuột về bài (bấm quiz, nút loa, video như bình thường). Rê vào nét vẽ, hình khối, chữ hoặc ô che thì kéo để di chuyển (nét / hình được viền nét đứt khi chọn); chữ: bấm là chọn, nháy đúp mới sửa nội dung và hiện S / M / L. Mỗi đối tượng được chọn có viền nét đứt và 4 tay nắm ở góc: kéo góc để đổi hình (nét, hình khối, ô che) hoặc phóng to / thu nhỏ theo tỷ lệ (chữ, kích thước tự do; bấm S / M / L thì về cỡ định sẵn)</td><td>1</td><td>—</td></tr>
+    <tr><td><b>Con trỏ</b></td><td><kbd>V</kbd></td><td>Trả chuột về bài (bấm quiz, nút loa, video như bình thường). Rê vào nét vẽ, hình khối, chữ hoặc ô che thì kéo để di chuyển; giữ <kbd>Alt</kbd> khi kéo thì nhân đôi (bản gốc ở nguyên chỗ, kéo bản sao đi) (nét / hình được viền nét đứt khi chọn); chữ: bấm là chọn, nháy đúp mới sửa nội dung và hiện S / M / L. Mỗi đối tượng được chọn có viền nét đứt và 4 tay nắm ở góc: kéo góc để đổi hình (nét, hình khối, ô che) hoặc phóng to / thu nhỏ theo tỷ lệ (chữ, kích thước tự do; bấm S / M / L thì về cỡ định sẵn)</td><td>1</td><td>—</td></tr>
     <tr><td><b>Bút</b></td><td><kbd>P</kbd></td><td>Kéo để vẽ tự do, mặc định nét mỏng, đỏ. Giữ <kbd>Shift</kbd> khi kéo: đường thẳng ngang hoặc dọc. Giữ <kbd>Shift</kbd>+<kbd>Ctrl</kbd>: đường chéo 45°. Hộp nhỏ: màu (5), nét mỏng / vừa / đậm. <kbd>Ctrl</kbd>+<kbd>Z</kbd> bỏ nét vừa vẽ</td><td>1 để bật, 1 để đổi màu</td><td>Theo buổi và trang (máy giáo viên)</td></tr>
     <tr><td><b>Hình khối</b></td><td><kbd>R</kbd></td><td>Kéo để vẽ hình chữ nhật (mặc định); hộp nhỏ chọn Hình chữ nhật / Hình tròn, màu (mặc định đỏ), nét (mặc định mỏng). Giữ <kbd>Shift</kbd> khi kéo: thành hình tròn, thả <kbd>Shift</kbd> thì về chữ nhật. Chỉ vẽ viền, không tô</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Dạ quang</b></td><td><kbd>H</kbd></td><td>Như bút (kể cả <kbd>Shift</kbd> và <kbd>Shift</kbd>+<kbd>Ctrl</kbd>), mặc định vàng, nét vừa, trong suốt</td><td>1</td><td>Như bút</td></tr>
@@ -355,7 +355,7 @@ function ann(){
   d.onfocus=()=>showTq(t,d);d.onblur=()=>{hideTq();t.t=d.textContent;if(!t.t.trim()){const j=S.texts[k].indexOf(t);if(j>=0)S.texts[k].splice(j,1);ann()}};d.onpointerdown=e=>{e.stopPropagation();if(S.tool!='cur'||document.activeElement===d)return;e.preventDefault();dragObj(e,t,d,null,'t')};d.ondblclick=()=>{if(S.tool!='cur')return;d.focus();const g=getSelection(),r=document.createRange();r.selectNodeContents(d);r.collapse(false);g.removeAllRanges();g.addRange(r)};a.appendChild(d);t.el=d});
  (S.covers[k]||[]).forEach(c=>{const d=document.createElement('div');d.className='cover'+(c.o?' open':'');d.style.cssText+='left:'+c.x/19.2+'%;top:'+c.y/10.8+'%;width:'+c.w/19.2+'%;height:'+c.h/10.8+'%';d.textContent=c.o?'':'Bấm để hiện';
   d.onpointerdown=e=>{e.stopPropagation();dragObj(e,c,d,()=>{c.o=!c.o;ann()},'c')};
-  const x=document.createElement('button');x.className='cx';x.title='Bỏ ô che';x.setAttribute('aria-label','Bỏ ô che');x.innerHTML=ic('x');x.onpointerdown=e=>e.stopPropagation();x.onclick=e=>{e.stopPropagation();S.covers[k].splice(S.covers[k].indexOf(c),1);ann()};d.appendChild(x);a.appendChild(d)});
+  const x=document.createElement('button');x.className='cx';x.title='Bỏ ô che';x.setAttribute('aria-label','Bỏ ô che');x.innerHTML=ic('x');x.onpointerdown=e=>e.stopPropagation();x.onclick=e=>{e.stopPropagation();S.covers[k].splice(S.covers[k].indexOf(c),1);ann()};d.appendChild(x);a.appendChild(d);c.el=d});
  renderSel();
 }
 /* quickmenu cỡ chữ + màu, đi cùng ô chữ đang gõ */
@@ -367,7 +367,9 @@ function showTq(t,d){const q=$('#tq'),fw=frame.clientWidth,fh=frame.clientHeight
  q.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{t.c=b.dataset.c;S.cols.txt=t.c;d.style.color=t.c;showTq(t,d)})}
 function hideTq(){$('#tq').classList.remove('show')}
 /* kéo-thả đối tượng khi đang ở con trỏ (V): chữ, ô che; nét vẽ và hình khối ở bộ nghe trên khung */
-function dragObj(e,o,el,onClick,kind){S.sel={k:kind,o};renderSel();const r=cv.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;let moved=false;
+/* Alt + kéo ở con trỏ: nhân đôi đối tượng (bản sao nằm chồng lên, kéo bản sao đi) */
+function dup(kind,o){const k=key(),c={...o};delete c.el;if(kind=='s'){c.p=o.p.map(q=>q.slice());(S.strokes[k]=S.strokes[k]||[]).push(c)}else if(kind=='t'){S.texts[k].push(c)}else{S.covers[k].push(c)}return c}
+function dragObj(e,o,el,onClick,kind){if(e.altKey&&kind!='s'){o=dup(kind,o);ann();el=o.el;onClick=null}S.sel={k:kind,o};renderSel();const r=cv.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;let moved=false;
  const mv=ev=>{const dx=(ev.clientX-sx)/r.width*1920,dy=(ev.clientY-sy)/r.height*1080;if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;moved=true;o.x=ox+dx;o.y=oy+dy;el.style.left=o.x/19.2+'%';el.style.top=o.y/10.8+'%';renderSel()};
  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(!moved&&onClick)onClick()};
  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)}
@@ -537,7 +539,7 @@ frame.addEventListener('pointerdown',e=>{
  const p=pt(e),a=S.strokes[key()]||[];let hitS=null;
  for(let i=a.length-1;i>=0&&!hitS;i--){const s=a[i],thr=Math.max(18,(s.t=='h'?s.w*3.2:s.w)/2+12);if((s.t=='s'?outline(s):dense(s.p)).some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<thr))hitS=s}
  if(!hitS){if(S.sel){S.sel=null;renderSel()}return}
- e.preventDefault();e.stopPropagation();S.sel={k:'s',o:hitS};draw();
+ e.preventDefault();e.stopPropagation();if(e.altKey)hitS=dup('s',hitS);S.sel={k:'s',o:hitS};draw();
  const orig=hitS.p.map(q=>q.slice()),sx=e.clientX,sy=e.clientY,r=cv.getBoundingClientRect();
  const mv=ev=>{const dx=(ev.clientX-sx)/r.width*1920,dy=(ev.clientY-sy)/r.height*1080;hitS.p=orig.map(q=>[q[0]+dx,q[1]+dy]);draw()};
  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up)};
