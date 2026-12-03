@@ -6,7 +6,7 @@
 ## Bàn giao
 - **Phiên bản app:** `0.12.175` (mức 2 đạt: đơn vị 1048/1049 chỉ `sync.test` đo tốc độ chập chờn, chạy lại 12/12; máy chủ 231/231; e2e 57 đạt sau khi sửa 3 ca cũ). `.174` mức 3: đơn vị 1049/1049 (`countries.test.ts` đỏ do thiếu `world-atlas`), máy chủ 231/231, trình duyệt 775 đạt, 17 ca đỏ cũ: xem mục 1. `.175`: ô tích vuông bo góc nền đen; tên giáo viên bên trái avatar ở thẻ lớp; Lịch dạy bỏ "Buổi tới", Việc tồn chỉ còn buổi thiếu điểm danh / báo cáo; bỏ dòng hướng dẫn ảnh ở Hồ sơ; hộp "Tạo tài nguyên" ô màu đậm; YouTube trong mục HTML; Thư viện chạy truy vấn song song. Mức 3 gần nhất đạt ở `0.12.159`.
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay, mức 3 (`LICH-SU.md` "Chốt mốc 12"). **Kế: mốc 13**, sau khi duyệt đề nghị điều chỉnh mốc 13–20 ở mục đó và chốt Game (loại tài nguyên hay công cụ trên thanh).
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay, mức 3 (`LICH-SU.md` "Chốt mốc 12"). **Kế: mốc 13**, hướng đã bàn ở `LICH-SU.md` "Hướng mốc 13"; chờ chốt BTVN, điểm danh, kho hiệu ứng, Game, rồi vẽ bản phác.
 
 ## Việc dở dang (bước kế tiếp)
 1. **17 ca e2e đỏ của `.174` đã xử lý:** đỏ do chạy dồn máy; 5 ca test lệch giao diện đã sửa ở `.175`. Chưa chạy lại mức 3 để xác nhận.
