@@ -99,6 +99,9 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cx svg.i{width:14px;height:14px;stroke-width:2.4}
 .cover{overflow:visible}
 .fcur .tx,.fcur .cover{cursor:move}
+.selb{position:absolute;border:2px dashed #0b8ce9;pointer-events:none;z-index:6}
+.selb .hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #0b8ce9;border-radius:3px;pointer-events:auto;box-sizing:border-box;transform:translate(-50%,-50%)}
+.selb .hd.nw{left:0;top:0;cursor:nwse-resize}.selb .hd.ne{left:100%;top:0;cursor:nesw-resize}.selb .hd.sw{left:0;top:100%;cursor:nesw-resize}.selb .hd.se{left:100%;top:100%;cursor:nwse-resize}
 .fcur .cover .cx{cursor:pointer}
 .mini{position:absolute;display:none;background:#fff;border:2px solid #71717a;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.28);z-index:7;touch-action:none}
 .mini .mh{position:absolute;left:0;right:0;top:0;height:26px;background:#f4f4f5;border-bottom:1px solid #d4d4d8;border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 10px;font:500 12px Inter,sans-serif;color:#52525b;cursor:move}
@@ -239,7 +242,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
   <p class="mu" style="margin-top:6px"><b>Một thanh đáy, nhô lên khi cần.</b> Bình thường thanh tụt xuống, chỉ còn cái tai mờ ở giữa mép đáy. Bấm tai (hoặc phím <kbd>Tab</kbd>) thì cả thanh nhô lên, đè lên đáy slide: trái là ‹ Trước · n / N · Sau › · tên slide, giữa là công cụ, phải là Thoát. Thanh chỉ hạ xuống khi bấm tai lần nữa (hoặc <kbd>Tab</kbd>/<kbd>Esc</kbd>), không tự hạ khi vẽ. Khi thanh tụt mà đang dùng công cụ, cái tai hiện công cụ đó (kèm chấm màu nếu là bút). Quen tay thì chỉ cần phím tắt: chọn công cụ hiện nhãn nhỏ 1,3 giây; <kbd>1</kbd>–<kbd>5</kbd> đổi màu bút. Ngăn Quản lớp mở bằng cái tai ở mép phải (hoặc <kbd>Q</kbd>), đóng bằng nút X ở góc phải trên của ngăn. Luật "một chạm": mỗi thao tác tối đa 2 bấm. Nét vẽ chỉ lưu theo buổi và theo trang, không vào dữ liệu bài.</p>
   <table>
     <tr><th>Công cụ</th><th>Phím</th><th>Cách dùng</th><th>Số bấm</th><th>Lưu ở đâu</th></tr>
-    <tr><td><b>Con trỏ</b></td><td><kbd>V</kbd></td><td>Trả chuột về bài (bấm quiz, nút loa, video như bình thường). Rê vào nét vẽ, hình khối, chữ hoặc ô che thì kéo để di chuyển (nét / hình được viền nét đứt khi chọn); chữ: bấm không kéo là sửa chữ</td><td>1</td><td>—</td></tr>
+    <tr><td><b>Con trỏ</b></td><td><kbd>V</kbd></td><td>Trả chuột về bài (bấm quiz, nút loa, video như bình thường). Rê vào nét vẽ, hình khối, chữ hoặc ô che thì kéo để di chuyển (nét / hình được viền nét đứt khi chọn); chữ: bấm là chọn, nháy đúp mới sửa nội dung và hiện S / M / L. Mỗi đối tượng được chọn có viền nét đứt và 4 tay nắm ở góc: kéo góc để đổi hình (nét, hình khối, ô che) hoặc phóng to / thu nhỏ theo tỷ lệ (chữ, kích thước tự do; bấm S / M / L thì về cỡ định sẵn)</td><td>1</td><td>—</td></tr>
     <tr><td><b>Bút</b></td><td><kbd>P</kbd></td><td>Kéo để vẽ tự do, mặc định nét mỏng, đỏ. Giữ <kbd>Shift</kbd> khi kéo: đường thẳng ngang hoặc dọc. Giữ <kbd>Shift</kbd>+<kbd>Ctrl</kbd>: đường chéo 45°. Hộp nhỏ: màu (5), nét mỏng / vừa / đậm. <kbd>Ctrl</kbd>+<kbd>Z</kbd> bỏ nét vừa vẽ</td><td>1 để bật, 1 để đổi màu</td><td>Theo buổi và trang (máy giáo viên)</td></tr>
     <tr><td><b>Hình khối</b></td><td><kbd>R</kbd></td><td>Kéo để vẽ hình chữ nhật (mặc định); hộp nhỏ chọn Hình chữ nhật / Hình tròn, màu (mặc định đỏ), nét (mặc định mỏng). Giữ <kbd>Shift</kbd> khi kéo: thành hình tròn, thả <kbd>Shift</kbd> thì về chữ nhật. Chỉ vẽ viền, không tô</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Dạ quang</b></td><td><kbd>H</kbd></td><td>Như bút (kể cả <kbd>Shift</kbd> và <kbd>Shift</kbd>+<kbd>Ctrl</kbd>), mặc định vàng, nét vừa, trong suốt</td><td>1</td><td>Như bút</td></tr>
@@ -318,15 +321,16 @@ function draw(){
   else{s.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(s.p.length==1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1])}
   ctx.stroke();}
  ctx.globalAlpha=1;
- if(S.tool=='cur'&&S.sel&&(S.strokes[key()]||[]).includes(S.sel)){const pts=S.sel.t=='s'?outline(S.sel):S.sel.p;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])});ctx.save();ctx.setLineDash([10,8]);ctx.strokeStyle='#0b8ce9';ctx.lineWidth=3;ctx.strokeRect(x0-16,y0-16,x1-x0+32,y1-y0+32);ctx.restore()}
+ renderSel();
 }
 function ann(){
  const k=key(),a=$('#ann');a.innerHTML='';
  (S.texts[k]||[]).forEach((t,i)=>{const d=document.createElement('div');d.className='tx';d.contentEditable=true;d.textContent=t.t;d.style.left=t.x/19.2+'%';d.style.top=t.y/10.8+'%';d.style.color=t.c;d.style.fontSize='calc(var(--s)*'+(t.z||54)+'px)';
-  d.onfocus=()=>showTq(t,d);d.onblur=()=>{hideTq();t.t=d.textContent;if(!t.t.trim()){const j=S.texts[k].indexOf(t);if(j>=0)S.texts[k].splice(j,1);ann()}};d.onpointerdown=e=>{e.stopPropagation();if(S.tool!='cur'||document.activeElement===d)return;e.preventDefault();dragObj(e,t,d,()=>d.focus())};a.appendChild(d);t.el=d});
+  d.onfocus=()=>showTq(t,d);d.onblur=()=>{hideTq();t.t=d.textContent;if(!t.t.trim()){const j=S.texts[k].indexOf(t);if(j>=0)S.texts[k].splice(j,1);ann()}};d.onpointerdown=e=>{e.stopPropagation();if(S.tool!='cur'||document.activeElement===d)return;e.preventDefault();dragObj(e,t,d,null,'t')};d.ondblclick=()=>{if(S.tool!='cur')return;d.focus();const g=getSelection(),r=document.createRange();r.selectNodeContents(d);r.collapse(false);g.removeAllRanges();g.addRange(r)};a.appendChild(d);t.el=d});
  (S.covers[k]||[]).forEach(c=>{const d=document.createElement('div');d.className='cover'+(c.o?' open':'');d.style.cssText+='left:'+c.x/19.2+'%;top:'+c.y/10.8+'%;width:'+c.w/19.2+'%;height:'+c.h/10.8+'%';d.textContent=c.o?'':'Bấm để hiện';
-  d.onpointerdown=e=>{e.stopPropagation();dragObj(e,c,d,()=>{c.o=!c.o;ann()})};
+  d.onpointerdown=e=>{e.stopPropagation();dragObj(e,c,d,()=>{c.o=!c.o;ann()},'c')};
   const x=document.createElement('button');x.className='cx';x.title='Bỏ ô che';x.setAttribute('aria-label','Bỏ ô che');x.innerHTML=ic('x');x.onpointerdown=e=>e.stopPropagation();x.onclick=e=>{e.stopPropagation();S.covers[k].splice(S.covers[k].indexOf(c),1);ann()};d.appendChild(x);a.appendChild(d)});
+ renderSel();
 }
 /* quickmenu cỡ chữ + màu, đi cùng ô chữ đang gõ */
 function showTq(t,d){const q=$('#tq'),fw=frame.clientWidth,fh=frame.clientHeight;
@@ -337,9 +341,32 @@ function showTq(t,d){const q=$('#tq'),fw=frame.clientWidth,fh=frame.clientHeight
  q.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{t.c=b.dataset.c;S.cols.txt=t.c;d.style.color=t.c;showTq(t,d)})}
 function hideTq(){$('#tq').classList.remove('show')}
 /* kéo-thả đối tượng khi đang ở con trỏ (V): chữ, ô che; nét vẽ và hình khối ở bộ nghe trên khung */
-function dragObj(e,o,el,onClick){const r=cv.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;let moved=false;
- const mv=ev=>{const dx=(ev.clientX-sx)/r.width*1920,dy=(ev.clientY-sy)/r.height*1080;if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;moved=true;o.x=ox+dx;o.y=oy+dy;el.style.left=o.x/19.2+'%';el.style.top=o.y/10.8+'%'};
+function dragObj(e,o,el,onClick,kind){S.sel={k:kind,o};renderSel();const r=cv.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;let moved=false;
+ const mv=ev=>{const dx=(ev.clientX-sx)/r.width*1920,dy=(ev.clientY-sy)/r.height*1080;if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;moved=true;o.x=ox+dx;o.y=oy+dy;el.style.left=o.x/19.2+'%';el.style.top=o.y/10.8+'%';renderSel()};
  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(!moved&&onClick)onClick()};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)}
+/* khung chọn + 4 tay nắm góc cho nét, hình, chữ, ô che */
+function rawBox(sel){const o=sel.o;
+ if(sel.k=='s'){const pts=o.t=='s'?outline(o):o.p;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])});return{x:x0,y:y0,w:x1-x0,h:y1-y0,pad:(o.t=='h'?o.w*1.6:o.w/2)+12}}
+ if(sel.k=='t'){const el=o.el;return{x:o.x,y:o.y,w:el?el.offsetWidth/frame.clientWidth*1920:200,h:el?el.offsetHeight/frame.clientWidth*1920:80,pad:4}}
+ return{x:o.x,y:o.y,w:o.w,h:o.h,pad:0}}
+function selValid(){const k=key(),sel=S.sel;if(!sel||S.tool!='cur')return false;return sel.k=='s'?(S.strokes[k]||[]).includes(sel.o):sel.k=='t'?(S.texts[k]||[]).includes(sel.o):(S.covers[k]||[]).includes(sel.o)}
+function renderSel(){document.querySelectorAll('#ann .selb').forEach(n=>n.remove());if(!selValid()){if(S.sel&&S.tool=='cur'){S.sel=null}return}
+ const b=rawBox(S.sel),p=b.pad,d=document.createElement('div');d.className='selb';
+ d.style.cssText='left:'+(b.x-p)/19.2+'%;top:'+(b.y-p)/10.8+'%;width:'+(b.w+2*p)/19.2+'%;height:'+(b.h+2*p)/10.8+'%';
+ ['nw','ne','sw','se'].forEach(c=>{const h=document.createElement('i');h.className='hd '+c;h.onpointerdown=e=>{e.stopPropagation();e.preventDefault();startResize(e,c)};d.appendChild(h)});
+ $('#ann').appendChild(d)}
+function startResize(e,c){const sel=S.sel,o=sel.o,b=rawBox(sel),r=cv.getBoundingClientRect(),P=ev=>[(ev.clientX-r.left)/r.width*1920,(ev.clientY-r.top)/r.height*1080];
+ const ax=c.includes('w')?b.x+b.w:b.x,ay=c.includes('n')?b.y+b.h:b.y,cx=c.includes('w')?b.x:b.x+b.w,cy=c.includes('n')?b.y:b.y+b.h,p0=P(e),gx=p0[0]-cx,gy=p0[1]-cy;
+ const orig=sel.k=='s'?o.p.map(q=>q.slice()):{x:o.x,y:o.y,w:o.w,h:o.h,z:o.z||54};
+ const mv=ev=>{const p=P(ev),tx=p[0]-gx,ty=p[1]-gy;
+  if(sel.k=='t'){const sc=Math.max(.2,Math.hypot(tx-ax,ty-ay)/Math.max(1,Math.hypot(cx-ax,cy-ay)));o.z=Math.max(14,Math.min(400,orig.z*sc));o.x=ax+(orig.x-ax)*sc;o.y=ay+(orig.y-ay)*sc;const el=o.el;el.style.fontSize='calc(var(--s)*'+o.z+'px)';el.style.left=o.x/19.2+'%';el.style.top=o.y/10.8+'%'}
+  else{const sx=Math.abs(cx-ax)<2?1:Math.max(.05,(tx-ax)/(cx-ax)),sy=Math.abs(cy-ay)<2?1:Math.max(.05,(ty-ay)/(cy-ay));
+   if(sel.k=='s')o.p=orig.map(q=>[ax+(q[0]-ax)*sx,ay+(q[1]-ay)*sy]);
+   else{const nx=ax+(orig.x-ax)*sx,nx2=ax+(orig.x+orig.w-ax)*sx,ny=ay+(orig.y-ay)*sy,ny2=ay+(orig.y+orig.h-ay)*sy;o.x=Math.min(nx,nx2);o.w=Math.abs(nx2-nx);o.y=Math.min(ny,ny2);o.h=Math.abs(ny2-ny);const el=sel.el||document.querySelector('#ann .cover');}
+   if(sel.k=='s')draw();else ann()}
+  if(sel.k=='t')renderSel()};
+ const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up)};
  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)}
 function setScale(){frame.style.setProperty('--s',frame.clientWidth/1920)}
 new ResizeObserver(setScale).observe(frame);
@@ -478,11 +505,11 @@ hit.addEventListener('pointerup',e=>{
 hit.addEventListener('wheel',e=>{if(S.tool=='spot'){e.preventDefault();S.spot.r=Math.max(70,Math.min(420,S.spot.r+(e.deltaY<0?20:-20)));spotMove()}},{passive:false});
 function erase(p){const k=key(),a=S.strokes[k]||[],n=a.length;S.strokes[k]=a.filter(s=>!(s.t=='s'?outline(s):dense(s.p)).some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<34));if(S.strokes[k].length!=n)draw()}
 frame.addEventListener('pointerdown',e=>{
- if(S.tool!='cur'||S.board||S.hw&&false)return;if(e.target.closest('.tx,.cover,.mini,.chip,.tq,.tbig,.screen,.fx'))return;
+ if(S.tool!='cur'||S.board||S.hw&&false)return;if(e.target.closest('.tx,.cover,.mini,.chip,.tq,.tbig,.screen,.fx,.hd'))return;
  const p=pt(e),a=S.strokes[key()]||[];let hitS=null;
  for(let i=a.length-1;i>=0&&!hitS;i--){const s=a[i],thr=Math.max(18,(s.t=='h'?s.w*3.2:s.w)/2+12);if((s.t=='s'?outline(s):dense(s.p)).some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<thr))hitS=s}
- if(!hitS){if(S.sel){S.sel=null;draw()}return}
- e.preventDefault();e.stopPropagation();S.sel=hitS;draw();
+ if(!hitS){if(S.sel){S.sel=null;renderSel()}return}
+ e.preventDefault();e.stopPropagation();S.sel={k:'s',o:hitS};draw();
  const orig=hitS.p.map(q=>q.slice()),sx=e.clientX,sy=e.clientY,r=cv.getBoundingClientRect();
  const mv=ev=>{const dx=(ev.clientX-sx)/r.width*1920,dy=(ev.clientY-sy)/r.height*1080;hitS.p=orig.map(q=>[q[0]+dx,q[1]+dy]);draw()};
  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up)};
