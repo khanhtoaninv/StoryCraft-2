@@ -122,6 +122,10 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sz i{display:block;border-radius:999px;background:var(--tx)}
 .chip{position:absolute;top:10px;background:var(--sf);border:1px solid var(--bd);border-radius:999px;box-shadow:var(--pop);padding:4px 6px 4px 12px;z-index:10;display:flex;align-items:center;gap:6px;font-weight:600}
 .chip.r{right:10px}.chip.l{left:10px}
+.tq{position:absolute;z-index:12;background:var(--sf);border:1px solid var(--bd);border-radius:999px;box-shadow:var(--pop);padding:4px 8px;display:none;gap:6px;align-items:center;white-space:nowrap}
+.tq.show{display:flex}
+.tq .sz{width:28px;height:28px;font:600 12px Inter,sans-serif}
+.tq .sw{width:20px;height:20px}
 .tpop{position:absolute;right:0;top:calc(100% + 6px);background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--pop);padding:6px;display:flex;gap:4px}
 .chip .x{width:24px;height:24px;border-radius:999px;border:0;background:var(--alt);display:grid;place-items:center}
 .chip.bad{background:var(--dg);color:#fff;border-color:var(--dg)}
@@ -216,6 +220,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
         <div class="hit" id="hit"></div>
         <div class="screen black" id="screen">Màn đen · bấm hoặc nhấn Esc để quay lại</div>
         <div id="chips"></div>
+        <div class="tq" id="tq"></div>
         <div class="mini" id="mini"><div class="mh" id="mh"><span>Bảng nhỏ</span><button id="mx" title="Đóng bảng nhỏ" aria-label="Đóng bảng nhỏ"></button></div><canvas id="mc"></canvas><div class="mr" id="mr" title="Kéo để đổi cỡ"></div></div>
         <div class="tbig" id="tbig"></div>
         <div class="hint" id="hint" style="display:none"></div>
@@ -240,7 +245,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
     <tr><td><b>Xóa hết</b></td><td><kbd>Delete</kbd></td><td>Xóa nét, chữ, ô che của trang đang xem (hỏi lại nếu trang có nhiều nét)</td><td>1 (+1 xác nhận)</td><td>Trang đang xem</td></tr>
     <tr><td><b>Đèn soi</b></td><td><kbd>S</kbd></td><td>Làm tối cả màn, chỉ sáng một vòng theo chuột. Hộp nhỏ chọn "Nền đen mờ" (mặc định) hoặc "Đen đặc"; cuộn chuột đổi cỡ vòng (không ghi chữ trên màn); chọn công cụ khác để tắt</td><td>1</td><td>Không lưu</td></tr>
     <tr><td><b>Phóng to vùng</b></td><td><kbd>Z</kbd></td><td>Kéo khung chữ nhật, vùng đó phóng đầy màn; chip "Thu về" hoặc <kbd>Esc</kbd> để thoát; vẽ tiếp được khi đang phóng</td><td>1 (+kéo)</td><td>Không lưu (nét vẽ vẫn đúng chỗ)</td></tr>
-    <tr><td><b>Chữ</b></td><td><kbd>T</kbd></td><td>Bấm chỗ cần ghi rồi gõ; hộp nhỏ chọn cỡ chữ S / M / L (mặc định M) và màu; bấm ra ngoài để xong; ô để trống thì tự bỏ</td><td>1 (+gõ chữ: ngoại lệ của luật không gõ phím)</td><td>Như bút</td></tr>
+    <tr><td><b>Chữ</b></td><td><kbd>T</kbd></td><td>Bấm chỗ cần ghi rồi gõ; hộp nhỏ chọn cỡ chữ S / M / L (mặc định M) và màu; khi đang gõ, một thanh nhỏ cùng cỡ S / M / L và màu hiện ngay trên ô chữ (như Quick menu); bấm ra ngoài để xong; ô để trống thì tự bỏ</td><td>1 (+gõ chữ: ngoại lệ của luật không gõ phím)</td><td>Như bút</td></tr>
     <tr><td><b>Che / hiện</b></td><td><kbd>C</kbd></td><td>Kéo ô che đáp án; bấm vào ô để hiện, bấm lại để che; dấu × đỏ trong vòng tròn trắng ở góc trên phải để bỏ ô</td><td>1 (+kéo)</td><td>Như bút</td></tr>
     <tr><td><b>Màn đen / trắng</b></td><td><kbd>B</kbd> / <kbd>Shift</kbd>+<kbd>B</kbd></td><td>Che cả màn tạm thời; bấm hoặc <kbd>Esc</kbd> để quay lại đúng chỗ</td><td>1</td><td>Không lưu</td></tr>
     <tr><td><b>Bảng trắng</b></td><td><kbd>W</kbd></td><td>Hộp nhỏ chọn: "Toàn màn hình" (có nút + thêm bảng) hoặc "Bảng nhỏ trong bài": kéo thanh tiêu đề để dời, kéo góc dưới phải để phóng to, viết / vẽ / tẩy trực tiếp trên bảng; bấm × hoặc <kbd>W</kbd> để đóng (nét giữ lại)</td><td>2</td><td>Toàn màn hình: theo buổi (bảng 1, 2, …); bảng nhỏ: theo trang</td></tr>
@@ -315,11 +320,19 @@ function draw(){
 function ann(){
  const k=key(),a=$('#ann');a.innerHTML='';
  (S.texts[k]||[]).forEach((t,i)=>{const d=document.createElement('div');d.className='tx';d.contentEditable=true;d.textContent=t.t;d.style.left=t.x/19.2+'%';d.style.top=t.y/10.8+'%';d.style.color=t.c;d.style.fontSize='calc(var(--s)*'+(t.z||54)+'px)';
-  d.onblur=()=>{t.t=d.textContent;if(!t.t.trim()){const j=S.texts[k].indexOf(t);if(j>=0)S.texts[k].splice(j,1);ann()}};d.onpointerdown=e=>e.stopPropagation();a.appendChild(d);t.el=d});
+  d.onfocus=()=>showTq(t,d);d.onblur=()=>{hideTq();t.t=d.textContent;if(!t.t.trim()){const j=S.texts[k].indexOf(t);if(j>=0)S.texts[k].splice(j,1);ann()}};d.onpointerdown=e=>e.stopPropagation();a.appendChild(d);t.el=d});
  (S.covers[k]||[]).forEach(c=>{const d=document.createElement('div');d.className='cover'+(c.o?' open':'');d.style.cssText+='left:'+c.x/19.2+'%;top:'+c.y/10.8+'%;width:'+c.w/19.2+'%;height:'+c.h/10.8+'%';d.textContent=c.o?'':'Bấm để hiện';
   d.onclick=()=>{c.o=!c.o;ann()};
   const x=document.createElement('button');x.className='cx';x.title='Bỏ ô che';x.setAttribute('aria-label','Bỏ ô che');x.innerHTML=ic('x');x.onclick=e=>{e.stopPropagation();S.covers[k].splice(S.covers[k].indexOf(c),1);ann()};d.appendChild(x);a.appendChild(d)});
 }
+/* quickmenu cỡ chữ + màu, đi cùng ô chữ đang gõ */
+function showTq(t,d){const q=$('#tq'),fw=frame.clientWidth,fh=frame.clientHeight;
+ q.innerHTML=['S','M','L'].map(z=>'<button class="sz" data-z="'+z+'" title="Cỡ chữ '+z+'" aria-label="Cỡ chữ '+z+'" aria-pressed="'+(TSZ[z]==(t.z||54))+'">'+z+'</button>').join('')+'<span style="width:1px;height:20px;background:var(--bd)"></span>'+COLS.map(c=>'<button class="sw" data-c="'+c+'" style="background:'+c+'" aria-label="Màu '+CN[COLS.indexOf(c)]+'" aria-pressed="'+(t.c==c)+'"></button>').join('');
+ q.classList.add('show');const top=t.y/1080*fh-46;q.style.left=Math.max(4,Math.min(fw-q.offsetWidth-4,t.x/1920*fw))+'px';q.style.top=(top<4?t.y/1080*fh+d.offsetHeight+6:top)+'px';
+ q.onmousedown=e=>e.preventDefault();
+ q.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{t.z=TSZ[b.dataset.z];S.tsize=b.dataset.z;d.style.fontSize='calc(var(--s)*'+t.z+'px)';showTq(t,d)});
+ q.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{t.c=b.dataset.c;S.cols.txt=t.c;d.style.color=t.c;showTq(t,d)})}
+function hideTq(){$('#tq').classList.remove('show')}
 function setScale(){frame.style.setProperty('--s',frame.clientWidth/1920)}
 new ResizeObserver(setScale).observe(frame);
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1920,(e.clientY-r.top)/r.height*1080]}
