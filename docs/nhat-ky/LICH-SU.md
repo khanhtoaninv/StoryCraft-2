@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt sửa lỗi gộp từ phiên khác (số `0.12.166` trùng với đợt `.166` của phiên này): "Thư viện có khi dùng tài khoản" sau đăng nhập không tải lại trang (03/12/2026; chưa chạy test)
+## Đợt sửa lỗi gộp từ phiên khác (số `0.12.166` trùng với đợt `.166` của phiên này): "Thư viện có khi dùng tài khoản" sau đăng nhập không tải lại trang (03/12/2026; mức 2 đạt, đã sửa 3 ca e2e: link-html bấm Sửa, giáo trình bỏ dòng cũ, diễn tập bấm liên kết Việc tồn)
 - **Lỗi:** mở app lúc chưa đăng nhập, đăng nhập rồi vào Thư viện (`#/kho`) thì báo "Thư viện có khi dùng tài khoản"; F5 hết.
 - **Nguyên nhân:** `setWhere` dùng `ensureAccount()` giữ kết quả đọc tài khoản lúc mở app (null), nên `choose(null)` xóa `libApi()`.
 - **Sửa:** thêm `currentMe()` ở `accountState.ts`; `setWhere` và `openForEdit` ở `ctx.ts` dùng nó. Test mới `src/app/accountCurrent.test.ts` (3 ca). Commit `389c415` trên `main`. Hai phiên cùng đánh số `.166`; sau khi gộp, số hiện hành là `0.12.169`.

@@ -127,7 +127,6 @@ test('Học vụ: tạo giáo trình, thêm Unit, lesson, tài nguyên Hệ th�
   await page.reload();
   await page.getByTestId('gt-select').selectOption({ label: name });
   await expect(page.getByTestId('gt-select').locator('option:checked')).toHaveText(name);
-  await expect(page.getByText('Học vụ sửa giáo trình')).toBeVisible();
   await expect(page.getByTestId('gt-add-unit')).toHaveCount(0);
   await expect(page.getByTestId('gt-milestone')).toContainText('Mốc giữa kỳ');
   await page

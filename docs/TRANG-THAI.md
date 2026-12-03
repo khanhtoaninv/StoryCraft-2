@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.175` (chưa chạy test). `.174` mức 3: đơn vị 1049/1049 (`countries.test.ts` đỏ do thiếu `world-atlas`), máy chủ 231/231, trình duyệt 775 đạt, **17 ca còn đỏ** khi chạy riêng lại (mục 1 bên dưới). `.175`: ô tích vuông bo góc nền đen; tên giáo viên bên trái avatar ở thẻ lớp; Lịch dạy bỏ "Buổi tới", Việc tồn chỉ còn buổi thiếu điểm danh / báo cáo; bỏ dòng hướng dẫn ảnh ở Hồ sơ; hộp "Tạo tài nguyên" ô màu đậm; YouTube trong mục HTML; Thư viện chạy truy vấn song song. Mức 3 gần nhất đạt ở `0.12.159`.
+- **Phiên bản app:** `0.12.175` (mức 2 đạt: đơn vị 1048/1049 chỉ `sync.test` đo tốc độ chập chờn, chạy lại 12/12; máy chủ 231/231; e2e 57 đạt sau khi sửa 3 ca cũ). `.174` mức 3: đơn vị 1049/1049 (`countries.test.ts` đỏ do thiếu `world-atlas`), máy chủ 231/231, trình duyệt 775 đạt, **17 ca còn đỏ** khi chạy riêng lại (mục 1 bên dưới). `.175`: ô tích vuông bo góc nền đen; tên giáo viên bên trái avatar ở thẻ lớp; Lịch dạy bỏ "Buổi tới", Việc tồn chỉ còn buổi thiếu điểm danh / báo cáo; bỏ dòng hướng dẫn ảnh ở Hồ sơ; hộp "Tạo tài nguyên" ô màu đậm; YouTube trong mục HTML; Thư viện chạy truy vấn song song. Mức 3 gần nhất đạt ở `0.12.159`.
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.175`; chờ duyệt.
 

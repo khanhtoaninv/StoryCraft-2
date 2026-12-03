@@ -28,6 +28,7 @@ test('HTML: "Đổi tệp" đặt gói mới chưa áp dụng; "Thoát" thì bà
     mimeType: 'application/zip',
     buffer: Buffer.from(zipSync({ 'index.html': strToU8('<p>cũ</p>') })),
   });
+  await page.getByTestId('res-edit-open').click();
   await expect(page.getByTestId('web-pack')).toContainText('index.html');
   await page.getByTestId('edit-replace-file').setInputFiles({
     name: 'moi.html',

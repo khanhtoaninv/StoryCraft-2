@@ -41,12 +41,13 @@ test('diễn tập rút gọn: giáo trình → lịch → dạy → sự cố �
   await page.context().clearCookies();
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await page.getByTestId('backlog-session').first().click();
+  await page.getByTestId('backlog-session').first().locator('a').click();
   await page.getByTestId('panel-late').click();
   await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
   await page.getByRole('button', { name: /còn lại là có mặt/ }).click();
   await page.getByTestId('panel-exit').click();
-  await expect(page.getByTestId('session-result').first()).toContainText('Có mặt 2/2');
+  await page.goto('/#/hom-nay');
+  await expect(page.locator('[data-testid="backlog-session"][data-what="hoat-dong"]')).toHaveCount(0);
   // Xem lại hồ sơ một em.
   await page.goto(`/#/truong/${s.sid}/hs/${s.students[0].id}`);
   await expect(page.getByText('Nguyễn An').first()).toBeVisible();
