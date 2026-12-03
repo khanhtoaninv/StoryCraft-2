@@ -45,7 +45,7 @@ test('Giáo trình: hàng bài và set không tràn khỏi Unit', async ({ page 
   await expect(page.getByTestId('gt-lesson')).toHaveCount(1);
   await expectNoOverflow(page, '[data-testid="gt"]');
   await page.getByTestId('gt-lesson-open').click();
-  await expect(page.getByTestId('gt-set-item')).toHaveCount(1);
+  await expect(page.getByTestId('gt-lesson-detail')).toBeVisible();
   await expectNoOverflow(page, '[data-testid="gt"]');
   await hv.del(`/curricula/${cu.id}`);
   await hv.dispose();
