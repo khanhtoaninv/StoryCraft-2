@@ -2,11 +2,9 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.12.166: sửa lỗi "Thư viện có khi dùng tài khoản" sau khi đăng nhập không tải lại trang (03/12/2026; chưa chạy test)
-- **Lỗi:** mở app lúc chưa đăng nhập, đăng nhập rồi vào Thư viện (`#/kho`) thì báo "Thư viện có khi dùng tài khoản"; F5 hết. Tái hiện bằng trình duyệt ở 0.12.116 và 0.12.137.
-- **Nguyên nhân:** `setWhere` dùng `ensureAccount()` giữ kết quả đọc tài khoản lúc mở app (null), nên `choose(null)` xóa `libApi()`.
-- **Sửa:** thêm `currentMe()` ở `accountState.ts` (chờ lần đọc đầu rồi lấy tài khoản hiện tại); `setWhere` và `openForEdit` ở `ctx.ts` dùng nó. Test mới `src/app/accountCurrent.test.ts` (3 ca). Không đổi đặc tả, không tự quyết thêm.
-- **Lịch sử:** 0.12.166, chưa chạy test.
+## Đợt 0.12.166: hộp Chọn từ giáo trình, thanh lesson đang chọn cao hơn nút (03/12/2026; chưa chạy test)
+- **Yêu cầu:** nút "Thêm vào buổi" nằm giữa theo chiều cao dòng tiêu đề lesson; mở rộng dòng tiêu đề cho cân đối. Bản phác trong phiên (bản "Hiện tại" của người dùng duyệt): thanh xám cao hơn nút, nền thân thẻ giữ trắng.
+- **Làm:** `ops.css` `.pickbox__head`: khi lesson mở, nền xám chuyển lên đầu thẻ, có đệm trên dưới; dòng lesson bên trong bỏ nền riêng. Không đổi bố cục khác.
 
 ## Đợt 0.12.165: "Thoát" về đúng nơi đã vào; bỏ lối vào hỏng; hộp Chọn từ giáo trình không chân (03/12/2026; chưa chạy test)
 - **Yêu cầu của người dùng:** bỏ hết chân hộp Chọn từ giáo trình, đầu thẻ lesson đang chọn có "Thêm vào buổi"; "vào bài giảng bằng đường nào thì khi thoát trở lại vị trí vào"; chỗ nguy cơ hỏng cao thì bỏ lối vào. Rà soát bằng trình duyệt trước khi sửa; người dùng ra lệnh "code tất cả đi".

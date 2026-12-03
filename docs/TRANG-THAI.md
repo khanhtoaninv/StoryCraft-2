@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.166`; typecheck, lint đạt, **chưa chạy test** (`.164` đạt mức 2: đơn vị 1043/1043, máy chủ 228/228, e2e 60/60; mức 3 gần nhất đạt ở `0.12.159`).
+- **Phiên bản app:** `0.12.166`; typecheck, lint đạt, **chưa chạy test** (`.166` chỉ đổi CSS thanh lesson đang chọn ở hộp Chọn từ giáo trình; `.164` đạt mức 2: đơn vị 1043/1043, máy chủ 228/228, e2e 60/60; mức 3 gần nhất đạt ở `0.12.159`).
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.166`; chờ duyệt.
 

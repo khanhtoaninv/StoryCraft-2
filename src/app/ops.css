@@ -1579,6 +1579,14 @@ button.brief-card:hover {
   flex: none;
   margin-right: var(--ui-space-2);
 }
+/* 0.12.166: lesson đang chọn: thanh xám cao hơn nút, nút "Thêm vào buổi" nằm giữa theo chiều cao thanh. */
+.pickbox__head:has(> .gt-node[aria-expanded='true']) {
+  padding-block: var(--ui-space-2);
+  background: var(--ui-selection);
+}
+.pickbox__head > .gt-node[aria-expanded='true'] {
+  background: none;
+}
 @media (max-width: 720px) {
   .pickbox,
   .work-box {
