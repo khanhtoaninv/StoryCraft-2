@@ -16,7 +16,7 @@ const sc = (id: string, roles: ('ops' | 'teacher')[]) => ({
 });
 
 describe('menu theo vai', () => {
-  it('giáo viên: Lịch dạy, Lớp của tôi, Học sinh; không có mục Vận hành', () => {
+  it('giáo viên: Lịch dạy, Lớp học, Học sinh; không có mục Vận hành', () => {
     const g = navOf(me({}, [sc('s1', ['teacher'])]), '#/hom-nay');
     expect(g.map((x) => x.title)).toEqual(['Giảng dạy', 'Cá nhân']);
     expect(g[0].items.map((i) => i.href)).toContain('#/hoc-sinh');

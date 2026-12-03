@@ -68,7 +68,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
       title: 'Giảng dạy',
       items: [
         { label: 'Lịch dạy', href: '#/hom-nay', testId: 'nav-today' },
-        { label: 'Lớp của tôi', href: '#/lop', match: ['#/lop'], testId: 'nav-my-classes' },
+        { label: 'Lớp học', href: '#/lop', match: ['#/lop'], testId: 'nav-my-classes' },
         { label: 'Học sinh', href: '#/hoc-sinh', testId: 'nav-my-students' },
         ...(manager ? [] : [curriculumItem]),
         ...(manager ? [] : lib),

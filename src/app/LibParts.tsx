@@ -2,13 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { newCourse, RATIOS } from '../core/courseOps';
 import type { Me } from '../core/apiClient';
-import {
-  KIND_NAME,
-  type LibApi,
-  type MyItem,
-  type SetBrief,
-  type SetInfo,
-} from '../core/serverLib';
+import { type LibApi, type MyItem, type SetBrief, type SetInfo } from '../core/serverLib';
 import type { Ratio } from '../core/types';
 import { DEFAULT_THEME } from '../lecture/theme';
 import { systemTheme } from './systemTheme';
@@ -488,11 +482,13 @@ export function SetPicker({
               data-testid="lib-set-choice"
               onClick={() => toggle(x.originId)}
             >
-              <b>{x.title}</b>
-              <span className="acc-muted">
-                {KIND_NAME[x.kind]}
-                {chosen.includes(x.originId) ? ' · đã chọn' : ''}
-              </span>
+              <ResourceLine
+                kind={x.kind}
+                title={x.title}
+                by={x.ownerName}
+                byId={x.ownerId}
+                extra={chosen.includes(x.originId) ? 'đã chọn' : undefined}
+              />
             </button>
           </li>
         ))}

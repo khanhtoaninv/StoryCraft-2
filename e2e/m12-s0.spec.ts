@@ -30,6 +30,8 @@ test('KB0.3 thẻ lớp tóm tắt dẫn vào Trang lớp; buổi đã qua chưa
   await page.goto('/#/lop');
   const card = page.getByTestId('my-class');
   await expect(card).toContainText('Buổi 0/2');
+  await expect(card.getByTestId('class-school')).toBeVisible();
+  await expect(card.getByTestId('class-teacher')).toBeVisible();
   await expect(card.getByTestId('class-stale')).toContainText('1 buổi');
   await card.click();
   await expect(page.getByTestId('class-journey')).toBeVisible();

@@ -164,6 +164,7 @@ export function ResourceView({
           lib={lib}
           item={item}
           noTitle
+          inView
           onSaved={reload}
         />
       ) : (

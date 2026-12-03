@@ -829,7 +829,7 @@ textarea.ops-note-input {
 .acc a.ui-btn--primary {
   color: var(--ui-onPrimary);
 }
-/* S0: thẻ lớp tóm tắt (Lớp của tôi). */
+/* S0: thẻ lớp tóm tắt (Lớp học). */
 .acc-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -843,8 +843,15 @@ a.acc-sumcard {
 a.acc-sumcard:hover {
   background: var(--ui-surfaceHover);
 }
-.acc-sumcard__go {
-  align-self: flex-start;
+.acc-sumcard__school {
+  font-size: var(--ui-size-sm);
+}
+.acc-sumcard__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: var(--ui-space-2);
 }
 /* S0: mục "Sắp có" gom việc của mốc sau, đóng sẵn ở cuối trang. */
 .ops-soonlist {
@@ -4479,10 +4486,13 @@ button.vid-group__head {
 }
 .kho-card > .lib-pick-hit {
   position: absolute;
-  top: calc(var(--ui-space-4) + 4px);
-  left: calc(var(--ui-space-4) + 4px);
+  top: var(--ui-space-4);
+  left: var(--ui-space-4);
   z-index: 1;
-  background: var(--ui-coverVeil);
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 2px;
+  background: transparent;
 }
 .lib-row > .lib-pick-hit {
   align-self: stretch;
@@ -5133,4 +5143,64 @@ li[draggable='true'] {
 .lib-row .lib-card__lock .lib-lock {
   background: var(--ui-surfaceHover);
   color: var(--ui-text);
+}
+
+/* 0.12.173: các tab Thư viện nằm trong một con nhộng xám nhạt cao bằng ô tìm; tab chọn đen, tab khác chữ xám. */
+.lib-tabs > .acc-chips[role='tablist'] {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 2px;
+  box-sizing: border-box;
+  height: var(--ui-rowH);
+  padding: 3px;
+  background: var(--ui-surfaceAlt);
+  border-radius: var(--ui-radius-pill);
+}
+.lib-tabs > .acc-chips[role='tablist'] .acc-tab {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  padding-block: 0;
+  font-size: var(--ui-size-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* 0.12.173: bìa màu đậm theo loại cũng ở hàng tài nguyên (Set, Thêm mục con, cây Set, hộp chọn). */
+.res-line .kho-card__cover:not(.kho-card__cover--image),
+.pickc-row .kho-card__cover:not(.kho-card__cover--image) {
+  color: var(--ui-resText);
+  background: var(--ui-res-course);
+}
+.res-line .kho-card__cover[data-kind='storyline'],
+.pickc-row .kho-card__cover[data-kind='storyline'] {
+  background: var(--ui-res-storyline);
+}
+.res-line .kho-card__cover[data-kind='reading'],
+.pickc-row .kho-card__cover[data-kind='reading'] {
+  background: var(--ui-res-reading);
+}
+.res-line .kho-card__cover[data-kind='audio'],
+.pickc-row .kho-card__cover[data-kind='audio'] {
+  background: var(--ui-res-audio);
+}
+.res-line .kho-card__cover[data-kind='image'],
+.pickc-row .kho-card__cover[data-kind='image'] {
+  background: var(--ui-res-image);
+}
+.res-line .kho-card__cover[data-kind='maptour'],
+.pickc-row .kho-card__cover[data-kind='maptour'] {
+  background: var(--ui-res-maptour);
+}
+.res-line .kho-card__cover[data-kind='video'],
+.pickc-row .kho-card__cover[data-kind='video'] {
+  background: var(--ui-res-video);
+}
+.res-line .kho-card__cover[data-kind='pdf'],
+.pickc-row .kho-card__cover[data-kind='pdf'] {
+  background: var(--ui-res-pdf);
+}
+.res-line .kho-card__cover[data-kind='link'],
+.pickc-row .kho-card__cover[data-kind='link'] {
+  background: var(--ui-res-link);
 }

@@ -179,11 +179,9 @@ test('bài Storyline: tải zip mẫu → vào "Của tôi", xem thử mở đú
     mimeType: 'application/zip',
     buffer: STORY_ZIP,
   });
-  // Bài HTML mới vào thẳng màn sửa (§11.8); "Thoát" áp dụng rồi về Thư viện.
-  await expect(page.getByTestId('edit-title')).toHaveValue('Bai Storyline mau');
-  await expect(page.getByTestId('web-pack')).toContainText('story.html');
-  await page.getByTestId('edit-exit').click();
+  // Bài HTML mới (0.12.173) vào thẳng màn xem, đã áp dụng; thông tin sửa ở panel.
   await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await expect(page.getByTestId('res-edit-title')).toHaveValue('Bai Storyline mau');
   await page.goto('/#/kho/cua-toi');
   const card = item(page, 'Bai Storyline mau');
   await expect(card).toHaveAttribute('data-kind', 'storyline');
@@ -265,13 +263,13 @@ test('"+ Tạo mới": thêm link, thêm ảnh; mục mới đang khóa', async 
   await home(page, s.teacher.email);
   await page.getByTestId('lib-create').click();
   await page.getByTestId('lib-create-storyline').click();
-  // Link nằm trong Bài HTML: chọn nguồn Link, nhập địa chỉ và tên; vào thẳng màn sửa (§11.8).
+  // Link nằm trong Bài HTML: chọn nguồn Link, nhập địa chỉ và tên; vào thẳng màn xem (0.12.173).
   await page.getByTestId('html-src-link').click();
   await page.getByTestId('html-url').fill('https://wordwall.net/vi/resource/1');
   await page.getByTestId('html-title').fill('Wordwall: Family');
   await page.getByTestId('html-add-ok').click();
-  await page.getByTestId('edit-exit').click();
-  await expect(page.getByTestId('resource-detail')).toBeVisible(); // chờ "Thoát" áp dụng xong rồi mới đổi màn
+  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await expect(page.getByTestId('res-edit-url')).toHaveValue('https://wordwall.net/vi/resource/1');
   await page.goto('/#/kho/cua-toi');
   const row = item(page, 'Wordwall: Family');
   await expect(row).toHaveAttribute('data-kind', 'storyline');

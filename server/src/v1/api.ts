@@ -1549,9 +1549,16 @@ const BASE_H: Record<string, Handler> = {
         );
         attention = rowsA.filter((x) => x.n >= 2).length;
       }
+      // Lịch học hằng tuần (còn hiệu lực): "Thứ x, giờ x", mỗi buổi trong tuần một mục.
+      const sch = await db(c).all<{ weekday: number; start: string }>(
+        'SELECT DISTINCT weekday, start FROM class_schedules WHERE class_id = ? AND to_date >= ? ORDER BY weekday, start',
+        [r.id, localDate(t)],
+      );
       out.push({
         id: r.id,
         name: r.name,
+        teacher: { id: me(c).id, name: me(c).name },
+        slots: sch.map((x) => ({ weekday: x.weekday, start: x.start })),
         live: liveOut(await liveOf(c, r.id)),
         done,
         total: counted.length,

@@ -159,7 +159,7 @@ function ClassHubIn({
       crumbs={
         ops
           ? [{ label: 'Lớp', href: `#/truong/${sid}/lop` }]
-          : [{ label: 'Lớp của tôi', href: '#/lop' }]
+          : [{ label: 'Lớp học', href: '#/lop' }]
       }
       sub={
         <>

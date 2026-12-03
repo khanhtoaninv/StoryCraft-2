@@ -18,10 +18,9 @@ test('Sửa Link đang chia sẻ: sửa thẳng không khóa, "Thoát" áp dụn
   });
   await gv.post(`/lib/items/${item.id}/share`, { shared: true });
   await loginPage(page, s.teacher.email);
-  await page.goto('/#/kho/cua-toi');
-  const card = page.getByTestId('kho-item').filter({ hasText: title });
-  await card.getByTestId('more').click();
-  await page.getByTestId('lib-act-edit').click();
+  // Link không còn nút Sửa ở thẻ (0.12.173): vào màn xem rồi bấm Sửa ở thanh đầu.
+  await page.goto(`/#/thu-vien/${item.id}`);
+  await page.getByTestId('res-edit-open').click();
   // Loại đã chuyển sang bản đang sửa (§11.8): không hỏi khóa lại.
   await expect(page).toHaveURL(new RegExp(`#/thu-vien/${item.id}/sua$`));
   await page.getByTestId('web-url').fill('https://example.com/b');

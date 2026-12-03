@@ -488,14 +488,23 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       added(made.title);
       go(editHash(made.id));
     });
-  /** Bài mới của app (Link, HTML): nằm ở thư mục đang mở, vào thẳng màn sửa, ô tên chọn sẵn (§11.8). */
-  const enterNew = async (id: string) => {
+  /** Bài mới của app (Link, HTML): nằm ở thư mục đang mở, vào thẳng màn xem; tên, địa chỉ, thông tin sửa ở panel. */
+  const enterNew = async (id: string, apply = false) => {
     await shelve(id);
+    // Bài đã đủ nội dung (gói, link hợp lệ): áp dụng luôn, không bắt người dùng qua màn sửa chỉ để "Thoát".
+    if (apply) {
+      try {
+        const d = await lib.draft<{ editRev: number }>(id);
+        await lib.applyDraft(id, d.editRev);
+        toast('Đã tạo, đang để riêng tư.');
+      } catch {
+        /* chưa áp dụng được: màn xem có dải bài mới để áp dụng hoặc bỏ */
+      }
+    }
     if (here && tab === (systemNew ? 'system' : 'mine')) await lib.moveToFolder([id], here);
-    selectNameNext(id);
-    go(editHash(id));
+    go(resourceHash(id));
   };
-  /** Link mới chưa có địa chỉ: nhập ở màn sửa; để trống rồi "Thoát" thì hỏi bỏ bài. */
+  /** Link mới chưa có địa chỉ: nhập ở panel màn xem; không cần thì "Bỏ tài nguyên" ở dải bài mới. */
   const addLink = () =>
     void guard(async () => {
       const made = await lib.createItem({ kind: 'link', title: 'Link mới', fresh: true });
@@ -518,7 +527,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
                 undefined,
                 true,
               );
-        await enterNew(made.id);
+        await enterNew(made.id, true);
       } finally {
         setBusy(null);
       }
@@ -543,7 +552,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
           undefined,
           true,
         );
-        await enterNew(made.id);
+        await enterNew(made.id, true);
       } finally {
         setBusy(null);
       }
@@ -595,6 +604,8 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
     const edits = own && x.submit !== 'wait' && (x.system ? manager : maker);
     return own && x.submit !== 'wait' && (course ? edits && (!x.system || draft) : true);
   };
+  /** Loại không có trình soạn nội dung riêng: thẻ không có nút Sửa, bấm thẻ vào màn xem (sửa thông tin ở panel). */
+  const viaView = (x: LibCard) => ['storyline', 'link', 'video', 'image'].includes(x.kind);
   const editNow = (x: LibCard) =>
     act(async () => {
       await editEntry(lib, me, x.id);
@@ -646,7 +657,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       );
     const draft = x.libStatus ? x.libStatus === 'my' : x.visibility === 'private';
     // "Sửa" cho mọi mục mình quản (SPEC §11.6). Bài app Hệ thống đang dùng thì sửa qua "Bản mới".
-    if (canEdit(x)) add('edit', 'Sửa', () => editNow(x));
+    if (canEdit(x) && !viaView(x)) add('edit', 'Sửa', () => editNow(x));
     if (edits && course) {
       if (!draft) add('rev', 'Bản mới (để sửa)', () => void guard(() => newRevision(x)));
       if (x.system && draft && x.rev > 1)
@@ -802,7 +813,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
                 <Icon name="copy" size={20} />
               </button>
             )}
-            {canEdit(x) && (
+            {canEdit(x) && !viaView(x) && (
               <button
                 type="button"
                 className="ui-btn ui-btn--line kho-card__ico"

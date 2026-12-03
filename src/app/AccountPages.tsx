@@ -372,7 +372,7 @@ function Hub() {
                           {' · '}
                           <a href="#/hom-nay">Lịch dạy</a>
                           {' · '}
-                          <a href="#/lop">Lớp của tôi</a>
+                          <a href="#/lop">Lớp học</a>
                         </>
                       )}
                       {(s.roles.includes('ops') || s.roles.includes('teacher')) && (

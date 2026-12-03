@@ -1,6 +1,6 @@
 // Mốc 12 đợt 5: lịch lớp, buổi tự sinh, buổi nghỉ, dạy thay, nhập lịch từ Excel (SPEC §11.4 bản 3.0).
 // Vận hành lập lịch ở trang lớp → buổi theo kế hoạch hiện ngay; cho nghỉ một buổi (hỏi) → ghi "Nghỉ";
-// phân công dạy thay; chủ nhiệm thấy buổi ở "Lớp của tôi" và đổi lesson (ôn tập).
+// phân công dạy thay; chủ nhiệm thấy buổi ở "Lớp học" và đổi lesson (ôn tập).
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
@@ -51,7 +51,7 @@ test('Vận hành lập lịch tuần ở trang lớp → sinh buổi; cho ngh�
   await qt.dispose();
 });
 
-test('chủ nhiệm xem buổi ở "Lớp của tôi" và đổi lesson thành ôn tập', async ({ page }) => {
+test('chủ nhiệm xem buổi ở "Lớp học" và đổi lesson thành ôn tập', async ({ page }) => {
   const s = await freshSchool();
   const qt = await as(s.admin.email);
   await qt.put(`/schools/${s.sid}/classes/${s.classId}/schedules`, {

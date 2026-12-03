@@ -168,7 +168,7 @@ describe('mã buổi', () => {
     await gv.post(`${base}/${list[0].id}/end`);
   });
 
-  it('mở buổi một chạm ở "Lớp của tôi" bắt đầu buổi theo kế hoạch hôm nay; lesson ghi cố định', async () => {
+  it('mở buổi một chạm ở "Lớp học" bắt đầu buổi theo kế hoạch hôm nay; lesson ghi cố định', async () => {
     const { list, base } = await scheduled('Vào buổi 3');
     const gv = await login(srv, A.users.teacher);
     const open = await gv.post(`${S()}/classes/${list[0].classId}/live`);
