@@ -174,6 +174,7 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cf{position:absolute;top:-24px;width:10px;height:16px;border-radius:2px;animation:cfall linear infinite}
 @keyframes cfall{to{transform:translateY(112vh) rotate(720deg)}}
 @keyframes bpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.dlg{position:fixed;inset:0;z-index:180;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center}.dlg.show{display:flex}.dlgb{background:var(--sf);border-radius:16px;box-shadow:var(--pop);padding:20px;width:min(400px,92vw)}.dlgb h4{margin:0 0 8px;font-size:16px}.dlgb p{margin:0 0 18px;color:var(--mu)}.dlgr{display:flex;justify-content:flex-end;gap:8px}.b.dg{background:var(--dg);border-color:var(--dg);color:#fff}
 .snack{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:150;background:var(--pr);color:var(--on);border-radius:999px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:12px;box-shadow:var(--pop)}
 .snack.show{display:flex}.snack button{border:1px solid rgba(255,255,255,.5);background:none;color:inherit;border-radius:999px;height:26px;padding:0 12px;font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
@@ -240,7 +241,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
 <div id="app">
   <div class="body">
     <div class="card stagewrap">
-      <div class="bday" id="bday"></div><div class="snack" id="snack"></div>
+      <div class="bday" id="bday"></div><div class="dlg" id="dlg"></div><div class="snack" id="snack"></div>
       <div class="frame" id="frame">
         <div class="zw" id="zw">
           <div class="slide" id="slide"></div>
@@ -273,7 +274,7 @@ kbd{border:1px solid var(--bds);border-bottom-width:2px;border-radius:5px;paddin
     <tr><td><b>Hình khối</b></td><td><kbd>R</kbd></td><td>Kéo để vẽ hình chữ nhật (mặc định); hộp nhỏ chọn Hình chữ nhật / Hình tròn, màu (mặc định đỏ), nét (mặc định mỏng). Giữ <kbd>Shift</kbd> khi kéo: thành hình tròn, thả <kbd>Shift</kbd> thì về chữ nhật. Chỉ vẽ viền, không tô</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Dạ quang</b></td><td><kbd>H</kbd></td><td>Như bút (kể cả <kbd>Shift</kbd> và <kbd>Shift</kbd>+<kbd>Ctrl</kbd>), mặc định vàng, nét vừa, trong suốt</td><td>1</td><td>Như bút</td></tr>
     <tr><td><b>Tẩy</b></td><td><kbd>E</kbd></td><td>Rê qua nét nào thì xóa nét đó</td><td>1</td><td>Như bút</td></tr>
-    <tr><td><b>Xóa hết</b></td><td><kbd>Delete</kbd></td><td>Xóa nét, chữ, ô che của trang đang xem (hỏi lại nếu trang có nhiều nét)</td><td>1 (+1 xác nhận)</td><td>Trang đang xem</td></tr>
+    <tr><td><b>Xóa hết</b></td><td><kbd>Delete</kbd></td><td>Xóa nét, chữ, ô che của trang đang xem (hỏi lại bằng hộp xác nhận nếu trang có hơn 3 đối tượng; trang trống thì báo chưa có gì để xóa)</td><td>1 (+1 xác nhận)</td><td>Trang đang xem</td></tr>
     <tr><td><b>Đèn soi</b></td><td><kbd>S</kbd></td><td>Làm tối cả màn, chỉ sáng một vòng theo chuột. Hộp nhỏ chọn "Nền đen mờ" (mặc định) hoặc "Đen đặc"; cuộn chuột đổi cỡ vòng (không ghi chữ trên màn); chọn công cụ khác để tắt</td><td>1</td><td>Không lưu</td></tr>
     <tr><td><b>Phóng to vùng</b></td><td><kbd>Z</kbd></td><td>Kéo khung chữ nhật, vùng đó phóng đầy màn; chip "Thu về" hoặc <kbd>Esc</kbd> để thoát; vẽ tiếp được khi đang phóng</td><td>1 (+kéo)</td><td>Không lưu (nét vẽ vẫn đúng chỗ)</td></tr>
     <tr><td><b>Chữ</b></td><td><kbd>T</kbd></td><td>Bấm chỗ cần ghi rồi gõ; hộp nhỏ chọn cỡ chữ S / M / L (mặc định M) và màu; khi đang gõ, một thanh nhỏ cùng cỡ S / M / L và màu hiện ngay trên ô chữ (như Quick menu); bấm ra ngoài để xong; ô để trống thì tự bỏ</td><td>1 (+gõ chữ: ngoại lệ của luật không gõ phím)</td><td>Như bút</td></tr>
@@ -369,6 +370,8 @@ function hideTq(){$('#tq').classList.remove('show')}
 /* kéo-thả đối tượng khi đang ở con trỏ (V): chữ, ô che; nét vẽ và hình khối ở bộ nghe trên khung */
 /* Alt + kéo ở con trỏ: nhân đôi đối tượng (bản sao nằm chồng lên, kéo bản sao đi) */
 function dup(kind,o){const k=key(),c={...o};delete c.el;if(kind=='s'){c.p=o.p.map(q=>q.slice());(S.strokes[k]=S.strokes[k]||[]).push(c)}else if(kind=='t'){S.texts[k].push(c)}else{S.covers[k].push(c)}return c}
+/* hộp xác nhận xóa (thay confirm của trình duyệt; SPEC 8.8) */
+function askDel(title,body,ok,fn){const d=$('#dlg');d.innerHTML='<div class="dlgb" role="alertdialog" aria-label="'+title+'"><h4>'+title+'</h4><p>'+body+'</p><div class="dlgr"><button class="b" id="dlgNo">Hủy</button><button class="b dg" id="dlgOk">'+ok+'</button></div></div>';d.classList.add('show');const close=()=>{d.classList.remove('show');d.innerHTML=''};$('#dlgNo').onclick=close;$('#dlgOk').onclick=()=>{close();fn()};d.onmousedown=e=>{if(e.target==d)close()};$('#dlgNo').focus()}
 function dragObj(e,o,el,onClick,kind){if(e.altKey&&kind!='s'){o=dup(kind,o);ann();el=o.el;onClick=null}S.sel={k:kind,o};renderSel();const r=cv.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;let moved=false;
  const mv=ev=>{const dx=(ev.clientX-sx)/r.width*1920,dy=(ev.clientY-sy)/r.height*1080;if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;moved=true;o.x=ox+dx;o.y=oy+dy;el.style.left=o.x/19.2+'%';el.style.top=o.y/10.8+'%';renderSel()};
  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(!moved&&onClick)onClick()};
@@ -409,7 +412,9 @@ const TSZ={S:36,M:54,L:80};
 const COLS=['#dc2626','#2563eb','#16a34a','#18181b','#eab308'],CN=['đỏ','xanh dương','xanh lá','đen','vàng'];
 let ft;function flash(m){const h=$('#hint');h.textContent=m;h.style.display='block';clearTimeout(ft);ft=setTimeout(()=>h.style.display='none',1300)}
 function setTool(t){
- if(t=='clr'){const k=key();if((S.strokes[k]||[]).length+(S.texts[k]||[]).length+(S.covers[k]||[]).length>3&&!confirm('Xóa hết nét, chữ, ô che của trang này?'))return;S.strokes[k]=[];S.texts[k]=[];S.covers[k]=[];if(S.minis[k])S.minis[k].strokes=[];draw();ann();drawMini();render();return}
+ if(t=='clr'){const k=key(),n=(S.strokes[k]||[]).length+(S.texts[k]||[]).length+(S.covers[k]||[]).length+(S.minis[k]?S.minis[k].strokes.length:0);if(!n){flash('Trang này chưa có gì để xóa');return}
+  const doIt=()=>{S.strokes[k]=[];S.texts[k]=[];S.covers[k]=[];if(S.minis[k])S.minis[k].strokes=[];S.sel=null;draw();ann();drawMini();render()};
+  if(n>3)askDel('Xóa hết nét, chữ, ô che của trang này?','Có '+n+' đối tượng sẽ bị xóa khỏi trang đang xem. Không hoàn tác được.','Xóa hết',doIt);else doIt();return}
  if(t=='blk'){S.screen='black';render();return}
  if(t=='brd'){const m=S.minis[key()];if(S.board){S.board=0;S.pop=null}else if(m&&m.on){m.on=false;S.pop=null}else S.pop=S.pop=='board'?null:'board';S.tool='cur';S.zoom=null;render();return}
  if(t=='tim'){S.pop=S.pop=='tim'?null:'tim';render();return}
@@ -547,6 +552,7 @@ frame.addEventListener('pointerdown',e=>{
 $('#screen').onclick=()=>{S.screen=null;render()};
 document.addEventListener('keydown',e=>{
  if(e.target.isContentEditable||e.target.tagName=='INPUT'||e.target.tagName=='SELECT')return;const k=e.key;
+ if(k=='Escape'&&$('#dlg').classList.contains('show')){$('#dlgNo').click();return}
  if(k=='Escape'&&$('#bday').classList.contains('show')){bdayClose();return}
  if(k=='Escape'){if(S.tbig)S.tbig=false;else if(S.screen)S.screen=null;else if(S.zoom)S.zoom=null;else if(S.open){S.open=false;S.pop=null}else if(S.pop)S.pop=null;else S.tool='cur';$('#spec').classList.remove('show');render();return}
  if((e.ctrlKey||e.metaKey)&&k=='z'){undo();return}
