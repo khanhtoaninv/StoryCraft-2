@@ -118,6 +118,7 @@ Nguyên tắc cho mọi mốc:
 **Hoàn thành khi:** người dùng trường A không thấy dữ liệu trường B (kiểm tự động theo từng vai trò); học sinh vào lớp bằng mã + PIN dưới 30 giây; sửa bài trên máy này, mở ở máy khác thấy ngay; mất mạng khi soạn thì giữ thay đổi và gửi khi có mạng lại; course cục bộ cũ đưa lên không mất dữ liệu; sao lưu và khôi phục thử thành công.
 
 ## Mốc 12 · Tổ chức và vận hành (mới ở bản 3.0)
+> **Đã chốt (03/12/2026, người dùng; app `0.12.175`):** nội dung mốc 12 (tổ chức, vận hành, các loại tài nguyên tương tác) được duyệt để sang mốc 13. Phần chưa kiểm tay, phần chuyển sang mốc sau và đề nghị điều chỉnh mốc 13–20: `LICH-SU.md` "Chốt mốc 12".
 > **Bản 3.1 (24/11/2026):** sau đánh giá giao diện bốn vai, mốc 12 thêm các đợt sửa **S0–S4** (`docs/DE-XUAT-SUA-UX-BON-VAI.md`): S1 kéo phần "Chuẩn bị buổi" (mốc 14 mục 1: thêm tài nguyên vào buổi, ghi chú chuẩn bị, bộ chọn bài) và "Một chạm vào dạy" (mốc 13 mục 8, phần nhẹ) lên trước mốc 13; mốc 13 còn thanh công cụ và khung trình chiếu; mốc 14 còn phần thời gian thực.
 > **Bản 3.2 (25/11/2026):** mô hình vận hành 3.2 (`SPEC.md` bản 3.2, `docs/DE-NGHI-SUA-DAC-TA-3-2.md`, bản phác 23 màn) được **gom hết vào mốc 12**, trừ phần trình chiếu (mốc 13) và Live (mốc 14). Mốc 12 làm lại các chỗ đang chạy theo mô hình cũ: xếp lớp, chuẩn bị buổi, thư viện và giáo trình, tiến độ lộ trình, điểm danh tay. Kiểm tay mốc 12 (`docs/KIEM-TAY-MOC-12.md`) làm **một lần sau khi code xong các việc 3.2**.
 > **Kế hoạch chi tiết giai đoạn 3.2 (chờ duyệt):** `docs/DE-XUAT-KE-HOACH-MOC-12-BAN-3-2.md` (9 đợt `0.12.22`–`0.12.30`, gồm dựng lại bộ demo 3.2 ở đợt 9, tiếp nối kế hoạch 8 đợt cũ).
@@ -311,4 +312,4 @@ Từ bản 3.0: **12 (tổ chức và vận hành) là nền của 14–16**. **
 **Bảng đổi số mốc (bản 3.0):** 12a → 13; 12b → 14; 13 → 15; 14 → 19; 15 → 18; 16 → 17; 17 → 20; mốc 12 và 16 là mốc mới.
 
 ## Khi gặp điều đặc tả chưa nói
-Chọn phương án đơn giản nhất nhất quán với §1 (nguyên tắc), ghi vào `docs/NHAT-KY.md` mục "Tự quyết" kèm lý do, và hỏi lại chủ sản phẩm ở lần duyệt mốc. Không tự thêm tính năng ngoài đặc tả.
+Chọn phương án đơn giản nhất nhất quán với §1 (nguyên tắc), ghi vào `docs/nhat-ky/LICH-SU.md` mục "Tự quyết" kèm lý do, và hỏi lại chủ sản phẩm ở lần duyệt mốc. Không tự thêm tính năng ngoài đặc tả.
