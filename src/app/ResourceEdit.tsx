@@ -38,7 +38,7 @@ import { MapTourPreview } from './MapTourPreview';
 import { tourData, tourDraft, tourProblem, type TourDraft } from './tourDraft';
 import { askReshare, editEntry, isDraft, markReshare, pdfHash, wantsSource } from './editEntry';
 import { rebase, record, redo, undo, type History } from './editHistory';
-import { NeedSchool, teach } from './KhoBai';
+import { NeedSchool, teachPage } from './KhoBai';
 import { useLeaveGate, useLeaveGuard } from './leaveGuard';
 import { useReadingSave } from './useReadingSave';
 import { placeCrumbs } from './libPlace';
@@ -550,7 +550,7 @@ function Form({
       disabled={tdraft ? !tdraft.stops.length : dirty}
       title={!tdraft && dirty ? 'Lưu trước để xem' : undefined}
       data-testid="edit-teach"
-      onClick={() => (tdraft ? setPreview(true) : teach(item))}
+      onClick={() => (tdraft ? setPreview(true) : teachPage(item))}
     >
       Xem khi dạy
     </button>

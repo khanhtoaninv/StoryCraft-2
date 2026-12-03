@@ -53,7 +53,8 @@ test('Trang buổi: bốn tab, nút Bắt đầu trong màn đầu, hai danh sá
   await expect(page.getByTestId('item-row')).toHaveCount(0);
   await page.getByTestId('prep-add-curriculum').click();
   await expect(page.getByTestId('curriculum-box-search')).toBeVisible();
-  await expect(page.getByTestId('curriculum-box-count')).toHaveText('Chưa chọn lesson');
+  // Hộp không có chân: nút thêm chỉ hiện ở đầu thẻ lesson đang chọn.
+  await expect(page.getByTestId('curriculum-box').locator('footer')).toHaveCount(0);
   await expect(page.getByTestId('curriculum-box').locator('input[type="checkbox"]')).toHaveCount(0);
   await page.getByTestId('curriculum-box').getByRole('button', { name: 'Đóng' }).click();
   await page.getByTestId('prep-work-add').click();

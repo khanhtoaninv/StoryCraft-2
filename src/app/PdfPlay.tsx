@@ -1,5 +1,6 @@
 // Màn Dạy PDF (SPEC §11.7 "PDF"; `#/pf/<mục>`): toàn màn hình, nền tối theo token app, trang đứng yên. Không dựng
 // course tạm (như HtmlPlay §16c). Bản phác chuẩn: docs/ban-phac/pdf-tuong-tac.html (màn Dạy).
+import { goBack } from './navBack';
 import {
   useCallback,
   useEffect,
@@ -30,7 +31,6 @@ import { PlayMark } from './PdfIcons';
 import { PaintShape } from './PaintShape';
 import { Icon } from '../ui/Icon';
 import { toast } from '../ui/overlay';
-import { go } from './accountRoutes';
 import { libApi } from './ctx';
 import { NeedSchool } from './KhoBai';
 import { PageCanvas, usePageInfo, usePdf } from './pdfView';
@@ -87,7 +87,13 @@ export function PdfPlay({
     return (
       <div className="pf-play pf-play--msg" role="alert">
         <p>{error}</p>
-        <a href="#/kho">Về Thư viện</a>
+        {onExit ? (
+          <button type="button" className="ui-btn ui-btn--line" onClick={onExit}>
+            Thoát
+          </button>
+        ) : (
+          <a href="#/kho">Về Thư viện</a>
+        )}
       </div>
     );
   if (!got) return <div className="pf-play pf-play--msg">Đang mở…</div>;
@@ -277,8 +283,7 @@ function Stage({
   const leave = useCallback(() => {
     if (onExit) return onExit();
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    if (history.length > 1) history.back();
-    else go('#/kho');
+    goBack('#/kho');
   }, [onExit]);
 
   // Phím tắt.

@@ -21,8 +21,10 @@ const KINDS: [ItemKind, string, string][] = [
 
 /** Loại tài nguyên (không phải bài app, bài HTML): tạo được ở mọi nút "+ Tạo", kể cả trang buổi và bộ chọn. */
 export const RESOURCE_KINDS: ItemKind[] = ['audio', 'video', 'image', 'pdf', 'reading', 'maptour'];
-/** Mọi nút "+ Tạo" (sidebar, Thư viện, ô buổi của Lịch, hộp chọn) hiện đủ tám loại. */
+/** "+ Tạo" ở thanh bên và Thư viện hiện đủ tám loại. */
 export const ALL_KINDS: ItemKind[] = ['course', 'storyline', ...RESOURCE_KINDS];
+/** "+ Tạo" trong một buổi: chỉ loại mà màn sửa biết đưa bài về buổi (Bài App, Reading, Map Tour tạo ở Thư viện). */
+export const SESSION_KINDS: ItemKind[] = ['storyline', 'audio', 'video', 'image', 'pdf'];
 
 export interface CreateHandle {
   /** Tải một tệp đã chọn thành bài mới (hộp mở ở bước "Đang tải lên…"). */
@@ -49,8 +51,8 @@ export function CreateDialog({
   onClose: () => void;
   /** Loại người này tạo được ở đây. */
   kinds: ItemKind[];
-  /** Loại không bắt đầu từ tệp. */
-  onKind: (k: ItemKind) => void;
+  /** Loại không bắt đầu từ tệp. Trả `true`: nơi gọi còn mở bước kế trong cùng chỗ, đừng báo đóng. */
+  onKind: (k: ItemKind) => void | boolean;
   /** Bài từ tệp đã tạo xong. */
   onMade: (item: ItemInfo, file: File) => void | Promise<void>;
   /** Chân hộp ("Đưa vào Hệ thống", "Nhập từ tệp JSON"). */
@@ -100,8 +102,7 @@ export function CreateDialog({
       input.current.click();
       return;
     }
-    close();
-    onKind(k);
+    if (onKind(k) !== true) close();
   };
 
   return (

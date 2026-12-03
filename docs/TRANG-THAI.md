@@ -4,14 +4,14 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.164`; typecheck, lint đạt (`.164` đạt mức 2: đơn vị 1043/1043, máy chủ 228/228, e2e 60/60 sau sửa 3 ca; `.160` đạt mức 2; mức 3 gần nhất đạt ở `0.12.159`: đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca).
+- **Phiên bản app:** `0.12.165`; typecheck, lint đạt, **chưa chạy test** (`.164` đạt mức 2: đơn vị 1043/1043, máy chủ 228/228, e2e 60/60 sau sửa 3 ca; mức 3 gần nhất đạt ở `0.12.159`).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.164`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.165`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **`.164` vòng đời buổi theo giờ (Xem bài / Giảng bài / Thoát, máy chủ tự kết thúc), Trang buổi khung cố định, ô chọn tệp pill** (`LICH-SU.md` "Đợt 0.12.164", đề nghị sửa SPEC §11.8): test mức 2 đạt (lỗi 500 do `settleLive` dùng nhầm kho trường đã sửa), chưa chụp; `countries.test.ts` đỏ do thiếu `world-atlas` (môi trường).
-- **`.163` hộp Chọn từ giáo trình: ô xổ xuống, tìm toàn bộ giáo trình của lớp, bỏ "Chưa dạy", sửa viền** (`LICH-SU.md` "Đợt 0.12.163"): chưa chạy test, chưa chụp.
-- **`.162` "+ Tạo" đủ 8 loại (`SessionNew`), trang Chọn từ giáo trình (ký hiệu tích xanh / gạch cam, "Học sinh")** (`LICH-SU.md` "Đợt 0.12.162"): chưa chạy test, chưa chụp.
+- **`.165` "Thoát" về đúng nơi đã vào (lớp xem đè, `navBack`), bỏ 3 lối vào hỏng, hộp Chọn từ giáo trình không chân** (`LICH-SU.md` "Đợt 0.12.165", đề nghị sửa SPEC §11.8): chưa chạy test (ca mới `m12-thoat.spec.ts`), chưa xem bằng mắt; chưa kiểm Video, PDF, phím Esc thật khi toàn màn hình.
+- **`.164` vòng đời buổi theo giờ (Xem bài / Giảng bài / Thoát, máy chủ tự kết thúc), Trang buổi khung cố định, ô chọn tệp pill** (`LICH-SU.md` "Đợt 0.12.164", đề nghị sửa SPEC §11.8): mức 2 đạt, chưa chụp; `countries.test.ts` đỏ do thiếu `world-atlas` (môi trường).
+- **`.162`–`.163`** ("+ Tạo" đủ 8 loại, hộp Chọn từ giáo trình; `LICH-SU.md` "Đợt 0.12.162", "0.12.163"): chưa chạy test, chưa chụp.
 - **`.161` thẻ tài nguyên chỉ ảnh đại diện + tên người tạo** (`LICH-SU.md` "Đợt 0.12.161"): chạy test, chụp đối chiếu Thư viện, hộp chọn, lesson.
 - **`.160` cây Giáo trình theo đơn vị giảng dạy** (`LICH-SU.md` "Đợt 0.12.160", đề nghị sửa đặc tả ở mục thảo luận ngay dưới; bản phác `docs/ban-phac/giao-trinh/cay-giao-trinh.html`): chạy **test mức 3** (nhất là máy chủ và e2e Giáo trình, lesson trống nay không vào lộ trình), xem tay (chế độ tối, kéo thả, dấu + ở Unit nhóm, ô liên kết), rồi đưa đề nghị vào SPEC §11.5 khi người dùng duyệt.
 - **`.156`–`.159`** (`LICH-SU.md` "Đợt 0.12.156–0.12.159"): lịch theo lớp, Giáo trình, buổi dạy tự thay buổi cũ: chờ xem tay và chụp đối chiếu. Còn: trang Unit / tổng quan Giáo trình chưa chuẩn hóa như trang bài; `WeekGrid` Vận hành còn nút chữ; chọn bài sau khi kéo trong cây theo chỉ số.

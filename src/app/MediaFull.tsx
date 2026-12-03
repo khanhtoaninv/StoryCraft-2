@@ -2,22 +2,29 @@
 // đang dùng (SPEC §11.8). "Thoát" lùi về nơi đã mở.
 import { useEffect, useState } from 'react';
 import type { ItemInfo, LibApi } from '../core/serverLib';
-import { go } from './accountRoutes';
 import { useAccount } from './accountState';
 import { libApi } from './ctx';
 import { NeedSchool } from './KhoBai';
+import { goBack } from './navBack';
 import { placeCrumbs } from './libPlace';
 import { MediaStage, type MediaKind } from './MediaStage';
 import { ShowScreen } from './ShowScreen';
 import { useLibPlace } from './useLibPlace';
 import './account.css';
 
-const back = () => {
-  if (history.length > 1) history.back();
-  else go('#/kho');
-};
+const leave = () => goBack('#/kho');
 
-function Show({ lib, id, kind }: { lib: LibApi; id: string; kind: MediaKind }) {
+function Show({
+  lib,
+  id,
+  kind,
+  back,
+}: {
+  lib: LibApi;
+  id: string;
+  kind: MediaKind;
+  back: () => void;
+}) {
   const account = useAccount();
   const me = account.status === 'in' ? account.me : null;
   const [item, setItem] = useState<ItemInfo | null>(null);
@@ -45,7 +52,16 @@ function Show({ lib, id, kind }: { lib: LibApi; id: string; kind: MediaKind }) {
   );
 }
 
-export function MediaFull({ id, kind }: { id: string; kind: MediaKind }) {
+export function MediaFull({
+  id,
+  kind,
+  onExit,
+}: {
+  id: string;
+  kind: MediaKind;
+  /** Mở đè lên một trang: "Thoát" đóng lớp. */
+  onExit?: () => void;
+}) {
   const lib = libApi();
   const name = {
     audio: 'Audio',
@@ -55,5 +71,5 @@ export function MediaFull({ id, kind }: { id: string; kind: MediaKind }) {
     maptour: 'Map tour',
   }[kind];
   if (!lib) return <NeedSchool title={name} />;
-  return <Show lib={lib} id={id} kind={kind} />;
+  return <Show lib={lib} id={id} kind={kind} back={onExit ?? leave} />;
 }

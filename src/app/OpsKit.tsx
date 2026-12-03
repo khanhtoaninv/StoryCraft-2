@@ -1,6 +1,7 @@
 // Bộ thành phần dữ liệu dùng chung của các màn vận hành (phiên 47, đợt A; DE-XUAT-GIAO-DIEN-VAN-HANH §2):
 // bảng có sắp xếp / tìm / lọc / chọn nhiều / phân trang, huy hiệu trạng thái (màu + chữ), ô số, thanh tiến độ,
 // tab, ngăn chi tiết bên phải, trạng thái rỗng, trường nhập có nhãn. Chỉ dùng token UI (SPEC §9).
+import { covered } from '../ui/covered';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import { localDate, localTime } from '../core/schedule';
@@ -365,7 +366,7 @@ export function Drawer({
     // Hộp xác nhận hoặc hộp giữa màn khác đang chồng lên thì Esc thuộc về hộp đó.
     const k = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
-      if (document.querySelector('[role="alertdialog"]')) return;
+      if (document.querySelector('[role="alertdialog"]') || covered(box.current)) return;
       const all = document.querySelectorAll('.ops-drawer');
       if (all[all.length - 1] !== box.current) return;
       e.preventDefault();

@@ -1569,6 +1569,16 @@ button.brief-card:hover {
 .pickbox__lessons .gt-node {
   width: 100%;
 }
+/* Đầu thẻ lesson: dòng lesson và, khi đang chọn, nút "Thêm vào buổi". */
+.pickbox__head {
+  display: flex;
+  gap: var(--ui-space-2);
+  align-items: center;
+}
+.pickbox__head .ui-btn {
+  flex: none;
+  margin-right: var(--ui-space-2);
+}
 @media (max-width: 720px) {
   .pickbox,
   .work-box {

@@ -22,7 +22,7 @@ import {
 import { readingFileUrl, type ReadingView } from '../core/serverLib';
 import { figureColumn, ReadingFigure } from '../lecture/ReadingFigure';
 import { DEFAULT_THEME } from '../lecture/theme';
-import { go } from './accountRoutes';
+import { goBack } from './navBack';
 import { libApi } from './ctx';
 import { resourceHash } from './resourceActions';
 import './reading-print.css';
@@ -280,7 +280,7 @@ export function ReadingPrint({
   const has = view ? printAvailable(view.data) : null;
   const shown = pages?.items === items ? pages : null;
   const failed = ready && !loaded!.ok;
-  const back = () => (history.length > 1 ? history.back() : go(resourceHash(id)));
+  const back = () => goBack(resourceHash(id));
   const check = (
     k: 'images' | 'vocab' | 'questions' | 'answers' | 'nameLine',
     label: string,

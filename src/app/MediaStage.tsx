@@ -1,5 +1,6 @@
 // Bản đang dùng của một mục Audio, Video, vẽ bằng khung dạy, không có thanh công cụ và không ghi sự kiện học tập
 // (SPEC §11.8): giữa màn xem và ở "Toàn màn hình".
+import { openAbove } from '../ui/covered';
 import { useEffect, useState } from 'react';
 import type { LibApi } from '../core/serverLib';
 import type { Course } from '../core/types';
@@ -60,8 +61,7 @@ export function MediaStage({
   if (!got) return <p className="acc-muted rview__wait">Đang mở {WAIT[kind]}…</p>;
   const exit = () => {
     // Hộp hoặc menu đang mở trên màn: Esc là của chúng.
-    if (!document.querySelector('[aria-modal="true"], [role="alertdialog"], .ops-more__list'))
-      onEscape();
+    if (!openAbove('[aria-modal="true"], [role="alertdialog"], .ops-more__list')) onEscape();
   };
   return <Player course={got} mode="preview" frame={kind} inline onExit={exit} notes={notes} />;
 }

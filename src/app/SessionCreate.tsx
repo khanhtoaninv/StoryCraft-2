@@ -1,17 +1,15 @@
 // "+ Tạo" của một buổi (Lịch dạy, Trang buổi › Bài giảng › Thư viện; SPEC §11.8 "Vận hành: tạo mới, thêm vào
 // buổi"): hộp tạo tài nguyên như ở Thư viện, nhưng bài tạo xong nằm luôn trong buổi. Loại soạn trong app (Audio,
-// Video, PDF, Ảnh) thì mở màn sửa, "Thoát" thêm vào buổi rồi về buổi.
+// Video, PDF, Ảnh) và Bài HTML thì mở màn sửa, "Thoát" về buổi. Bài App, Reading, Map Tour không tạo từ buổi:
+// màn sửa của chúng chưa biết đường về buổi.
 import { api } from '../core/apiClient';
 import { usesDraft } from '../core/draftKit';
 import type { ItemInfo } from '../core/serverLib';
 import { useState } from 'react';
 import { toast } from '../ui/overlay';
-import { TOUR_TEMP_NAME } from '../core/mapTourKit';
-import type { LibApi } from '../core/serverLib';
 import { go } from './accountRoutes';
-import { CreateDialog, ALL_KINDS } from './CreateDialog';
+import { CreateDialog, SESSION_KINDS } from './CreateDialog';
 import { HtmlAddDialog } from './HtmlAddDialog';
-import { NewCourseDrawer } from './LibParts';
 import { uploadStoryline } from './storylineUpload';
 import { libApi } from './ctx';
 import { editHash } from './editEntry';
@@ -36,46 +34,9 @@ export async function attachToSession(
   return true;
 }
 
-/** Reading, Map Tour: tạo mục trống, thêm vào buổi ngay rồi mở màn sửa (Thoát thì về buổi). */
-export async function blankInSession(
-  lib: LibApi,
-  link: SessionLink,
-  kind: 'reading' | 'maptour',
-): Promise<boolean> {
-  const made = await lib.createItem({
-    kind,
-    title: kind === 'maptour' ? TOUR_TEMP_NAME : 'Reading mới',
-  });
-  if (!(await attachToSession(link, made))) return false;
-  keepSessionLink(made.id, link);
-  selectNameNext(made.id);
-  go(editHash(made.id));
-  return true;
-}
-
-/** Bài App, Bài HTML tạo trong một buổi: hộp nhập tên, tạo xong thì thêm vào buổi rồi mở màn sửa. */
-export function SessionNew({
-  kind,
-  link,
-  onClose,
-}: {
-  kind: 'course' | 'storyline';
-  link: SessionLink;
-  onClose: () => void;
-}) {
+/** Bài HTML tạo trong một buổi: hộp thêm, tạo xong thì thêm vào buổi rồi mở màn sửa ("Thoát" về buổi). */
+export function SessionHtml({ link, onClose }: { link: SessionLink; onClose: () => void }) {
   const L = libApi();
-  if (kind === 'course')
-    return (
-      <NewCourseDrawer
-        onClose={onClose}
-        onMade={async (c) => {
-          if (!(await attachToSession(link, c))) return;
-          keepSessionLink(c.id, link);
-          onClose();
-          go(`#/c/${encodeURIComponent(c.id)}`);
-        }}
-      />
-    );
   if (!L) return null;
   return (
     <HtmlAddDialog
@@ -112,9 +73,9 @@ export function SessionCreate({
   onClose: () => void;
 }) {
   const L = libApi();
-  const [more, setMore] = useState<'course' | 'storyline' | null>(null);
+  const [html, setHtml] = useState(false);
   if (!L) return null;
-  if (more) return <SessionNew kind={more} link={link} onClose={onClose} />;
+  if (html) return <SessionHtml link={link} onClose={onClose} />;
   /** Gắn mục vừa tạo vào buổi. */
   const attach = async (made: { id: string; kind: string; title: string }) => {
     const r = await api('POST', `${link.base}/items`, {
@@ -148,11 +109,11 @@ export function SessionCreate({
       open
       onOpen={() => undefined}
       onClose={onClose}
-      kinds={ALL_KINDS}
+      kinds={SESSION_KINDS}
       onKind={(k) => {
-        if (k === 'course' || k === 'storyline') return setMore(k);
-        if (k !== 'reading' && k !== 'maptour') return;
-        void blankInSession(L, link, k).then((ok) => ok && onClose());
+        if (k !== 'storyline') return;
+        setHtml(true);
+        return true;
       }}
       onMade={(item) => made(item)}
     />

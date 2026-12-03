@@ -33,7 +33,9 @@ import {
   Stats,
   useGet,
 } from './OpsKit';
-import { SessionPanel, STATUS_TONE } from './SessionPanel';
+import { useEntryState } from './navBack';
+import { STATUS_TONE } from './SessionPanel';
+import { sessionHash } from './sessionLinks';
 import { LessonWarnActions, SchoolToday } from './SchoolToday';
 
 /** S2a: cảnh báo gom theo loại (việc gấp trước). */
@@ -225,14 +227,12 @@ interface KlassLite {
 
 /**
  * Lưới lớp × tuần (4 tuần từ tuần đang xem): mỗi ô là các buổi của lớp trong tuần, kèm lesson; ô có buổi hết
- * bài tô cam. Bấm một buổi mở bảng điều khiển buổi (Vận hành: nghỉ để dời lộ trình, dạy thay; xem lesson).
+ * bài tô cam. Bấm một buổi mở Trang buổi (Vận hành: nghỉ để dời lộ trình, dạy thay; xem lesson).
  */
 export function LessonGrid({ sid }: { sid: string }) {
   const classes = useGet<KlassLite[]>(`/schools/${sid}/classes`);
-  const members = useGet<Member[]>(`/schools/${sid}/members`);
-  const [monday, setMonday] = useState(() => mondayOf(localDate(Date.now())));
+  const [monday, setMonday] = useEntryState('gridMonday', () => mondayOf(localDate(Date.now())));
   const [data, setData] = useState<Record<string, SessionView[]> | null>(null);
-  const [open, setOpen] = useState<{ cls: KlassLite; s: SessionView } | null>(null);
   // S2b: chọn nhiều buổi để giao lesson / cho nghỉ một lần.
   const [multi, setMulti] = useState(false);
   const [sel, setSel] = useState<Map<string, string>>(new Map());
@@ -251,7 +251,6 @@ export function LessonGrid({ sid }: { sid: string }) {
     ).then((all) => setData(Object.fromEntries(all)));
   }, [sid, monday, key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(load, [load]);
-  const teachers = (members.data ?? []).filter((m) => m.roles.includes('teacher'));
   const bulk = async (fn: (cid: string, seid: string) => Promise<{ ok: boolean }>) => {
     let n = 0;
     for (const [seid, cid] of sel) if ((await fn(cid, seid)).ok) n++;
@@ -411,7 +410,7 @@ export function LessonGrid({ sid }: { sid: string }) {
                               data-testid="grid-session"
                               aria-pressed={multi ? sel.has(s.id) : undefined}
                               onClick={() => {
-                                if (!multi) return setOpen({ cls: c, s });
+                                if (!multi) return go(sessionHash(sid, c.id, s.id));
                                 if (s.status !== 'planned') return;
                                 const m = new Map(sel);
                                 if (m.has(s.id)) m.delete(s.id);
@@ -444,22 +443,6 @@ export function LessonGrid({ sid }: { sid: string }) {
             </tbody>
           </table>
         </div>
-      )}
-      {open && (
-        <SessionPanel
-          sid={sid}
-          cid={open.cls.id}
-          className={open.cls.name}
-          s={open.s}
-          canTeach={false}
-          manage
-          teachers={teachers.map((t) => ({ id: t.id, name: t.name }))}
-          onClose={() => setOpen(null)}
-          onChange={() => {
-            setOpen(null);
-            load();
-          }}
-        />
       )}
     </Card>
   );

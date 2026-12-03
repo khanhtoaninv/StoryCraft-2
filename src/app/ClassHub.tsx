@@ -2,10 +2,10 @@
 // viên của lớp. Tab: Tổng quan (tiến độ nhánh, chuyên cần, học sinh cần chú ý, buổi kế) · Buổi học (theo
 // tuần, bấm mở bảng điều khiển buổi) · Học sinh · Sổ điểm · Tệp của lớp · Đồng ý · Báo cáo (mốc 15) · Cài đặt
 // (Vận hành: chủ nhiệm, giáo trình, lịch, lưu trữ). Giáo viên dạy thay chỉ thấy buổi mình được phân.
+import { closeSessionPage } from './navBack';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { Denied, NeedLogin, Shell } from './AccountShell';
-import { go } from './accountRoutes';
 import { ClassBrief } from './ClassBrief';
 import { ClassFiles } from './ClassFiles';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
@@ -248,7 +248,7 @@ function ClassHubIn({
           teachers={teachers}
           onClose={() => {
             setOpenId(null);
-            if (seid) go(`#/truong/${sid}/lop/${cid}`);
+            closeSessionPage(`#/truong/${sid}/lop/${cid}`, !!seid);
           }}
           onChange={reload}
         />

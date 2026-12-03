@@ -2,6 +2,7 @@
 // toàn màn hình; góc có mã buổi + QR; thanh buổi nhỏ: các mục của buổi (bấm để chuyển), số học sinh đã vào,
 // "Thoát" (về Trang buổi; buổi tự kết thúc khi hết khung giờ). Chiếu PDF / Storyline trong khung có
 // thanh công cụ là mốc 13: ở đây PDF, video mở trong khung xem của trình duyệt.
+import { goBack, keepSessionPage } from './navBack';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../core/apiClient';
 import { sessionLink } from '../core/rosterRules';
@@ -153,10 +154,10 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   // Loại đã chuyển sang §11.8 (Audio, Video, Hình ảnh): thanh đầu "Đang dạy"; loại khác làm đúng lượt.
   const headed = framed && ['audio', 'video', 'image'].includes(framed.kind) ? framed : null;
   const sessionPage = sessionHash(sid, cid, seid);
-  /** Rời màn dạy; buổi vẫn đang dạy. */
+  /** Rời màn dạy về nơi đã vào (Hôm nay, Trang buổi); buổi vẫn đang dạy. */
   const leave = () => {
     leaveFullscreen();
-    go(sessionPage);
+    goBack(sessionPage);
   };
   return (
     <div
@@ -300,6 +301,7 @@ export async function startAndTeach(sid: string, cid: string, seid: string, live
       return false;
     }
   }
+  keepSessionPage(sid, cid, seid);
   go(`#/day/${sid}/${cid}/${seid}`);
   return true;
 }

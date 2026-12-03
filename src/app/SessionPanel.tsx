@@ -235,10 +235,12 @@ export function SessionPanel({
       }
     >
       <div className="acc-row">
-        <Badge tone={STATUS_TONE[s.status]}>
-          {STATUS_NAME[s.status]}
-          {s.late ? ' (ghi bù)' : ''}
-        </Badge>
+        {s.status !== 'planned' && (
+          <Badge tone={STATUS_TONE[s.status]}>
+            {STATUS_NAME[s.status]}
+            {s.late ? ' (ghi bù)' : ''}
+          </Badge>
+        )}
         {overdue && <Badge tone="warn">Đã qua giờ, chưa ghi sổ</Badge>}
         {s.isExam && <Badge tone="muted">Có kiểm tra</Badge>}
         {s.substituteId && <Badge tone="warn">{teacherName}</Badge>}

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { StorylineInfo } from '../core/serverLib';
 import { Icon, type IconName } from '../ui/Icon';
-import { go } from './accountRoutes';
+import { goBack } from './navBack';
 import { libApi } from './ctx';
 import { NeedSchool } from './KhoBai';
 import './account.css';
@@ -64,7 +64,7 @@ function loadPos(): CapsulePos {
   return 'top';
 }
 
-export function HtmlPlay({ id }: { id: string }) {
+export function HtmlPlay({ id, onExit }: { id: string; onExit?: () => void }) {
   const lib = libApi();
   const [info, setInfo] = useState<StorylineInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -92,8 +92,8 @@ export function HtmlPlay({ id }: { id: string }) {
 
   const exit = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    if (history.length > 1) history.back();
-    else go('#/kho');
+    if (onExit) onExit();
+    else goBack('#/kho');
   };
 
   /** Tự thu sau 5 giây không dùng (con trỏ hoặc bàn phím đang ở trong viên nhộng thì chờ). */
@@ -223,7 +223,10 @@ export function HtmlPlay({ id }: { id: string }) {
     <div className="sl-play" data-testid="sl-play" ref={root}>
       {error && (
         <p className="acc-warn sl-play__msg" role="alert">
-          Không mở được bài: {error}
+          Không mở được bài: {error}{' '}
+          <button type="button" className="ui-btn ui-btn--line" onClick={exit}>
+            Thoát
+          </button>
         </p>
       )}
       {!info && !error && <p className="acc-muted sl-play__msg">Đang mở bài…</p>}

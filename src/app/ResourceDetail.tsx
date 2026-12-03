@@ -30,7 +30,7 @@ import { ResourceInfoForm } from './ResourceInfo';
 import { ReviewPreview } from './ReviewPreview';
 import { UseForSession } from './UseForSession';
 import { ScreenHead } from './ScreenHead';
-import { goPlace, placeCrumbs } from './libPlace';
+import { leaveToPlace, placeCrumbs } from './libPlace';
 import { useLibPlace } from './useLibPlace';
 import { day, size, VISIBILITY_HINT, type LessonPlace } from './resourceText';
 import { ResourceView } from './ResourceView';
@@ -188,7 +188,7 @@ export function ResourceDetail({ id }: { id: string }) {
       bare
       head={
         <ScreenHead
-          back={() => goPlace(place)}
+          back={() => leaveToPlace(place)}
           crumbs={placeCrumbs(place)}
           leaf={item.title}
           version

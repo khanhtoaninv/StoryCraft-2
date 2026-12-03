@@ -102,30 +102,12 @@ export function CurriculumPickBox({
   const oc = curOf(open?.cid);
   const had = have.find((h) => h.curriculumId === open?.cid && h.lessonId === open?.id && !h.gone);
   const full = !!had && had.removed === 0;
-  const count = open?.items.filter((r) => oc?.items[r]).length ?? 0;
-  // Cả Unit: nội dung riêng rồi từng lesson (mục đã có đủ trong buổi thì bỏ qua).
-  const wholeUnit = open
-    ? everyLesson.filter((l) => l.cid === open.cid && l.unitId === open.unitId)
-    : [];
-  const addUnit = async () => {
-    if (!oc) return;
-    setBusy(true);
-    for (const k of wholeUnit)
-      if (
-        !have.some(
-          (h) => h.curriculumId === oc.id && h.lessonId === k.id && !h.gone && h.removed === 0,
-        )
-      )
-        await onAdd(oc.id, k.id);
-    setBusy(false);
-    onClose();
-  };
+  /** Thêm lesson đang chọn; hộp ở lại để chọn tiếp. */
   const add = async () => {
     if (!oc || !open) return;
     setBusy(true);
     await onAdd(oc.id, open.id);
     setBusy(false);
-    onClose();
   };
   return (
     <PickFrame
@@ -135,39 +117,6 @@ export function CurriculumPickBox({
       onGroup={onGroup}
       testId="curriculum-box"
       onClose={onClose}
-      foot={
-        <>
-          <span>
-            <span data-testid="curriculum-box-count">
-              {open ? `${open.code} · ${count} mục` : 'Chưa chọn lesson'}
-            </span>
-            <span className="acc-muted"> · chỉ trỏ tới tài nguyên của lesson, không sao chép</span>
-          </span>
-          <button type="button" className="ui-btn" onClick={onClose}>
-            Hủy
-          </button>
-          {wholeUnit.length > 1 && (
-            <button
-              type="button"
-              className="ui-btn"
-              disabled={busy}
-              data-testid="curriculum-box-add-unit"
-              onClick={() => void addUnit()}
-            >
-              Thêm cả Unit
-            </button>
-          )}
-          <button
-            type="button"
-            className="ui-btn ui-btn--primary"
-            disabled={!open || busy || full}
-            data-testid="curriculum-box-add"
-            onClick={() => void add()}
-          >
-            {full ? 'Đã có trong buổi' : had ? 'Thêm lại đủ mục' : 'Thêm lesson vào buổi'}
-          </button>
-        </>
-      }
     >
       {branches && branches.length === 0 && (
         <p className="acc-muted">Lớp chưa được gán giáo trình. Vận hành gán ở Cài đặt lớp.</p>
@@ -207,33 +156,46 @@ export function CurriculumPickBox({
           const isOpen = l.key === ref;
           return (
             <li key={l.key} className="pickbox__lesson">
-              <button
-                type="button"
-                className="gt-node"
-                aria-current={isOpen ? 'true' : undefined}
-                aria-expanded={isOpen}
-                data-testid="curriculum-box-lesson"
-                title={`${l.code} · ${l.name} (${l.unit})`}
-                onClick={() => {
-                  setChosen(isOpen ? '' : l.key);
-                  // Chọn từ kết quả tìm của giáo trình khác: chuyển ô xổ xuống sang giáo trình đó.
-                  const b = branches?.find((x) => x.curriculumId === l.cid);
-                  if (b && b.id !== bid && !isOpen) setBid(b.id);
-                }}
-              >
-                <span className="gt-node__code">{l.code}</span>
-                <span className="gt-node__name">{l.name}</span>
-                {needle && everyCur.length > 1 && (
-                  <span className="acc-muted pickbox__cur" data-testid="curriculum-box-cur">
-                    {l.cname}
+              <div className="pickbox__head">
+                <button
+                  type="button"
+                  className="gt-node"
+                  aria-current={isOpen ? 'true' : undefined}
+                  aria-expanded={isOpen}
+                  data-testid="curriculum-box-lesson"
+                  title={`${l.code} · ${l.name} (${l.unit})`}
+                  onClick={() => {
+                    setChosen(isOpen ? '' : l.key);
+                    // Chọn từ kết quả tìm của giáo trình khác: chuyển ô xổ xuống sang giáo trình đó.
+                    const b = branches?.find((x) => x.curriculumId === l.cid);
+                    if (b && b.id !== bid && !isOpen) setBid(b.id);
+                  }}
+                >
+                  <span className="gt-node__code">{l.code}</span>
+                  <span className="gt-node__name">{l.name}</span>
+                  {needle && everyCur.length > 1 && (
+                    <span className="acc-muted pickbox__cur" data-testid="curriculum-box-cur">
+                      {l.cname}
+                    </span>
+                  )}
+                  {suggested?.key === l.key && <Badge tone="info">Gợi ý</Badge>}
+                  {st.tone !== 'muted' && <LessonMark done={st.tone === 'ok'} label={st.text} />}
+                  <span className="acc-muted pickbox__n">
+                    {l.items.filter((r) => curOf(l.cid)?.items[r]).length} mục
                   </span>
+                </button>
+                {isOpen && (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--primary"
+                    disabled={busy || full}
+                    data-testid="curriculum-box-add"
+                    onClick={() => void add()}
+                  >
+                    {full ? 'Đã có trong buổi' : had ? 'Thêm lại đủ mục' : 'Thêm vào buổi'}
+                  </button>
                 )}
-                {suggested?.key === l.key && <Badge tone="info">Gợi ý</Badge>}
-                {st.tone !== 'muted' && <LessonMark done={st.tone === 'ok'} label={st.text} />}
-                <span className="acc-muted pickbox__n">
-                  {l.items.filter((r) => curOf(l.cid)?.items[r]).length} mục
-                </span>
-              </button>
+              </div>
               {isOpen && (
                 <ul className="pickbox__setlist" data-testid="curriculum-box-items">
                   {l.items.map((r, i) => {

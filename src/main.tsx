@@ -6,6 +6,7 @@ import '@fontsource-variable/lexend/index.css';
 import './ui/tokens.css';
 import './ui/base.css';
 import { App } from './app/App';
+import { initNav } from './app/navBack';
 
 // Khóa dịch vụ từng lưu trong trình duyệt (trước SPEC 3.4) được xóa.
 try {
@@ -13,6 +14,8 @@ try {
 } catch {
   /* trình duyệt chặn lưu */
 }
+
+initNav();
 
 const root = createRoot(document.getElementById('root')!);
 // Màn học sinh (#/hoc, mốc 11 đợt 4) và màn thử máy chủ (#/thu/…, mốc 8 đợt 4, gỡ ở mốc 12) tải mã

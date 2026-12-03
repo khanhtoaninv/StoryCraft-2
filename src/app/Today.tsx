@@ -2,6 +2,8 @@
 // nhập. Từ trên xuống: Buổi tới → Việc tồn (lời nhắc của Vận hành, bài cần sửa, báo cáo chưa viết, buổi chưa
 // chốt) → lịch tuần / tháng của mọi trường, mọi lớp (chủ nhiệm, dạy thay). Mỗi ca một thẻ cao bằng nhau, nút
 // "Chuẩn bị" (chưa dạy, chưa chuẩn bị) hoặc "Xem"; bấm mở Trang buổi.
+import { go } from './accountRoutes';
+import { useEntryState } from './navBack';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import {
@@ -21,7 +23,6 @@ import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import { ClassWeek, classHash, StatusMark } from './ClassWeek';
 import { Badge, SoonList } from './OpsKit';
 import { SessionCreate } from './SessionCreate';
-import { SessionPanel } from './SessionPanel';
 import { sessionHash } from './sessionLinks';
 import { startAndTeach } from './TeachShell';
 
@@ -121,7 +122,7 @@ function Schedule() {
                   className="ui-btn ui-btn--primary"
                   onClick={() => void startAndTeach(next.schoolId, next.classId!, next.id, true)}
                 >
-                  Vào dạy
+                  Giảng bài
                 </button>
               )}
               <a
@@ -252,13 +253,12 @@ const shiftMonth = (first: string, by: number) => monthStart(addDays(first, by >
 
 /** Lịch dạy: mặc định theo tuần, chuyển được sang tháng. */
 function Calendar({ today }: { today: string }) {
-  const [view, setView] = useState<'week' | 'month'>('week');
-  const [monday, setMonday] = useState(() => mondayOf(today));
-  const [month, setMonth] = useState(() => monthStart(today));
+  // Tuần, tháng đang xem giữ lại khi mở một buổi rồi "Thoát" về.
+  const [view, setView] = useEntryState<'week' | 'month'>('calView', () => 'week');
+  const [monday, setMonday] = useEntryState('calMonday', () => mondayOf(today));
+  const [month, setMonth] = useEntryState('calMonth', () => monthStart(today));
   const [data, setData] = useState<Week | null>(null);
   const [making, setMaking] = useState<WeekSession | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [nonce, setNonce] = useState(0);
   const from = view === 'week' ? monday : mondayOf(month);
   const count = view === 'week' ? 7 : 42;
   useEffect(() => {
@@ -269,9 +269,8 @@ function Calendar({ today }: { today: string }) {
     return () => {
       stale = true;
     };
-  }, [from, count, nonce]);
+  }, [from, count]);
   const sessions = data?.from === from && data.days === count ? data.sessions : [];
-  const open = sessions.find((s) => s.id === openId) ?? null;
   const schools = new Set(sessions.map((s) => s.schoolId)).size;
   const days = Array.from({ length: count }, (_, i) => addDays(from, i));
   const on = (d: string) => sessions.filter((s) => localDate(s.scheduledAt!) === d);
@@ -289,18 +288,6 @@ function Calendar({ today }: { today: string }) {
             session: whenText(making.scheduledAt),
           }}
           onClose={() => setMaking(null)}
-        />
-      )}
-      {open && (
-        <SessionPanel
-          sid={open.schoolId}
-          cid={open.classId}
-          className={open.className}
-          s={open}
-          canTeach
-          manage={false}
-          onClose={() => setOpenId(null)}
-          onChange={() => setNonce((n) => n + 1)}
         />
       )}
       <div className="acc-row acc-row--between">
@@ -367,7 +354,7 @@ function Calendar({ today }: { today: string }) {
                 className="wk-sess__open"
                 data-testid="week-open"
                 title={lessonText(s)}
-                onClick={() => setOpenId(s.id)}
+                onClick={() => go(hashOf(s))}
               >
                 <b>{localTime(s.scheduledAt!)}</b>
                 <span className="wk-sess__lesson">
@@ -426,7 +413,7 @@ function Calendar({ today }: { today: string }) {
                     type="button"
                     className="cal-chip__open"
                     aria-label={`Mở buổi ${localTime(s.scheduledAt!)} lớp ${s.className}`}
-                    onClick={() => setOpenId(s.id)}
+                    onClick={() => go(hashOf(s))}
                   >
                     {localTime(s.scheduledAt!)}
                   </button>
@@ -446,12 +433,10 @@ function Calendar({ today }: { today: string }) {
  * giáo viên; đánh dấu nghỉ, dạy thay, trùng giờ (một người hai buổi chồng giờ).
  */
 export function SchoolWeek({ sid }: { sid: string }) {
-  const [monday, setMonday] = useState(() => mondayOf(localDate(Date.now())));
+  const [monday, setMonday] = useEntryState('weekMonday', () => mondayOf(localDate(Date.now())));
   const [week, setWeek] = useState<Week | null>(null);
   const [teachers, setTeachers] = useState<{ id: string; name: string }[]>([]);
-  const [who, setWho] = useState('');
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [nonce, setNonce] = useState(0);
+  const [who, setWho] = useEntryState('weekWho', () => '');
   useEffect(() => {
     void api<{ id: string; name: string; roles: string[] }[]>(
       'GET',
@@ -480,8 +465,7 @@ export function SchoolWeek({ sid }: { sid: string }) {
           })),
         }),
     );
-  }, [sid, monday, nonce]);
-  const open = week?.sessions.find((s) => s.id === openId) ?? null;
+  }, [sid, monday]);
   const names = new Map(teachers.map((t) => [t.id, t.name]));
   const shown = week
     ? { ...week, sessions: week.sessions.filter((s) => !who || s.teacherId === who) }
@@ -512,21 +496,11 @@ export function SchoolWeek({ sid }: { sid: string }) {
         onPrev={() => setMonday(addDays(monday, -7))}
         onNext={() => setMonday(addDays(monday, 7))}
         onToday={() => setMonday(mondayOf(localDate(Date.now())))}
-        onOpen={setOpenId}
+        onOpen={(id) => {
+          const x = week?.sessions.find((y) => y.id === id);
+          if (x?.classId) go(sessionHash(sid, x.classId, x.id));
+        }}
       />
-      {open && (
-        <SessionPanel
-          sid={sid}
-          cid={open.classId}
-          className={open.className}
-          s={open}
-          canTeach={false}
-          manage
-          teachers={teachers}
-          onClose={() => setOpenId(null)}
-          onChange={() => setNonce((n) => n + 1)}
-        />
-      )}
     </>
   );
 }

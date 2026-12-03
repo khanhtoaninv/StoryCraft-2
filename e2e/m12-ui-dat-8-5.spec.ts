@@ -150,7 +150,7 @@ test('D màn 6a–6c: một khung chung, tiêu đề nêu buổi, cột nhóm; 6
   await page.getByTestId('prep-add-curriculum').click();
   const a = page.getByTestId('curriculum-box');
   await expect(a.getByTestId('pickbox-session')).toContainText('Buổi');
-  await expect(a.getByTestId('curriculum-box-add')).toBeDisabled();
+  await expect(a.getByTestId('curriculum-box-add')).toHaveCount(0);
   await a.getByTestId('pickbox-to-library').click();
   const b = page.getByTestId('resource-picker');
   await expect(b.getByTestId('pickbox-session')).toContainText('Buổi');

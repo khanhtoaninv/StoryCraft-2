@@ -3,6 +3,7 @@
 import { folderPath } from '../core/folderKit';
 import type { FolderInfo } from '../core/serverLib';
 import type { LibTab } from './libTabs';
+import { cameFrom, goBack } from './navBack';
 import type { Crumb } from './ScreenHead';
 
 export const TAB_NAME: Record<LibTab, string> = {
@@ -65,4 +66,11 @@ export function placeCrumbs(p: Place): Crumb[] {
     { label: TAB_NAME[p.tab], onGo: to(null), testId: 'head-tab' },
     ...path.map((f) => ({ label: f.name, onGo: to(f.id), testId: 'head-folder' })),
   ];
+}
+
+/** "Thoát" khỏi trang của một mục: vào từ đúng tab đó thì lùi về (còn chữ tìm, bộ lọc), không thì tới nơi để. */
+export function leaveToPlace(p: Place) {
+  if (cameFrom() !== TAB_HASH[p.tab]) return goPlace(p);
+  openFolderNext(p.tab, p.folder);
+  goBack(TAB_HASH[p.tab]);
 }

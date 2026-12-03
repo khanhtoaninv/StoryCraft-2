@@ -2,6 +2,18 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.165: "Thoát" về đúng nơi đã vào; bỏ lối vào hỏng; hộp Chọn từ giáo trình không chân (03/12/2026; chưa chạy test)
+- **Yêu cầu của người dùng:** bỏ hết chân hộp Chọn từ giáo trình, đầu thẻ lesson đang chọn có "Thêm vào buổi"; "vào bài giảng bằng đường nào thì khi thoát trở lại vị trí vào"; chỗ nguy cơ hỏng cao thì bỏ lối vào. Rà soát bằng trình duyệt trước khi sửa; người dùng ra lệnh "code tất cả đi".
+- **Xem đè:** `teach` / `viewItem` (hộp chọn, Trang buổi, Giáo trình, Thư viện, Kiểm duyệt) mở lớp `PlayLayer` trên trang đang đứng, địa chỉ không đổi (`playStore.ts`, `PlayBody.tsx`); nút lùi trình duyệt cũng đóng. Trang dưới không nhận phím (`ui/covered.ts`: ngăn, thanh đầu, trình chiếu). Màn sửa "Xem khi dạy" vẫn sang trang riêng (`teachPage`).
+- **Lùi trong app** (`navBack.ts`): mỗi mục lịch sử ghi độ sâu và địa chỉ trước; mở thẳng từ ngoài app thì "Thoát" tới Thư viện (bản in: trang mục; màn dạy buổi: Trang buổi). Màn dạy buổi "Thoát" về Hôm nay hoặc Trang buổi, nơi đã bấm "Giảng bài".
+- **Giữ trạng thái:** Thư viện nhớ chữ tìm, loại, tag, sắp xếp, trang khi "Thoát" từ trang của mục; lịch Hôm nay, lịch tuần trường, lưới lớp × tuần nhớ tuần đang xem.
+- **Bỏ lối vào:** (1) khung buổi mở tại chỗ ở Hôm nay, lịch tuần trường, lưới lớp × tuần (thiếu danh sách nội dung): bấm buổi mở Trang buổi trong trang lớp, đóng thì về trang lịch; (2) nút "Chi tiết" ở hàng tài nguyên Giáo trình; (3) Bài App, Reading, Map Tour khỏi "+ Tạo" của buổi và "+ Tạo mới" ở hộp chọn (`SESSION_KINDS`).
+- **Sửa lỗi:** "+ Tạo" trong buổi chọn Bài HTML không mở gì (từ `.162`: hộp báo đóng trước khi mở bước kế); nhãn "Theo kế hoạch" vẫn hiện ở Trang buổi (sót từ `.164`); "Vào dạy" ở Hôm nay đổi thành "Giảng bài".
+- **Hộp Chọn từ giáo trình:** bỏ chân hộp (số mục, "Hủy", "Thêm cả Unit", nút chính); nút ở đầu thẻ lesson đang chọn: "Thêm vào buổi" / "Thêm lại đủ mục" / "Đã có trong buổi"; thêm xong hộp ở lại.
+- **Test (đã viết, chưa chạy):** `e2e/m12-thoat.spec.ts`; chỉnh `m12-ui-chuan-bi`, `m12-ui-dat-8-5`.
+- **Tự quyết:** hộp ở lại sau khi thêm; bỏ "Thêm cả Unit"; chỉ đổi nhóm Giáo trình. Giữ "Chi tiết" ở ngăn xem của Thư viện (đó không phải hộp chọn). Không chụp đối chiếu.
+- **Đề nghị sửa đặc tả (§11.8):** "+ Tạo" trong buổi chỉ gồm Bài HTML, Audio, Video, Hình ảnh, PDF (khác `.162` và "dùng chung một danh sách phẳng 8 loại"); "Xem", "Dạy" mở đè, "Thoát" trả đúng chỗ đã vào.
+
 ## Đợt 0.12.164: vòng đời buổi theo giờ (Xem bài / Giảng bài / Thoát); Trang buổi gọn; ô chọn tệp dùng chung (03/12/2026; chưa chạy test)
 - **Trang buổi:** khung nổi một cỡ cố định cho cả bốn tab, neo phía trên (trước đó quy tắc CSS viết nhầm thành chọn "con cháu" nên không áp). Dòng đầu chỉ còn tên bài (đậm, 16 px) và một nút; bỏ "Theo kế hoạch", "Mở bài", "Bắt đầu buổi", dòng "45 phút · Tại lớp"; "Chưa có bài" khi buổi chưa gắn bài.
 - **Nút theo giờ** (`teachPhase` ở `src/core/schedule.ts`): xa giờ = "Xem bài" (mở bài, không đổi trạng thái); từ 30 phút trước giờ đến hết giờ buổi + 30 phút đệm = "Giảng bài" (tự bắt đầu buổi, vào màn dạy); quá khung mà chưa dạy = "Ghi sổ bù". Màn dạy chỉ còn "Thoát" (về Trang buổi, buổi vẫn đang dạy; bỏ "Kết thúc" và hộp xác nhận).

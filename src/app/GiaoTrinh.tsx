@@ -22,7 +22,6 @@ import { LessonPicker } from './LessonPicker';
 import { NoteEditor } from './NoteEditor';
 import { Badge, MoreMenu } from './OpsKit';
 import { ResourceLine } from './ResourceLine';
-import { resourceHash } from './resourceActions';
 
 /** Mục đang chọn ghi trên địa chỉ (`?gt=<giáo trình>&muc=<mục>`). */
 const fromHash = () => new URLSearchParams(location.hash.split('?')[1] ?? '');
@@ -216,7 +215,7 @@ export function GiaoTrinh() {
       : { k: 'gt' };
   const select = (s: GtSel, gt = cur?.id) => {
     setChosen(s);
-    if (gt) history.replaceState(null, '', `#/giao-trinh?gt=${gt}&muc=${selText(s)}`);
+    if (gt) history.replaceState(history.state, '', `#/giao-trinh?gt=${gt}&muc=${selText(s)}`);
   };
   const curId = cur?.id;
   // "Lớp đang dùng" hiện sẵn ở chi tiết giáo trình (đường này chỉ Học vụ / Admin đọc được).
@@ -628,11 +627,6 @@ export function GiaoTrinh() {
               />
               <span className="gt-acts">
                 {openButton(it)}
-                {canEdit && it && (
-                  <a className="ui-btn ui-btn--line" href={resourceHash(it.id)}>
-                    Chi tiết
-                  </a>
-                )}
                 {canEdit && (
                   <>
                     <IconButton
@@ -705,7 +699,7 @@ export function GiaoTrinh() {
               onChange={(e) => {
                 setOpenId(e.target.value);
                 setChosen(null);
-                history.replaceState(null, '', `#/giao-trinh?gt=${e.target.value}`);
+                history.replaceState(history.state, '', `#/giao-trinh?gt=${e.target.value}`);
               }}
             >
               {list.map((c) => (

@@ -4,7 +4,7 @@ import type { LibApi } from '../core/serverLib';
 import type { Course } from '../core/types';
 import type { FrameType } from '../lecture/frame/registry';
 import { Teach } from '../player/Teach';
-import { go } from './accountRoutes';
+import { goBack } from './navBack';
 import { eventSink, libApi, notes } from './ctx';
 import { NeedSchool } from './KhoBai';
 import { themed } from './systemTheme';
@@ -46,15 +46,7 @@ export function InteractivePlay({
       stale = true;
     };
   }, [lib, id, build]);
-  const exit = useMemo(
-    () =>
-      onExit ??
-      (() => {
-        if (history.length > 1) history.back();
-        else go('#/kho');
-      }),
-    [onExit],
-  );
+  const exit = useMemo(() => onExit ?? (() => goBack('#/kho')), [onExit]);
 
   if (!lib) return <NeedSchool title={name} />;
   if (error)

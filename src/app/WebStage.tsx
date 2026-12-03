@@ -1,5 +1,6 @@
 // Khung xem của Link và HTML (SPEC §11.8): giữa màn xem, "Toàn màn hình", "Xem thử". HTML chạy trong khung cô lập
 // (cùng cách `HtmlPlay`); Link không nhúng được nên chỉ hiện địa chỉ và nút mở ở tab mới.
+import { openAbove } from '../ui/covered';
 import { useEffect, useState } from 'react';
 import type { LibApi } from '../core/serverLib';
 import './web-stage.css';
@@ -28,8 +29,7 @@ export function WebFrame({
     if (!onEscape) return;
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (document.querySelector('[aria-modal="true"], [role="alertdialog"], .ops-more__list'))
-        return;
+      if (openAbove('[aria-modal="true"], [role="alertdialog"], .ops-more__list')) return;
       onEscape();
     };
     addEventListener('keydown', key);

@@ -1,6 +1,7 @@
 // Thanh đầu chung của các màn tài nguyên (SPEC §11.8 "Vận hành: thanh đầu và đường dẫn"): "← Thoát" luôn ở góc
 // trái (lùi một bước; không còn bước nào thì mờ nhưng giữ chỗ), đường dẫn (cấp cha bấm được, cấp cuối đậm), lệnh
 // của màn ở bên phải. Esc làm như "Thoát" sau khi mọi lớp đang mở (hộp, menu, ô đang gõ) đã đóng.
+import { covered, openAbove } from '../ui/covered';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from '../ui/Icon';
 import { Version } from '../ui/Version';
@@ -74,6 +75,7 @@ export function ScreenHead({
   children?: ReactNode;
 }) {
   const go = useRef(back);
+  const head = useRef<HTMLElement>(null);
   useEffect(() => {
     go.current = back;
   });
@@ -82,7 +84,7 @@ export function ScreenHead({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !go.current) return;
       // Xét lớp đang mở trước khi lớp đó tự đóng (nghe ở pha bắt).
-      if (document.querySelector(LAYERS)) return;
+      if (covered(head.current) || openAbove(LAYERS)) return;
       const el = e.target instanceof HTMLElement ? e.target : null;
       if (el?.matches(TYPING)) {
         el.blur();
@@ -97,7 +99,7 @@ export function ScreenHead({
     return () => removeEventListener('keydown', onKey, true);
   }, [esc]);
   return (
-    <header className={center ? 'shead shead--ax' : 'shead'} data-testid={testId}>
+    <header ref={head} className={center ? 'shead shead--ax' : 'shead'} data-testid={testId}>
       <button
         type="button"
         className="ui-btn ui-btn--line"

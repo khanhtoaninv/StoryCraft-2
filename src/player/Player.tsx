@@ -1,5 +1,6 @@
 // Trình dạy (SPEC §10): chạy bài từ một slide, xử lý bấm / phím, layer phụ, media, hiệu ứng.
 // Nội dung slide dùng theme bài giảng; thanh điều khiển là khung của app nên dùng token UI.
+import { covered } from '../ui/covered';
 import {
   Fragment,
   useCallback,
@@ -376,6 +377,8 @@ export function Player({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Trình chiếu nằm dưới lớp xem đè thì không nhận phím.
+      if (covered(rootRef.current)) return;
       const t = e.target as HTMLElement;
       if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
       // Đặt trong trang: Esc mà hộp phía trên đã dùng thì thôi.

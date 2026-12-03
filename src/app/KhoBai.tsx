@@ -1,6 +1,7 @@
 // Thư viện (SPEC §11.3, §11.6; kế hoạch Giáo trình và Kiểm duyệt mục 1): tab "Chung" (mục đang Công khai),
 // "Của tôi" (mọi mục của mình, Thùng rác); Học vụ, Admin thêm "Hệ thống" và "Kiểm duyệt". Cùng một bố cục cho mọi
 // tài khoản, không có quyền thì ẩn nút. Chủ mục tự chia sẻ bằng khóa; set một cha nhiều con; "+ Tạo mới".
+import { useEntryState } from './navBack';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { importCourseJson } from '../core/io';
 import { folderPath, pathLabel, placeTargets } from '../core/folderKit';
@@ -60,6 +61,7 @@ import { onCreateRequest, takeCreate } from './createRequest';
 import { forgetFolder, peekFolder, TAB_NAME } from './libPlace';
 import { ScreenHead } from './ScreenHead';
 import { CreateDialog } from './CreateDialog';
+import { openLayer } from './playStore';
 import { selectNameNext } from './newItem';
 
 /** Đường khung tương tác theo loại mục (SPEC §11.7). */
@@ -72,8 +74,14 @@ const FRAME_PATH: Partial<Record<ItemKind, string>> = {
   maptour: 'mt',
 };
 
-/** Mở chế độ Dạy: toàn màn hình phải xin ngay trong lúc bấm. */
+/** Mở chế độ Dạy đè lên trang đang đứng: toàn màn hình phải xin ngay trong lúc bấm. */
 export function teach(item: { kind: ItemKind; id: string }) {
+  void document.documentElement.requestFullscreen?.().catch(() => undefined);
+  openLayer({ kind: item.kind, id: item.id });
+}
+
+/** Dạy từ màn sửa: sang trang riêng, để màn sửa không còn nhận phím và ghi bản đang sửa trước khi chiếu. */
+export function teachPage(item: { kind: ItemKind; id: string }) {
   void document.documentElement.requestFullscreen?.().catch(() => undefined);
   const at = item.kind === 'storyline' ? 'sl' : (FRAME_PATH[item.kind] ?? 'play');
   go(`#/${at}/${encodeURIComponent(item.id)}`);
@@ -91,8 +99,7 @@ export async function viewItem(id: string) {
     // Audio, Video mở ở khung của app (SPEC §11.7), không mở thẻ mới.
     const at = FRAME_PATH[it.kind];
     // PDF, Hình ảnh: "Xem" vẫn mở thẻ mới; "Dạy" mở màn dạy của app (SPEC §11.7).
-    if (at && it.kind !== 'pdf' && it.kind !== 'image')
-      return go(`#/${at}/${encodeURIComponent(id)}`);
+    if (at && it.kind !== 'pdf' && it.kind !== 'image') return openLayer({ kind: it.kind, id });
     const href = it.url ?? it.fileUrl;
     if (href) window.open(href, '_blank', 'noopener');
   } catch (e) {
@@ -162,14 +169,15 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
   const [trash, setTrash] = useState<MyItem[]>([]);
   const [trashOpen, setTrashOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [q, setQ] = useState('');
-  const [kind, setKind] = useState<ItemKind | ''>('');
-  const [filter, setFilter] = useState<string[]>([]);
-  const [sort, setSort] = useState<LibSort>('new');
+  // Chữ tìm, bộ lọc, trang: còn nguyên khi "Thoát" từ trang của một mục về.
+  const [q, setQ] = useEntryState('libQ', () => '');
+  const [kind, setKind] = useEntryState<ItemKind | ''>('libKind', () => '');
+  const [filter, setFilter] = useEntryState<string[]>('libTags', () => []);
+  const [sort, setSort] = useEntryState<LibSort>('libSort', () => 'new');
   const [view, toggleView] = useLibView();
   // Chia trang: 25 / 50 / 100 thẻ mỗi trang, mặc định 25.
-  const [page, setPage] = useState(0);
-  const [size, setSize] = useState<number>(PAGE_SIZES[0]);
+  const [page, setPage] = useEntryState('libPage', () => 0);
+  const [size, setSize] = useEntryState<number>('libSize', () => PAGE_SIZES[0]);
   const [using, setUsing] = useState<Picked | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [extra, setExtra] = useState<LibCard | null>(null);

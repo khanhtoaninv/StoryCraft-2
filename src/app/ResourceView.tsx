@@ -24,7 +24,7 @@ import { MediaStage } from './MediaStage';
 import { canAuthor } from './ctx';
 import { editEntry } from './editEntry';
 import { hasMineMe, isManagerMe, submitEntry, trashEntry, withdrawEntry } from './libActions';
-import { goPlace, placeCrumbs, TAB_NAME } from './libPlace';
+import { leaveToPlace, placeCrumbs, TAB_NAME } from './libPlace';
 import { LockButton, SetPicker, SetTree } from './LibParts';
 import { MoveDialog } from './LibFolders';
 import { LibStatusBadge } from './libTabs';
@@ -146,7 +146,7 @@ export function ResourceView({
       setPickVis('');
       reload();
     });
-  const back = () => goPlace(place);
+  const back = () => leaveToPlace(place);
   const move = (folder: string | null) => {
     setMoving(null);
     void guard(async () => {

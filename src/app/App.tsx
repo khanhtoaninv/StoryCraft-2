@@ -9,6 +9,8 @@ import { themed } from './systemTheme';
 import { Editor } from './Editor';
 import { Teach } from '../player/Teach';
 import { Home } from './Home';
+import { goBack, replaceHash } from './navBack';
+import { PlayLayer } from './PlayLayer';
 import { homeOf, parseAccountHash, type AccountRoute } from './accountRoutes';
 import { useAccount } from './accountState';
 
@@ -72,6 +74,12 @@ export function App() {
     location.hash = whereNow().kind === 'account' ? '#/kho/cua-toi' : '#/soan';
   }, []);
 
+  // "Thoát" của màn Dạy: về nơi đã vào; mở thẳng từ ngoài thì về Thư viện (bài trên máy: Course trên máy).
+  const leavePlay = useCallback(
+    () => goBack(whereNow().kind === 'account' ? '#/kho' : '#/soan'),
+    [],
+  );
+
   useEffect(() => {
     let stale = false;
     void (async () => {
@@ -124,7 +132,7 @@ export function App() {
   const acc = useAccount();
   useEffect(() => {
     const root = !location.hash || location.hash === '#' || location.hash === '#/';
-    if (root && acc.status === 'in' && !acc.offline) location.replace(homeOf(acc.me));
+    if (root && acc.status === 'in' && !acc.offline) replaceHash(homeOf(acc.me));
   }, [acc]);
 
   return (
@@ -144,7 +152,7 @@ export function App() {
           notes={notes}
           events={eventSink}
           prepare={themed}
-          onExit={goHome}
+          onExit={leavePlay}
         />
       ) : route && openId === decodeURIComponent(route) ? (
         <Editor mode={mode} onToggleMode={toggleMode} onHome={goHome} />
@@ -162,6 +170,7 @@ export function App() {
           }}
         />
       )}
+      <PlayLayer />
       <OverlayHost />
     </>
   );
