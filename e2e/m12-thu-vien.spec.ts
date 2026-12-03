@@ -111,9 +111,21 @@ test('tag và set: gắn tag, bấm tag để lọc, thêm mục con, thẻ có 
   await pick.getByTestId('lib-set-choice').filter({ hasText: child }).click();
   await pick.getByRole('button', { name: 'Xong' }).click();
   await expect(item(page, parent).filter({ has: page.getByTestId('lib-setmark') })).toContainText(
-    'Set 1',
+    'Set · 1 mục con',
   );
   await expect(item(page, child).getByTestId('lib-card-parent')).toContainText(parent);
+  // 0.12.171: dòng "Set" mở hộp danh sách (cha trên, con thụt vào); Esc đóng.
+  await item(page, parent).getByTestId('lib-setmark').click();
+  const pop = page.getByTestId('set-popup');
+  await expect(pop).toContainText(`Set: ${parent}`);
+  await expect(pop.getByTestId('lib-set-row')).toHaveCount(2);
+  await expect(pop.getByText('Đóng', { exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(pop).toHaveCount(0);
+  await item(page, child).getByTestId('lib-card-parent').click();
+  await expect(pop).toContainText(`Set: ${parent}`);
+  await page.getByTestId('set-popup-scrim').click({ position: { x: 5, y: 5 } });
+  await expect(pop).toHaveCount(0);
   await act(page, child, 'delete');
   await confirm(page, 'Xóa');
   await page.getByRole('button', { name: /Thùng rác \(1\)/ }).click();

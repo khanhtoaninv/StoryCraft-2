@@ -737,6 +737,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       by={x.ownerName}
       onOpen={() => openItem(x.id)}
       onOpenParent={openItem}
+      lib={lib}
       onTag={addTag}
       pick={{ checked: picked.includes(x.id), onToggle: () => toggle(x.id) }}
       onDrag={

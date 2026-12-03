@@ -566,3 +566,57 @@ describe('đợt 6 · chuẩn bị buổi ba nhóm, chế độ buổi (D7, D8)'
     expect(again.liveMode).toBe('live_quiz');
   });
 });
+
+describe('0.12.171 · hồ sơ tài khoản', () => {
+  it('mình xem / sửa hồ sơ mình; người khác không xem được; Admin xem / sửa mọi người', async () => {
+    const t = await login(srv, A().users.teacher);
+    const admin = await login(srv, data.sysAdmin);
+    const mine = await t.get('/profile/me');
+    expect(mine.status).toBe(200);
+    expect(mine.data.email).toBe(A().users.teacher);
+    expect(mine.data.self).toBe(true);
+    const put = await call(t, 'PATCH', '/profile/me', {
+      displayName: 'Cô Lan',
+      phone: '0901 234 567',
+      timezone: 'Asia/Ho_Chi_Minh',
+      bio: 'Dạy tiếng Anh thiếu nhi.',
+    });
+    expect(put.status, put.text).toBe(200);
+    expect(put.data.displayName).toBe('Cô Lan');
+    expect((await t.get('/me')).data.user.displayName).toBe('Cô Lan');
+    // Không sửa được email / vai qua hồ sơ; số điện thoại và múi giờ sai bị từ chối.
+    expect((await call(t, 'PATCH', '/profile/me', { phone: 'abc' })).status).toBe(400);
+    expect((await call(t, 'PATCH', '/profile/me', { timezone: 'khong hop le!' })).status).toBe(400);
+    expect((await call(t, 'PATCH', '/profile/me', { name: '   ' })).status).toBe(400);
+    // Ảnh đại diện: chỉ nhận ảnh nhỏ dạng data URL.
+    expect((await call(t, 'PATCH', '/profile/me', { avatar: 'http://x/y.png' })).status).toBe(400);
+    const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    expect((await call(t, 'PATCH', '/profile/me', { avatar: png })).data.avatar).toBe(png);
+    expect((await call(t, 'PATCH', '/profile/me', { avatar: null })).data.avatar).toBeNull();
+    // Người khác không xem / sửa được; Admin được.
+    const other = await login(srv, A().users.ops);
+    expect((await other.get(`/profile/${mine.data.id}`)).status).toBe(403);
+    expect((await call(other, 'PATCH', `/profile/${mine.data.id}`, { bio: 'x' })).status).toBe(403);
+    const seen = await admin.get(`/profile/${mine.data.id}`);
+    expect(seen.status).toBe(200);
+    expect(seen.data.self).toBe(false);
+    expect(seen.data.bio).toBe('Dạy tiếng Anh thiếu nhi.');
+    expect(
+      (await call(admin, 'PATCH', `/profile/${mine.data.id}`, { bio: 'Do Admin sửa' })).status,
+    ).toBe(200);
+    expect((await t.get('/profile/me')).data.bio).toBe('Do Admin sửa');
+  });
+
+  it('Admin xem cả danh sách tài khoản theo trang; người thường không gọi được', async () => {
+    const admin = await login(srv, data.sysAdmin);
+    const all = await admin.get('/sys/users?q=&page=0&size=2');
+    expect(all.status).toBe(200);
+    expect(all.data.rows).toHaveLength(2);
+    expect(all.data.total).toBeGreaterThan(2);
+    const next = await admin.get('/sys/users?q=&page=1&size=2');
+    expect(next.data.rows[0].id).not.toBe(all.data.rows[0].id);
+    const t = await login(srv, A().users.teacher);
+    expect((await t.get('/sys/users?q=&page=0')).status).toBe(403);
+  });
+});

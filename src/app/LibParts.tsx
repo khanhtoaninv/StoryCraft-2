@@ -35,7 +35,12 @@ export function LockButton({
   item: LibEntry;
   onChanged: () => void;
 }) {
-  const s = lockState(me, item);
+  const base = lockState(me, item);
+  // 0.12.171: mục công khai của người khác chỉ xem được: khóa đóng (chỉ đọc với người xem).
+  const readOnlyShared = !base.button && item.visibility === 'public';
+  const s = readOnlyShared
+    ? { ...base, icon: 'lock' as const, label: `${base.label}. Chỉ xem, không sửa được` }
+    : base;
   const data = { 'data-testid': 'lib-lock', 'data-state': s.icon };
   if (!s.button)
     return (
@@ -97,12 +102,18 @@ export function SetTree({
   current,
   onPick,
   onChanged,
+  bare,
 }: {
   lib: LibApi;
-  item: LibEntry;
+  item: Pick<SetBrief, 'id' | 'originId' | 'kind' | 'title' | 'visibility'> & {
+    ownerName?: string | null;
+  };
   set: SetInfo;
   setSet: (f: (s: SetInfo | null) => SetInfo | null) => void;
+  /** Chủ mục: kéo xếp, ✕ gỡ / giải tán. Không phải chủ (hoặc chỉ xem): chỉ bấm để xem. */
   own: boolean;
+  /** Không tiêu đề "Set" và không đường ngăn (dùng trong hộp nổi có tiêu đề riêng). */
+  bare?: boolean;
   /** Mục đang xem trong cây. */
   current: string;
   onPick: (id: string) => void;
@@ -141,13 +152,11 @@ export function SetTree({
       onChanged();
     });
   return (
-    <section className="lib-setbox" data-testid="lib-setbox">
-      <h3 className="acc-h3">Set</h3>
-      {own && (
-        <p className="acc-muted">
-          Kéo nút 6 chấm để xếp thứ tự (hoặc chọn nút rồi bấm mũi tên lên, xuống).
-        </p>
-      )}
+    <section
+      className={bare ? 'lib-setbox lib-setbox--bare' : 'lib-setbox'}
+      data-testid="lib-setbox"
+    >
+      {!bare && <h3 className="acc-h3">Set</h3>}
       <ul className="lib-set lib-set--tree" data-testid="lib-set">
         {list.map((x, i) => {
           const movable = own && i > 0;

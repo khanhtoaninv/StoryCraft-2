@@ -31,6 +31,7 @@ import { ImportLocal } from './ImportLocal';
 import { DemoPanel } from './DemoPanel';
 import { TeacherPage } from './TeacherPage';
 import { ResetPassword, SysPages } from './SysPages';
+import { ProfileBody, ProfilePage } from './ProfilePage';
 
 export function AccountPages({ route }: { route: AccountRoute }) {
   switch (route.k) {
@@ -40,6 +41,8 @@ export function AccountPages({ route }: { route: AccountRoute }) {
       return <Invite token={route.token} />;
     case 'hub':
       return <Hub />;
+    case 'profile':
+      return <ProfilePage key={route.uid} uid={route.uid} />;
     case 'sys':
       return <SysAdmin />;
     case 'school':
@@ -323,75 +326,82 @@ function Invite({ token }: { token: string }) {
 
 function Hub() {
   return (
-    <NeedLogin title="Tài khoản">
+    <NeedLogin title="Hồ sơ của tôi">
       {(me) => (
-        <Shell title="Tài khoản">
-          <section className="acc-card" data-testid="account-hub">
-            <p>
-              <b>{me.user.name}</b> · {me.user.email}
-            </p>
-            <ul className="acc-list">
-              {me.user.sysAdmin && (
-                <li>
-                  <a href="#/he-thong">Hệ thống (Admin): trường, Học vụ, Vận hành</a>
-                  {' · '}
-                  <a href="#/giao-trinh/dang-chay">Giáo trình đang chạy</a>
-                </li>
-              )}
-              {me.user.academic && (
-                <li data-testid="hub-academic">
-                  <b>Học vụ</b> <span className="acc-muted">(toàn hệ thống)</span>
-                  {' · '}
-                  <a href="#/giao-trinh/dang-chay">Giáo trình đang chạy</a>
-                  {' · '}
-                  <a href="#/kho">Thư viện</a>
-                  {' · '}
-                  <a href="#/giao-trinh">Giáo trình</a>
-                </li>
-              )}
-              {me.schools.map((s) => (
-                <li key={s.id} data-testid="hub-school">
-                  <b>{s.name}</b>{' '}
-                  <span className="acc-muted">({s.roles.map((r) => ROLE_NAME[r]).join(', ')})</span>
-                  {s.roles.includes('ops') && (
-                    <>
+        <Shell title="Hồ sơ của tôi">
+          <ProfileBody
+            uid="me"
+            aside={
+              <section className="acc-card" data-testid="account-hub">
+                <p>
+                  <b>{me.user.name}</b> · {me.user.email}
+                </p>
+                <ul className="acc-list">
+                  {me.user.sysAdmin && (
+                    <li>
+                      <a href="#/he-thong">Hệ thống (Admin): trường, Học vụ, Vận hành</a>
                       {' · '}
-                      <a href={`#/truong/${s.id}`}>Vận hành trường</a>
-                    </>
+                      <a href="#/giao-trinh/dang-chay">Giáo trình đang chạy</a>
+                    </li>
                   )}
-                  {s.roles.includes('teacher') && (
-                    <>
+                  {me.user.academic && (
+                    <li data-testid="hub-academic">
+                      <b>Học vụ</b> <span className="acc-muted">(toàn hệ thống)</span>
                       {' · '}
-                      <a href="#/hom-nay">Lịch dạy</a>
+                      <a href="#/giao-trinh/dang-chay">Giáo trình đang chạy</a>
                       {' · '}
-                      <a href="#/lop">Lớp của tôi</a>
-                    </>
+                      <a href="#/kho">Thư viện</a>
+                      {' · '}
+                      <a href="#/giao-trinh">Giáo trình</a>
+                    </li>
                   )}
-                  {(s.roles.includes('ops') || s.roles.includes('teacher')) && (
-                    <>
-                      {' · '}
-                      <a href={`#/truong/${s.id}/nhat-ky`}>Nhật ký truy cập</a>
-                    </>
+                  {me.schools.map((s) => (
+                    <li key={s.id} data-testid="hub-school">
+                      <b>{s.name}</b>{' '}
+                      <span className="acc-muted">
+                        ({s.roles.map((r) => ROLE_NAME[r]).join(', ')})
+                      </span>
+                      {s.roles.includes('ops') && (
+                        <>
+                          {' · '}
+                          <a href={`#/truong/${s.id}`}>Vận hành trường</a>
+                        </>
+                      )}
+                      {s.roles.includes('teacher') && (
+                        <>
+                          {' · '}
+                          <a href="#/hom-nay">Lịch dạy</a>
+                          {' · '}
+                          <a href="#/lop">Lớp của tôi</a>
+                        </>
+                      )}
+                      {(s.roles.includes('ops') || s.roles.includes('teacher')) && (
+                        <>
+                          {' · '}
+                          <a href={`#/truong/${s.id}/nhat-ky`}>Nhật ký truy cập</a>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                  {!me.schools.length && !me.user.sysAdmin && !me.user.academic && (
+                    <li className="acc-muted">Tài khoản chưa thuộc trường nào.</li>
                   )}
-                </li>
-              ))}
-              {!me.schools.length && !me.user.sysAdmin && !me.user.academic && (
-                <li className="acc-muted">Tài khoản chưa thuộc trường nào.</li>
-              )}
-              <li>
-                <a href="#/soan">Course trên máy</a>
-                {me.schools.length > 0 && (
-                  <>
-                    {' · '}
-                    <a href="#/dua-len" data-testid="hub-import">
-                      Đưa dữ liệu trên máy lên tài khoản
-                    </a>{' '}
-                  </>
-                )}
-              </li>
-            </ul>
-          </section>
-          <PasswordForm />
+                  <li>
+                    <a href="#/soan">Course trên máy</a>
+                    {me.schools.length > 0 && (
+                      <>
+                        {' · '}
+                        <a href="#/dua-len" data-testid="hub-import">
+                          Đưa dữ liệu trên máy lên tài khoản
+                        </a>{' '}
+                      </>
+                    )}
+                  </li>
+                </ul>
+              </section>
+            }
+            below={<PasswordForm />}
+          />
         </Shell>
       )}
     </NeedLogin>

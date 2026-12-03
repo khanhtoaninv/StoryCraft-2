@@ -109,7 +109,7 @@ export function navOf(me: Me, hash: string): NavGroup[] {
         { label: 'Quản trị', href: '#/he-thong', testId: 'nav-sys' },
         { label: 'Trường', href: '#/he-thong/truong', testId: 'nav-sys-schools' },
         { label: 'Tài khoản', href: '#/he-thong/tai-khoan', testId: 'nav-sys-users' },
-        ...(me.user.academic ? [] : [...lib, curriculumItem]),
+        ...(me.user.academic ? [] : [curriculumItem, ...lib]),
         { label: 'Nhật ký', href: '#/he-thong/nhat-ky', testId: 'nav-sys-log' },
         { label: 'Cài đặt', href: '#/he-thong/cai-dat', testId: 'nav-sys-settings' },
       ],

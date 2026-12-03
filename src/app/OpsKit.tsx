@@ -117,7 +117,16 @@ export function Progress({ value, max, label }: { value: number; max: number; la
 }
 
 /** Ảnh chữ cái (chưa có ảnh học sinh): hai chữ đầu của tên gọi. */
-export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
+export function Avatar({
+  name,
+  size = 32,
+  src,
+}: {
+  name: string;
+  size?: number;
+  /** Ảnh đại diện (data URL); không có thì hai chữ đầu của tên. */
+  src?: string | null;
+}) {
   const parts = name.trim().split(/\s+/);
   const text = (
     parts.length > 1 ? parts.at(-2)![0] + parts.at(-1)![0] : (parts[0] ?? '?').slice(0, 2)
@@ -128,7 +137,7 @@ export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
       style={{ width: size, height: size, fontSize: size * 0.38 }}
       aria-hidden
     >
-      {text}
+      {src ? <img className="ops-avatar__img" src={src} alt="" /> : text}
     </span>
   );
 }

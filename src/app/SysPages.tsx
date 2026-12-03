@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ROLE_NAME, type SchoolRole } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Denied, NeedLogin, Shell } from './AccountShell';
-import type { SysTab } from './accountRoutes';
-import { Badge, Card, Empty, Stat, Stats } from './OpsKit';
+import { go, type SysTab } from './accountRoutes';
+import { Avatar, Badge, Card, Empty, Stat, Stats } from './OpsKit';
 import { Settings } from './SysSettings';
 
 const TITLE: Record<SysTab, string> = {
@@ -276,15 +276,38 @@ interface UserRow {
   schools: { id: string; name: string; role: SchoolRole }[];
 }
 
+const USER_PAGE = 25;
+
 function Users() {
   const [q, setQ] = useState('');
   const [list, setList] = useState<UserRow[] | null>(null);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
+  // 0.12.171: vào trang là thấy cả danh sách (theo trang); ô tìm lọc theo email hoặc tên.
+  const load = async (to: number, query: string) => {
+    const r = await api<{ rows: UserRow[]; total: number }>(
+      'GET',
+      `/sys/users?q=${encodeURIComponent(query.trim())}&page=${to}&size=${USER_PAGE}`,
+    );
+    if (!r.ok) return toast(r.message, 'error');
+    setList(r.data.rows);
+    setTotal(r.data.total);
+    setPage(to);
+  };
   const search = async (e?: FormEvent) => {
     e?.preventDefault();
-    const r = await api<UserRow[]>('GET', `/sys/users?q=${encodeURIComponent(q.trim())}`);
-    if (!r.ok) return toast(r.message, 'error');
-    setList(r.data);
+    await load(e ? 0 : page, q);
   };
+  useEffect(() => {
+    void api<{ rows: UserRow[]; total: number }>(
+      'GET',
+      `/sys/users?q=&page=0&size=${USER_PAGE}`,
+    ).then((r) => {
+      if (!r.ok) return toast(r.message, 'error');
+      setList(r.data.rows);
+      setTotal(r.data.total);
+    });
+  }, []);
   const reset = async (u: UserRow) => {
     const ok = await confirmDialog({
       title: `Đặt lại mật khẩu cho ${u.name}?`,
@@ -315,12 +338,12 @@ function Users() {
     void search();
   };
   return (
-    <Card title="Tìm tài khoản" testId="sys-users">
+    <Card title="Tài khoản" testId="sys-users">
       <form className="acc-inline" onSubmit={(e) => void search(e)}>
         <input
           className="ui-input"
           type="search"
-          placeholder="Email hoặc tên (ít nhất 2 ký tự)"
+          placeholder="Tìm theo email hoặc tên"
           aria-label="Email hoặc tên"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -345,9 +368,22 @@ function Users() {
             </thead>
             <tbody>
               {list.map((u) => (
-                <tr key={u.id} data-testid="sys-user">
+                <tr
+                  key={u.id}
+                  data-testid="sys-user"
+                  className="sys-user-row"
+                  onClick={() => go(`#/ho-so/${u.id}`)}
+                >
                   <td>
-                    <b>{u.name}</b> <span className="acc-muted">{u.email}</span>
+                    <Avatar name={u.name} size={28} />{' '}
+                    <a
+                      href={`#/ho-so/${u.id}`}
+                      data-testid="sys-user-open"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <b>{u.name}</b>
+                    </a>{' '}
+                    <span className="acc-muted">{u.email}</span>
                     {u.admin && <span className="acc-chip">Admin</span>}
                     {u.academic && <span className="acc-chip">Học vụ</span>}
                   </td>
@@ -360,7 +396,7 @@ function Users() {
                       {u.status === 'active' ? 'Dùng được' : 'Đang khóa'}
                     </Badge>
                   </td>
-                  <td className="acc-actions">
+                  <td className="acc-actions" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
                       className="ui-btn ui-btn--line"
@@ -393,6 +429,29 @@ function Users() {
           </table>
         </div>
       )}
+      {total > USER_PAGE && (
+        <div className="acc-row lib-more" data-testid="sys-user-pager">
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            disabled={page <= 0}
+            onClick={() => void load(page - 1, q)}
+          >
+            Trước
+          </button>
+          <span className="acc-muted">
+            Trang {page + 1} / {Math.ceil(total / USER_PAGE)} · {total} tài khoản
+          </span>
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            disabled={(page + 1) * USER_PAGE >= total}
+            onClick={() => void load(page + 1, q)}
+          >
+            Sau
+          </button>
+        </div>
+      )}
     </Card>
   );
 }
@@ -411,6 +470,7 @@ const LOG_VERB: Record<string, string> = {
   'user.reset': 'tạo liên kết đặt lại mật khẩu cho',
   'user.lock': 'khóa tài khoản',
   'user.unlock': 'mở khóa tài khoản',
+  'user.profile': 'sửa hồ sơ của',
   'settings.openai.save': 'lưu khóa dịch vụ',
   'settings.openai.remove': 'gỡ khóa dịch vụ',
   'settings.theme.save': 'đổi theme chung thành',

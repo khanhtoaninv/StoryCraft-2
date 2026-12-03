@@ -4,6 +4,7 @@ export type AccountRoute =
   | { k: 'login' }
   | { k: 'invite'; token: string }
   | { k: 'hub' }
+  | { k: 'profile'; uid: string }
   | { k: 'sys' }
   | { k: 'school'; sid: string; tab?: SchoolTab }
   | { k: 'student'; sid: string; stid: string }
@@ -53,6 +54,8 @@ export function parseAccountHash(hash: string): AccountRoute | null {
   if (h === '/dang-nhap') return { k: 'login' };
   if (h === '/tai-khoan') return { k: 'hub' };
   if (h === '/he-thong') return { k: 'sys' };
+  const pm = /^\/ho-so\/([\w-]+)$/.exec(h);
+  if (pm) return { k: 'profile', uid: pm[1] };
   if (h === '/lop') return { k: 'teach' };
   if (h === '/hom-nay') return { k: 'today' };
   if (h === '/the') return { k: 'cards' };

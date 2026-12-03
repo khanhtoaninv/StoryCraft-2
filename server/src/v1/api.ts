@@ -51,6 +51,7 @@ import { TEACHER_H } from './teachers';
 import { PROGRESS_H } from './progressApi';
 import { changeMany, dayOf, ENROLL_H, moveAt } from './enroll';
 import { activeSql } from '../../../src/core/rosterAt';
+import { PROFILE_H } from './profile';
 import { SYS2_H, sysLog } from './sysAdmin';
 import { okUrl } from '../../../src/core/workMatch';
 import {
@@ -115,6 +116,8 @@ interface UserRow {
   is_academic: number;
   login_fail: number;
   login_locked_until: number;
+  display_name?: string | null;
+  avatar?: string | null;
 }
 interface SchoolRow {
   id: string;
@@ -253,6 +256,8 @@ async function meOf(env: V1Env, u: UserRow) {
       name: u.name,
       sysAdmin: u.sys_admin === 1,
       academic: u.is_academic === 1,
+      displayName: u.display_name ?? null,
+      avatar: u.avatar ?? null,
     },
     schools: rows.results.map((s) => ({ ...s, roles: s.roles.split(',').sort() })),
   };
@@ -1791,6 +1796,7 @@ const H: Record<string, Handler> = {
   ...PROGRESS_H,
   ...ENROLL_H,
   ...SYS2_H,
+  ...PROFILE_H,
 };
 
 async function schoolIdsKnown(env: V1Env, ids: string[]): Promise<string[]> {

@@ -54,6 +54,15 @@ export const ROLE_NAME: Record<SchoolRole, string> = {
 };
 
 export interface Me {
-  user: { id: string; email: string; name: string; sysAdmin: boolean; academic: boolean };
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    sysAdmin: boolean;
+    academic: boolean;
+    /** Tên hiển thị và ảnh đại diện (hồ sơ, 0.12.171). */
+    displayName?: string | null;
+    avatar?: string | null;
+  };
   schools: { id: string; name: string; status: string; roles: SchoolRole[] }[];
 }

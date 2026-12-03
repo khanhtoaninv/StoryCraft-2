@@ -1,7 +1,7 @@
 // Ô tài khoản ở thanh trên (mốc 11 đợt 2): chưa đăng nhập thì nút "Đăng nhập"; đã đăng nhập thì tên
 // (mở trang tài khoản) và nút "Đăng xuất" luôn hiện (KIEN-TRUC 6.1).
 import { logout, useAccount } from './accountState';
-import { MoreMenu } from './OpsKit';
+import { Avatar, MoreMenu } from './OpsKit';
 
 export function AccountBar() {
   const a = useAccount();
@@ -15,7 +15,8 @@ export function AccountBar() {
   return (
     <span className="acc-bar" data-testid="account-bar">
       <a className="acc-bar__name" href="#/tai-khoan" title={a.me.user.email}>
-        {a.me.user.name}
+        <Avatar name={a.me.user.name} size={24} src={a.me.user.avatar} />{' '}
+        {a.me.user.displayName || a.me.user.name}
       </a>
       <MoreMenu label="Menu thêm" testId="account-menu" icon="menu">
         <a className="ui-btn ui-btn--line" href="#/soan" data-testid="menu-local">

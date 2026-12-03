@@ -1,12 +1,13 @@
 // Phần dùng chung của các trang dạng Thư viện (Thư viện, Kiểm duyệt; kế hoạch TV-1): tìm, chip loại, sắp xếp,
 // lưới / hàng, thẻ, "Xem thêm".
 import { useState, type DragEvent, type ReactNode } from 'react';
-import { KIND_NAME, type ItemKind } from '../core/serverLib';
+import { KIND_NAME, type ItemKind, type LibApi } from '../core/serverLib';
 import { Icon } from '../ui/Icon';
 import type { LibEntry } from './libActions';
 import { Tags } from './LibParts';
 import { LibStatusBadge } from './libTabs';
 import { ByLine } from './ResourceLine';
+import { SetPopup } from './SetPopup';
 import { KindCover } from './resourceActions';
 
 export const KINDS = Object.keys(KIND_NAME) as ItemKind[];
@@ -178,6 +179,7 @@ export function LibCardBox({
   by,
   onOpen,
   onOpenParent,
+  lib,
   onTag,
   lock,
   actions,
@@ -192,7 +194,10 @@ export function LibCardBox({
   /** Tên người tạo, hiện cùng ảnh đại diện dưới tên. */
   by: string;
   onOpen: () => void;
+  /** Mở một mục của set (bấm một hàng trong hộp "Set"). */
   onOpenParent: (id: string) => void;
+  /** Có: dòng "Set" mở hộp danh sách set. */
+  lib: LibApi;
   onTag: (t: string) => void;
   lock: ReactNode;
   actions: ReactNode;
@@ -207,6 +212,7 @@ export function LibCardBox({
   banner?: ReactNode;
 }) {
   const sets = item.children ?? 0;
+  const [setOpen, setSetOpen] = useState(false);
   const tags = item.tags ?? [];
   return (
     <article
@@ -246,15 +252,26 @@ export function LibCardBox({
             {path}
           </span>
         )}
-        {item.parent && (
+        {item.parent ? (
           <button
             type="button"
             className="lib-card__parent"
             data-testid="lib-card-parent"
-            onClick={() => onOpenParent(item.parent!.id)}
+            onClick={() => setSetOpen(true)}
           >
             Set: <u>{item.parent.title}</u>
           </button>
+        ) : (
+          sets > 0 && (
+            <button
+              type="button"
+              className="lib-card__parent"
+              data-testid="lib-setmark"
+              onClick={() => setSetOpen(true)}
+            >
+              <u>Set · {sets} mục con</u>
+            </button>
+          )
         )}
       </div>
       <div className="lib-tagrow">
@@ -268,14 +285,10 @@ export function LibCardBox({
       <LibStatusBadge item={item} />
       {banner}
       {lock && <span className="lib-card__lock">{lock}</span>}
-      {sets > 0 && (
-        <span className="acc-row">
-          <span className="lib-setmark" data-testid="lib-setmark">
-            Set {sets}
-          </span>
-        </span>
-      )}
       <span className="kho-card__acts">{actions}</span>
+      {setOpen && (
+        <SetPopup lib={lib} item={item} onOpen={onOpenParent} onClose={() => setSetOpen(false)} />
+      )}
     </article>
   );
 }

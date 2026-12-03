@@ -81,6 +81,8 @@
   --ui-kind-lesson: #15803d;
   --ui-hotspotFill: #2563eb; /* tấm Hotspot khi soạn (xanh, vẽ trong suốt) */
   /* 0.12.170: màu phẳng của bìa thẻ Thư viện theo loại tài nguyên (chữ và icon trắng). */
+  --ui-resText: #ffffff;
+  --ui-coverVeil: rgb(255 255 255 / 55%); /* vòng khóa mờ trên bìa thẻ */
   --ui-res-course: #534ab7;
   --ui-res-storyline: #185fa5;
   --ui-res-reading: #0f6e56;

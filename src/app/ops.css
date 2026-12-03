@@ -892,7 +892,7 @@ a.acc-sumcard:hover {
 }
 /* 0.12.170: bìa thẻ (dạng lưới) tô phẳng theo loại, icon và chữ trắng; hàng danh sách giữ nền xám. */
 .kho-card .kho-card__cover:not(.kho-card__cover--image) {
-  color: #fff;
+  color: var(--ui-resText);
   background: var(--ui-res-course);
 }
 .kho-card .kho-card__cover[data-kind='storyline'] {
@@ -4896,4 +4896,139 @@ li[draggable='true'] {
 }
 .gt-meta__fill {
   flex: 1;
+}
+
+/* 0.12.171: Set gọn (tab Thông tin và hộp "Set"): một hàng = biểu tượng loại, tên, ảnh + tác giả; cha nền xám, con thụt vào. */
+.lib-set__item {
+  flex-direction: row;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 6px;
+}
+.lib-set__item .res-line {
+  flex: 1 1 auto;
+}
+.lib-set__item--parent {
+  border-color: transparent;
+  background: var(--ui-surfaceAlt);
+}
+.lib-set__item--parent[aria-current='true'] {
+  border-color: transparent;
+  background: var(--ui-surfaceAlt);
+}
+.lib-set__x {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.lib-setbox--bare {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.set-popup {
+  width: min(480px, 92vw);
+}
+.set-popup .lib-set__item:hover {
+  background: var(--ui-surfaceHover);
+}
+/* Dòng "Set" của thẻ: liên kết gạch chân. */
+.lib-card__parent u {
+  text-underline-offset: 2px;
+}
+.lib-card__parent:hover {
+  color: var(--ui-text);
+}
+/* Khóa trên ảnh bìa: vòng tròn mờ. */
+.kho-card .lib-card__lock .lib-lock {
+  background: var(--ui-coverVeil);
+  box-shadow: none;
+  color: var(--ui-ink);
+}
+.kho-card .lib-card__lock .lib-lock[data-state='lock'] {
+  background: var(--ui-coverVeil);
+}
+/* "Dùng cho buổi": viền mảnh, nền trong. */
+.kho-card__acts .ui-btn[data-testid='kho-use'] {
+  border: 0.5px solid var(--ui-borderStrong);
+  background: transparent;
+  color: var(--ui-text);
+}
+.kho-card__acts .ui-btn[data-testid='kho-use']:hover {
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+}
+
+/* Hồ sơ kiểu CV (0.12.171). */
+.ops-avatar {
+  overflow: hidden;
+}
+.ops-avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.acc-bar__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+.prof {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: var(--ui-space-4);
+  align-items: start;
+}
+.prof__side,
+.prof__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+.prof__photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px dashed var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  text-align: center;
+}
+.prof__photo--over {
+  border-color: var(--ui-primary);
+  background: var(--ui-surfaceAlt);
+}
+.prof__name {
+  text-align: center;
+}
+.prof__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ui-space-1);
+  margin: 0;
+}
+.prof__dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--ui-space-1) var(--ui-space-4);
+  margin: 0;
+}
+.prof__dl dt {
+  color: var(--ui-textMuted);
+}
+.prof__dl dd {
+  margin: 0;
+}
+.sys-user-row {
+  cursor: pointer;
+}
+.sys-user-row:hover {
+  background: var(--ui-surfaceAlt);
+}
+@media (max-width: 760px) {
+  .prof {
+    grid-template-columns: 1fr;
+  }
 }

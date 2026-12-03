@@ -417,6 +417,7 @@ function Queue({ me }: { me: Me }) {
                   by={x.ownerName}
                   onOpen={() => setOpen(x.id)}
                   onOpenParent={openParent}
+                  lib={lib}
                   onTag={searchTag}
                   // Chỉ mục mới đổi khóa được ngay trên thẻ; hai phần kia chỉ xem.
                   lock={

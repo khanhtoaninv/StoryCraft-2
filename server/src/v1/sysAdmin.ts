@@ -159,13 +159,27 @@ export const SYS2_H: Record<string, Handler> = {
   /** Tìm tài khoản theo email hoặc tên (cả giáo viên): trường, vai, lần đăng nhập cuối. */
   sysUsers: async (c) => {
     const q = (c.url.searchParams.get('q') ?? '').trim().toLowerCase();
-    if (q.length < 2) return [];
+    // 0.12.171: có `page` thì trả {rows, total} theo trang (ô tìm trống = cả danh sách); không có thì như cũ (mảng, tìm ≥ 2 ký tự).
+    const paged = c.url.searchParams.has('page');
+    if (!paged && q.length < 2) return [];
+    const size = Math.min(100, Math.max(1, Number(c.url.searchParams.get('size')) || 25));
+    const page = Math.max(0, Number(c.url.searchParams.get('page')) || 0);
+    const like = `%${q}%`;
+    const total = paged
+      ? ((
+          await c.env.SYS.prepare(
+            'SELECT COUNT(*) AS n FROM users WHERE lower(email) LIKE ? OR lower(name) LIKE ?',
+          )
+            .bind(like, like)
+            .first<{ n: number }>()
+        )?.n ?? 0)
+      : 0;
     const rows = (
       await c.env.SYS.prepare(
-        `SELECT id, email, name, status, sys_admin, is_academic, last_login_at, created_at FROM users
-         WHERE lower(email) LIKE ? OR lower(name) LIKE ? ORDER BY name LIMIT 50`,
+        `SELECT id, email, name, status, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar FROM users
+         WHERE lower(email) LIKE ? OR lower(name) LIKE ? ORDER BY name LIMIT ? OFFSET ?`,
       )
-        .bind(`%${q}%`, `%${q}%`)
+        .bind(like, like, paged ? size : 50, paged ? page * size : 0)
         .all<{
           id: string;
           email: string;
@@ -175,6 +189,7 @@ export const SYS2_H: Record<string, Handler> = {
           is_academic: number;
           last_login_at: number | null;
           created_at: number;
+          has_avatar: number;
         }>()
     ).results;
     const out = [];
@@ -196,10 +211,11 @@ export const SYS2_H: Record<string, Handler> = {
         academic: u.is_academic === 1,
         lastLoginAt: u.last_login_at,
         createdAt: u.created_at,
+        hasAvatar: u.has_avatar === 1,
         schools: m.map((x) => ({ id: x.id, name: x.name, role: x.role })),
       });
     }
-    return out;
+    return paged ? { rows: out, total, page, size } : out;
   },
 
   /** Khóa / mở khóa tài khoản. Khóa: hủy mọi phiên đăng nhập ngay. Không tự khóa mình. */
