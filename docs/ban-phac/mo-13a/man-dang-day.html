@@ -361,7 +361,7 @@ function startResize(e,c){const sel=S.sel,o=sel.o,b=rawBox(sel),r=cv.getBounding
  const orig=sel.k=='s'?o.p.map(q=>q.slice()):{x:o.x,y:o.y,w:o.w,h:o.h,z:o.z||54};
  const mv=ev=>{const p=P(ev),tx=p[0]-gx,ty=p[1]-gy;
   if(sel.k=='t'){const sc=Math.max(.2,Math.hypot(tx-ax,ty-ay)/Math.max(1,Math.hypot(cx-ax,cy-ay)));o.z=Math.max(14,Math.min(400,orig.z*sc));o.x=ax+(orig.x-ax)*sc;o.y=ay+(orig.y-ay)*sc;const el=o.el;el.style.fontSize='calc(var(--s)*'+o.z+'px)';el.style.left=o.x/19.2+'%';el.style.top=o.y/10.8+'%'}
-  else{const sx=Math.abs(cx-ax)<2?1:Math.max(.05,(tx-ax)/(cx-ax)),sy=Math.abs(cy-ay)<2?1:Math.max(.05,(ty-ay)/(cy-ay));
+  else{const fx=v=>Math.abs(v)<.02?(v<0?-.02:.02):v,sx=Math.abs(cx-ax)<2?1:fx((tx-ax)/(cx-ax)),sy=Math.abs(cy-ay)<2?1:fx((ty-ay)/(cy-ay));
    if(sel.k=='s')o.p=orig.map(q=>[ax+(q[0]-ax)*sx,ay+(q[1]-ay)*sy]);
    else{const nx=ax+(orig.x-ax)*sx,nx2=ax+(orig.x+orig.w-ax)*sx,ny=ay+(orig.y-ay)*sy,ny2=ay+(orig.y+orig.h-ay)*sy;o.x=Math.min(nx,nx2);o.w=Math.abs(nx2-nx);o.y=Math.min(ny,ny2);o.h=Math.abs(ny2-ny);const el=sel.el||document.querySelector('#ann .cover');}
    if(sel.k=='s')draw();else ann()}
