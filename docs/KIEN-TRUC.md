@@ -470,6 +470,8 @@ Phạm vi: **T** = cả trường (các trường được giao), **L** = lớp 
 | Ghi nhận đồng ý; xem nhật ký truy cập; mở bản ghi lớp | — | — | T (như quản trị trường ở bản 2) | M (bản ghi của mình) | — |
 | Xem dữ liệu học sinh | — | — | T (ghi nhật ký) | L, B | — |
 
+**Bản 3.20 (`0.12.155`):** dòng "Soạn bài, tạo nháp, trình duyệt" của Admin và Học vụ gồm **mọi loại tài nguyên, kể cả Bài app và Bài HTML** (trước đây chỉ giáo viên soạn hai loại này); bài soạn ở "Của tôi" (M), duyệt như cũ. Máy chủ: `m11-bai-giang` kiểm theo quyền này.
+
 Giữ K4: Admin và Học vụ **không** xem dữ liệu học sinh; chỉ chỉ số ẩn danh.
 
 ### 12.5 Không có dạy ngoại tuyến

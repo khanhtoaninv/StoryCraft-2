@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.159`, build, lint; **test mức 3 đạt** (đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca; `countries.test.ts` cần `npm install` vì thiếu `world-atlas` ở worktree).
+- **Phiên bản app:** `0.12.159`, build, lint; **test mức 3 đạt** (đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca; `countries.test.ts` đã có `world-atlas` sau `npm install`).
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.159`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
-- **`.156`–`.159`** (`LICH-SU.md` "Đợt 0.12.156–0.12.159"): lịch theo lớp, Giáo trình, buổi dạy tự thay buổi cũ: chờ xem tay và chụp đối chiếu. Còn: trang Unit / tổng quan Giáo trình chưa chuẩn hóa như trang bài; `WeekGrid` Vận hành còn nút chữ; chọn bài sau khi kéo trong cây theo chỉ số; ghi mục `.140`–`.155` vào `LICH-SU.md` (chưa có).
+- **`.156`–`.159`** (`LICH-SU.md` "Đợt 0.12.156–0.12.159"): lịch theo lớp, Giáo trình, buổi dạy tự thay buổi cũ: chờ xem tay và chụp đối chiếu. Còn: trang Unit / tổng quan Giáo trình chưa chuẩn hóa như trang bài; `WeekGrid` Vận hành còn nút chữ; chọn bài sau khi kéo trong cây theo chỉ số.
 - **Chuẩn UX: khi làm bước Chuẩn UX mới đọc `BAN-GIAO-CHUAN-UX.md` (không đọc lúc mở phiên)**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`), 6 (`.129`–`.132`), 7 Hình ảnh (`.133`–`.137`, `BAN-GIAO-BUOC-7.md`, đạt mức 3): chờ xem tay.
 - Bước 9 Reading `.138`, bước 10 PDF `.139` (`KE-HOACH-BUOC-9.md`, `-10.md`): chưa mức 3, chưa chụp đối chiếu `pdf.html`, chưa xem tay; PDF ⋯ chưa có Chia sẻ, Xóa. Bước 11 Link, HTML `.140` (`KE-HOACH-BUOC-11.md`), `.141`–`.142` (màn xem chung): chưa chạy test, chưa xem tay.
 - **Kế:** test mức 2; bước 8 Map tour (vẽ bản phác trước). `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
