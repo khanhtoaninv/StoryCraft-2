@@ -102,7 +102,7 @@ describe('mã', () => {
   });
 });
 
-describe('nội dung ở cấp Unit', () => {
+describe('đơn vị giảng dạy và Khởi tạo Bài giảng', () => {
   const raw = {
     code: 'OW',
     units: [
@@ -113,30 +113,100 @@ describe('nội dung ở cấp Unit', () => {
         name: 'Có lesson',
         items: ['z'],
         info: { objective: 'Mục tiêu', content: '', activities: '' },
-        lessons: [{ id: 'k1', code: 'OW-2-1', name: 'L1', items: ['y', 'w'] }],
+        lessons: [
+          { id: 'k1', code: 'OW-2-1', name: 'L1', items: ['y', 'w'] },
+          { id: 'k2', code: 'OW-2-2', name: 'L2', items: [] },
+        ],
       },
       { id: 'c', code: 'OW-3', name: 'Trống', lessons: [] },
+      {
+        id: 'd',
+        code: 'OW-4',
+        name: 'Thông tin cũ',
+        lessons: [],
+        info: { objective: 'A\nB', content: '', activities: 'C' },
+      },
     ],
   };
 
-  it('đọc nội dung riêng của Unit (không trùng) và Thông tin; dữ liệu cũ không có thì để trống', () => {
+  it('Unit không có lesson mà có bài giảng thì đã khởi tạo; Unit trống thì chưa', () => {
     const d = normalizeData(raw, 'Oxford World');
-    expect(d.units[0].items).toEqual(['x', 'y']);
-    expect(d.units[1].info).toEqual({ objective: 'Mục tiêu', content: '', activities: '' });
+    expect(d.units[0]).toMatchObject({ ready: true, items: ['x', 'y'] });
+    expect(d.units[2].ready).toBeUndefined();
     expect(d.units[2].items).toEqual([]);
+  });
+
+  it('Unit vừa có bài giảng riêng vừa có lesson: bài giảng riêng thành lesson đầu giữ mã uo_<unit>, Unit thành nhóm', () => {
+    const d = normalizeData(raw, 'Oxford World');
+    const u = d.units[1];
+    expect(u.ready).toBeUndefined();
+    expect(u.items).toEqual([]);
+    expect(u.lessons.map((k) => k.id)).toEqual([unitEntryId('b'), 'k1', 'k2']);
+    expect(u.lessons[0]).toMatchObject({ ready: true, name: 'Có lesson', items: ['z'] });
+    expect(u.lessons[0].body).toContain('Mục tiêu');
+    expect(u.lessons[1].ready).toBe(true);
+    expect(u.lessons[2].ready).toBeUndefined();
+  });
+
+  it('ba ô Thông tin cũ gộp thành một ô Nội dung có tiêu đề, bỏ ô trống', () => {
+    const d = normalizeData(raw, 'Oxford World');
+    expect(d.units[3]).toMatchObject({ ready: true });
+    expect(d.units[3].body).toBe(
+      '<p><b>Mục tiêu</b></p><p>A</p><p>B</p><p><b>Hoạt động</b></p><p>C</p>',
+    );
+    expect(d.units[3].body).not.toContain('Nội dung');
+  });
+
+  it('chuyển một lần rồi ổn định; dữ liệu cũ bị nhận ra, dữ liệu mới thì không', () => {
+    expect(isLegacy(raw)).toBe(true);
+    const d = normalizeData(raw, 'Oxford World');
+    expect(isLegacy(d)).toBe(false);
     expect(normalizeData(d, 'Oxford World')).toEqual(d);
   });
 
-  it('Unit không có lesson là một bài của lộ trình; Unit có lesson thì chỉ lesson chiếm buổi', () => {
+  it('lộ trình và mục dùng chỉ gồm đơn vị giảng dạy đã khởi tạo', () => {
     const d = normalizeData(raw, 'Oxford World');
-    expect(allLessons(d).map((k) => k.id)).toEqual([unitEntryId('a'), 'k1']);
+    expect(allLessons(d).map((k) => k.id)).toEqual([
+      unitEntryId('a'),
+      unitEntryId('b'),
+      'k1',
+      unitEntryId('d'),
+    ]);
+    expect(allEntries(d)[0]).toMatchObject({ code: 'OW-1', name: 'Chỉ Unit', own: true });
     expect(unitEntry(d.units[2])).toBeNull();
+    expect(unitEntry(d.units[1])).toBeNull();
+    expect(allRefs(d)).toEqual(['x', 'y', 'z', 'w']);
   });
 
-  it('mọi mục có nội dung gồm nội dung riêng của Unit rồi lesson; mục dùng gồm cả hai cấp', () => {
+  it('Gỡ Bài giảng (bỏ ready, body, items) làm đơn vị rời lộ trình; nhóm không giữ cờ ready', () => {
     const d = normalizeData(raw, 'Oxford World');
-    expect(allEntries(d).map((k) => k.id)).toEqual([unitEntryId('a'), unitEntryId('b'), 'k1']);
-    expect(allEntries(d)[0]).toMatchObject({ code: 'OW-1', name: 'Chỉ Unit', own: true });
-    expect(allRefs(d)).toEqual(['x', 'y', 'z', 'w']);
+    const gone = normalizeData(
+      {
+        ...d,
+        units: d.units.map((u) => (u.id === 'a' ? { ...u, ready: undefined, items: [] } : u)),
+      },
+      'Oxford World',
+    );
+    expect(gone.units[0].ready).toBeUndefined();
+    expect(allLessons(gone).map((k) => k.id)).not.toContain(unitEntryId('a'));
+    const bad = normalizeData(
+      {
+        code: 'X',
+        units: [
+          {
+            id: 'g',
+            code: 'X-1',
+            name: 'G',
+            ready: true,
+            lessons: [{ id: 'l', code: 'X-1-1', name: 'L', items: [] }],
+          },
+        ],
+      },
+      'X',
+    );
+    expect(bad.units[0].ready).toBeUndefined();
+    expect(isLegacy({ units: [{ id: 'g', ready: true, lessons: [{ id: 'l', items: [] }] }] })).toBe(
+      true,
+    );
   });
 });

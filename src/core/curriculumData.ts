@@ -1,26 +1,28 @@
 // Dữ liệu giáo trình (kế hoạch Giáo trình và Kiểm duyệt, mục 3, 4.2): Giáo trình › Unit › Lesson. Unit, lesson có
-// mã do Học vụ nhập (không đổi khi đổi thứ tự) và tên. Lesson gồm "Thông tin" (mục tiêu, nội dung, hoạt động) và
-// danh sách tài nguyên (`items`: mã dòng bài của thư viện, theo thứ tự; mục đầu là mục trên cùng, không chép).
-// Unit có định mức buổi (`quota`, tham khảo). Logic thuần, dùng chung app và máy chủ.
+// mã do Học vụ nhập (không đổi khi đổi thứ tự) và tên. **Đơn vị giảng dạy** là mục lá: Lesson, hoặc Unit không chia
+// Lesson. Đơn vị giảng dạy chỉ dạy được sau khi "Khởi tạo Bài giảng" (`ready`); khi đó có Nội dung (`body`, HTML đã
+// lọc) và Bài giảng (`items`: mã dòng bài của thư viện, theo thứ tự; mục đầu là mục trên cùng, không chép).
+// Unit có Lesson là nhóm: không khởi tạo được, không giữ `items`, `body`. Unit có định mức buổi (`quota`, tham khảo).
+// Logic thuần, dùng chung app và máy chủ.
 //
 // Dạng lưu (`curricula.data`):
-//   { code, units: [{ id, code, name, quota, lessons: [{ id, code, name, info?, items }] }],
+//   { code, units: [{ id, code, name, quota, ready?, body?, items, lessons: [{ id, code, name, ready?, body?, items }] }],
 //     milestones: [{ kind: 'mid' | 'final', after: <mã unit> }] }
-// Dạng cũ (Level › Unit › Lesson có bài chính `ref` và set; hoặc Unit phẳng) đọc được qua `normalizeData`. Lesson
+// Dạng cũ (Level › Unit › Lesson có bài chính `ref` và set; Unit vừa có bài giảng vừa có Lesson; "Thông tin" ba ô
+// `info`) đọc được qua `normalizeData`. Lesson
 // chuyển đổi giữ mã nội bộ bằng mã bài chính cũ nên lịch, tiến độ, báo cáo không phải chuyển. Mỗi Level tách
 // thành một giáo trình (`splitLegacy`).
 
-export interface LessonInfo {
-  objective: string;
-  content: string;
-  activities: string;
-}
+import { cleanHtml, htmlEmpty, textToHtml } from './richHtml';
+
 export interface CLesson {
   id: string;
   code: string;
   name: string;
-  /** Mục tiêu, nội dung, hoạt động của lesson (Học vụ nhập; trống thì không lưu). */
-  info?: LessonInfo;
+  /** Đã "Khởi tạo Bài giảng": có Nội dung và Bài giảng, dạy được. */
+  ready?: true;
+  /** Nội dung của lesson (HTML đã lọc, `richHtml.ts`); trống thì không lưu. */
+  body?: string;
   /** Mã dòng bài (`origin_id`) theo thứ tự. */
   items: string[];
   /** Chỉ có ở "lesson của Unit" (nội dung riêng của Unit, xem `unitEntry`); không lưu. */
@@ -32,10 +34,12 @@ export interface CUnit {
   name: string;
   /** Định mức buổi của Unit (tham khảo; vượt thì đổi màu, không chặn). */
   quota: number | null;
-  /** Nội dung riêng của Unit (mã dòng bài theo thứ tự); Unit không có lesson thì đây là bài giảng của Unit. */
+  /** Đã "Khởi tạo Bài giảng" (chỉ Unit không có lesson). */
+  ready?: true;
+  /** Bài giảng của Unit không có lesson (mã dòng bài theo thứ tự); Unit có lesson thì luôn trống. */
   items: string[];
-  /** Thông tin (mục tiêu, nội dung, hoạt động) của Unit; trống thì không lưu. */
-  info?: LessonInfo;
+  /** Nội dung của Unit không có lesson (HTML đã lọc); trống thì không lưu. */
+  body?: string;
   lessons: CLesson[];
 }
 export interface CMilestone {
@@ -77,15 +81,22 @@ function readQuota(v: unknown): number | null {
   return Number.isInteger(n) && n >= 1 && n <= 20 ? n : null;
 }
 
-/** Ba ô của lesson; trống cả ba thì không có. */
-function readInfo(v: unknown): LessonInfo | undefined {
-  const o = obj(v);
-  const info = {
-    objective: s(o.objective, 2000).trim(),
-    content: s(o.content, 4000).trim(),
-    activities: s(o.activities, 4000).trim(),
-  };
-  return info.objective || info.content || info.activities ? info : undefined;
+/** Nội dung của một mục: `body` mới, hoặc ba ô `info` cũ (mục tiêu, nội dung, hoạt động) gộp thành đoạn có tiêu đề. */
+function readBody(o: Record<string, unknown>): string | undefined {
+  const own = cleanHtml(o.body);
+  if (!htmlEmpty(own)) return own;
+  const info = obj(o.info);
+  const parts = (
+    [
+      ['objective', 'Mục tiêu'],
+      ['content', 'Nội dung'],
+      ['activities', 'Hoạt động'],
+    ] as const
+  )
+    .map(([key, label]) => [label, s(info[key], 4000).trim()] as const)
+    .filter(([, text]) => text)
+    .map(([label, text]) => `<p><b>${label}</b></p>${textToHtml(text)}`);
+  return parts.length ? cleanHtml(parts.join('')) : undefined;
 }
 
 const refOf = (x: unknown) => (typeof x === 'string' ? s(x, 64) : s(obj(x).ref, 64));
@@ -94,9 +105,23 @@ const refOf = (x: unknown) => (typeof x === 'string' ? s(x, 64) : s(obj(x).ref, 
 export function isLegacy(raw: unknown): boolean {
   const d = obj(typeof raw === 'string' ? safeParse(raw) : raw);
   if (Array.isArray(d.levels)) return true;
-  return arr(d.units).some((u) =>
-    arr(obj(u).lessons).some((l) => typeof l === 'string' || !Array.isArray(obj(l).items)),
-  );
+  const full = (x: unknown) => arr(obj(x).items).length > 0 && obj(x).ready !== true;
+  return arr(d.units).some((u) => {
+    const o = obj(u);
+    const lessons = arr(o.lessons);
+    return (
+      o.info !== undefined ||
+      full(o) ||
+      (lessons.length > 0 && (arr(o.items).length > 0 || o.ready !== undefined)) ||
+      lessons.some(
+        (l) =>
+          typeof l === 'string' ||
+          !Array.isArray(obj(l).items) ||
+          obj(l).info !== undefined ||
+          full(l),
+      )
+    );
+  });
 }
 
 function safeParse(t: string): unknown {
@@ -131,32 +156,59 @@ function readUnit(u: unknown, at: string, ui: number, used: Set<string>): CUnit 
     if (!ID.test(id)) id = `ls_${at}_${i + 1}`;
     for (let k = 2; used.has(id); k++) id = `ls_${at}_${i + 1}_${k}`;
     used.add(id);
-    const info = readInfo(l.info);
+    const body = readBody(l);
+    const kept = [...new Set(items)].slice(0, MAX_ITEMS_PER_LESSON);
+    // Lesson cũ có nội dung hoặc bài giảng thì coi như đã khởi tạo.
+    const ready = l.ready === true || kept.length > 0 || !!body;
     lessons.push({
       id,
       code: s(l.code, 40).trim(),
       name: s(l.name).trim(),
-      ...(info ? { info } : {}),
-      items: [...new Set(items)].slice(0, MAX_ITEMS_PER_LESSON),
+      ...(ready ? { ready: true as const } : {}),
+      ...(ready && body ? { body } : {}),
+      items: ready ? kept : [],
     });
   });
   const counted =
     o.quota === undefined &&
     (raw.some((x) => obj(x).sessions !== undefined) || Array.isArray(o.counts));
-  const uinfo = readInfo(o.info);
+  const ubody = readBody(o);
+  const uitems = [
+    ...new Set(
+      arr(o.items)
+        .map(refOf)
+        .filter((r) => ID.test(r)),
+    ),
+  ].slice(0, MAX_ITEMS_PER_LESSON);
+  const id = s(o.id, 64) || `u${ui + 1}`;
+  const code = s(o.code, 40).trim();
+  const name = s(o.name).trim() || `Unit ${ui + 1}`;
+  const group = lessons.length > 0;
+  // Unit vừa có nội dung riêng vừa có lesson (dạng cũ): nội dung riêng thành lesson đầu, giữ mã `uo_<unit>` để buổi,
+  // tiến độ, báo cáo đã trỏ vào vẫn đúng.
+  if (group && (uitems.length || ubody)) {
+    const own = unitEntryId(id);
+    if (!lessons.some((k) => k.id === own) && !used.has(own)) {
+      used.add(own);
+      lessons.unshift({
+        id: own,
+        code: code ? `${code}.0` : '',
+        name,
+        ready: true,
+        ...(ubody ? { body: ubody } : {}),
+        items: uitems,
+      });
+    }
+  }
+  const ready = !group && (o.ready === true || uitems.length > 0 || !!ubody);
   return {
-    id: s(o.id, 64) || `u${ui + 1}`,
-    code: s(o.code, 40).trim(),
-    name: s(o.name).trim() || `Unit ${ui + 1}`,
+    id,
+    code,
+    name,
     quota: readQuota(o.quota) ?? (counted && lessons.length ? Math.min(20, sum) : null),
-    items: [
-      ...new Set(
-        arr(o.items)
-          .map(refOf)
-          .filter((r) => ID.test(r)),
-      ),
-    ].slice(0, MAX_ITEMS_PER_LESSON),
-    ...(uinfo ? { info: uinfo } : {}),
+    ...(ready ? { ready: true as const } : {}),
+    ...(ready && ubody ? { body: ubody } : {}),
+    items: ready ? uitems : [],
     lessons,
   };
 }
@@ -245,40 +297,31 @@ export function duplicateCode(d: CData): string | null {
   return null;
 }
 
-/** Mã "lesson của Unit": chỗ giữ nội dung riêng của Unit để buổi, tiến độ, báo cáo dùng như một lesson. */
+/** Mã "lesson của Unit": Unit không chia lesson là đơn vị giảng dạy; buổi, tiến độ, báo cáo dùng mã này như mã lesson. */
 export const unitEntryId = (unitId: string) => `uo_${unitId}`;
-/** Nội dung riêng của Unit dưới dạng một lesson (mã, tên của Unit); không có nội dung thì không có. */
+/** Unit không có lesson, đã khởi tạo, dưới dạng một lesson (mã, tên của Unit); ngược lại không có. */
 export function unitEntry(u: CUnit): CLesson | null {
-  if (!u.items.length) return null;
+  if (!u.ready || u.lessons.length) return null;
   return {
     id: unitEntryId(u.id),
     code: u.code,
     name: u.name,
-    ...(u.info ? { info: u.info } : {}),
+    ready: true,
+    ...(u.body ? { body: u.body } : {}),
     items: u.items,
     own: true,
   };
 }
-/** Mọi mục có nội dung của một Unit theo thứ tự thêm vào buổi: nội dung riêng rồi các lesson. */
+/** Mọi đơn vị giảng dạy đã khởi tạo của một Unit, theo thứ tự: chính Unit (không có lesson) hoặc các lesson. */
 export const unitEntries = (u: CUnit): CLesson[] => {
   const own = unitEntry(u);
-  return own ? [own, ...u.lessons] : u.lessons;
+  return own ? [own] : u.lessons.filter((k) => k.ready);
 };
-/** Mọi mục có nội dung (nội dung riêng của Unit và lesson), kèm Unit. Dùng để tìm, thêm vào buổi, tính mục dùng. */
+/** Mọi đơn vị giảng dạy đã khởi tạo, kèm Unit. Dùng để tìm, thêm vào buổi, tính mục dùng. */
 export const allEntries = (d: CData) =>
   d.units.flatMap((u) => unitEntries(u).map((k) => ({ ...k, unitId: u.id, unitName: u.name })));
-/**
- * Lộ trình: lesson theo thứ tự dạy, kèm Unit. Unit không có lesson mà có nội dung riêng thì chính Unit là một bài
- * của lộ trình; Unit có lesson thì nội dung riêng không chiếm buổi nào.
- */
+/** Lộ trình: các đơn vị giảng dạy đã khởi tạo theo thứ tự dạy, kèm Unit. */
 export const allLessons = (d: CData) =>
-  d.units.flatMap((u) => {
-    const own = unitEntry(u);
-    return (u.lessons.length ? u.lessons : own ? [own] : []).map((k) => ({
-      ...k,
-      unitId: u.id,
-      unitName: u.name,
-    }));
-  });
+  d.units.flatMap((u) => unitEntries(u).map((k) => ({ ...k, unitId: u.id, unitName: u.name })));
 /** Mọi dòng bài được trỏ tới, không trùng. */
 export const allRefs = (d: CData) => [...new Set(allEntries(d).flatMap((k) => k.items))];

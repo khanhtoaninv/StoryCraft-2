@@ -1,4 +1,5 @@
-// 0.12.153: giáo trình chỉ đến Unit; nội dung thêm được ở cấp Unit hoặc lesson (SPEC §11.5, đề nghị sửa).
+// Giáo trình theo đơn vị giảng dạy (bản phác `docs/ban-phac/giao-trinh/cay-giao-trinh.html`): Unit không chia lesson
+// là đơn vị giảng dạy; "Khởi tạo Bài giảng" mở hai tab Nội dung, Bài giảng; "Gỡ Bài giảng" xóa; Unit có lesson là nhóm.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
@@ -7,15 +8,73 @@ import { approvedLesson } from './m12UiKit';
 const ACADEMIC = 'hocvu@thu.local';
 const uid = () => Math.random().toString(36).slice(2, 8);
 
-test('Unit không có lesson: thêm nội dung ở cấp Unit; Unit có lesson vẫn có nội dung riêng', async ({
+test('Unit không chia lesson: Khởi tạo Bài giảng, soạn Nội dung, thêm bài giảng, rồi Gỡ', async ({
   page,
 }) => {
   test.setTimeout(90_000);
   const s = await freshSchool();
   const tag = uid();
   const c1 = await approvedLesson(s.teacher.email, `Bài Unit ${tag}`);
-  const c2 = await approvedLesson(s.teacher.email, `Bài chung ${tag}`);
   const name = `Chỉ Unit ${tag}`;
+  const hv = await as(ACADEMIC);
+  const cu = await hv.post('/curricula', { name });
+  const saved = async () =>
+    ((await hv.get('/curricula')) as any[]).find((x) => x.id === cu.id)?.units[0];
+  try {
+    await loginPage(page, ACADEMIC);
+    await page.goto(`/#/giao-trinh?gt=${cu.id}`);
+    await page.getByTestId('gt-select').selectOption({ label: name });
+    const dialog = page.getByRole('alertdialog');
+    await page.getByTestId('gt-add-unit').click();
+    await dialog.getByRole('button', { name: 'Thêm' }).click();
+    // Mới tạo: chỉ có tên và nút Khởi tạo Bài giảng, chưa có tab; chấm rỗng; còn dấu + ở hàng Unit.
+    await expect(page.getByTestId('gt-leaf-empty')).toBeVisible();
+    await expect(page.getByTestId('gt-tab-body')).toHaveCount(0);
+    await expect(page.getByTestId('gt-dot-off')).toHaveCount(1);
+    await expect(page.getByTestId('gt-add-lesson-tree')).toHaveCount(1);
+    await page.getByTestId('gt-init').click();
+    // Đã khởi tạo: hai tab, chấm đặc, mất dấu + ở hàng Unit, nút đổi thành Gỡ Bài giảng.
+    await expect(page.getByTestId('gt-tab-body')).toBeVisible();
+    await expect(page.getByTestId('gt-dot-on')).toHaveCount(1);
+    await expect(page.getByTestId('gt-add-lesson-tree')).toHaveCount(0);
+    await expect(page.getByTestId('gt-drop')).toHaveText('Gỡ Bài giảng');
+    // Tab Nội dung: gõ chữ, rời ô thì ghi (đã lọc HTML).
+    const body = page.getByTestId('gt-note-body');
+    await body.click();
+    await page.keyboard.type('Mục tiêu buổi học');
+    await page.getByTestId('gt-tab-lecture').click();
+    await expect.poll(async () => (await saved())?.body).toContain('Mục tiêu buổi học');
+    // Tab Bài giảng: thêm một nội dung từ thư viện.
+    await page.getByTestId('gt-unit-set-add').click();
+    const picker = page.getByTestId('lesson-picker');
+    await picker.getByRole('searchbox').fill(tag);
+    await picker.locator(`[data-testid="pick-row"][data-id="${c1}"] input`).check();
+    await picker.getByTestId('pick-add').click();
+    await expect(page.getByTestId('gt-unit-set-item')).toHaveCount(1);
+    await expect
+      .poll(async () => [(await saved())?.ready, (await saved())?.items])
+      .toEqual([true, [c1]]);
+    await expect(page.getByTestId('gt-node-own')).toHaveText('1');
+    // Gỡ Bài giảng: hỏi xác nhận; Thôi thì giữ, Gỡ thì về trống và mất cả Nội dung lẫn bài giảng.
+    await page.getByTestId('gt-drop').click();
+    await dialog.getByRole('button', { name: 'Thôi' }).click();
+    await expect(page.getByTestId('gt-tab-body')).toBeVisible();
+    await page.getByTestId('gt-drop').click();
+    await dialog.getByRole('button', { name: 'Gỡ Bài giảng' }).click();
+    await expect(page.getByTestId('gt-leaf-empty')).toBeVisible();
+    await expect(page.getByTestId('gt-add-lesson-tree')).toHaveCount(1);
+    await expect
+      .poll(async () => [(await saved())?.ready, (await saved())?.items, (await saved())?.body])
+      .toEqual([undefined, [], undefined]);
+  } finally {
+    await hv.del(`/curricula/${cu.id}`);
+    await hv.dispose();
+  }
+});
+
+test('Unit có lesson là nhóm: không Khởi tạo được; lesson khởi tạo riêng', async ({ page }) => {
+  test.setTimeout(90_000);
+  const name = `Nhóm lesson ${uid()}`;
   const hv = await as(ACADEMIC);
   const cu = await hv.post('/curricula', { name });
   try {
@@ -25,32 +84,26 @@ test('Unit không có lesson: thêm nội dung ở cấp Unit; Unit có lesson v
     const dialog = page.getByRole('alertdialog');
     await page.getByTestId('gt-add-unit').click();
     await dialog.getByRole('button', { name: 'Thêm' }).click();
-    const unit = page.getByTestId('gt-unit');
-    await expect(unit).toHaveCount(1);
-    // Unit chưa có lesson: khối Bài giảng nằm ngay trên, thêm nội dung được.
-    await page.getByTestId('gt-unit-set-add').click();
-    const picker = page.getByTestId('lesson-picker');
-    await picker.getByRole('searchbox').fill(tag);
-    await picker.locator(`[data-testid="pick-row"][data-id="${c1}"] input`).check();
-    await picker.getByTestId('pick-add').click();
-    await expect(page.getByTestId('gt-unit-set-item')).toHaveCount(1);
-    // Thêm lesson cho Unit rồi thêm nội dung ở lesson: Unit giữ cả hai cấp.
-    await page.getByTestId('gt-add-lesson').click();
+    // Dấu + ở hàng Unit thêm lesson; Unit thành nhóm: không còn nút Khởi tạo, không có tab.
+    await page.getByTestId('gt-add-lesson-tree').click();
     await dialog.getByLabel('Tên').fill('Lesson một');
     await dialog.getByRole('button', { name: 'Thêm' }).click();
-    await page.getByTestId('gt-set-add').click();
-    await picker.getByRole('searchbox').fill(tag);
-    await picker.locator(`[data-testid="pick-row"][data-id="${c2}"] input`).check();
-    await picker.getByTestId('pick-add').click();
-    await expect(page.getByTestId('gt-set-item')).toHaveCount(1);
+    await page.getByTestId('gt-node-unit').click();
+    await expect(page.getByTestId('gt-lesson')).toHaveCount(1);
+    await expect(page.getByTestId('gt-init')).toHaveCount(0);
+    await expect(page.getByTestId('gt-tab-body')).toHaveCount(0);
+    // Lesson chưa khởi tạo: chấm rỗng; không có dấu + (lesson là mục lá).
+    await page.getByTestId('gt-node-lesson').click();
+    await expect(page.getByTestId('gt-dot-off')).toHaveCount(1);
+    await page.getByTestId('gt-init').click();
+    await expect(page.getByTestId('gt-tab-body')).toBeVisible();
+    await expect(page.getByTestId('gt-dot-on')).toHaveCount(1);
     await expect
       .poll(async () => {
         const got = ((await hv.get('/curricula')) as any[]).find((x) => x.id === cu.id);
-        return [got?.units[0]?.items, got?.units[0]?.lessons[0]?.items];
+        return [got?.units[0]?.ready, got?.units[0]?.lessons[0]?.ready];
       })
-      .toEqual([[c1], [c2]]);
-    // Cây: Unit có huy hiệu số mục riêng.
-    await expect(page.getByTestId('gt-node-own')).toHaveText('1');
+      .toEqual([undefined, true]);
   } finally {
     await hv.del(`/curricula/${cu.id}`);
     await hv.dispose();

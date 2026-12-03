@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.160: cây Giáo trình theo đơn vị giảng dạy, Khởi tạo Bài giảng (03/12/2026; chưa chạy test)
+Bám bản phác `docs/ban-phac/giao-trinh/cay-giao-trinh.html` (đã duyệt); đề nghị sửa đặc tả ở mục thảo luận ngay dưới.
+- **Dữ liệu** (`curriculumData.ts`): thêm `ready` (đã Khởi tạo Bài giảng) và `body` (Nội dung, HTML đã lọc) cho Unit và Lesson; bỏ `info` ba ô. Unit có lesson là nhóm (không `ready`, không `items`, không `body`). `normalizeData` chuyển dữ liệu cũ khi đọc, `isLegacy` nhận ra để ghi lại một lần: Unit vừa có bài giảng riêng vừa có lesson thì bài riêng thành lesson đầu mã `uo_<unit>` (buổi, tiến độ, báo cáo cũ vẫn trỏ đúng); Unit / lesson có bài giảng hoặc Thông tin thì `ready`; Thông tin ba ô gộp vào `body` có tiêu đề. `unitEntries`, `allLessons`, `allEntries` chỉ lấy đơn vị đã khởi tạo (mục chưa khởi tạo không vào lộ trình, không chọn được cho buổi).
+- **Lọc HTML** (`core/richHtml.ts`, mới): chỉ thẻ b, i, u, p, br, ul, li, a (http, https, mailto); máy chủ lọc lại mọi bản ghi qua `normalizeData`.
+- **Giao diện:** `CurriculumTree.tsx` (dấu + ở hàng Giáo trình và Unit chưa khởi tạo, chấm đặc / rỗng, chú thích), `GiaoTrinh.tsx` (khung trống với "Khởi tạo Bài giảng"; hai tab Nội dung, Bài giảng; "Gỡ Bài giảng" hỏi xác nhận nêu số mục và số lượt buổi; Unit nhóm chỉ có danh sách lesson), `NoteEditor.tsx` (ô soạn B / I / U, gạch đầu dòng, liên kết; mới). `SessionInfo.tsx`, `journey.ts`: Thông tin lesson hiện từ `body`.
+- **Tự quyết (hỏi lại khi duyệt):** định mức buổi vẫn ở Unit (cả Unit nhóm lẫn Unit lá), lesson không có định mức riêng, nên cây không hiện "6 buổi" ở hàng lesson như bản phác (hiện số mục); Unit chưa khởi tạo không hiện ô định mức (như bản phác), hiện sau khi khởi tạo; Gỡ Bài giảng xử lý buổi như xóa lesson (buổi giữ tài nguyên và báo cáo, ghi "Lesson không còn"), chưa tách riêng; dạng lưu `curricula.data` không có `formatVersion` nên không tăng số (chỉ hàm chuyển khi đọc).
+- **Kiểm:** typecheck app và máy chủ, lint đạt; chưa chạy test. Chụp tay trên cổng 5273 / 8987 (demo bước 5, Học vụ): thêm Unit, khung trống, Khởi tạo, tab Nội dung (đậm lưu, tải lại còn), tab Bài giảng, hộp Gỡ, Gỡ về trống. Chưa chụp chế độ tối, chưa kiểm kéo thả, thêm lesson từ dấu +, ô liên kết.
+- Test viết, chưa chạy: `curriculumData.test.ts` (thay khối "nội dung ở cấp Unit"), `richHtml.test.ts` (mới), `e2e/m12-giao-trinh-unit.spec.ts` (viết lại), `e2e/m12-giao-trinh.spec.ts`, `e2e/m12UiKit.ts` (`unitOf` thêm `ready`). Có thể đỏ ở máy chủ / e2e dùng lesson trống (nay chưa khởi tạo thì không vào lộ trình).
+- Dòng lịch sử: 0.12.160 | cây Giáo trình theo đơn vị giảng dạy, Khởi tạo / Gỡ Bài giảng, ô Nội dung | Test: chưa chạy.
+
 ## Thảo luận cây Giáo trình và "Khởi tạo Bài giảng" (03/12/2026; chỉ tài liệu, chưa code)
 Bản phác đã duyệt: `docs/ban-phac/giao-trinh/cay-giao-trinh.html` (6 trạng thái).
 

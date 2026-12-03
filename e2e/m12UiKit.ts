@@ -48,6 +48,8 @@ export const unitOf = (id: string, lessons: { name: string; items: string[] }[])
   lessons: lessons.map((k, i) => ({
     id: `ls_${id}_${Math.random().toString(36).slice(2, 8)}`,
     code: `M-${id}-${i + 1}`,
+    // Đã khởi tạo Bài giảng (lesson trống vẫn dạy được trong các ca dùng bộ dựng này).
+    ready: true,
     ...k,
   })),
 });

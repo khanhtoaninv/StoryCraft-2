@@ -1,7 +1,8 @@
 // Cột trái của trang Giáo trình: cây Unit › Lesson theo mã kèm tên, ô tìm không dấu theo mã và tên, nhãn định mức
 // của Unit (số lesson vượt định mức thì cảnh báo kèm chữ). Unit không có lesson là lá (không có nút gập); số mục
-// riêng của Unit nằm ở huy hiệu cạnh định mức. Chọn một mục thì cột phải hiện chi tiết; mục đang chọn
-// nằm trên địa chỉ để quay lại đúng chỗ.
+// riêng của Unit nằm ở huy hiệu cạnh định mức. Dấu + ở hàng Giáo trình thêm Unit, ở hàng Unit thêm lesson (chỉ khi
+// Unit chưa khởi tạo Bài giảng). Chấm trước mã: đặc là đơn vị giảng dạy đã khởi tạo, rỗng là chưa. Chọn một mục thì
+// cột phải hiện chi tiết; mục đang chọn nằm trên địa chỉ để quay lại đúng chỗ.
 import { useState, type DragEvent } from 'react';
 import type { Curriculum } from '../core/serverLib';
 import { Icon } from '../ui/Icon';
@@ -20,6 +21,20 @@ export function parseSel(t: string | null): GtSel | null {
   return null;
 }
 
+/** Chấm trạng thái: đặc đã khởi tạo, rỗng chưa; `null` (Unit có lesson) thì chừa chỗ trống. */
+const dot = (ready: boolean | null) => (
+  <span
+    className={
+      ready === null ? 'gt-dot gt-dot--none' : ready ? 'gt-dot gt-dot--on' : 'gt-dot gt-dot--off'
+    }
+    data-testid={ready === null ? undefined : ready ? 'gt-dot-on' : 'gt-dot-off'}
+    role="img"
+    aria-label={
+      ready === null ? 'Nhóm lesson' : ready ? 'Đã khởi tạo Bài giảng' : 'Chưa khởi tạo Bài giảng'
+    }
+  />
+);
+
 const norm = (t: string) =>
   t.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
 
@@ -28,14 +43,17 @@ export function CurriculumTree({
   sel,
   onSelect,
   onAddUnit,
+  onAddLesson,
   onMoveUnit,
   onMoveLesson,
 }: {
   cur: Curriculum;
   sel: GtSel;
   onSelect: (s: GtSel) => void;
-  /** Có thì hiện nút "+ Unit…" (người soạn giáo trình). */
+  /** Có thì hiện dấu + ở hàng Giáo trình: thêm Unit (người soạn giáo trình). */
   onAddUnit?: () => void;
+  /** Có thì hiện dấu + ở hàng Unit chưa khởi tạo: thêm lesson. */
+  onAddLesson?: (ui: number) => void;
   /** Có thì kéo Unit đổi chỗ (người soạn). */
   onMoveUnit?: (from: number, to: number) => void;
   /** Có thì kéo lesson đổi chỗ, kể cả sang Unit khác. */
@@ -119,16 +137,30 @@ export function CurriculumTree({
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
-      <button
-        type="button"
-        className="gt-node gt-node--root"
-        aria-current={sel.k === 'gt' ? 'true' : undefined}
-        title={cur.name}
-        data-testid="gt-node-root"
-        onClick={() => onSelect({ k: 'gt' })}
-      >
-        {cur.code || 'Giáo trình'} · {cur.units.length} Unit · {lessonCount} lesson
-      </button>
+      <span className="gt-node-row gt-node-row--root">
+        <button
+          type="button"
+          className="gt-node gt-node--root"
+          aria-current={sel.k === 'gt' ? 'true' : undefined}
+          title={cur.name}
+          data-testid="gt-node-root"
+          onClick={() => onSelect({ k: 'gt' })}
+        >
+          {cur.code || 'Giáo trình'} · {cur.units.length} Unit · {lessonCount} lesson
+        </button>
+        {onAddUnit && (
+          <button
+            type="button"
+            className="gt-plus"
+            aria-label="Thêm Unit"
+            title="Thêm Unit"
+            data-testid="gt-add-unit"
+            onClick={onAddUnit}
+          >
+            <Icon name="plus" />
+          </button>
+        )}
+      </span>
       {rows
         .filter((r) => r.hit)
         .map((r) => {
@@ -165,6 +197,7 @@ export function CurriculumTree({
                   title={`${r.u.code} · ${r.u.name}`}
                   onClick={() => onSelect({ k: 'unit', uid: r.u.id })}
                 >
+                  {dot(hasLessons ? null : !!r.u.ready)}
                   <span className="gt-node__code">{r.u.code}</span>
                   <span className="gt-node__name">{r.u.name}</span>
                   {(r.u.items.length > 0 || !hasLessons) && (
@@ -184,6 +217,18 @@ export function CurriculumTree({
                     </span>
                   )}
                 </button>
+                {onAddLesson && !r.u.ready && (
+                  <button
+                    type="button"
+                    className="gt-plus"
+                    aria-label={`Thêm lesson vào ${r.u.name}`}
+                    title="Thêm lesson"
+                    data-testid="gt-add-lesson-tree"
+                    onClick={() => onAddLesson(cur.units.indexOf(r.u))}
+                  >
+                    <Icon name="plus" />
+                  </button>
+                )}
               </span>
               {hasLessons &&
                 open &&
@@ -210,6 +255,7 @@ export function CurriculumTree({
                       title={`${l.k.code} · ${l.k.name}`}
                       onClick={() => onSelect({ k: 'lesson', uid: r.u.id, li: l.li })}
                     >
+                      {dot(!!l.k.ready)}
                       <span className="gt-node__code">{l.k.code}</span>
                       <span className="gt-node__name">{l.k.name}</span>
                       <span className="gt-node__count" data-testid="gt-node-count">
@@ -222,15 +268,11 @@ export function CurriculumTree({
           );
         })}
       {needle && !rows.some((r) => r.hit) && <p className="acc-muted">Không có mục khớp.</p>}
-      {onAddUnit && (
-        <button
-          type="button"
-          className="ui-btn ui-btn--line gt-tree__add"
-          data-testid="gt-add-unit"
-          onClick={onAddUnit}
-        >
-          + Unit…
-        </button>
+      {cur.units.length > 0 && (
+        <p className="gt-legend acc-muted">
+          <span className="gt-dot gt-dot--on" aria-hidden="true" /> đã khởi tạo Bài giảng ·{' '}
+          <span className="gt-dot gt-dot--off" aria-hidden="true" /> chưa khởi tạo (chưa dạy được)
+        </p>
       )}
     </nav>
   );

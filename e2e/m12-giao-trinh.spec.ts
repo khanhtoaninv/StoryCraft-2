@@ -64,10 +64,12 @@ test('Học vụ: tạo giáo trình, thêm Unit, lesson, tài nguyên Hệ th�
   await dialog.getByRole('button', { name: 'Thêm' }).click();
   const unit = page.getByTestId('gt-unit');
   await expect(unit).toHaveCount(1);
-  // Lesson một, rồi lấy hai tài nguyên từ Hệ thống.
-  await page.getByTestId('gt-add-lesson').click();
+  // Lesson một (dấu + ở hàng Unit), Khởi tạo Bài giảng, rồi lấy hai tài nguyên từ Hệ thống.
+  await page.getByTestId('gt-add-lesson-tree').click();
   await dialog.getByLabel('Tên').fill('Lesson một');
   await dialog.getByRole('button', { name: 'Thêm' }).click();
+  await page.getByTestId('gt-init').click();
+  await page.getByTestId('gt-tab-lecture').click();
   await page.getByTestId('gt-set-add').click();
   const picker = page.getByTestId('lesson-picker');
   await picker.getByRole('searchbox').fill(tag);

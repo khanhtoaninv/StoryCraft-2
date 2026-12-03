@@ -5,7 +5,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import { sessionLink } from '../core/rosterRules';
 import { MODE_NAME, MODES, type SessionMode } from '../core/schedule';
-import { unitEntries, type LessonInfo } from '../core/curriculumData';
+import { unitEntries } from '../core/curriculumData';
+import { cleanHtml, htmlEmpty } from '../core/richHtml';
 import type { Curriculum, ItemKind } from '../core/serverLib';
 import { toast } from '../ui/overlay';
 import { whenText, type SessionView } from './ClassSchedule';
@@ -26,35 +27,25 @@ export type LiveMode = keyof typeof LIVE_MODE_NAME;
 /** Chip điền nhanh của buổi tự do. */
 const FREE_CHIPS = ['Thuyết trình', 'Vocab', 'Reading', 'Grammar', 'Writing'];
 const DEFAULT_QUOTA = 6;
-const INFO = [
-  ['objective', 'Mục tiêu'],
-  ['content', 'Nội dung'],
-  ['activities', 'Hoạt động'],
-] as const;
 interface InfoRef {
   curriculumId: string;
   lessonId: string;
   code: string;
   name: string;
   curriculum: string;
-  info: LessonInfo | null;
+  /** Nội dung của lesson (HTML đã lọc). */
+  info: string | null;
   gone: boolean;
 }
-const esc = (t: string) =>
-  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
-function InfoText({ info }: { info: LessonInfo | null | undefined }) {
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function InfoText({ info }: { info: string | null | undefined }) {
+  if (htmlEmpty(info ?? '')) return null;
   return (
-    <>
-      {INFO.map(
-        ([key, name]) =>
-          info?.[key] && (
-            <div key={key}>
-              <span className="acc-muted">{name}</span>
-              <p className="pre-line">{info[key]}</p>
-            </div>
-          ),
-      )}
-    </>
+    <div
+      className="gt-note-view"
+      // Đã lọc: chỉ thẻ b, i, u, p, br, ul, li, a (http, https, mailto).
+      dangerouslySetInnerHTML={{ __html: cleanHtml(info) }}
+    />
   );
 }
 const KINDS = [
@@ -177,12 +168,7 @@ export function SessionInfo({
   /** Chép Thông tin vào Lesson Plan: bản đã chép giữ nguyên, sửa được (GT-17). */
   const copyToPlan = async (r: InfoRef) => {
     if (!prep) return;
-    const block = [
-      `<p><b>${esc(`${r.code} · ${r.name}`)}</b></p>`,
-      ...INFO.flatMap(([key, name]) =>
-        r.info?.[key] ? [`<p><b>${name}:</b> ${esc(r.info[key])}</p>`] : [],
-      ),
-    ].join('');
+    const block = [`<p><b>${esc(`${r.code} · ${r.name}`)}</b></p>`, cleanHtml(r.info)].join('');
     await savePlan(prep.html + block);
     setPlanRev((n) => n + 1);
   };
@@ -321,7 +307,7 @@ export function SessionInfo({
                       </button>
                     )}
                   </div>
-                  <InfoText info={l?.info} />
+                  <InfoText info={l?.body} />
                 </article>
               );
             })}
@@ -370,7 +356,7 @@ export function SessionInfo({
               )}
             </div>
             <InfoText info={r.info} />
-            {!r.info && <p className="acc-muted">Lesson chưa có thông tin.</p>}
+            {htmlEmpty(r.info ?? '') && <p className="acc-muted">Lesson chưa có thông tin.</p>}
           </article>
         ))}
         {writable && (
