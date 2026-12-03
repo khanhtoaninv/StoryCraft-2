@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { KIND_NAME, type ItemKind } from '../core/serverLib';
 import { Icon } from '../ui/Icon';
 import { teach, viewItem } from './KhoBai';
+import { ByLine } from './ResourceLine';
 import { KINDS, LibMore, matcher, PAGE, sortCards, type LibSort } from './LibCards';
 import { Tags } from './LibParts';
 import { Empty } from './OpsKit';
@@ -41,14 +42,6 @@ export interface PickChosen {
   /** Tên nguồn, hiện ở chân hộp. */
   from: string;
 }
-
-const day = (t: number) =>
-  t ? new Date(t).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) : '';
-
-const metaOf = (e: PickEntry) =>
-  [KIND_NAME[e.kind], e.by, day(e.at), e.state, e.parent ? `trong set ${e.parent.title}` : '']
-    .filter(Boolean)
-    .join(' · ');
 
 function openFull(e: PickEntry) {
   if (e.file) {
@@ -180,7 +173,7 @@ export function ContentPicker({
       <KindCover kind={e.kind} />
       <span className="pickc-row__text">
         <b>{e.title}</b>
-        <span className="acc-muted">{metaOf(e)}</span>
+        <ByLine name={e.by} extra={e.state} />
       </span>
       {!view && (
         <span className="pickc-row__tags">
@@ -379,7 +372,7 @@ export function ContentPicker({
                 />
               )}
             </div>
-            <span className="acc-muted">{metaOf(view)}</span>
+            <ByLine name={view.by} extra={view.state} />
             {view.tags.length > 0 && (
               <span className="acc-muted">{view.tags.map((t) => `#${t}`).join(' ')}</span>
             )}

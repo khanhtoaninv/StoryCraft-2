@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon';
 import type { LibEntry } from './libActions';
 import { Tags } from './LibParts';
 import { LibStatusBadge } from './libTabs';
+import { ByLine } from './ResourceLine';
 import { KindCover } from './resourceActions';
 
 export const KINDS = Object.keys(KIND_NAME) as ItemKind[];
@@ -172,7 +173,7 @@ export function LibBar({
 export function LibCardBox({
   item,
   view,
-  meta,
+  by,
   onOpen,
   onOpenParent,
   onTag,
@@ -186,8 +187,8 @@ export function LibCardBox({
 }: {
   item: LibEntry;
   view: LibView;
-  /** Dòng chữ mờ dưới tên (tác giả, ngày). */
-  meta: string;
+  /** Tên người tạo, hiện cùng ảnh đại diện dưới tên. */
+  by: string;
   onOpen: () => void;
   onOpenParent: (id: string) => void;
   onTag: (t: string) => void;
@@ -237,7 +238,7 @@ export function LibCardBox({
         <button type="button" className="lib-card__title" onClick={onOpen}>
           {item.title}
         </button>
-        <span className="acc-muted">{meta}</span>
+        <ByLine name={by} />
         {path && (
           <span className="lib-card__path" data-testid="lib-card-path">
             {path}
@@ -303,8 +304,8 @@ export function LibPager({
         Trước
       </button>
       <span className="acc-muted">
-        Trang {page + 1} / {pages} · {page * size + 1}–{Math.min(total, (page + 1) * size)} / {total}{' '}
-        mục
+        Trang {page + 1} / {pages} · {page * size + 1}–{Math.min(total, (page + 1) * size)} /{' '}
+        {total} mục
       </span>
       <button
         type="button"

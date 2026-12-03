@@ -86,6 +86,8 @@ test('Học vụ: tick mục cha ở "Chung" thì mục con tick theo, báo trư
   const box = page.getByTestId('lesson-picker');
   await box.getByTestId('pick-tab-public').click();
   await box.getByTestId('pick-search').fill(tag);
+  // Dòng dưới tên: ảnh đại diện và tên người tạo, không ghi loại hay ngày.
+  await expect(box.getByTestId('res-by').first()).toBeVisible();
   await box.locator(`[data-testid="pick-row"][data-id="${parent.originId}"] input`).check();
   await expect(box.getByTestId('pick-add')).toHaveText('Thêm 2 mục');
   await expect(box.getByTestId('pick-moved')).toContainText('2 mục ở Chung');

@@ -4,11 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.160`; typecheck, lint đạt; **chưa chạy test** (mức 3 gần nhất đạt ở `0.12.159`: đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca).
+- **Phiên bản app:** `0.12.161`; typecheck, lint đạt; **chưa chạy test** (`.160` đạt mức 2; mức 3 gần nhất đạt ở `0.12.159`: đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.160`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.161`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
+- **`.161` thẻ tài nguyên chỉ ảnh đại diện + tên người tạo** (`LICH-SU.md` "Đợt 0.12.161"): chạy test, chụp đối chiếu Thư viện, hộp chọn, lesson.
 - **`.160` cây Giáo trình theo đơn vị giảng dạy** (`LICH-SU.md` "Đợt 0.12.160", đề nghị sửa đặc tả ở mục thảo luận ngay dưới; bản phác `docs/ban-phac/giao-trinh/cay-giao-trinh.html`): chạy **test mức 3** (nhất là máy chủ và e2e Giáo trình, lesson trống nay không vào lộ trình), xem tay (chế độ tối, kéo thả, dấu + ở Unit nhóm, ô liên kết), rồi đưa đề nghị vào SPEC §11.5 khi người dùng duyệt.
 - **`.156`–`.159`** (`LICH-SU.md` "Đợt 0.12.156–0.12.159"): lịch theo lớp, Giáo trình, buổi dạy tự thay buổi cũ: chờ xem tay và chụp đối chiếu. Còn: trang Unit / tổng quan Giáo trình chưa chuẩn hóa như trang bài; `WeekGrid` Vận hành còn nút chữ; chọn bài sau khi kéo trong cây theo chỉ số.
 - **Chuẩn UX: khi làm bước Chuẩn UX mới đọc `BAN-GIAO-CHUAN-UX.md` (không đọc lúc mở phiên)**. `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md` (13 bước). Bước 1, 2 đã duyệt; bước 3, 4 (`.119`–`.124`), 6 (`.129`–`.132`), 7 Hình ảnh (`.133`–`.137`, `BAN-GIAO-BUOC-7.md`, đạt mức 3): chờ xem tay.

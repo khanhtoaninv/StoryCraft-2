@@ -2,6 +2,11 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.12.161: dòng thông tin thẻ tài nguyên chỉ còn ảnh đại diện và tên người tạo (03/12/2026; test mức 2 đạt ở .160, .161 chưa chạy)
+- Yêu cầu của người dùng: dòng dưới tên ở mọi thẻ tài nguyên trong app bỏ tên loại và ngày, chỉ còn **ảnh đại diện nhỏ + tên người tạo**; thẻ vốn chỉ có tên người tạo cũng đổi sang cùng kiểu; phạm vi toàn app; tài nguyên luôn có tài khoản tạo (kể cả admin), không có nhánh "không tác giả".
+- Mã: `ByLine` (`ResourceLine.tsx`) dùng chung; `ResourceLine` bỏ props `meta`, `creator` (luôn dạng người tạo); `LibCardBox` đổi `meta` thành `by` (Thư viện, Kiểm duyệt); hộp chọn nội dung (`ContentPicker`, dòng và khung xem; `state` Đang khóa/Đang chia sẻ đi sau tên); tệp của lớp (`ClassFiles`); nguồn "Của tôi" của `ResourcePicker` lấy `ownerName` thay chữ "bản N".
+- Tự quyết: ngày và số bản không còn hiện trên thẻ (sắp xếp "Mới nhất" vẫn theo ngày); dòng tiêu đề khung xem chi tiết ở Kiểm duyệt giữ "Loại · Tên · ngày". Chưa chụp đối chiếu sau sửa.
+
 ## Đợt 0.12.160: cây Giáo trình theo đơn vị giảng dạy, Khởi tạo Bài giảng (03/12/2026; chưa chạy test)
 Bám bản phác `docs/ban-phac/giao-trinh/cay-giao-trinh.html` (đã duyệt); đề nghị sửa đặc tả ở mục thảo luận ngay dưới.
 - **Dữ liệu** (`curriculumData.ts`): thêm `ready` (đã Khởi tạo Bài giảng) và `body` (Nội dung, HTML đã lọc) cho Unit và Lesson; bỏ `info` ba ô. Unit có lesson là nhóm (không `ready`, không `items`, không `body`). `normalizeData` chuyển dữ liệu cũ khi đọc, `isLegacy` nhận ra để ghi lại một lần: Unit vừa có bài giảng riêng vừa có lesson thì bài riêng thành lesson đầu mã `uo_<unit>` (buổi, tiến độ, báo cáo cũ vẫn trỏ đúng); Unit / lesson có bài giảng hoặc Thông tin thì `ready`; Thông tin ba ô gộp vào `body` có tiêu đề. `unitEntries`, `allLessons`, `allEntries` chỉ lấy đơn vị đã khởi tạo (mục chưa khởi tạo không vào lộ trình, không chọn được cho buổi).

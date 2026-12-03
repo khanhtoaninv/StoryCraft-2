@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { uploadClassFile } from './classUpload';
+import { ByLine } from './ResourceLine';
 
 interface ClassFile {
   id: string;
@@ -14,13 +15,6 @@ interface ClassFile {
   byName: string;
   at: number;
 }
-const KIND: Record<string, string> = {
-  image: 'Ảnh',
-  pdf: 'PDF',
-  video: 'Video',
-  audio: 'Audio',
-  link: 'Link',
-};
 
 export function ClassFiles({ sid, cid }: { sid: string; cid: string }) {
   const [list, setList] = useState<ClassFile[] | null>(null);
@@ -117,10 +111,7 @@ export function ClassFiles({ sid, cid }: { sid: string; cid: string }) {
             <a href={it.url ?? it.fileUrl ?? '#'} target="_blank" rel="noopener noreferrer">
               {it.title}
             </a>{' '}
-            <span className="acc-muted">
-              {KIND[it.kind] ?? it.kind} · {it.byName} ·{' '}
-              {new Date(it.at).toLocaleDateString('vi-VN')}
-            </span>{' '}
+            <ByLine name={it.byName} />{' '}
             <button
               type="button"
               className="ui-btn ui-btn--line"

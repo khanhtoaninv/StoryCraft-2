@@ -414,7 +414,7 @@ function Queue({ me }: { me: Me }) {
                   testId="review-item"
                   item={x}
                   view={view}
-                  meta={metaOf(part, x)}
+                  by={x.ownerName}
                   onOpen={() => setOpen(x.id)}
                   onOpenParent={openParent}
                   onTag={searchTag}

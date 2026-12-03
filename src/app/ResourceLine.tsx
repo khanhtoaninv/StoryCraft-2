@@ -1,26 +1,30 @@
 // Cách trình bày một tài nguyên trong danh sách (Giáo trình, hộp chọn từ giáo trình, tab Bài giảng của buổi),
-// giống hàng của hộp chọn Thư viện: biểu tượng loại, tên đậm, dòng dưới "Loại · Tác giả".
-import { KIND_NAME, type ItemKind } from '../core/serverLib';
+// giống hàng của hộp chọn Thư viện: biểu tượng loại, tên đậm, dòng dưới là ảnh đại diện và tên người tạo.
+import type { ItemKind } from '../core/serverLib';
 import { Avatar } from './OpsKit';
 import { KindCover } from './resourceActions';
+
+/** Dòng dưới tên của mọi thẻ tài nguyên: ảnh đại diện nhỏ và tên người tạo (không ghi loại, ngày). */
+export function ByLine({ name, extra }: { name?: string | null; extra?: string }) {
+  if (!name) return null;
+  return (
+    <span className="res-line__by" data-testid="res-by">
+      <Avatar name={name} size={18} />
+      <span className="acc-muted">{extra ? `${name} · ${extra}` : name}</span>
+    </span>
+  );
+}
 
 export function ResourceLine({
   kind,
   title,
   by,
-  meta,
-  creator,
 }: {
   /** Không có: mục không còn trong thư viện. */
   kind?: ItemKind | null;
   title: string;
   by?: string | null;
-  /** Thay chữ loại (tệp của lớp chưa rõ loại). */
-  meta?: string;
-  /** Dòng dưới là avatar tròn và tên người tạo (không ghi tên loại). */
-  creator?: boolean;
 }) {
-  const line = [meta ?? (kind ? KIND_NAME[kind] : null), by].filter(Boolean).join(' · ');
   return (
     <span className="res-line">
       {kind && <KindCover kind={kind} />}
@@ -28,16 +32,7 @@ export function ResourceLine({
         <b className="res-line__title" title={title}>
           {title}
         </b>
-        {creator ? (
-          by && (
-            <span className="res-line__by" data-testid="res-by">
-              <Avatar name={by} size={18} />
-              <span className="acc-muted">{by}</span>
-            </span>
-          )
-        ) : (
-          line && <span className="acc-muted">{line}</span>
-        )}
+        <ByLine name={by} />
       </span>
     </span>
   );

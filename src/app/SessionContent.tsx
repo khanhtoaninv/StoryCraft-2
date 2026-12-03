@@ -227,12 +227,7 @@ export function SessionContent({
           data-testid="item-kind"
           data-kind={it.itemKind ?? it.kind}
         >
-          <ResourceLine
-            kind={kindOf(it)}
-            title={it.title}
-            by={it.by}
-            meta={it.kind === 'file' ? ITEM_KIND_NAME.file : undefined}
-          />
+          <ResourceLine kind={kindOf(it)} title={it.title} by={it.by} />
         </span>
         {it.disabled && (
           <span data-testid="item-disabled">

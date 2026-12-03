@@ -622,7 +622,6 @@ export function GiaoTrinh() {
                 </span>
               )}
               <ResourceLine
-                creator
                 kind={it?.kind}
                 title={it?.title ?? 'Mục không còn'}
                 by={it?.ownerName}

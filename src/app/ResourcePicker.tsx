@@ -65,7 +65,7 @@ const fromMine = (x: MyItem): PickEntry => ({
   origin: x.originId,
   kind: x.kind,
   title: x.title,
-  by: x.kind === 'course' && x.rev > 1 ? `bản ${x.rev}` : '',
+  by: x.ownerName,
   at: x.updatedAt,
   tags: x.tags ?? [],
   parent: x.parent,

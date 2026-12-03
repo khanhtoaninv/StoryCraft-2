@@ -705,11 +705,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       );
     // Bài app Hệ thống: bản sao luôn về "Của tôi", bản gốc không đổi (SPEC 3.1).
     if (course && maker)
-      add(
-        'clone',
-        own && !x.system ? 'Nhân bản' : 'Nhân bản về Của tôi',
-        () => cloneAsk(x),
-      );
+      add('clone', own && !x.system ? 'Nhân bản' : 'Nhân bản về Của tôi', () => cloneAsk(x));
     if (own && course) add('export', 'Xuất', () => void guard(() => exportEntry(lib, x.id)));
     if (manager && x.libStatus !== 'my')
       add('info', 'Sửa mô tả', () => act(() => editItemInfo(lib, x)));
@@ -727,7 +723,7 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       testId="kho-item"
       item={x}
       view={view}
-      meta={`${x.ownerName} · ${day(x.at)}${x.kind === 'course' && x.rev > 1 ? ` · bản ${x.rev}` : ''}`}
+      by={x.ownerName}
       onOpen={() => openItem(x.id)}
       onOpenParent={openItem}
       onTag={addTag}
@@ -735,7 +731,9 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       onDrag={
         movable(x)
           ? (e) => {
-              const ids = picked.includes(x.id) ? picked.filter((id) => !!all && movableId(id)) : [x.id];
+              const ids = picked.includes(x.id)
+                ? picked.filter((id) => !!all && movableId(id))
+                : [x.id];
               e.dataTransfer.setData(DRAG_ITEMS, JSON.stringify(ids));
               e.dataTransfer.effectAllowed = 'move';
             }
@@ -960,7 +958,10 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
             </button>
           ))}
           <span className="acc-muted">{shown?.length ?? 0} mục</span>
-          <button type="button" className="ui-btn ui-btn--line" onClick={() => {
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            onClick={() => {
               setFilter([]);
               rewind();
             }}
