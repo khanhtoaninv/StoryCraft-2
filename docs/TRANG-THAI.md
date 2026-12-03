@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.175` (mức 2 đạt: đơn vị 1048/1049 chỉ `sync.test` đo tốc độ chập chờn, chạy lại 12/12; máy chủ 231/231; e2e 57 đạt sau khi sửa 3 ca cũ). `.174` mức 3: đơn vị 1049/1049 (`countries.test.ts` đỏ do thiếu `world-atlas`), máy chủ 231/231, trình duyệt 775 đạt, 17 ca đỏ cũ: xem mục 1. `.175`: ô tích vuông bo góc nền đen; tên giáo viên bên trái avatar ở thẻ lớp; Lịch dạy bỏ "Buổi tới", Việc tồn chỉ còn buổi thiếu điểm danh / báo cáo; bỏ dòng hướng dẫn ảnh ở Hồ sơ; hộp "Tạo tài nguyên" ô màu đậm; YouTube trong mục HTML; Thư viện chạy truy vấn song song. Mức 3 gần nhất: `0.12.159`.
+- **Phiên bản app:** `0.13.1` (mốc 13a, cả năm đợt; **đã code, chưa chạy test**, chờ lệnh "chạy test" và xem tay). `.175` mức 2 đạt (đơn vị 1048/1049, chỉ `sync.test` chập chờn; máy chủ 231/231; e2e 57). Mức 3 gần nhất: `0.12.159` (`.174`: 775 đạt, 17 ca đỏ cũ đã xử lý ở `.175`).
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay, mức 3 (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): bản phác đã duyệt 04/12/2026** (`docs/ban-phac/mo-13a/man-dang-day.html`, commit `644e307`); kế hoạch năm đợt code và các điều đã chốt ở `LICH-SU.md` "Bản phác 13a duyệt…". **Chờ lệnh "code" đợt 1** (khung dạy và công cụ vẽ, số `0.13.1`).
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: chạy test (mức 3 khuyên dùng), xem tay trên dữ liệu thật, rồi duyệt 13a.**
 
 ## Việc dở dang (bước kế tiếp)
-1. **17 ca e2e đỏ của `.174` đã xử lý:** đỏ do chạy dồn máy; 5 ca test lệch giao diện đã sửa ở `.175`. Chưa chạy lại mức 3 để xác nhận.
+1. **Mức 3 chưa chạy lại** từ `.175`; ca `m12-ui-day` và `m12Ux.endTeach` đã sửa theo màn dạy mới (thanh đáy tụt, ngăn Quản lớp), chưa chạy.
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch. PDF ở máy thử từng báo `Invalid workerSrc type` (nghi do môi trường).
 3. **Còn hạn chế:** từ trang một mục vào "Sửa" rồi thoát ra Thư viện thì mất chữ tìm.
 - `.156`–`.164` (`LICH-SU.md`): chờ xem tay; trang Unit / tổng quan Giáo trình chưa chuẩn hóa; `WeekGrid` còn nút chữ.

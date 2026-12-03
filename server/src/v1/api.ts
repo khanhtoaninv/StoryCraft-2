@@ -1210,6 +1210,8 @@ const BASE_H: Record<string, Handler> = {
         id: s.id,
         name: s.display_name,
         locked: s.pin_locked_until > now(),
+        // Ngày sinh dd/mm/yyyy (hoặc trống): màn dạy nhắc sinh nhật trong tuần (mốc 13a).
+        birth: jsonOf(s.profile).birth ?? '',
       })),
     };
   },

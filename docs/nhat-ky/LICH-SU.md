@@ -2,6 +2,28 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.1: màn đang dạy mốc 13a, cả năm đợt (04/12/2026; chưa chạy test)
+- **Lệnh:** người dùng ra lệnh "code tất cả các đợt luôn đi": làm cả năm đợt trong một lần code, nên một số `0.13.1` cho cả năm đợt.
+- **Đợt 1, khung và công cụ vẽ:** thanh đáy tụt xuống, "tai" ở giữa mép đáy (hoặc Tab) kéo lên: trái lật trang, giữa công cụ, phải Thoát; tai thứ hai ở mép phải mở ngăn Quản lớp (hoặc Q). Con trỏ, bút (Shift thẳng, Shift+Ctrl chéo 45°), hình khối, dạ quang, tẩy, Xóa hết (hộp xác nhận nếu hơn 3 đối tượng), Ctrl+Z / Ctrl+Y theo trang (60 bước), chọn / kéo / Alt+kéo nhân đôi / đổi cỡ bốn góc, phím 1–5 đổi màu, bảng công cụ (nút ?). Nét lưu theo buổi và theo trang trong IndexedDB `storycraft-teach`, không vào course.
+- **Đợt 2, công cụ còn lại:** đèn soi (nền mờ / đen đặc, cuộn đổi cỡ), phóng to vùng (chip "Thu về", vẽ tiếp được), chữ (thanh S / M / L và màu trên ô gõ), che / hiện, màn đen / trắng, bảng trắng toàn màn hình (+ Bảng) và bảng nhỏ trong bài (dời, đổi cỡ), hẹn giờ (chip nổi, tạm dừng, tiếng tíc tắc, màn đầy, hết giờ đỏ).
+- **Đợt 3, Quản lớp và Điểm danh:** lưới avatar (xám = chưa đến), bấm: có mặt, muộn, chưa đến; ghi qua `PUT .../records` của sổ buổi; sĩ số và thanh tiến độ xanh khi đủ; Reset có Hoàn tác; "Có mặt hết"; sinh nhật trong tuần (thứ Hai–Chủ nhật, từ `birth`) có icon pháo giấy, bấm phủ màn đen kèm pháo giấy và nhạc (mặc định tắt).
+- **Đợt 4, Bài giảng:** nhóm Giáo trình / Thư viện lấy từ mục của buổi, bấm là chiếu và ghi "Đã chiếu"; ô tìm trong thư viện (`+ Thêm` vào cuối Thư viện, có Hoàn tác); lưới avatar sản phẩm học sinh (nhiều bài thì có số, bấm ra khung chọn, một bài thì chiếu ngay).
+- **Đợt 5, BTVN và Gamify:** thẻ thống kê (đã nộp, đã chấm, điểm TB, cột phân bố) và danh sách em; Gamify gồm Hai đội (+1 +2 +5 −1, hiệu ứng), Gọi ngẫu nhiên, Vòng quay (học sinh có mặt hoặc dãy 1–n, không quay trùng, kim giật và tiếng tích, vỗ tay và pháo giấy khi dừng, phóng to lên màn chiếu).
+- **Tự quyết (hỏi lại khi duyệt):**
+  1. Mã ở `src/teach/` (mô hình `TeachModel` là kho ngoài React, sửa trực tiếp rồi `emit()` như bản phác); `eslint.config.js` tắt `react-hooks/immutability` và `react-hooks/refs` riêng cho thư mục này.
+  2. Tọa độ nét theo khung ảo 16:9 vừa khít vùng chiếu (không theo khung của course); course không 16:9 thì nét lệch chút so với nội dung.
+  3. Nội dung không phải bài app (PDF, video, ảnh, link…) có **một trang**: nét theo mục, thanh đáy không có nút lật (nội dung tự có nút lật). Bài app báo trang qua `onPage` của trình dạy.
+  4. BTVN ở 13a chỉ có **một thẻ** là bài về nhà của buổi trước (từ `brief`); trạng thái (đã làm / một phần / chưa làm) và điểm thang 10 dùng sổ buổi sẵn có (`homework`, `homeworkScore`), giáo viên nhập tay trong khung mở từ số tròn trên avatar; "Chiếu" dùng sản phẩm học sinh của buổi (`works`). Chưa có bài giao riêng (13b).
+  5. Máy chủ: `GET .../classes/:cid/students` trả thêm `birth` (ngày sinh trong hồ sơ) để nhắc sinh nhật.
+  6. Điểm hai đội, nhật ký điểm, danh sách đã gọi, mục "Đã chiếu" lưu cùng bản ghi nét của buổi (trên máy giáo viên, chưa lên máy chủ). Tên hai đội cố định "Đội Sư tử", "Đội Gấu".
+  7. Hiệu ứng điểm là thẻ chữ ngẫu nhiên và âm WebAudio; chưa có ảnh, chưa có kho do Admin quản lý.
+  8. Điểm danh không tự đặt "Vắng": để trống là chưa đến, giáo viên bổ sung ở Trang buổi. Phím Delete là Xóa hết (chưa xóa riêng đối tượng đang chọn).
+  9. Thanh buổi cũ (`teach-bar`) bỏ; danh sách mục của buổi chuyển vào tab Bài giảng, số "Đã vào" nằm ở đầu ngăn Quản lớp cùng số phiên bản. Hai ca e2e cũ sửa theo: `m12-ui-day`, `m12Ux.endTeach` (chưa chạy).
+- **Đối chiếu bản phác:** đã chụp và so (trang thử tạm, đã gỡ) các màn: thanh đáy và hộp phụ, bút, hình khối, chữ, ô che, đèn soi, phóng to vùng, hẹn giờ, Điểm danh, Bài giảng, BTVN, Gamify Vòng quay, sinh nhật. **Chưa kiểm bằng mắt / tai:** hoạt ảnh quay và tiếng tích / vỗ tay / nhạc thật (khung xem ẩn nên rAF không chạy), Alt+kéo nhân đôi, kéo góc đổi cỡ, bảng nhỏ, tìm thư viện và "+ Thêm" với máy chủ thật, điểm danh ghi lên máy chủ, màn dạy với bài app thật (trang, lật trang).
+- **Còn lệch bản phác / chưa làm:** tab Live (đã tắt, mốc 14); nút tắt tiếng vòng quay; nội dung ngoài (Storyline zip, PDF → trang, link); chỉ dời, chưa sắp xếp lại mục trong nhóm; điện thoại điều khiển; Gamify chỉ gọi một em theo vòng, chưa có "chế độ cộng dồn" thật giữa ba chế độ (mới là lựa chọn lưu).
+- **Đề nghị sửa đặc tả (bổ sung mục dưới, chờ duyệt, chưa sửa `SPEC.md`):** §10.3 ghi thêm tọa độ nét theo khung ảo 16:9 và nội dung một trang; §16.2 hiệu ứng điểm lấy từ WebAudio ở 13a; §20 `GET students` trả ngày sinh cho người dạy lớp.
+- **Test:** viết `src/teach/inkKit.test.ts`, `teachLogic.test.ts`, `teachModel.test.ts` (chưa chạy). Đã chạy: `tsc -b`, `eslint`, `vite build` (đạt). Đề xuất ba mức đã gửi người dùng.
+
 ## Bản phác 13a duyệt và kế hoạch code mốc 13a (04/12/2026, app `0.12.175`; chỉ tài liệu, chưa code)
 - **Duyệt:** người dùng duyệt bản phác `docs/ban-phac/mo-13a/man-dang-day.html` (commit `644e307`, chưa đăng Artifacts). Bản phác gồm: khung dạy với công cụ vẽ (Alt+kéo nhân đôi, Xóa hết có hộp xác nhận, Ctrl+Z / Ctrl+Y theo trang), hẹn giờ (chip nổi, màn đầy, tạm dừng, tiếng), ngăn Quản lớp bốn tab **Điểm danh, Bài giảng, BTVN, Gamify** (Live làm sau, tắt).
 - **Điểm danh:** thanh tiến độ xanh khi đủ, Reset (có hoàn tác), chưa đến = Vắng, không có bước "chốt buổi" (lưu kết quả cuối; giáo viên điểm danh bổ sung sau trong khung nổi buổi học); học sinh sinh nhật trong tuần có icon pháo giấy, bấm mở màn đen chúc mừng có nhạc (tắt mặc định).

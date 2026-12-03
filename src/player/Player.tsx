@@ -86,6 +86,8 @@ export function Player({
   frameStart,
   inline,
   noBar,
+  onPage,
+  onCtl,
 }: {
   course: Course;
   startSlideId?: string | null;
@@ -105,6 +107,10 @@ export function Player({
   inline?: boolean;
   /** Không có thanh công cụ dưới: màn chứa đã có thanh đầu (§11.8 "Dạy"). */
   noBar?: boolean;
+  /** Báo trang đang chiếu cho màn chứa (màn dạy gắn ghi chú theo trang, mốc 13a). */
+  onPage?: (p: { id: string; at: number; count: number; name: string }) => void;
+  /** Trao cho màn chứa hàm lật trang để nó lật bằng thanh công cụ của mình (mốc 13a). */
+  onCtl?: (c: { step: (dir: 'prev' | 'next') => void } | null) => void;
 }) {
   const { rt, sound, links, events } = useMemo(() => {
     const sound = new Sound();
@@ -798,6 +804,16 @@ export function Player({
   useEffect(() => {
     stepRef.current = step;
   });
+  useEffect(() => {
+    onCtl?.({ step: (d) => stepRef.current(d) });
+    return () => onCtl?.(null);
+  }, [onCtl]);
+  const pageId = slide.id;
+  const pageName = slide.name;
+  useEffect(() => {
+    onPage?.({ id: pageId, at: nav.at, count: nav.count, name: pageName });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageId, pageName, nav.at, nav.count]);
 
   // Khung bài học khi dạy (SPEC §6.11): bài học đang thấy, Task đang hiện và các khung nổi tự dựng
   // của Task. Khung (tên bài, hai menu, ✕, Focus, thanh Task) vẽ ngay trên nhóm layer đó; layer

@@ -3,7 +3,7 @@
 // "Thoát" (về Trang buổi; buổi tự kết thúc khi hết khung giờ). Chiếu PDF / Storyline trong khung có
 // thanh công cụ là mốc 13: ở đây PDF, video mở trong khung xem của trình duyệt.
 import { goBack, keepSessionPage } from './navBack';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../core/apiClient';
 import { sessionLink } from '../core/rosterRules';
 import type { ItemInfo } from '../core/serverLib';
@@ -26,14 +26,24 @@ import { Qr } from './QrCode';
 import { TeachCode } from './TeachCode';
 import { ScreenHead } from './ScreenHead';
 import { enterFullscreen, leaveFullscreen } from './ShowScreen';
+import { TeachDialogs } from '../teach/TeachDialogs';
+import { TeachDock } from '../teach/TeachDock';
+import { TeachDrawer } from '../teach/TeachDrawer';
+import { TeachLayer } from '../teach/TeachLayer';
+import { makeTeachStore } from '../teach/inkStore';
+import { TeachModel } from '../teach/teachModel';
+import { useTeachRoster } from '../teach/useTeachRoster';
 import './ops.css';
 import './account.css';
+import '../teach/teach.css';
 
-interface Entry {
+export interface Entry {
   key: string;
   title: string;
   kind: 'lesson' | 'item' | 'file' | 'link';
   ref: string;
+  /** Nhóm trong tab Bài giảng của ngăn Quản lớp (mốc 13a): Giáo trình (bài theo lộ trình) hoặc Thư viện. */
+  group?: 'curriculum' | 'library';
 }
 
 /** Các mục của buổi theo thứ tự: bài theo lộ trình trước, rồi mục thêm. */
@@ -45,6 +55,7 @@ export function entriesOf(s: JourneySession): Entry[] {
       title: i.title ?? 'Bài',
       kind: (i.kind === 'course' ? 'lesson' : 'item') as Entry['kind'],
       ref: i.itemId!,
+      group: 'curriculum' as const,
     }));
   // Tài nguyên trên cùng của lesson đã thêm vào buổi không hiện hai lần.
   const added = new Set(s.items.map((i) => i.ref));
@@ -53,7 +64,13 @@ export function entriesOf(s: JourneySession): Entry[] {
     // Mục bị vô hiệu không chiếu được.
     ...s.items
       .filter((i) => !i.disabled)
-      .map((i) => ({ key: `i:${i.id}`, title: i.title, kind: i.kind, ref: i.ref })),
+      .map((i) => ({
+        key: `i:${i.id}`,
+        title: i.title,
+        kind: i.kind,
+        ref: i.ref,
+        group: i.group === 'curriculum' ? ('curriculum' as const) : ('library' as const),
+      })),
   ];
 }
 
@@ -63,8 +80,19 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   const [err, setErr] = useState<string | null>(null);
   const [cur, setCur] = useState(0);
   const [joined, setJoined] = useState(0);
-  const [bar, setBar] = useState(true);
   const [codeOpen, setCodeOpen] = useState(true);
+  const [help, setHelp] = useState(false);
+  // Ghi chú, công cụ dạy, ngăn Quản lớp (mốc 13a): trạng thái nằm ở mô hình riêng, lưu theo buổi.
+  const m = useMemo(() => new TeachModel(seid, makeTeachStore()), [seid]);
+  useEffect(() => {
+    void m.hydrate();
+    return () => m.flushSave();
+  }, [m]);
+  const ctl = useRef<{ step: (dir: 'prev' | 'next') => void } | null>(null);
+  const onCtl = useCallback((c: { step: (dir: 'prev' | 'next') => void } | null) => {
+    ctl.current = c;
+  }, []);
+  const roster = useTeachRoster(sid, cid, seid, s?.scheduledAt ?? null);
   const [info, setInfo] = useState<ItemInfo | null>(null);
   const [klass, setKlass] = useState('');
   const [full, setFull] = useState(() => !!document.fullscreenElement);
@@ -79,7 +107,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
       (r) => r.ok && setKlass(r.data.className),
     );
   }, [sid, cid]);
-  useEffect(() => {
+  const loadJourney = useCallback(() => {
     void api<Journey>('GET', `/schools/${sid}/classes/${cid}/journey`).then((r) => {
       if (!r.ok) return setErr(r.message);
       const x = r.data.sessions.find((y) => y.id === seid);
@@ -87,6 +115,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
       else setS(x);
     });
   }, [sid, cid, seid]);
+  useEffect(loadJourney, [loadJourney]);
   const list = useMemo(() => (s ? entriesOf(s) : []), [s]);
   const item = list[cur] ?? null;
   // Số học sinh đã vào, đọc lại 5 giây một lần.
@@ -99,6 +128,11 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
     const t = setInterval(tick, 5000);
     return () => clearInterval(t);
   }, [base]);
+  // Mục không phải bài app: một trang duy nhất (nét vẽ theo mục). Bài app báo trang qua `onPage` của trình dạy.
+  useEffect(() => {
+    if (item && item.kind !== 'lesson')
+      m.setContent(item.key, { id: '0', at: 0, count: 1, name: item.title });
+  }, [item, m]);
   // Báo mục đang chiếu (màn chờ học sinh hiện tên bài).
   useEffect(() => {
     if (item) void api('PUT', `${base}/current`, { title: item.title });
@@ -156,9 +190,12 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   const sessionPage = sessionHash(sid, cid, seid);
   /** Rời màn dạy về nơi đã vào (Hôm nay, Trang buổi); buổi vẫn đang dạy. */
   const leave = () => {
+    m.flushSave();
     leaveFullscreen();
     goBack(sessionPage);
   };
+  // Sản phẩm học sinh đang chiếu thay nội dung của mục (từ tab Bài giảng / BTVN).
+  const work = m.work;
   return (
     <div
       className={headed ? 'teach-shell teach-shell--headed' : 'teach-shell'}
@@ -187,106 +224,103 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
           </button>
         </ScreenHead>
       )}
-      <div className="teach-shell__stage">
-        {!item && (
-          <div className="teach-shell--msg">
-            <p>Buổi chưa có bài nào. Thêm bài, tài nguyên ở thẻ buổi.</p>
-          </div>
-        )}
-        {item?.kind === 'lesson' && (
-          <Teach
-            key={item.key}
-            id={item.ref}
-            storage={storage}
-            notes={notes}
-            events={eventSink}
-            prepare={themed}
-            onExit={() => setBar(true)}
-            embedded
-          />
-        )}
-        {framed && <Framed key={item!.key} id={framed.id} embedded onExit={() => setBar(true)} />}
-        {item && item.kind !== 'lesson' && viewUrl && !framed && (
-          <iframe key={item.key} className="teach-shell__frame" src={viewUrl} title={item.title} />
-        )}
-        {item && item.kind !== 'lesson' && !viewUrl && !framed && (
-          <div className="loading">Đang mở…</div>
-        )}
-      </div>
-      {/* Màn có thanh đầu thì mã buổi nằm trên thanh. */}
-      {code && !headed && (
-        <div
-          className={codeOpen ? 'teach-shell__code' : 'teach-shell__code teach-shell__code--min'}
-          data-testid="shell-code"
-        >
-          {codeOpen && (
-            <Qr text={sessionLink(location.origin, code)} width={84} testId="session-qr" />
-          )}
-          <span>
-            Mã buổi
-            <b className="acc-code" data-testid="session-code">
-              {code}
-            </b>
-            <small data-testid="code-joined">Đã vào {joined}</small>
-          </span>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            onClick={() => setCodeOpen(!codeOpen)}
-            aria-expanded={codeOpen}
-            data-testid="code-toggle"
-          >
-            {codeOpen ? 'Thu nhỏ' : 'Hiện QR'}
-          </button>
-        </div>
-      )}
-      <nav className={bar ? 'teach-bar' : 'teach-bar teach-bar--min'} data-testid="teach-bar">
-        <button
-          type="button"
-          className="ui-btn ui-btn--line"
-          onClick={() => setBar(!bar)}
-          aria-expanded={bar}
-        >
-          {bar ? 'Thu gọn' : 'Thanh buổi'}
-        </button>
-        {bar && (
-          <>
-            {list.map((e, i) => (
+      <div className="teach-shell__main">
+        <div className="teach-shell__stage">
+          <TeachLayer m={m}>
+            {work ? (
+              <iframe
+                key={work.id}
+                className="teach-shell__frame"
+                src={work.url}
+                title={work.title}
+              />
+            ) : (
+              <>
+                {!item && (
+                  <div className="teach-shell--msg">
+                    <p>Buổi chưa có bài nào. Thêm bài, tài nguyên ở thẻ buổi.</p>
+                  </div>
+                )}
+                {item?.kind === 'lesson' && (
+                  <Teach
+                    key={item.key}
+                    id={item.ref}
+                    storage={storage}
+                    notes={notes}
+                    events={eventSink}
+                    prepare={themed}
+                    onExit={() => undefined}
+                    onPage={(p) =>
+                      m.setContent(item.key, {
+                        ...p,
+                        step: (d) => ctl.current?.step(d > 0 ? 'next' : 'prev'),
+                      })
+                    }
+                    onCtl={onCtl}
+                    noBar
+                    embedded
+                  />
+                )}
+                {framed && (
+                  <Framed key={item!.key} id={framed.id} embedded onExit={() => undefined} />
+                )}
+                {item && item.kind !== 'lesson' && viewUrl && !framed && (
+                  <iframe
+                    key={item.key}
+                    className="teach-shell__frame"
+                    src={viewUrl}
+                    title={item.title}
+                  />
+                )}
+                {item && item.kind !== 'lesson' && !viewUrl && !framed && (
+                  <div className="loading">Đang mở…</div>
+                )}
+              </>
+            )}
+          </TeachLayer>
+          {/* Màn có thanh đầu thì mã buổi nằm trên thanh. */}
+          {code && !headed && (
+            <div
+              className={
+                codeOpen ? 'teach-shell__code' : 'teach-shell__code teach-shell__code--min'
+              }
+              data-testid="shell-code"
+            >
+              {codeOpen && (
+                <Qr text={sessionLink(location.origin, code)} width={84} testId="session-qr" />
+              )}
+              <span>
+                Mã buổi
+                <b className="acc-code" data-testid="session-code">
+                  {code}
+                </b>
+                <small data-testid="code-joined">Đã vào {joined}</small>
+              </span>
               <button
-                key={e.key}
                 type="button"
                 className="ui-btn ui-btn--line"
-                aria-pressed={i === cur}
-                data-testid="bar-item"
-                onClick={() => setCur(i)}
+                onClick={() => setCodeOpen(!codeOpen)}
+                aria-expanded={codeOpen}
+                data-testid="code-toggle"
               >
-                {e.title}
+                {codeOpen ? 'Thu nhỏ' : 'Hiện QR'}
               </button>
-            ))}
-            <span className="teach-bar__joined" data-testid="bar-joined">
-              Đã vào {joined}
-            </span>
-            {item && item.kind !== 'lesson' && viewUrl && !framed && (
-              <a
-                className="ui-btn ui-btn--line"
-                href={viewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Mở thẻ mới
-              </a>
-            )}
-            <button
-              type="button"
-              className="ui-btn ui-btn--primary"
-              onClick={leave}
-              data-testid="bar-exit"
-            >
-              Thoát
-            </button>
-          </>
-        )}
-      </nav>
+            </div>
+          )}
+        </div>
+        <TeachDrawer
+          m={m}
+          base={base}
+          list={list}
+          cur={cur}
+          onPick={setCur}
+          onChange={loadJourney}
+          roster={roster}
+          joined={joined}
+        />
+      </div>
+      <TeachDock m={m} onExit={leave} onHelp={() => setHelp(true)} />
+      <TeachDialogs m={m} help={help} onHelp={setHelp} />
     </div>
   );
 }

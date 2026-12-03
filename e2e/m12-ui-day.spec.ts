@@ -21,21 +21,18 @@ test('màn buổi đang chiếu bài: thấy mã và QR, bấm được thanh bu
 
   await expectOnTop(page.getByTestId('session-code'));
   await expectOnTop(page.getByTestId('session-qr'));
-  const player = (await page.getByTestId('player').boundingBox())!;
-  const bar = (await page.getByTestId('teach-bar').boundingBox())!;
-  expect(player.y + player.height).toBeLessThanOrEqual(bar.y + 1);
-
   await page.getByTestId('code-toggle').click();
   await expect(page.getByTestId('session-qr')).toHaveCount(0);
   await expect(page.getByTestId('session-code')).toBeVisible();
 
+  // Ngăn Quản lớp (mốc 13a): tab Bài giảng liệt kê các mục của buổi, bấm một mục là chiếu.
+  await page.getByTestId('teach-ear2').click();
+  await page.getByTestId('tab-les').click();
   const items = page.getByTestId('bar-item');
   await items.nth(1).click();
   await expect(items.nth(1)).toHaveAttribute('aria-pressed', 'true');
-
-  await page.getByRole('button', { name: 'Thu gọn' }).click();
-  await expect(items).toHaveCount(0);
-  await page.getByRole('button', { name: /toàn màn hình/i }).click();
+  // Thanh đáy tụt xuống mặc định: kéo lên bằng cái tai.
+  await page.getByTestId('teach-ear').click();
   await expectOnTop(page.getByTestId('bar-exit'));
   await page.getByTestId('bar-exit').click();
   // Thoát về Trang buổi; buổi vẫn đang dạy (nút "Giảng bài" để vào lại).

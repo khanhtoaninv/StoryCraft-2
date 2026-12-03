@@ -68,5 +68,8 @@ export async function endTeach(page: import('@playwright/test').Page) {
   if (!m) throw new Error(`Không ở màn dạy: ${page.url()}`);
   const r = await page.request.post(`/api/v1/schools/${m[1]}/classes/${m[2]}/sessions/${m[3]}/end`);
   if (!r.ok()) throw new Error(`Kết thúc buổi lỗi ${r.status()}`);
+  // Thanh đáy của màn dạy (mốc 13a) tụt xuống mặc định: kéo lên rồi mới bấm "Thoát".
+  const ear = page.getByTestId('teach-ear');
+  if ((await ear.getAttribute('aria-expanded')) !== 'true') await ear.click();
   await page.getByTestId('bar-exit').click();
 }
