@@ -192,6 +192,7 @@ Trước đợt 3, người dùng thử trên mạng lớp và máy chiếu: t�
 Trước đợt 1, người dùng thử bản phác trên mạng lớp và máy chiếu: tải được nguồn bản đồ, bay 3D đủ mượt.
 
 ## Mốc 13 · Khung trình chiếu và công cụ dạy (trước bản 3.0 là 12a)
+> **Cập nhật 04/12/2026:** bản phác `docs/ban-phac/mo-13a/man-dang-day.html` đã duyệt; chia năm đợt code (khung và vẽ; công cụ còn lại; Quản lớp và Điểm danh; Bài giảng; BTVN và Gamify). Ngăn Quản lớp là Điểm danh, Bài giảng, BTVN, Gamify (Live để mốc 14). Chi tiết, điều đã chốt và đề nghị sửa đặc tả: `LICH-SU.md` "Bản phác 13a duyệt và kế hoạch code mốc 13a".
 > **Bản 3.0:** mốc này là nền của mọi bài (làm bằng app hay đưa từ ngoài vào) và chạy được cục bộ, chưa cần máy chủ. **Không có tải trước buổi, không dạy khi mất mạng** (có mạng thì dạy, không có mạng thì thôi). Chi tiết: `SPEC.md` §10.3.
 **Mục tiêu:** một **khung trình chiếu chung** có thanh công cụ giảng bài nằm ngoài bài giảng, nối dữ liệu với bài và với lớp; mọi loại bài chạy qua cùng khung. **Bản 3.2:** khung trở thành **màn đang dạy** gồm hai bộ công cụ (Trình chiếu và Quản lớp 4 tab), cây nội dung buổi (mốc 12) tích hợp ngay trong màn, giáo viên không đóng mở cửa sổ khác. Danh sách công cụ Trình chiếu hiện là tạm (bút, highlight, đèn soi, tẩy, chữ, phóng to, che / hiện, hẹn giờ, màn đen / trắng, bảng trắng); **chốt kỹ ở mốc này** cùng chủ sản phẩm.
 **Làm:**

@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.175` (mức 2 đạt: đơn vị 1048/1049 chỉ `sync.test` đo tốc độ chập chờn, chạy lại 12/12; máy chủ 231/231; e2e 57 đạt sau khi sửa 3 ca cũ). `.174` mức 3: đơn vị 1049/1049 (`countries.test.ts` đỏ do thiếu `world-atlas`), máy chủ 231/231, trình duyệt 775 đạt, 17 ca đỏ cũ: xem mục 1. `.175`: ô tích vuông bo góc nền đen; tên giáo viên bên trái avatar ở thẻ lớp; Lịch dạy bỏ "Buổi tới", Việc tồn chỉ còn buổi thiếu điểm danh / báo cáo; bỏ dòng hướng dẫn ảnh ở Hồ sơ; hộp "Tạo tài nguyên" ô màu đậm; YouTube trong mục HTML; Thư viện chạy truy vấn song song. Mức 3 gần nhất đạt ở `0.12.159`.
+- **Phiên bản app:** `0.12.175` (mức 2 đạt: đơn vị 1048/1049 chỉ `sync.test` đo tốc độ chập chờn, chạy lại 12/12; máy chủ 231/231; e2e 57 đạt sau khi sửa 3 ca cũ). `.174` mức 3: đơn vị 1049/1049 (`countries.test.ts` đỏ do thiếu `world-atlas`), máy chủ 231/231, trình duyệt 775 đạt, 17 ca đỏ cũ: xem mục 1. `.175`: ô tích vuông bo góc nền đen; tên giáo viên bên trái avatar ở thẻ lớp; Lịch dạy bỏ "Buổi tới", Việc tồn chỉ còn buổi thiếu điểm danh / báo cáo; bỏ dòng hướng dẫn ảnh ở Hồ sơ; hộp "Tạo tài nguyên" ô màu đậm; YouTube trong mục HTML; Thư viện chạy truy vấn song song. Mức 3 gần nhất: `0.12.159`.
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay, mức 3 (`LICH-SU.md` "Chốt mốc 12"). **Kế: mốc 13**, hướng đã bàn ở `LICH-SU.md` "Hướng mốc 13"; chờ chốt BTVN, điểm danh, kho hiệu ứng, Game, rồi vẽ bản phác.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay, mức 3 (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): bản phác đã duyệt 04/12/2026** (`docs/ban-phac/mo-13a/man-dang-day.html`, commit `644e307`); kế hoạch năm đợt code và các điều đã chốt ở `LICH-SU.md` "Bản phác 13a duyệt…". **Chờ lệnh "code" đợt 1** (khung dạy và công cụ vẽ, số `0.13.1`).
 
 ## Việc dở dang (bước kế tiếp)
 1. **17 ca e2e đỏ của `.174` đã xử lý:** đỏ do chạy dồn máy; 5 ca test lệch giao diện đã sửa ở `.175`. Chưa chạy lại mức 3 để xác nhận.
@@ -35,6 +35,7 @@
 - Audio từ chữ; Take note chèn ảnh; chế độ đọc; FreeQuiz kéo từ, đảo câu; gợi ý từng câu Task chung; Game (mốc 17); Worksheet repo riêng; hạn sao lưu, khôi phục `sys`.
 
 ## Bản phác (`https://claude.ai/artifact/…`)
+- Mốc 13a: tệp HTML trong repo, chưa đăng Artifacts.
 - Riêng tư: hộp chọn `1XbSrMKKNogPx1Yq6EJrRr`, Giáo trình `HCJcRciPxk5WE7stXeSEDr`, Kiểm duyệt `9chZvT34UF6X8SDURA4YM8`, Reading `CbdMm4EVyR7v2YPirRhMgc`.
 - **Ai có link đều xem được** (hỏi trước khi đăng thêm): Thư viện `ANJQSi4yxivibeBtPxqDu3`, Lịch dạy `7SpQfVATPUcpd65QqZSpd1`.
 - 14 màn mốc 12: `8sCAmDPrQAv9ag6sB5rnUK`.
