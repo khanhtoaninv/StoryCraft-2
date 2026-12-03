@@ -81,6 +81,7 @@ test('Học vụ: tick mục cha ở "Chung" thì mục con tick theo, báo trư
     });
   }).toPass({ timeout: 20_000 });
   await page.getByTestId('gt-lesson-open').first().click();
+  await page.getByTestId('gt-tab-lecture').click();
   await page.getByTestId('gt-set-add').click();
   const box = page.getByTestId('lesson-picker');
   await box.getByTestId('pick-tab-public').click();

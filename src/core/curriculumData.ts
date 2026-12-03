@@ -287,7 +287,10 @@ export function splitLegacy(raw: unknown, name: string): { name: string; data: C
 
 /** Mã trùng đầu tiên (Unit hoặc lesson) trong giáo trình, không có thì null. */
 export function duplicateCode(d: CData): string | null {
-  for (const list of [d.units.map((u) => u.code), allEntries(d).map((k) => k.code)]) {
+  for (const list of [
+    d.units.map((u) => u.code),
+    d.units.flatMap((u) => (u.lessons.length ? u.lessons.map((k) => k.code) : [])),
+  ]) {
     const seen = new Set<string>();
     for (const code of list) {
       if (seen.has(code)) return code;
