@@ -7,7 +7,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Nút theo giờ** (`teachPhase` ở `src/core/schedule.ts`): xa giờ = "Xem bài" (mở bài, không đổi trạng thái); từ 30 phút trước giờ đến hết giờ buổi + 30 phút đệm = "Giảng bài" (tự bắt đầu buổi, vào màn dạy); quá khung mà chưa dạy = "Ghi sổ bù". Màn dạy chỉ còn "Thoát" (về Trang buổi, buổi vẫn đang dạy; bỏ "Kết thúc" và hộp xác nhận).
 - **Máy chủ tự kết thúc:** `settleLive` / `liveExpired` (`server/src/v1/sessions.ts`) tính khi đọc (đọc kế hoạch lớp, mở buổi, buổi đang dạy của lớp, tra mã vào buổi), không tác vụ nền: hết khung giờ thì buổi sang "Đã dạy" (`end_reason = 'timeout'`), mã hết hiệu lực. Buổi bắt đầu muộn hơn giờ tính khung từ lúc bắt đầu; buổi không có giờ không tự kết thúc. Máy chủ vẫn cho bắt đầu buổi ngoài khung (chỉ app chặn nút).
 - **Ô chọn tệp:** `src/ui/FilePick.tsx` (nút bo tròn "Chọn tệp" + tên tệp mờ, ô thật ẩn) thay ô tệp thô ở `StudentWorkBox`, `HtmlAddDialog`, hộp `overlay` (loại `file`); các ô còn lại đã là nút + ô ẩn.
-- **Test:** thêm ca khung giờ (`schedule.test.ts`) và `server/test/m12-tu-ket-thuc.test.ts` (chưa chạy). E2e cũ chỉnh theo: buổi lập lúc hiện tại (`vnTime`) để nằm trong khung "Giảng bài"; `endTeach` kết thúc bằng lệnh máy chủ rồi bấm `bar-exit`.
+- **Test:** thêm ca khung giờ (`schedule.test.ts`) và `server/test/m12-tu-ket-thuc.test.ts` (đã chạy ở mức 2). E2e cũ chỉnh theo: buổi lập lúc hiện tại (`vnTime`) để nằm trong khung "Giảng bài"; `endTeach` kết thúc bằng lệnh máy chủ rồi bấm `bar-exit`.
 - **Tự quyết:** mốc 30 phút trước giờ và 30 phút đệm (`TEACH_LEAD_MIN`, `TEACH_GRACE_MIN`); mã `end_reason = 'timeout'`.
 - **Đề nghị sửa đặc tả (§11.8, vòng đời buổi):** bỏ "Bắt đầu buổi" và "Kết thúc buổi" thành thao tác thủ công; thay bằng "Xem bài" / "Giảng bài" theo giờ, "Thoát" ở màn dạy, buổi tự sang "Đã dạy" khi hết khung giờ + đệm. Cùng đợt: "+ Tạo" đủ 8 loại, ký hiệu cam cho "dạy dở" (.162).
 
@@ -1920,7 +1920,7 @@ Làm cả 9 đợt của `docs/DE-XUAT-SUA-UX-BON-VAI.md` bản 2 trong một l�
 
 ## Đợt 0.12.16: ca trình duyệt cho màn vận hành mới (phiên 47, 24/11/2026; lệnh "code"; ĐÃ CODE; CHƯA CHẠY TEST)
 Sau khi chạy test 0.12.15 (đơn vị 786/786, máy chủ 118/118, trình duyệt 675/676), sửa 13 ca cũ theo màn mới và viết `e2e/m12-van-hanh.spec.ts` (6 ca): menu theo vai, tổng quan trường, lập lớp 4 bước, điểm danh trong ngăn buổi, hồ sơ học sinh + ghi chú chỉ thêm, lưới giao bài + học sinh của tôi. Không đổi mã app.
-- Dòng lịch sử: 0.12.16 · phiên 47 · ca trình duyệt màn vận hành (chưa chạy).
+- Dòng lịch sử: 0.12.16 · phiên 47 · ca trình duyệt màn vận hành (đã chạy ở mức 2).
 
 ## Đợt 0.12.15: bộ giao diện vận hành đầy đủ, đợt A–F (phiên 47, 24/11/2026; lệnh "code tất cả các đợt"; ĐÃ CODE; CHƯA CHẠY TEST)
 Theo `docs/DE-XUAT-GIAO-DIEN-VAN-HANH.md` và ảnh phác 10 màn đã duyệt (`https://claude.ai/artifact/BiippwH6HgfgFtW8KTj6GC`). Người dùng "đồng ý hết" 6 điểm chốt: màu trạng thái; laptop là chính (Hôm nay, Trong buổi chạy được một cột); làm API + giao diện cho điểm danh sửa tay, ghi chú, điểm kiểm tra, bài về nhà, chuyên cần, điểm TB (chưa làm cảnh báo sớm tự tính, báo cáo mẫu, gửi phụ huynh, công cụ lớp học: hiện ô "Mốc 14–15/16" chưa bấm được); một số bản `0.12.15`, giữ trong mốc 12; giữ `data-testid` cũ chỗ dùng được; Phụ đạo, Admin chi tiết, `#/hoc`, bản điện thoại các màn khác để sau.

@@ -22,7 +22,8 @@ import {
   planLessons,
   regenSessions,
   scheduleError,
-  teachEndsAt,
+  liveEndsAt,
+  liveOver,
   type Branch,
   type LessonRef,
   type ScheduleFileRow,
@@ -151,7 +152,7 @@ export async function classPlan(
   classId: string,
   filter: (s: SessionRow) => boolean = () => true,
 ) {
-  await settleLive(c, classId);
+  await settleLive(c, store, classId);
   const rows = await store.all<SessionRow>(
     "SELECT * FROM sessions WHERE class_id = ? AND kind = 'class' ORDER BY scheduled_at, id",
     [classId],
@@ -298,7 +299,7 @@ export const mySub = (c: Ctx, s: Pick<SessionRow, 'substitute_id' | 'edit_until'
 
 /** Buổi `:seid` của lớp `:cid`; giáo viên dạy thay chỉ với buổi mình được phân (còn hạn). */
 export async function sessionIn(c: Ctx): Promise<SessionRow> {
-  await settleLive(c, c.params.cid);
+  await settleLive(c, c.db!, c.params.cid);
   const s = await c.db!.first<SessionRow>('SELECT * FROM sessions WHERE id = ? AND class_id = ?', [
     c.params.seid,
     c.params.cid,
@@ -375,21 +376,14 @@ export async function endSession(c: Ctx, s: SessionRow, reason = 'teacher', ende
 }
 
 /** Buổi `live` đã hết khung giờ (giờ buổi + đệm): tự sang `done`, mã hết hiệu lực. Tính khi đọc, không tác vụ nền. */
-export const liveEnd = (s: SessionRow): number | null => {
-  const end = teachEndsAt({ scheduledAt: s.scheduled_at, minutes: s.minutes });
-  // Bắt đầu muộn hơn giờ (máy chủ không chặn): tính khung từ lúc bắt đầu.
-  return end === null
-    ? null
-    : Math.max(end, teachEndsAt({ scheduledAt: s.started_at ?? 0, minutes: s.minutes })!);
-};
-export const liveExpired = (s: SessionRow, at = now()) => {
-  const end = s.status === 'live' ? liveEnd(s) : null;
-  return end !== null && at >= end;
-};
+export const liveEnd = (s: SessionRow): number | null =>
+  liveEndsAt({ scheduledAt: s.scheduled_at, startedAt: s.started_at, minutes: s.minutes });
+export const liveExpired = (s: SessionRow, at = now()) =>
+  s.status === 'live' && liveOver(liveEnd(s), at);
 
 /** Dọn buổi `live` hết giờ của một lớp (hoặc cả trường); trả số buổi đã kết thúc. */
-export async function settleLive(c: Ctx, classId?: string): Promise<number> {
-  const live = await c.db!.all<SessionRow>(
+export async function settleLive(c: Ctx, store: SchoolStore, classId?: string): Promise<number> {
+  const live = await store.all<SessionRow>(
     classId
       ? "SELECT * FROM sessions WHERE status = 'live' AND class_id = ?"
       : "SELECT * FROM sessions WHERE status = 'live'",
@@ -399,7 +393,7 @@ export async function settleLive(c: Ctx, classId?: string): Promise<number> {
   let n = 0;
   for (const s of live)
     if (liveExpired(s, at)) {
-      await closeLive(c.env, c.db!, s, 'timeout', liveEnd(s)!);
+      await closeLive(c.env, store, s, 'timeout', liveEnd(s)!);
       n++;
     }
   return n;

@@ -33,7 +33,7 @@ test('Trang buổi: bốn tab, nút Bắt đầu trong màn đầu, hai danh sá
   page,
 }) => {
   const s = await freshSchool(['An']);
-  const list = (await sessionsOn(s, [2])) as any[];
+  const list = (await sessionsOn(s, [0])) as any[];
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
   await expect(page.getByTestId('panel-start')).toBeInViewport();

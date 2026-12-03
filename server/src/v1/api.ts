@@ -345,7 +345,7 @@ async function classOf(c: Ctx, cid: string): Promise<ClassRow> {
   );
 }
 async function liveOf(c: Ctx, classId: string): Promise<LiveRow | null> {
-  await settleLive(c, classId);
+  await settleLive(c, db(c), classId);
   return db(c).first<LiveRow>(
     "SELECT * FROM sessions WHERE class_id = ? AND status = 'live' ORDER BY started_at DESC LIMIT 1",
     [classId],

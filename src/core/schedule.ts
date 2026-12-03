@@ -328,6 +328,13 @@ type Timed = { scheduledAt: number | null; minutes: number };
 /** Mốc tự kết thúc (ms) của buổi có giờ; buổi không có giờ thì null (không tự kết thúc). */
 export const teachEndsAt = (s: Timed): number | null =>
   s.scheduledAt === null ? null : s.scheduledAt + (s.minutes + TEACH_GRACE_MIN) * 60_000;
+/** Mốc hết hiệu lực của buổi đang dạy: bắt đầu muộn hơn giờ thì tính khung từ lúc bắt đầu. */
+export function liveEndsAt(s: Timed & { startedAt: number | null }): number | null {
+  const end = teachEndsAt(s);
+  if (end === null) return null;
+  return Math.max(end, (s.startedAt ?? 0) + (s.minutes + TEACH_GRACE_MIN) * 60_000);
+}
+export const liveOver = (end: number | null, now: number) => end !== null && now >= end;
 /** Xa giờ (`early`: chỉ xem bài) / trong khung giờ (`now`: Giảng bài) / quá khung (`over`). Không có giờ: `now`. */
 export function teachPhase(s: Timed, now: number): TeachPhase {
   if (s.scheduledAt === null) return 'now';
