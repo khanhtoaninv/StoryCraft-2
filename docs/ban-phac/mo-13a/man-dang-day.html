@@ -134,6 +134,10 @@ canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tpop{position:absolute;right:0;top:calc(100% + 6px);background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--pop);padding:6px;display:flex;gap:4px}
 .chip .x{width:24px;height:24px;border-radius:999px;border:0;background:var(--alt);display:grid;place-items:center}
 .chip.bad{background:var(--dg);color:#fff;border-color:var(--dg)}
+.chip .x{color:var(--tx);transition:background .15s}.chip .x:hover{background:var(--hv)}.chip .x svg{width:14px;height:14px}
+.chip{padding:4px 5px 4px 14px;gap:4px}.chip #tt{margin-right:6px;font-variant-numeric:tabular-nums}
+.chip.bad .x{background:rgba(255,255,255,.2);color:#fff}.chip.bad .x:hover{background:rgba(255,255,255,.34)}
+.chip.bad #tt{margin-right:8px;padding-right:10px;border-right:1px solid rgba(255,255,255,.35)}
 .fx{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:12;background:var(--sf);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--pop);padding:22px 34px;text-align:center;min-width:300px;animation:fx 2.2s forwards;pointer-events:none}
 .fx h3{font-size:34px;font-weight:700}
 .fx .img{height:110px;border-radius:12px;background:repeating-linear-gradient(45deg,#e4e4e7 0 10px,#f0f0f2 10px 20px);display:grid;place-items:center;color:var(--mu);margin:0 0 12px}
