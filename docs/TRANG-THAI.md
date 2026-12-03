@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.164`; typecheck, lint đạt; **chưa chạy test** (`.164` đạt mức 2: đơn vị 1043/1043, máy chủ 228/228, e2e 60/60 sau sửa 3 ca; `.160` đạt mức 2; mức 3 gần nhất đạt ở `0.12.159`: đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca).
+- **Phiên bản app:** `0.12.164`; typecheck, lint đạt (`.164` đạt mức 2: đơn vị 1043/1043, máy chủ 228/228, e2e 60/60 sau sửa 3 ca; `.160` đạt mức 2; mức 3 gần nhất đạt ở `0.12.159`: đơn vị 1033/1033, máy chủ 225/225, e2e đạt sau sửa 3 ca).
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.164`; chờ duyệt.
 
@@ -45,4 +45,4 @@
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Git
-- `main` đã đẩy tới `.159`; nhánh `claude/admin-page-flow-ui-bdc905` có `.160` (commit cục bộ, chưa đẩy, chưa gộp `main`).
+- `main` cục bộ đã gộp tới `.164` (từ nhánh `claude/admin-page-flow-ui-bdc905`); chưa đẩy phần sau `.159`.
