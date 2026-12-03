@@ -22,16 +22,16 @@ test('C màn 1: một hàng tab, loại bài là chip, lưới 4 cột, tối đ
   const first = page.getByTestId('kho-item').first();
   await first.or(page.getByText(/Chưa có mục nào/)).waitFor();
   await expect(page.locator('.lib-tabs')).toHaveCount(1);
-  await expect(page.getByTestId('lib-kind').locator('select')).toHaveCount(0);
-  await expect(page.getByTestId('lib-kind-all')).toHaveAttribute('aria-pressed', 'true');
+  // 0.12.170: bộ lọc Loại là một ô chọn (mặc định Tất cả), không còn chip.
+  await expect(page.getByTestId('lib-kind')).toHaveValue('');
   test.skip(!(await first.count()), 'thư viện trống');
   const cols = await page
     .getByTestId('kho-list')
     .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
   expect(cols).toBe(4);
   expect(await page.getByTestId('kho-item').count()).toBeLessThanOrEqual(25);
-  await page.getByTestId('lib-kind-course').click();
-  await expect(page.getByTestId('lib-kind-course')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('lib-kind').selectOption('course');
+  await expect(page.getByTestId('lib-kind')).toHaveValue('course');
   for (const k of await page
     .getByTestId('kho-item')
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-kind'))))

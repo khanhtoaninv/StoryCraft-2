@@ -4,9 +4,9 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.12.169`; typecheck, lint đạt, **chưa chạy test** cho `.169` (đổi: phần Set trong tab Thông tin, bìa thẻ Set phẳng). Mức 2 của `.168` đạt (e2e cổng riêng): đơn vị 1046/1046, máy chủ 228/228, e2e 41 đạt / 1 bỏ qua / 0 đỏ (8 tệp m12 liên quan). Link YouTube chưa có ca e2e. Mức 3 gần nhất đạt ở `0.12.159`.
+- **Phiên bản app:** `0.12.170`; typecheck, lint đạt, **chưa chạy test** cho `.170` (đổi: nút Tạo, cây Giáo trình khối xám, menu Admin, ô Loại ở thanh Thư viện, bìa thẻ màu phẳng, khung demo đăng nhập). Mức 2 của `.169` đạt (e2e cổng riêng): đơn vị 1049/1049, máy chủ 228/228, e2e 16/16. Link YouTube chưa có ca e2e. Mức 3 gần nhất đạt ở `0.12.159`.
 - Course: `formatVersion` 14.
-- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.169`; chờ duyệt.
+- **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12:** đã code tới `0.12.170`; chờ duyệt.
 
 ## Việc dở dang (bước kế tiếp)
 1. **Chạy test mức 3** (đã đề xuất, người dùng chưa chọn). `.165` đổi cách mở và thoát dùng chung. Mức 2 nếu chọn: `m12-thoat` (mới, chưa chạy lần nào), `m12-ui-chuan-bi`, `m12-ui-dat-8-5`, `m12-giao-trinh`, `m12-lich`, `m12-lich-theo-lop`, `m12-van-hanh`, `m12-mot-loi-day`, `m12-hom-nay`, `m12-vao-buoi`, `m12-thu-vien`, `m12-audio`, `m12-pdf`, `m5-player`. `countries.test.ts` đỏ do thiếu `world-atlas` (môi trường).
@@ -28,7 +28,7 @@
 5. Còn mở: mẫu báo cáo, bộ khởi đầu, dạy thử; nền mốc 10.
 
 ## Chờ duyệt
-- Đề nghị sửa SPEC: §11.8 (`.162`, `.164`, `.165`: "+ Tạo" trong buổi bớt loại; "Xem" / "Dạy" mở đè; vòng đời buổi theo giờ), §11.5 (`.160`), §11.7 / §11.8 (`.168`: Link YouTube xem trong app; bỏ dòng gợi ý lesson; nút Xem; thanh Thư viện một hàng), định nghĩa và bố cục Set (`.169`: Set chỉ cùng chủ, cha dẫn đầu; ✕ trên cha giải tán; bìa phẳng).
+- Đề nghị sửa SPEC: §11.8 (`.162`, `.164`, `.165`: "+ Tạo" trong buổi bớt loại; "Xem" / "Dạy" mở đè; vòng đời buổi theo giờ), §11.5 (`.160`), §11.7 / §11.8 (`.168`: Link YouTube xem trong app; bỏ dòng gợi ý lesson; nút Xem; thanh Thư viện một hàng), định nghĩa và bố cục Set (`.169`: Set chỉ cùng chủ, cha dẫn đầu; ✕ trên cha giải tán; bìa phẳng), `.170` (ô Loại thay chip, tên và thứ tự menu Admin, bìa thẻ màu theo loại, khối cây Giáo trình 36px). Hoãn: trang hồ sơ tài khoản kiểu CV (avatar, thông tin; cần đổi dữ liệu).
 - Ảnh tương tác `.108`–`.113`; 7 điểm tự quyết ở SPEC 3.3.
 - "Tự quyết", "Đề nghị sửa đặc tả" của các đợt `.1`–`.72`, `.140`: "Bản lưu mục cũ" trong `LICH-SU.md`.
 

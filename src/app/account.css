@@ -432,6 +432,10 @@ body:has(.acc):has([aria-modal='true']) {
   font-size: 12px;
   color: var(--ui-text-2);
 }
+/* 0.12.170: khung giữ chỗ khi danh sách demo đang tải hoặc lỗi. */
+.acc-demo--wait {
+  min-height: 160px;
+}
 .acc-demo__list {
   margin: 0;
   padding-left: 18px;

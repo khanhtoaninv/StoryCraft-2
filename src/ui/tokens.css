@@ -80,6 +80,16 @@
   --ui-kind-quiz: #e11d48;
   --ui-kind-lesson: #15803d;
   --ui-hotspotFill: #2563eb; /* tấm Hotspot khi soạn (xanh, vẽ trong suốt) */
+  /* 0.12.170: màu phẳng của bìa thẻ Thư viện theo loại tài nguyên (chữ và icon trắng). */
+  --ui-res-course: #534ab7;
+  --ui-res-storyline: #185fa5;
+  --ui-res-reading: #0f6e56;
+  --ui-res-audio: #993556;
+  --ui-res-image: #3b6d11;
+  --ui-res-maptour: #854f0b;
+  --ui-res-video: #993c1d;
+  --ui-res-pdf: #a32d2d;
+  --ui-res-link: #5f5e5a;
 }
 
 :root[data-ui-theme='dark'] {

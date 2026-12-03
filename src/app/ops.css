@@ -31,8 +31,7 @@
 }
 .ops-nav__create {
   width: 100%;
-  /* 0.12.167: cao gấp đôi nút thường để nổi bật. */
-  min-height: calc(var(--ui-rowH) * 2);
+  /* 0.12.170: cao bằng một mục menu thường (bỏ gấp đôi của 0.12.167). */
   border-radius: var(--ui-radius-pill);
 }
 /* Lịch tháng ở cuối thanh bên. */
@@ -891,6 +890,35 @@ a.acc-sumcard:hover {
 .kho-card__cover--image {
   overflow: hidden;
 }
+/* 0.12.170: bìa thẻ (dạng lưới) tô phẳng theo loại, icon và chữ trắng; hàng danh sách giữ nền xám. */
+.kho-card .kho-card__cover:not(.kho-card__cover--image) {
+  color: #fff;
+  background: var(--ui-res-course);
+}
+.kho-card .kho-card__cover[data-kind='storyline'] {
+  background: var(--ui-res-storyline);
+}
+.kho-card .kho-card__cover[data-kind='reading'] {
+  background: var(--ui-res-reading);
+}
+.kho-card .kho-card__cover[data-kind='audio'] {
+  background: var(--ui-res-audio);
+}
+.kho-card .kho-card__cover[data-kind='image'] {
+  background: var(--ui-res-image);
+}
+.kho-card .kho-card__cover[data-kind='maptour'] {
+  background: var(--ui-res-maptour);
+}
+.kho-card .kho-card__cover[data-kind='video'] {
+  background: var(--ui-res-video);
+}
+.kho-card .kho-card__cover[data-kind='pdf'] {
+  background: var(--ui-res-pdf);
+}
+.kho-card .kho-card__cover[data-kind='link'] {
+  background: var(--ui-res-link);
+}
 .kho-card__cover--image > img {
   width: 100%;
   height: 100%;
@@ -1393,9 +1421,43 @@ a.acc-sumcard:hover {
   flex: 1;
   margin-left: 8px;
 }
-.gt-node-row:has(.gt-node--lesson) {
-  margin-left: 20px;
-  padding-right: 24px;
+/* 0.12.170: Giáo trình, Unit, Lesson là khối nền xám cao 36px (bằng ô Tìm), cách nhau 6px, sát mép phải ô Tìm; Lesson thụt 28px
+   (chữ dóng với chữ Unit); dấu + của Giáo trình và Unit nằm giữa khối, cách mép phải 8px; Lesson không có +. */
+.gt-tree {
+  gap: 6px;
+}
+.gt-tree .gt-branch {
+  gap: 6px;
+}
+.gt-tree .gt-node-row {
+  min-height: 36px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surfaceAlt);
+}
+.gt-tree .gt-node-row:has(.gt-node--lesson) {
+  margin-left: 28px;
+}
+.gt-tree .gt-node-row:has(.gt-plus) {
+  padding-right: 8px;
+}
+.gt-tree .gt-node {
+  min-height: 36px;
+  background: none;
+}
+.gt-tree .gt-node:hover {
+  background: var(--ui-surfaceHover);
+}
+.gt-tree .gt-node--lesson {
+  margin-left: 0;
+}
+.gt-tree .gt-node-row:has(.gt-node--lesson[aria-current='true']) {
+  box-shadow: inset 0 0 0 1px var(--ui-text);
+}
+.gt-tree .gt-node--lesson[aria-current='true'] {
+  background: none;
+}
+.gt-tree .gt-node-row--hot {
+  background: var(--ui-surfaceHover);
 }
 .gt-node__code {
   flex: none;
@@ -2854,9 +2916,16 @@ button.brief-card:hover {
   max-width: 9.5rem;
   text-overflow: ellipsis;
 }
+/* 0.12.170: bộ lọc Loại là ô chọn, sát lề phải. */
 .lib-bar .lib-kinds {
-  flex-wrap: nowrap;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ui-space-2);
   margin-left: auto;
+}
+.lib-bar .lib-kinds .ui-input {
+  width: auto;
 }
 .lib-bar__all {
   flex: none;

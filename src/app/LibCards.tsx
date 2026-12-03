@@ -151,20 +151,22 @@ export function LibBar({
           <Icon name={view === 'grid' ? 'list' : 'grid'} />
         </button>
       </span>
-      <div className="acc-chips lib-kinds" role="group" aria-label="Loại" data-testid="lib-kind">
-        {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
-          <button
-            key={k || 'all'}
-            type="button"
-            className="ops-filter-chip"
-            aria-pressed={kind === k}
-            data-testid={`lib-kind-${k || 'all'}`}
-            onClick={() => onKind(k)}
-          >
-            {k ? KIND_NAME[k] : 'Tất cả'}
-          </button>
-        ))}
-      </div>
+      <label className="lib-kinds">
+        <span className="acc-muted">Loại</span>
+        <select
+          className="ui-input"
+          aria-label="Loại tài nguyên"
+          value={kind}
+          onChange={(e) => onKind(e.target.value as ItemKind | '')}
+          data-testid="lib-kind"
+        >
+          {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
+            <option key={k || 'all'} value={k}>
+              {k ? KIND_NAME[k] : 'Tất cả'}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 }

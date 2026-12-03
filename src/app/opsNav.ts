@@ -106,15 +106,15 @@ export function navOf(me: Me, hash: string): NavGroup[] {
     out.push({
       title: 'Hệ thống',
       items: [
-        { label: 'Quản trị hệ thống', href: '#/he-thong', testId: 'nav-sys' },
+        { label: 'Quản trị', href: '#/he-thong', testId: 'nav-sys' },
         { label: 'Trường', href: '#/he-thong/truong', testId: 'nav-sys-schools' },
-        { label: 'Tài khoản người dùng', href: '#/he-thong/tai-khoan', testId: 'nav-sys-users' },
-        { label: 'Nhật ký hệ thống', href: '#/he-thong/nhat-ky', testId: 'nav-sys-log' },
+        { label: 'Tài khoản', href: '#/he-thong/tai-khoan', testId: 'nav-sys-users' },
+        ...(me.user.academic ? [] : [...lib, curriculumItem]),
+        { label: 'Nhật ký', href: '#/he-thong/nhat-ky', testId: 'nav-sys-log' },
         { label: 'Cài đặt', href: '#/he-thong/cai-dat', testId: 'nav-sys-settings' },
-        ...(me.user.academic ? [] : [curriculumItem, ...lib]),
       ],
     });
-  out.push({ title: 'Cá nhân', items: [{ label: 'Tài khoản', href: '#/tai-khoan' }] });
+  out.push({ title: 'Cá nhân', items: [{ label: 'Hồ sơ của tôi', href: '#/tai-khoan' }] });
   return out.filter((g) => g.items.length);
 }
 

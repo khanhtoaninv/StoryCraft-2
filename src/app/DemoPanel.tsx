@@ -39,15 +39,59 @@ export function DemoPanel({
   const [res, setRes] = useState<Result | null>(null);
   const [accounts, setAccounts] = useState<Acc[]>([]);
   const [password, setPassword] = useState('matkhau123');
+  // 0.12.170: nạp danh sách có thử lại (máy chủ máy thử khởi động lại thì lần đầu có thể lỗi); 404 / 403 là bản thật, không có khung.
+  const [load, setLoad] = useState<'wait' | 'none' | 'failed'>('wait');
+  const [tick, setTick] = useState(0);
   useEffect(() => {
-    void api<{ steps: Step[]; password: string; accounts: Acc[] }>('GET', '/dev/demo').then((r) => {
-      if (!r.ok) return;
-      setSteps(r.data.steps);
-      setPassword(r.data.password);
-      setAccounts(r.data.accounts);
-    });
-  }, []);
-  if (!steps) return null;
+    let dead = false;
+    void (async () => {
+      setLoad('wait');
+      for (let i = 0; i < 4 && !dead; i++) {
+        const r = await api<{ steps: Step[]; password: string; accounts: Acc[] }>('GET', '/dev/demo');
+        if (dead) return;
+        if (r.ok) {
+          setSteps(r.data.steps);
+          setPassword(r.data.password);
+          setAccounts(r.data.accounts);
+          return;
+        }
+        if (r.status === 404 || r.status === 403) return setLoad('none');
+        await new Promise((ok) => setTimeout(ok, 1200));
+      }
+      if (!dead) setLoad('failed');
+    })();
+    return () => {
+      dead = true;
+    };
+  }, [tick]);
+  if (!steps) {
+    if (load === 'none') return null;
+    // Giữ chỗ để bố cục màn đăng nhập không nhảy khi khung hiện ra.
+    return (
+      <section
+        className="acc-card acc-demo acc-demo--wait"
+        data-testid="demo-wait"
+        aria-busy={load === 'wait'}
+      >
+        <h2 className="acc-demo__title">Dữ liệu demo</h2>
+        {load === 'wait' ? (
+          <p className="acc-demo__hint">Đang tải danh sách…</p>
+        ) : (
+          <>
+            <p className="acc-demo__hint">Chưa tải được danh sách demo.</p>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="demo-reload"
+              onClick={() => setTick((n) => n + 1)}
+            >
+              Tải lại danh sách demo
+            </button>
+          </>
+        )}
+      </section>
+    );
+  }
   const run = async (step: number) => {
     const s = steps[step - 1];
     const d = await confirmDialog({
