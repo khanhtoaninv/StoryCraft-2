@@ -20,6 +20,7 @@ export function VideoPreview({
   crumbs,
   start: frameStart,
   onExit,
+  bare,
 }: DraftPreviewProps<VideoDraft>) {
   const [course, setCourse] = useState<Course | null>(null);
   // Chụp bản đang sửa lúc bấm.
@@ -43,21 +44,23 @@ export function VideoPreview({
       stale = true;
     };
   }, [id, start]);
+  const body = course ? (
+    <Player
+      course={course}
+      mode="preview"
+      frame="video"
+      frameStart={frameStart}
+      inline
+      onExit={onExit}
+      notes={notes}
+    />
+  ) : (
+    <div className="loading">Đang mở video…</div>
+  );
+  if (bare) return body;
   return (
-    <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang xem thử" onExit={onExit}>
-      {course ? (
-        <Player
-          course={course}
-          mode="preview"
-          frame="video"
-          frameStart={frameStart}
-          inline
-          onExit={onExit}
-          notes={notes}
-        />
-      ) : (
-        <div className="loading">Đang mở video…</div>
-      )}
+    <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang dạy thử" onExit={onExit}>
+      {body}
     </ShowScreen>
   );
 }

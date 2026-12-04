@@ -38,7 +38,8 @@ import { MapTourPreview } from './MapTourPreview';
 import { tourData, tourDraft, tourProblem, type TourDraft } from './tourDraft';
 import { askReshare, editEntry, isDraft, markReshare, pdfHash, wantsSource } from './editEntry';
 import { rebase, record, redo, undo, type History } from './editHistory';
-import { NeedSchool, teachPage } from './KhoBai';
+import { NeedSchool, trialPage } from './KhoBai';
+import { TeachShell } from './TeachShell';
 import { useLeaveGate, useLeaveGuard } from './leaveGuard';
 import { useReadingSave } from './useReadingSave';
 import { placeCrumbs } from './libPlace';
@@ -548,11 +549,11 @@ function Form({
       className="ui-btn ui-btn--line"
       // Ảnh tương tác, Map tour xem được ngay bản đang sửa; loại khác phải lưu trước.
       disabled={tdraft ? !tdraft.stops.length : dirty}
-      title={!tdraft && dirty ? 'Lưu trước để xem' : undefined}
+      title={!tdraft && dirty ? 'Lưu trước để dạy thử' : undefined}
       data-testid="edit-teach"
-      onClick={() => (tdraft ? setPreview(true) : teachPage(item))}
+      onClick={() => (tdraft ? setPreview(true) : trialPage(item.id))}
     >
-      Xem khi dạy
+      Dạy thử
     </button>
   );
   const historyButtons = (icons: boolean) =>
@@ -691,7 +692,7 @@ function Form({
             title={usable ? undefined : 'Cần có bài đọc đã dùng'}
             onClick={() => void guard(async () => (await flushRead()) && setPreview(true))}
           >
-            Xem thử
+            Dạy thử
           </button>
         </ScreenHead>
         <ReadingEditor
@@ -711,13 +712,30 @@ function Form({
           setPreview={setSource}
         />
         {preview && (
-          <ReadingPreview
-            id={item.id}
-            title={form.title.trim() || item.title}
-            draft={rdraft}
-            urls={urls}
-            crumbs={placeCrumbs(place)}
-            onExit={() => setPreview(false)}
+          <TeachShell
+            sid=""
+            cid=""
+            seid=""
+            trial={{
+              id: item.id,
+              back: '',
+              onClose: () => setPreview(false),
+              draft: {
+                title: form.title.trim() || item.title,
+                headed: false,
+                node: (
+                  <ReadingPreview
+                    id={item.id}
+                    title={form.title.trim() || item.title}
+                    draft={rdraft}
+                    urls={urls}
+                    crumbs={placeCrumbs(place)}
+                    onExit={() => undefined}
+                    bare
+                  />
+                ),
+              },
+            }}
           />
         )}
       </div>
@@ -758,11 +776,27 @@ function Form({
           />
         </fieldset>
         {preview && (
-          <MapTourPreview
-            id={item.id}
-            title={form.title}
-            draft={tdraft}
-            onExit={() => setPreview(false)}
+          <TeachShell
+            sid=""
+            cid=""
+            seid=""
+            trial={{
+              id: item.id,
+              back: '',
+              onClose: () => setPreview(false),
+              draft: {
+                title: form.title,
+                headed: false,
+                node: (
+                  <MapTourPreview
+                    id={item.id}
+                    title={form.title}
+                    draft={tdraft}
+                    onExit={() => undefined}
+                  />
+                ),
+              },
+            }}
           />
         )}
       </div>

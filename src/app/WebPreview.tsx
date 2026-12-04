@@ -7,7 +7,14 @@ import { ShowScreen } from './ShowScreen';
 import type { WebDraft } from './webDraft';
 import { WebFrame } from './WebStage';
 
-export function WebPreview({ id, title, draft, crumbs, onExit }: DraftPreviewProps<WebDraft>) {
+export function WebPreview({
+  id,
+  title,
+  draft,
+  crumbs,
+  onExit,
+  bare,
+}: DraftPreviewProps<WebDraft>) {
   // Chụp bản đang sửa lúc bấm.
   const [start] = useState(draft);
   const [launch, setLaunch] = useState<string | null>(null);
@@ -18,19 +25,21 @@ export function WebPreview({ id, title, draft, crumbs, onExit }: DraftPreviewPro
     void lib.item(id).then((it) => setLaunch(it.launchUrl));
   }, [id, start]);
   const url = start.packed ? launch : start.url.trim();
+  const body = url ? (
+    <WebFrame
+      kind={start.kind}
+      title={title}
+      url={url}
+      external={start.kind === 'storyline' && !start.packed ? url : undefined}
+      onEscape={bare ? undefined : onExit}
+    />
+  ) : (
+    <div className="loading">Đang mở…</div>
+  );
+  if (bare) return body;
   return (
-    <ShowScreen crumbs={crumbs} leaf={title} label="Đang xem thử" onExit={onExit}>
-      {url ? (
-        <WebFrame
-          kind={start.kind}
-          title={title}
-          url={url}
-          external={start.kind === 'storyline' && !start.packed ? url : undefined}
-          onEscape={onExit}
-        />
-      ) : (
-        <div className="loading">Đang mở…</div>
-      )}
+    <ShowScreen crumbs={crumbs} leaf={title} label="Đang dạy thử" onExit={onExit}>
+      {body}
     </ShowScreen>
   );
 }

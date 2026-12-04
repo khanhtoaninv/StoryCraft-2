@@ -967,6 +967,17 @@ a.acc-sumcard:hover {
   display: flex;
   flex-direction: column;
 }
+/* Dạy thử ngay trên màn sửa: phủ lên màn sửa, nội dung dựng từ bản đang sửa. */
+.teach-shell--over {
+  z-index: 60;
+}
+.teach-shell__draft {
+  position: absolute;
+  inset: 0;
+}
+.teach-shell__draft > .wstage {
+  height: 100%;
+}
 .teach-shell__stage {
   flex: 1;
   min-height: 0;

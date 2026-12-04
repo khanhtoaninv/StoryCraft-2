@@ -48,7 +48,7 @@ import { go } from './accountRoutes';
 import { useAccount } from './accountState';
 import { libApi } from './ctx';
 import { record, redo, startHistory, undo, type History } from './editHistory';
-import { NeedSchool } from './KhoBai';
+import { NeedSchool, trialPage } from './KhoBai';
 import { dropKept, readKept, writeKept } from './keepLocal';
 import {
   findItem,
@@ -253,7 +253,7 @@ type Drag =
 
 const save$ = (d: PdfData) => JSON.stringify(d);
 
-/** Trang đang soạn khi bấm "Xem thử" (một lần, theo mục). */
+/** Trang đang soạn khi bấm "Dạy thử" (một lần, theo mục). */
 const PAGE_KEY = 'sc.pdf.page.';
 function takePage(id: string) {
   try {
@@ -709,8 +709,8 @@ function Editor({
     } catch {
       /* mở lại ở trang đầu */
     }
-    void document.documentElement.requestFullscreen?.().catch(() => undefined);
-    go(`#/pf/${encodeURIComponent(id)}?p=${safePi}`);
+    // Dạy thử ở màn dạy đủ Trình chiếu, Quản lớp (0.13.11); thoát thì về lại màn sửa này.
+    trialPage(id);
   };
 
   /* ---- tọa độ, tìm mục ---- */

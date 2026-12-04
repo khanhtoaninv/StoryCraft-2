@@ -51,7 +51,7 @@ import { usesDraft, usesView } from '../core/draftKit';
 import { MoreMenu } from './OpsKit';
 import { PendingBanner } from './PendingBanner';
 import type { Picked } from './ResourcePicker';
-import { editEntry, editHash } from './editEntry';
+import { editEntry, editHash, pdfHash } from './editEntry';
 import { cloneCourse, editItemInfo, guard, newRevision, resourceHash } from './resourceActions';
 import { HtmlAddDialog, type HtmlAdd } from './HtmlAddDialog';
 import { readHtmlPack, readStorylineZip, uploadStoryline } from './storylineUpload';
@@ -86,6 +86,12 @@ export function teachPage(item: { kind: ItemKind; id: string }) {
   void document.documentElement.requestFullscreen?.().catch(() => undefined);
   const at = item.kind === 'storyline' ? 'sl' : (FRAME_PATH[item.kind] ?? 'play');
   go(`#/${at}/${encodeURIComponent(item.id)}`);
+}
+
+/** "Dạy thử" từ màn sửa (0.13.11): màn dạy đủ Trình chiếu, Quản lớp; thoát thì quay lại màn sửa này. */
+export function trialPage(id: string) {
+  void document.documentElement.requestFullscreen?.().catch(() => undefined);
+  go(`#/day-thu/${encodeURIComponent(id)}?ve=${encodeURIComponent(location.hash)}`);
 }
 
 /** Loại mục mở bằng khung tương tác của app (SPEC §11.7). */
@@ -469,6 +475,12 @@ export function KhoBai({ tab: want = 'sys' }: { tab?: LibTab }) {
       return;
     }
     added(f.name);
+    // PDF: vào thẳng màn đặt ô (0.13.11), như các tài nguyên khác.
+    if (made.kind === 'pdf') {
+      if (here && tab === (systemNew ? 'system' : 'mine')) await lib.moveToFolder([made.id], here);
+      go(pdfHash(made.id));
+      return;
+    }
     // Video, Hình ảnh: mở màn sửa, nơi thêm script, quiz, icon (chỉ khi người dùng bấm).
     if (made.kind === 'video' || made.kind === 'image') go(editHash(made.id));
   };

@@ -103,7 +103,11 @@ export function PdfHead({
   );
 
   const empty = !name.trim();
-  const status = empty ? 'Chưa lưu: tên đang trống' : metaBusy ? SAVE_TEXT.saving : SAVE_TEXT[state];
+  const status = empty
+    ? 'Chưa lưu: tên đang trống'
+    : metaBusy
+      ? SAVE_TEXT.saving
+      : SAVE_TEXT[state];
 
   const info = () =>
     void guard(async () => {
@@ -235,7 +239,7 @@ export function PdfHead({
         data-testid="pdf-teach"
         onClick={teach}
       >
-        Xem thử
+        Dạy thử
       </button>
     </ScreenHead>
   );

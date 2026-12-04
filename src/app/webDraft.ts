@@ -76,5 +76,5 @@ export function webBlank(d: WebDraft) {
 /** Lý do chưa "Xem thử" được. */
 export function webNoPreview(d: WebDraft) {
   if (d.packed) return d.pack ? 'Gói mới xem được sau khi áp dụng.' : null;
-  return isWebUrl(d.url) ? null : 'Nhập link để xem thử';
+  return isWebUrl(d.url) ? null : 'Nhập link để dạy thử';
 }

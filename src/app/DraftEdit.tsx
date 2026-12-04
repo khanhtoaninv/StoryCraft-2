@@ -25,6 +25,7 @@ import { useLeaveGate } from './leaveGuard';
 import { Card } from './OpsKit';
 import { goPlace, placeCrumbs } from './libPlace';
 import { ScreenHead, type Crumb } from './ScreenHead';
+import { TeachShell } from './TeachShell';
 import { dropSessionLink, readSessionLink, takeSelectName } from './newItem';
 import { useItemPlace } from './useLibPlace';
 import { guard, resourceHash } from './resourceActions';
@@ -79,6 +80,8 @@ export interface DraftPreviewProps<D> {
   crumbs: Crumb[];
   start: PreviewStart;
   onExit: () => void;
+  /** Chỉ phần nội dung (không màn trình chiếu bao ngoài): dùng trong khung Dạy thử. */
+  bare?: boolean;
 }
 
 /** Phần riêng của một loại. Phải là đối tượng cố định (khai ngoài thành phần). */
@@ -102,6 +105,8 @@ export interface DraftKind<V extends DraftBase, D> {
   noPreview?: (d: D) => string | null;
   Editor: ComponentType<DraftEditorProps<V, D>>;
   Preview: ComponentType<DraftPreviewProps<D>>;
+  /** Dạy thử có thanh đầu "Đang dạy thử" (Audio, Video, Hình ảnh); Link, HTML thì không. */
+  headed?: boolean;
 }
 
 const snapOf = <V extends DraftBase, D>(kind: DraftKind<V, D>, v: V): Snap<D> => ({
@@ -615,7 +620,7 @@ function Screen<V extends DraftBase, D>({
             title={noPreview ?? undefined}
             onClick={openPreview}
           >
-            Xem thử
+            Dạy thử
           </button>
         </ScreenHead>
       }
@@ -635,13 +640,31 @@ function Screen<V extends DraftBase, D>({
         onName={() => nameBox.current?.focus()}
       />
       {preview && (
-        <Preview
-          id={id}
-          title={preview.title.trim() || view.title}
-          draft={preview.d}
-          crumbs={crumbs}
-          start={previewStart}
-          onExit={() => setPreview(null)}
+        // Dạy thử: đúng khung dạy (Trình chiếu, Quản lớp) với bản đang sửa; không đổi màn, không áp dụng bản nháp.
+        <TeachShell
+          sid=""
+          cid=""
+          seid=""
+          trial={{
+            id,
+            back: '',
+            onClose: () => setPreview(null),
+            draft: {
+              title: preview.title.trim() || view.title,
+              headed: !!kind.headed,
+              node: (
+                <Preview
+                  id={id}
+                  title={preview.title.trim() || view.title}
+                  draft={preview.d}
+                  crumbs={crumbs}
+                  start={previewStart}
+                  onExit={() => undefined}
+                  bare
+                />
+              ),
+            },
+          }}
         />
       )}
     </Shell>

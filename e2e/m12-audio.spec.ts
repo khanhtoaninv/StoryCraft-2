@@ -470,19 +470,22 @@ test('khung 1920 × 1080 đúng vị trí ở ba cỡ cửa sổ', async ({ page
   }
 });
 
-test('"Xem thử", "Toàn màn hình": thanh đầu có nhãn, không thanh dưới; thoát về màn trước', async ({
+test('"Dạy thử" ở màn sửa: khung dạy có Trình chiếu, Quản lớp, thanh đầu có nhãn; thoát về màn sửa', async ({
   page,
 }) => {
   const s = await freshSchool();
   await fakeServices(page);
   const { id } = await upload(page, s.teacher.email);
   await page.getByTestId('edit-teach').click();
-  await expect(page.getByTestId('show-label')).toHaveText('Đang xem thử');
+  await expect(page.getByTestId('teach-shell')).toBeVisible();
+  await expect(page.getByTestId('teach-head')).toContainText('Dạy thử');
+  await expect(page.getByTestId('teach-bar')).toBeVisible();
+  await expect(page.getByTestId('teach-ear2')).toBeVisible();
   await expect(page.getByTestId('play-bar')).toHaveCount(0);
   await expect(page.getByTestId('track-bar')).toBeVisible();
-  // Esc về màn sửa.
-  await page.keyboard.press('Escape');
-  await expect(page.getByTestId('show-screen')).toHaveCount(0);
+  // Thoát về màn sửa, không đổi màn.
+  await page.getByTestId('bar-exit').click();
+  await expect(page.getByTestId('teach-shell')).toHaveCount(0);
   await expect(page.getByTestId('audio-editor')).toBeVisible();
   await leave(page);
   // 0.13.3: "Toàn màn hình" thành "Dạy thử" (màn dạy đủ công cụ, không có buổi); Thoát về trang mục.
@@ -572,7 +575,7 @@ test('sửa ngay trên khung: quick menu, che chữ, quiz 2 đáp án, Esc từn
   await tab(page, 'Quiz');
   await page.getByTestId('edit-teach').click();
   await expect(page.locator('.lq-opt')).toHaveCount(2);
-  await page.getByTestId('show-exit').click();
+  await page.getByTestId('bar-exit').click();
   await leave(page);
   const data = (await page.request.get(`/api/v1/lib/items/${id}/interactive`).then((r) => r.json()))
     .data;

@@ -222,8 +222,8 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await page.getByTestId('edit-undo').click();
   await expect(page.getByTestId('video-question')).toHaveCount(3);
   await page.getByTestId('edit-teach').click();
-  await expect(page.getByTestId('show-screen')).toBeVisible();
-  await page.getByTestId('show-exit').click();
+  await expect(page.getByTestId('teach-shell')).toBeVisible();
+  await page.getByTestId('bar-exit').click();
   await leave(page);
   await page.goto(`/#/vd/${id}`);
   await expect(page.getByTestId('stage-video')).toBeVisible();

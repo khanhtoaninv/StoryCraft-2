@@ -113,8 +113,8 @@ test('màn sửa: đặt icon, tự lưu, hoàn tác, xem thử, xóa phải h�
   await expect(page.getByTestId('pin-popup')).toContainText('Ghế');
   await expect(page.getByTestId('edit-state')).toContainText('Thoát để áp dụng');
   await page.getByTestId('edit-teach').click();
-  await expect(page.getByTestId('show-screen').getByTestId('pin')).toHaveCount(4);
-  await page.getByTestId('show-exit').click();
+  await expect(page.getByTestId('teach-shell').getByTestId('pin')).toHaveCount(4);
+  await page.getByTestId('bar-exit').click();
   await page.getByTestId('image-pin-remove').last().click();
   await expect(page.getByRole('alertdialog')).toContainText('Hoàn tác được');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa' }).click();

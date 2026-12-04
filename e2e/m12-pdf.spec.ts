@@ -197,8 +197,18 @@ test('dạy thử PDF (0.13.10): có thanh Trình chiếu và ngăn Quản lớp
   await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
   await page.goto(`/#/day-thu/${id}`);
   await expect(page.getByTestId('pdf-play')).toBeVisible();
-  // Thanh Trình chiếu (đáy) và ngăn Quản lớp không bị trang PDF che.
+  // Thanh Trình chiếu (đáy) và tai Quản lớp không bị trang PDF che (kiểm điểm giữa phần tử là chính nó).
   await expect(page.getByTestId('teach-bar')).toBeVisible();
+  await expect(page.getByTestId('teach-ear2')).toBeVisible();
+  for (const tid of ['teach-bar', 'teach-ear2']) {
+    const onTop = await page.getByTestId(tid).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return !!hit && el.contains(hit);
+    });
+    expect(onTop, `${tid} bị che`).toBe(true);
+  }
+  await page.getByTestId('teach-ear2').click();
   await expect(page.getByTestId('teach-drawer')).toBeVisible();
   const bar = page.getByTestId('pdf-bar');
   await expect(bar).toBeVisible();
@@ -643,9 +653,8 @@ test('Sửa PDF: vào thẳng màn đặt ô, thanh đầu có tên sửa ngay, 
   await expect(page.getByTestId('pdf-ptab-2')).toHaveAttribute('aria-selected', 'true');
   await page.getByTestId('pdf-teach').click();
   await expect(page.getByTestId('pdf-play')).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`#/pf/${id}`));
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(new RegExp(`#/day-thu/${id}`));
+  await page.getByTestId('bar-exit').click();
   await expect(page).toHaveURL(new RegExp(`#/thu-vien/${id}/phieu$`));
   await expect(page.getByTestId('pdf-ptab-2')).toHaveAttribute('aria-selected', 'true');
   await gv.dispose();

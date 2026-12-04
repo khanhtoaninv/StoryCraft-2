@@ -19,7 +19,9 @@ export function AudioPreview({
   crumbs,
   start: frameStart,
   onExit,
+  bare,
 }: {
+  bare?: boolean;
   /** Phần mở sẵn theo thẻ đang sửa. */
   start?: object;
   id: string;
@@ -57,21 +59,23 @@ export function AudioPreview({
       stale = true;
     };
   }, [id, start]);
+  const body = course ? (
+    <Player
+      course={course}
+      mode="preview"
+      frame="audio"
+      frameStart={frameStart}
+      inline
+      onExit={onExit}
+      notes={notes}
+    />
+  ) : (
+    <div className="loading">Đang mở audio…</div>
+  );
+  if (bare) return body;
   return (
-    <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang xem thử" onExit={onExit}>
-      {course ? (
-        <Player
-          course={course}
-          mode="preview"
-          frame="audio"
-          frameStart={frameStart}
-          inline
-          onExit={onExit}
-          notes={notes}
-        />
-      ) : (
-        <div className="loading">Đang mở audio…</div>
-      )}
+    <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang dạy thử" onExit={onExit}>
+      {body}
     </ShowScreen>
   );
 }

@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.11: nút Dạy thử thay Xem thử ở mọi màn sửa, tạo PDF vào thẳng màn sửa (04/12/2026; chưa chạy test)
+- **Lệnh:** "code các nội dung đi", sau khi người dùng chốt cách A: Dạy thử hiện đúng nội dung màn sửa đang có, không đổi bản lớp đang dùng.
+- **Dạy thử:** mọi nút "Xem thử" / "Xem khi dạy" ở màn sửa (Audio, Video, Hình ảnh, Link, HTML ở `DraftEdit`; Reading, Map tour ở `ResourceEdit`; PDF ở `PdfHead`) đổi thành "Dạy thử". Loại lưu bản nháp, Reading, Map tour: mở `TeachShell` dạng lớp phủ ngay trên màn sửa (`trial.onClose`, `trial.draft`), nội dung dựng từ bản đang sửa (các `*Preview` có thêm `bare`), nên có đủ Trình chiếu, Quản lớp, không rời màn sửa, không áp dụng bản nháp. PDF, mục lưu thẳng khác: `trialPage()` ở `KhoBai.tsx` đi tới `#/day-thu/<mã>?ve=<màn sửa>`; Thoát quay lại màn sửa. Giữ nguyên `fx-try` (thử hiệu ứng ở trình soạn bài).
+- **Tạo PDF:** sau khi chọn tệp, vào thẳng màn đặt ô (`pdfHash`), mục nằm ở thư mục đang mở (`KhoBai.madeFromFile`). Chưa đổi hộp chọn tài nguyên trong buổi (`ResourcePicker`).
+- **Test:** sửa `m12-pdf` (kiểm tai Quản lớp, thanh Trình chiếu không bị che bằng `elementFromPoint`; Dạy thử về đúng màn sửa), `m12-audio`, `m12-anh`, `m12-video`, `m12-map-tour` (thoát bằng `bar-exit`). Còn mở: `m12-mot-loi-day` KB1c.2 đỏ một lần (chưa rõ chập chờn hay lỗi thật), cần chạy lại riêng.
+- **Tự quyết:** Dạy thử PDF không còn mở đúng trang đang soạn (màn dạy mở từ trang đầu); màn sửa vẫn nhớ trang khi quay lại.
 ## Đợt 0.13.10: thanh PDF mới, dạy thử PDF có Trình chiếu / Quản lớp, Link YouTube nhúng, sửa 4 test đỏ (04/12/2026; chưa chạy lại test)
 - **Lệnh:** "code tất cả đi" sau khi duyệt bản phác `docs/ban-phac/mo-13a/man-day-pdf.html` (cảnh "Dạy thử" trong bản phác sửa lại: có đủ Trình chiếu và Quản lớp).
 - **Nguyên nhân màn dạy thử PDF thiếu Trình chiếu / Quản lớp:** `PdfPlay` luôn `position: fixed` phủ kín màn nên che thanh đáy và ngăn bên phải của `TeachShell`. Khi `embedded` (`pdf.css` `.pf-play[data-embedded]`) giờ nằm trong vùng chiếu.

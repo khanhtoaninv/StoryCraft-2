@@ -5,7 +5,7 @@
 import { youtubeEmbed } from './linkEmbed';
 import { WebFrame } from './WebStage';
 import { goBack, keepSessionPage } from './navBack';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import { sessionLink } from '../core/rosterRules';
 import type { ItemInfo } from '../core/serverLib';
@@ -81,6 +81,10 @@ export interface Trial {
   id: string;
   /** Nơi "Thoát" về khi không còn bước lùi. */
   back: string;
+  /** Dạy thử ngay trên màn sửa (không đổi màn): thoát thì gọi hàm này, không đi đâu. */
+  onClose?: () => void;
+  /** Dạy thử bản đang sửa: phần nội dung dựng từ bản nháp, thay cho bản đang dùng. */
+  draft?: { title: string; headed: boolean; node: ReactNode };
 }
 
 export function TeachShell({
@@ -245,19 +249,27 @@ export function TeachShell({
               ? MapTourPlay
               : AudioPlay;
   // Loại đã chuyển sang §11.8 (Audio, Video, Hình ảnh): thanh đầu "Đang dạy"; loại khác làm đúng lượt.
-  const headed = framed && ['audio', 'video', 'image'].includes(framed.kind) ? framed : null;
+  const draft = trial?.draft ?? null;
+  const headed = draft
+    ? draft.headed
+      ? { title: draft.title }
+      : null
+    : framed && ['audio', 'video', 'image'].includes(framed.kind)
+      ? framed
+      : null;
   const sessionPage = sessionHash(sid, cid, seid);
   /** Rời màn dạy về nơi đã vào (Hôm nay, Trang buổi); buổi vẫn đang dạy. */
   const leave = () => {
     m.flushSave();
     leaveFullscreen();
-    goBack(trial ? trial.back : sessionPage);
+    if (trial?.onClose) trial.onClose();
+    else goBack(trial ? trial.back : sessionPage);
   };
   // Sản phẩm học sinh đang chiếu thay nội dung của mục (từ tab Bài giảng / BTVN).
   const work = m.work;
   return (
     <div
-      className={headed ? 'teach-shell teach-shell--headed' : 'teach-shell'}
+      className={`teach-shell${headed ? ' teach-shell--headed' : ''}${trial?.onClose ? ' teach-shell--over' : ''}`}
       data-testid="teach-shell"
     >
       {headed && (
@@ -267,13 +279,15 @@ export function TeachShell({
           back={leave}
           crumbs={
             trial
-              ? [{ label: 'Thư viện', href: trial.back }]
+              ? trial.onClose
+                ? []
+                : [{ label: 'Thư viện', href: trial.back }]
               : [
                   { label: klass ? `Lớp ${klass}` : 'Lớp', href: `#/truong/${sid}/lop/${cid}` },
                   { label: whenText(s!.scheduledAt), href: sessionPage },
                 ]
           }
-          leaf={headed.title}
+          leaf={draft?.title ?? headed.title}
         >
           {code && <TeachCode code={code} joined={joined} />}
           <span className="shead__tag">{trial ? 'Dạy thử' : 'Đang dạy'}</span>
@@ -324,10 +338,15 @@ export function TeachShell({
                     embedded
                   />
                 )}
-                {framed && (
+                {draft && item && (
+                  <div className="teach-shell__draft" key={item.key}>
+                    {draft.node}
+                  </div>
+                )}
+                {!draft && framed && (
                   <Framed key={item!.key} id={framed.id} embedded onExit={() => undefined} />
                 )}
-                {item && item.kind !== 'lesson' && viewUrl && !framed && linkCard && (
+                {!draft && item && item.kind !== 'lesson' && viewUrl && !framed && linkCard && (
                   <WebFrame
                     key={item.key}
                     kind="link"
@@ -336,7 +355,7 @@ export function TeachShell({
                     external={viewUrl}
                   />
                 )}
-                {item && item.kind !== 'lesson' && viewUrl && !framed && !linkCard && (
+                {!draft && item && item.kind !== 'lesson' && viewUrl && !framed && !linkCard && (
                   <iframe
                     key={item.key}
                     className="teach-shell__frame"
@@ -346,7 +365,7 @@ export function TeachShell({
                     allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                   />
                 )}
-                {item && item.kind !== 'lesson' && !viewUrl && !framed && (
+                {!draft && item && item.kind !== 'lesson' && !viewUrl && !framed && (
                   <div className="loading">Đang mở…</div>
                 )}
               </>

@@ -20,6 +20,7 @@ export function ImagePreview({
   crumbs,
   start: frameStart,
   onExit,
+  bare,
 }: DraftPreviewProps<ImageSet>) {
   const [course, setCourse] = useState<Course | null>(null);
   // Chụp bản đang sửa lúc bấm.
@@ -51,21 +52,23 @@ export function ImagePreview({
       stale = true;
     };
   }, [id, start]);
+  const body = course ? (
+    <Player
+      course={course}
+      mode="preview"
+      frame="image"
+      frameStart={frameStart}
+      inline
+      onExit={onExit}
+      notes={notes}
+    />
+  ) : (
+    <div className="loading">Đang mở ảnh…</div>
+  );
+  if (bare) return body;
   return (
-    <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang xem thử" onExit={onExit}>
-      {course ? (
-        <Player
-          course={course}
-          mode="preview"
-          frame="image"
-          frameStart={frameStart}
-          inline
-          onExit={onExit}
-          notes={notes}
-        />
-      ) : (
-        <div className="loading">Đang mở ảnh…</div>
-      )}
+    <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang dạy thử" onExit={onExit}>
+      {body}
     </ShowScreen>
   );
 }

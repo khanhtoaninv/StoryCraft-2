@@ -19,7 +19,9 @@ export function ReadingPreview({
   urls,
   crumbs,
   onExit,
+  bare,
 }: {
+  bare?: boolean;
   id: string;
   title: string;
   draft: ReadingDraft;
@@ -49,20 +51,15 @@ export function ReadingPreview({
       stale = true;
     };
   }, [id, start, urls]);
+  const body = course ? (
+    <Player course={course} mode="preview" frame="reading" inline onExit={onExit} notes={notes} />
+  ) : (
+    <div className="loading">Đang mở bài đọc…</div>
+  );
+  if (bare) return body;
   return (
-    <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang xem thử" onExit={onExit}>
-      {course ? (
-        <Player
-          course={course}
-          mode="preview"
-          frame="reading"
-          inline
-          onExit={onExit}
-          notes={notes}
-        />
-      ) : (
-        <div className="loading">Đang mở bài đọc…</div>
-      )}
+    <ShowScreen crumbs={crumbs} leaf={start.title} label="Đang dạy thử" onExit={onExit}>
+      {body}
     </ShowScreen>
   );
 }

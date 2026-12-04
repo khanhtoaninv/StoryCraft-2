@@ -21,9 +21,10 @@ const IMAGE: DraftKind<ImageDraftView, ImageSet> = {
     const bad = firstBlock(d);
     return bad ? { title: 'Còn mục chưa đủ', error: `${bad.text}.` } : null;
   },
-  noPreview: (d) => (d.images[0]?.file ? null : 'Tải ảnh lên để xem thử'),
+  noPreview: (d) => (d.images[0]?.file ? null : 'Tải ảnh lên để dạy thử'),
   Editor: SetEditor,
   Preview: ImagePreview,
+  headed: true,
 };
 
 export function ImageEdit({ lib, id }: { lib: LibApi; id: string }) {

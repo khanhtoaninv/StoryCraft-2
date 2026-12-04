@@ -18,6 +18,7 @@ const AUDIO: DraftKind<AudioDraftView, AudioDraft> = {
   },
   Editor: AudioEditor,
   Preview: AudioPreview,
+  headed: true,
 };
 
 export function AudioEdit({ lib, id }: { lib: LibApi; id: string }) {

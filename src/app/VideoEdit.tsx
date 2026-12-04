@@ -31,9 +31,10 @@ const VIDEO: DraftKind<VideoDraftView, VideoDraft> = {
     const bad = d.quiz.find((q) => audioQuestionError(q));
     return bad ? { title: `${nameOf(d, bad.id)} chưa đủ`, error: audioQuestionError(bad)! } : null;
   },
-  noPreview: (d) => (d.file ? null : 'Tải video lên để xem thử'),
+  noPreview: (d) => (d.file ? null : 'Tải video lên để dạy thử'),
   Editor: VideoEditor,
   Preview: VideoPreview,
+  headed: true,
 };
 
 export function VideoEdit({ lib, id }: { lib: LibApi; id: string }) {
