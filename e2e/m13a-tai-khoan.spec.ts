@@ -33,7 +33,7 @@ test('Tài khoản: tìm, mở chi tiết, Vận hành duy nhất, khóa và m�
   await expect(trow).toBeVisible({ timeout: 20_000 });
   await trow.click();
   await page.getByTestId('sys-user-lock').click();
-  await page.getByRole('button', { name: 'Khóa tài khoản' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Khóa tài khoản' }).click();
   await expect(page.getByTestId('sys-user-locked')).toBeVisible({ timeout: 20_000 });
   await page.keyboard.press('Escape');
   await expect(trow).toHaveCount(0, { timeout: 20_000 });
@@ -57,6 +57,6 @@ test('Tài khoản: tìm, mở chi tiết, Vận hành duy nhất, khóa và m�
   await expect(page.getByRole('alertdialog').getByLabel('Liên kết')).toHaveValue(/#\/moi\//, {
     timeout: 20_000,
   });
-  await page.getByRole('button', { name: 'Đóng' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Đóng' }).click();
   await expect(page.getByTestId('sys-invite-dialog')).toHaveCount(0);
 });

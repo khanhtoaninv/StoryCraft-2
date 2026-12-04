@@ -141,11 +141,14 @@ function UserDetail({
   meId,
   onClose,
   reload,
+  onStatus,
 }: {
   user: UserRow;
   meId: string;
   onClose: () => void;
   reload: () => void;
+  /** Hộp đang mở phải thấy trạng thái mới ngay, kể cả khi bộ lọc làm dòng này biến khỏi danh sách. */
+  onStatus: (status: string) => void;
 }) {
   const [adding, setAdding] = useState(false);
   const groups = bySchool(user);
@@ -165,7 +168,10 @@ function UserDetail({
     reload();
   };
   const lock = async (on: boolean) => {
-    if (await lockUser(user, on)) reload();
+    if (await lockUser(user, on)) {
+      onStatus(on ? 'locked' : 'active');
+      reload();
+    }
   };
   return (
     <Drawer
@@ -600,7 +606,9 @@ export function Users({ meId }: { meId: string }) {
     setKind('');
     setPage(0);
   };
-  const cur = openUser ? (data?.rows.find((r) => r.id === openUser.id) ?? openUser) : null;
+  const cur = openUser
+    ? { ...(data?.rows.find((r) => r.id === openUser.id) ?? openUser), status: openUser.status }
+    : null;
   const pages = Math.max(1, Math.ceil((data?.total ?? 0) / USER_PAGE));
   const act = async (u: UserRow, on: boolean) => {
     if (await lockUser(u, on)) reload();
@@ -900,7 +908,13 @@ export function Users({ meId }: { meId: string }) {
         />
       )}
       {cur && (
-        <UserDetail user={cur} meId={meId} onClose={() => setOpenUser(null)} reload={reload} />
+        <UserDetail
+          user={cur}
+          meId={meId}
+          onClose={() => setOpenUser(null)}
+          reload={reload}
+          onStatus={(status) => setOpenUser((o) => (o ? { ...o, status } : o))}
+        />
       )}
     </>
   );
