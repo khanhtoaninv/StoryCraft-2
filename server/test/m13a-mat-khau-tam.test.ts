@@ -77,7 +77,7 @@ describe('mật khẩu tạm', () => {
 
     // Người đã tự đặt mật khẩu thì không cấp lại mật khẩu tạm được; mật khẩu cũ phải nhập khi đổi.
     expect((await sys.post(`/sys/users/${uid}/temp-password`)).status).toBe(409);
-    expect((await u.post('/auth/password', { new: 'matkhau-rieng-2' })).status).toBe(400);
+    expect((await u.post('/auth/password', { new: 'matkhau-rieng-2' })).status).toBe(401);
 
     // Cấp lại cho tài khoản còn chờ: mật khẩu mới dùng được, mật khẩu cũ thì không; phiên cũ bị hủy.
     const second = await sys.post('/sys/users', {

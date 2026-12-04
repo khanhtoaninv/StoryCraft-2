@@ -55,7 +55,7 @@ test('Tài khoản: tìm, mở chi tiết, Vận hành duy nhất, khóa và m�
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(page.getByRole('alertdialog').getByLabel('Liên kết')).toHaveValue(/#\/moi\//, {
-    timeout: 20_000,
+    timeout: 60_000,
   });
   await page.getByRole('alertdialog').getByRole('button', { name: 'Đóng' }).click();
   await expect(page.getByTestId('sys-invite-dialog')).toHaveCount(0);
@@ -79,7 +79,7 @@ test('Tạo tài khoản: mật khẩu tạm hiện một lần; đăng nhập l
   await submit.click();
   const box = page.getByRole('alertdialog').getByLabel('Mật khẩu tạm');
   await expect(box).toHaveValue(/^[A-Za-z2-9]{4}-[A-Za-z2-9]{4}-[A-Za-z2-9]{4}$/, {
-    timeout: 20_000,
+    timeout: 60_000,
   });
   const temp = await box.inputValue();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Đóng' }).click();

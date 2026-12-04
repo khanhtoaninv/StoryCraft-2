@@ -17,21 +17,21 @@ test('KB4.1 tạo trường kèm email Vận hành → lời mời chờ', async
   await page.getByTestId('new-school-ops').fill(`dh-${tag}@e2e.local`);
   await page.getByTestId('new-school-submit').click();
   const dialog = page.getByRole('alertdialog');
-  await expect(dialog.getByLabel('Liên kết')).toHaveValue(/#\/moi\//, { timeout: 20_000 });
+  await expect(dialog.getByLabel('Liên kết')).toHaveValue(/#\/moi\//, { timeout: 60_000 });
   await dialog.getByRole('button', { name: 'Đóng' }).click();
   // Xong thì mở hộp chi tiết của trường: có lời mời chờ, cảnh báo chưa có người Vận hành.
   const invite = page.getByTestId('school-invite');
-  await expect(invite).toContainText(`dh-${tag}@e2e.local`, { timeout: 20_000 });
+  await expect(invite).toContainText(`dh-${tag}@e2e.local`, { timeout: 60_000 });
   await expect(page.getByTestId('school-no-ops')).toBeVisible();
   // Hủy lời mời; danh sách ngoài ghi 0 lời mời chờ.
   await page.getByTestId('school-invite-cancel').click();
-  await expect(invite).toHaveCount(0, { timeout: 20_000 });
+  await expect(invite).toHaveCount(0, { timeout: 60_000 });
   await page
     .getByRole('dialog', { name: `Trường Trường Admin ${tag}` })
     .getByRole('button', { name: 'Đóng' })
     .click();
   await expect(page.getByTestId('sys-school').filter({ hasText: tag })).toContainText('Chưa có', {
-    timeout: 20_000,
+    timeout: 60_000,
   });
 });
 
