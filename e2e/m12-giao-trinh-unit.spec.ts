@@ -45,7 +45,9 @@ test('Unit không chia lesson: Khởi tạo Bài giảng, soạn Nội dung, th�
     await body.click();
     await page.keyboard.type('Mục tiêu buổi học');
     await page.getByTestId('gt-tab-lecture').click();
-    await expect.poll(async () => (await saved())?.body).toContain('Mục tiêu buổi học');
+    await expect
+      .poll(async () => (await saved())?.body, { timeout: 40_000 })
+      .toContain('Mục tiêu buổi học');
     // Tab Bài giảng: thêm một nội dung từ thư viện.
     await page.getByTestId('gt-unit-set-add').click();
     const picker = page.getByTestId('lesson-picker');
@@ -100,11 +102,15 @@ test('Unit có lesson là nhóm: không Khởi tạo được; lesson khởi t�
     await page.getByTestId('gt-init').click();
     await expect(page.getByTestId('gt-tab-body')).toBeVisible();
     await expect(page.getByTestId('gt-dot-on')).toHaveCount(1);
+    // Máy chủ thử ghi lần đầu chậm (cỡ 7 giây), nên chờ lâu hơn mặc định.
     await expect
-      .poll(async () => {
-        const got = ((await hv.get('/curricula')) as any[]).find((x) => x.id === cu.id);
-        return [got?.units[0]?.ready, got?.units[0]?.lessons[0]?.ready];
-      })
+      .poll(
+        async () => {
+          const got = ((await hv.get('/curricula')) as any[]).find((x) => x.id === cu.id);
+          return [got?.units[0]?.ready, got?.units[0]?.lessons[0]?.ready];
+        },
+        { timeout: 40_000 },
+      )
       .toEqual([undefined, true]);
   } finally {
     await hv.del(`/curricula/${cu.id}`);

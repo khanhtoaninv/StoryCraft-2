@@ -16,7 +16,7 @@ describe('lọc Lesson Plan', () => {
     expect(cleanHtml('<img src=x onerror=alert(1)>')).toBe('');
     expect(cleanHtml('<img src="data:image/png;base64,AA">')).toBe('');
     expect(cleanHtml('<<img src="https://a.vn/1.png" onerror="x">')).toBe(
-      '&lt;<img src="https://a.vn/1.png" alt="">',
+      '&lt;<span class="pimg" data-frame="1" data-h="280" data-z="100" data-x="50" data-y="50" style="--h:280px;--s:1;--x:50%;--y:50%" contenteditable="false"><img src="https://a.vn/1.png" alt=""></span>',
     );
     expect(safeUrl('/api/v1/../x')).toBeNull();
     expect(safeUrl('//evil.example')).toBeNull();
@@ -28,6 +28,23 @@ describe('lọc Lesson Plan', () => {
     expect(cleanHtml('<span class="x" data-student="st_1">@An</span>')).toBe(
       '<span class="mention" data-student="st_1" contenteditable="false">@An</span>',
     );
+  });
+  it('ảnh vào khung: ảnh lẻ lấy khung mặc định, khung giữ số đã kiểm, khung rỗng bị bỏ', () => {
+    const frame =
+      '<span data-frame="1" data-h="9999" data-z="250" data-x="-5" data-y="abc" style="x:y"><img src="https://a.vn/1.png"></span>';
+    expect(cleanHtml(frame)).toBe(
+      '<span class="pimg" data-frame="1" data-h="900" data-z="250" data-x="0" data-y="50" style="--h:900px;--s:2.5;--x:0%;--y:50%" contenteditable="false"><img src="https://a.vn/1.png" alt=""></span>',
+    );
+    expect(cleanHtml('<p>a</p><span data-frame="1"></span>')).toBe('<p>a</p>');
+  });
+  it('giữ thẻ giáo viên và thẻ ngày, bỏ ngày sai', () => {
+    expect(cleanHtml('<span data-teacher="gv_1">Cô Lan</span>')).toBe(
+      '<span class="mention mention--t" data-teacher="gv_1" contenteditable="false">Cô Lan</span>',
+    );
+    expect(cleanHtml('<span data-date="2026-12-04">04/12/2026</span>')).toBe(
+      '<span class="mention mention--d" data-date="2026-12-04" contenteditable="false">04/12/2026</span>',
+    );
+    expect(cleanHtml('<span data-date="2026-13-40">x</span>')).toBe('<span>x</span>');
   });
   it('giữ tiêu đề H1–H3, gạch chân và chữ màu của ô Nội dung buổi học', () => {
     const html =

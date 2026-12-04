@@ -1,0 +1,66 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trình soạn: toàn khung và khung ảnh</title><style>:root{--bg:#d4d4d8;--sf:#fff;--page:#f4f4f5;--alt:#f0f0f2;--bd:#e4e4e7;--tx:#18181b;--mu:#5f5f68;--pr:#18181b;--on:#fff;--sel:#e9e9ec;--ac:#0b8ce9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,sans-serif}
+.mock{background:#fffbeb;border-bottom:1px solid #fde68a;color:#713f12;padding:6px 10px;font-size:12px}
+h2.t{max-width:980px;margin:16px auto 6px;font-size:14px;padding:0 4px}
+.dlg{max-width:980px;margin:0 auto 6px;background:var(--sf);border-radius:18px;box-shadow:0 20px 60px #0004;overflow:hidden;position:relative}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bd);font-weight:600}
+.b{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);font-weight:500}
+.body{padding:14px 16px;background:var(--page);display:flex;flex-direction:column;gap:12px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.lb{font-size:12px;margin-bottom:6px}
+.tb{display:flex;align-items:center;gap:4px;background:var(--alt);border-radius:12px 12px 0 0;padding:6px 10px}
+.tb i{font-style:normal;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-weight:700}
+.tb .sep{width:1px;height:18px;background:var(--bd);margin:0 4px}
+.tb .dot{width:18px;height:18px;border-radius:50%;background:var(--ac);margin:0 6px}
+.tb .gap{flex:1}
+.tb .fs{border:1px solid var(--bd);background:var(--sf);outline:2px solid var(--ac);outline-offset:1px}
+.ed{background:#fff;border:1px solid var(--bd);border-top:0;border-radius:0 0 12px 12px;min-height:90px;padding:12px}
+.fsd{position:absolute;inset:50px 0 0 0;background:var(--sf);display:flex;flex-direction:column;padding:12px 16px}
+.fsd .ed{flex:1;min-height:200px}
+.fig{position:relative;border:1px solid var(--bd);border-radius:10px;overflow:hidden;height:220px;background:#cbbf9f;outline:2px solid var(--ac)}
+.fig .pic{position:absolute;inset:-20px -10px -40px -10px;background:linear-gradient(160deg,#7d8f55,#b79d6a 55%,#6b5a3a)}
+.fig .pic:after{content:"";position:absolute;left:30%;top:18%;width:34%;height:62%;background:#4b4331;border-radius:40% 50% 20% 40%}
+.bar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#18181bee;color:#fff;border-radius:999px;padding:4px 10px;font-size:12px}
+.bar span{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:#ffffff22}
+.bar .on{background:#fff;color:var(--tx)}
+.h{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;background:var(--ac);border-radius:3px 0 0 0}
+.note{max-width:980px;margin:6px auto 18px;padding:0 18px;font-size:12px;color:#3f3f46}.note li{margin:3px 0 3px 18px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:0 8px 0 2px;border-radius:999px;background:var(--alt);white-space:nowrap}.chip .av{width:22px;height:22px;border-radius:50%;background:var(--pr);color:var(--on);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}.chip.t .av{background:var(--ac)}.chip.d{padding-left:8px}.chip.d i{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-width:5px;border-radius:3px}
+.menu{display:grid;gap:2px;width:300px;margin:6px 0;padding:4px;border:1px solid var(--bd);border-radius:12px;background:var(--sf)}.menu div{display:flex;gap:8px;align-items:center;min-height:32px;padding:0 8px;border-radius:8px}.menu div:first-child{background:var(--sel)}.menu small{color:var(--mu)}
+</style></head><body><div class="mock">Bản phác: trình soạn Lesson Plan / Nội dung buổi học, nút toàn khung và khung ảnh (0.13.5)</div>
+
+<h2 class="t">1. Nút toàn khung ở cuối thanh công cụ (cả hai ô)</h2>
+<div class="dlg"><div class="hd"><span class="b">‹ Thoát</span>Lớp 3A › Thứ 6 04/12/2026 07:30</div>
+<div class="body">
+<div class="card"><div class="lb">Nội dung buổi học</div>
+<div class="tb"><i>B</i><i><em>I</em></i><i><u>U</u></i><span class="sep"></span><i>H1</i><i>H2</i><i>H3</i><i>¶</i><span class="sep"></span><span class="dot"></span><span class="gap"></span><i class="fs" title="Toàn khung">⤢</i></div>
+<div class="ed"></div></div>
+<div class="card"><div class="lb">Lesson Plan</div>
+<div class="tb"><i>B</i><i><em>I</em></i><i><u>U</u></i><span class="sep"></span><i>H1</i><i>H2</i><i>H3</i><i>¶</i><span class="sep"></span><span class="dot"></span><span class="sep"></span><i>•</i><i>1.</i><span class="sep"></span><i>🔗</i><i>🖼</i><i>🔈</i><i>🎬</i><span class="gap"></span><i class="fs" title="Toàn khung">⤢</i></div>
+<div class="ed">…</div></div>
+</div></div>
+<ul class="note"><li>Nút icon ⤢ (viền xanh) nằm sát phải, sau cụm nút cuối của thanh.</li></ul>
+
+<h2 class="t">2. Sau khi bấm: ô soạn phủ kín khung buổi học</h2>
+<div class="dlg" style="height:420px"><div class="hd"><span class="b">‹ Thoát</span>Lớp 3A › Thứ 6 04/12/2026 07:30</div>
+<div class="fsd"><div class="lb"><b>Lesson Plan</b></div>
+<div class="tb"><i>B</i><i><em>I</em></i><i><u>U</u></i><span class="sep"></span><i>H1</i><i>H2</i><i>H3</i><i>¶</i><span class="sep"></span><span class="dot"></span><span class="sep"></span><i>•</i><i>1.</i><span class="sep"></span><i>🔗</i><i>🖼</i><i>🔈</i><i>🎬</i><span class="gap"></span><i class="fs" title="Thu về">⤡</i></div>
+<div class="ed">Nội dung soạn thảo chiếm cả khung…</div></div></div>
+<ul class="note"><li>Phủ vùng dưới thanh tiêu đề buổi (vẫn thấy "Thoát" và tên buổi). Icon đổi thành ⤡; bấm lại hoặc Esc để thu về.</li><li>Thanh công cụ giữ nguyên khi phóng to.</li></ul>
+
+<h2 class="t">3. Ảnh trong ô soạn: khung ảnh, vừa ngang, kéo, thu phóng, chỉnh tâm</h2>
+<div class="dlg"><div class="body"><div class="card"><div class="lb">Lesson Plan</div>
+<div class="tb"><i>B</i><i><em>I</em></i><i><u>U</u></i><span class="sep"></span><i>H1</i><i>H2</i><i>H3</i><i>¶</i><span class="sep"></span><span class="dot"></span><span class="gap"></span><i class="fs">⤢</i></div>
+<div class="ed"><p>Warm-up: nhìn ảnh và đoán.</p><br>
+<div class="fig"><div class="pic"></div><span class="h"></span>
+<div class="bar"><span class="on">Vừa ngang</span><span>−</span><span>100%</span><span>+</span><span>Giữa</span><span>Đặt lại</span></div></div>
+<br><p>Hỏi: What animal is it?</p></div></div></div></div>
+<ul class="note"><li>Chọn ảnh thì viền xanh và hiện thanh nhỏ: <b>Vừa ngang</b> (mặc định), <b>−/+</b> thu phóng, <b>Giữa</b> chỉnh tâm, <b>Đặt lại</b>. Kéo thả ảnh trong khung để đổi vị trí, kéo góc phải dưới để đổi chiều cao khung.</li><li>Khung có chiều cao cố định, ảnh không còn tràn theo kích thước gốc. Khi dạy / xem, ảnh hiện đúng khung đã chỉnh.</li><li>Áp dụng cho mọi nơi dùng trình soạn Lesson Plan (trang buổi, Lesson Plan ở Giáo trình, Unit).</li></ul>
+
+<h2 class="t">4. Gõ @ trong hai ô: thẻ chip học sinh, giáo viên, ngày; bài giảng</h2>
+<div class="dlg"><div class="body"><div class="card"><div class="lb">Nội dung buổi học / Lesson Plan</div>
+<div class="ed"><p>Hôm nay <span class="chip"><span class="av">AN</span>An Nhiên</span> và <span class="chip t"><span class="av">LH</span>Lan Hương</span> học ngày <span class="chip d"><i></i>04/12/2026</span> …@</p>
+<div class="menu"><div><i style="width:14px;height:14px;border:2px solid currentColor;border-top-width:5px;border-radius:3px;display:inline-block"></i>Ngày <small>mặc định hôm nay, bấm thẻ để đổi</small></div><div><span class="chip"><span class="av">AN</span>An Nhiên</span></div><div><span class="chip t"><span class="av">LH</span>Lan Hương</span><small>giáo viên</small></div><div><b>S6</b>Starters 6: Food and drinks <small>Giáo trình Starters</small></div></div></div></div></div></div>
+<ul class="note"><li>Học sinh: avatar + tên (không còn dấu @). Giáo viên: avatar (màu nhấn) + tên. Ngày: icon Lịch + ngày tạo thẻ; bấm thẻ để chọn ngày khác.</li><li>Chọn bài giảng: chèn tiêu đề bài + phần tương ứng của đúng ô đó (Nội dung, hoặc Lesson Plan), giống mục Thông tin trong cây Giáo trình; sửa tiếp được, gõ @ lại thì chèn thêm một bộ.</li></ul>
+</body></html>

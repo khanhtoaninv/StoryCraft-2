@@ -1,23 +1,32 @@
 // Trình soạn Lesson Plan (của buổi, hoặc của lesson trong cây Giáo trình): cùng thanh công cụ vuông với ô Nội dung
-// buổi học (B, I, U, H1–H3, ¶, chữ màu) cộng danh sách, link, ảnh, audio, video (tải lên "Của lớp"; chỉ ở buổi),
-// `@học sinh` (kèm avatar; chỉ ở buổi). HTML lọc theo danh sách thẻ cho phép khi hiện và khi lưu (`richText`).
-// Tự lưu khi rời ô.
+// buổi học (B, I, U, H1–H3, ¶, chữ màu) cộng danh sách, link, ảnh, audio, video (tải lên "Của lớp"; chỉ ở buổi) và
+// nút toàn khung ở cuối. Ảnh nằm trong khung (vừa ngang, kéo, thu phóng, chỉnh tâm, đổi chiều cao). Gõ `@` chọn
+// học sinh, giáo viên, ngày (thẻ chip) hoặc lesson (chèn Lesson Plan của lesson). Bản phác
+// `docs/ban-phac/mo-13a/soan-thao-toan-khung-anh.html`. HTML lọc theo danh sách thẻ cho phép khi hiện và khi lưu
+// (`richText`). Tự lưu khi rời ô.
 import { useEffect, useRef, useState } from 'react';
 import { cleanHtml, safeUrl } from '../core/richText';
 import { Icon, type IconName } from '../ui/Icon';
 import { confirmDialog, toast } from '../ui/overlay';
 import { uploadClassFile } from './classUpload';
-import { MentionList, type Person } from './MentionArea';
-
-/** Hai chữ cái của avatar trong thẻ nhắc tên. */
-const initials = (name: string) => {
-  const p = name.replace(/^@/, '').trim().split(/\s+/);
-  return (p.length > 1 ? p.at(-2)![0] + p.at(-1)![0] : (p[0] ?? '?').slice(0, 2)).toUpperCase();
-};
-const dress = (root: HTMLElement) =>
-  root
-    .querySelectorAll<HTMLElement>('.mention')
-    .forEach((m) => m.setAttribute('data-initials', initials(m.textContent ?? '')));
+import type { Person } from './MentionArea';
+import {
+  AtList,
+  atItems,
+  atRange,
+  chipOf,
+  DatePop,
+  dress,
+  FrameBar,
+  frameOfImage,
+  FullTool,
+  lessonFragment,
+  readAt,
+  useFrames,
+  useFull,
+  type AtItem,
+  type LessonOption,
+} from './richKit';
 
 /** Năm màu chữ (`data-c` 1–5), xem `ops.css` `.rich-box [data-c]`. */
 const COLORS = [
@@ -60,6 +69,9 @@ export function PlanEditor({
   value,
   editable,
   roster = [],
+  teachers = [],
+  options = [],
+  fetchPlan,
   onSave,
 }: {
   /** Thiếu `sid` hoặc `cid` (lesson trong cây Giáo trình): không có ảnh, audio, video tải lên. */
@@ -67,10 +79,17 @@ export function PlanEditor({
   cid?: string;
   value: string;
   editable: boolean;
-  /** Trống: không có `@học sinh`. */
+  /** Học sinh, giáo viên của lớp, lesson của giáo trình lớp, để gõ `@` chọn (trống: không có loại đó). */
   roster?: Person[];
+  teachers?: Person[];
+  options?: LessonOption[];
+  /** Lấy Lesson Plan (HTML) của lesson đã chọn; `null` khi không lấy được. */
+  fetchPlan?: (o: LessonOption) => Promise<string | null>;
   onSave: (html: string) => void;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useFull(root);
+  const [dateChip, setDateChip] = useState<HTMLElement | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const range = useRef<Range | null>(null);
   const saved = useRef(cleanHtml(value));
@@ -89,6 +108,7 @@ export function PlanEditor({
     saved.current = html;
     save.current(html);
   };
+  const frames = useFrames(box, () => box.current && flush(box.current));
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -194,7 +214,8 @@ export function PlanEditor({
       el.setAttribute('src', `/api/v1/schools/${sid}/classes/${cid}/files/${made.id}/raw`);
       if (tag === 'img') el.setAttribute('alt', f.name);
       else el.setAttribute('controls', '');
-      insert(el);
+      // Ảnh vào khung mặc định (vừa ngang), chỉnh được ngay.
+      insert(tag === 'img' ? frameOfImage(el as HTMLImageElement) : el);
       flush(box.current!);
     } catch (e) {
       toast(`Không chèn được: ${(e as Error).message}`, 'error');
@@ -208,41 +229,45 @@ export function PlanEditor({
     file.current.accept = accept;
     file.current.click();
   };
-  const readMention = () => {
+  const onInput = () => {
     remember();
-    const r = range.current;
-    const t = r?.startContainer;
-    const m =
-      roster.length && t?.nodeType === Node.TEXT_NODE
-        ? /@([^@]{0,30})$/.exec((t.textContent ?? '').slice(0, r!.startOffset))
-        : null;
-    setQuery(m ? m[1] : null);
+    setQuery(readAt(range.current));
   };
-  const mention = (p: Person) => {
-    const r = range.current;
-    if (!r || r.startContainer.nodeType !== Node.TEXT_NODE) return;
-    const at = (r.startContainer.textContent ?? '').slice(0, r.startOffset).lastIndexOf('@');
-    if (at < 0) return;
-    const cut = r.cloneRange();
-    cut.setStart(r.startContainer, at);
-    range.current = cut;
-    const chip = document.createElement('span');
-    chip.className = 'mention';
-    chip.dataset.student = p.id;
-    chip.contentEditable = 'false';
-    chip.textContent = `@${p.name}`;
-    insert(chip);
-    insert(document.createTextNode('\u00a0'));
-    dress(box.current!);
+  const pick = async (it: AtItem) => {
+    const cut = atRange(range.current);
     setQuery(null);
+    if (!cut) return;
+    if (it.kind !== 'lesson') {
+      range.current = cut;
+      const chip = chipOf(it);
+      if (!chip) return;
+      insert(chip);
+      insert(document.createTextNode('\u00a0'));
+      dress(box.current!);
+      flush(box.current!);
+      return;
+    }
+    const html = fetchPlan ? await fetchPlan(it.lesson) : null;
+    if (!box.current) return;
+    // Cắt đoạn "@tên" đã gõ rồi chèn tiêu đề lesson và Lesson Plan của nó (gõ lại thì chèn thêm một bộ).
+    cut.deleteContents();
+    cut.insertNode(lessonFragment(it.lesson, html));
+    dress(box.current);
+    flush(box.current);
   };
+  /** Bấm thẻ ngày thì mở ô chọn ngày. */
+  const onClick = (e: React.MouseEvent) => {
+    const d = (e.target as HTMLElement).closest<HTMLElement>('.mention--d');
+    if (d && editable && box.current?.contains(d)) setDateChip(d);
+  };
+  const items = atItems(query ?? '', { roster, teachers, lessons: options });
 
   return (
     <div className="plan" data-testid="plan">
       <span className="ops-field__label" id="plan-label">
         Lesson Plan
       </span>
-      <div className="rich">
+      <div ref={root} className={full ? 'rich rich--full' : 'rich'}>
         {editable && (
           <div className="rich-tools" role="toolbar" aria-label="Định dạng Lesson Plan">
             <Tool label="Chữ đậm" act={() => run('bold')} text={<b>B</b>} />
@@ -301,6 +326,7 @@ export function PlanEditor({
               </>
             )}
             {busy && <span className="acc-muted">Đang tải lên…</span>}
+            <FullTool full={full} onToggle={() => setFull((v) => !v)} />
             <input
               ref={file}
               type="file"
@@ -324,12 +350,12 @@ export function PlanEditor({
           contentEditable={editable}
           suppressContentEditableWarning
           data-testid="plan-box"
-          data-placeholder={
-            roster.length ? 'Soạn các bước dạy; gõ @ để nhắc tên học sinh' : 'Soạn các bước dạy'
-          }
-          onInput={readMention}
+          data-placeholder="Soạn các bước dạy; gõ @ để chèn học sinh, giáo viên, ngày hoặc Lesson Plan của bài"
+          onInput={onInput}
+          onClick={onClick}
           onKeyUp={remember}
           onMouseUp={remember}
+          {...frames.events}
           onPaste={(e) => {
             e.preventDefault();
             document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
@@ -342,7 +368,17 @@ export function PlanEditor({
           }}
         />
       </div>
-      {query !== null && <MentionList roster={roster} query={query} onPick={mention} />}
+      {query !== null && <AtList items={items} onPick={(it) => void pick(it)} />}
+      {frames.sel && editable && <FrameBar frame={frames.sel} onChange={frames.change} />}
+      {dateChip && (
+        <DatePop
+          chip={dateChip}
+          onDone={(changed) => {
+            if (changed && box.current) flush(box.current);
+            else setDateChip(null);
+          }}
+        />
+      )}
       <p className="acc-muted">Giáo viên và người dạy thay đọc được; không gửi phụ huynh.</p>
     </div>
   );

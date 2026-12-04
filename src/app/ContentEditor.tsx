@@ -1,9 +1,26 @@
-// Ô "Nội dung buổi học" của Trang buổi, tab Thông tin (bản phác `docs/ban-phac/mo-13a/trang-buoi-thong-tin.html`):
-// thanh công cụ B, I, U, H1–H3, chữ màu; gõ `@` rồi mã hoặc tên lesson thì chèn phần Thông tin của lesson tại con
-// trỏ (chèn xong sửa tiếp được). HTML lọc theo danh sách thẻ cho phép (`core/richText`). Tự lưu khi rời ô.
+// Ô "Nội dung buổi học" của Trang buổi, tab Thông tin (bản phác `docs/ban-phac/mo-13a/trang-buoi-thong-tin.html`,
+// `soan-thao-toan-khung-anh.html`): thanh công cụ B, I, U, H1–H3, chữ màu, nút toàn khung ở cuối; gõ `@` chọn học
+// sinh, giáo viên, ngày (thẻ chip) hoặc tên / mã lesson (chèn phần Nội dung của lesson tại con trỏ, sửa tiếp được;
+// gõ lại thì chèn thêm một bộ). HTML lọc theo danh sách thẻ cho phép (`core/richText`). Tự lưu khi rời ô.
 import { useEffect, useRef, useState } from 'react';
 import { cleanHtml } from '../core/richText';
-import { foldName } from './MentionArea';
+import type { Person } from './MentionArea';
+import {
+  AtList,
+  atItems,
+  atRange,
+  chipOf,
+  DatePop,
+  dress,
+  FullTool,
+  lessonFragment,
+  readAt,
+  useFull,
+  type AtItem,
+  type LessonOption,
+} from './richKit';
+
+export type { LessonOption } from './richKit';
 
 /** Năm màu chữ (`data-c` 1–5) lấy từ token của app, xem `ops.css` `.rich-box [data-c]`. */
 const COLORS = [
@@ -13,13 +30,6 @@ const COLORS = [
   ['4', 'Cam'],
   ['5', 'Tím'],
 ] as const;
-
-export interface LessonOption {
-  key: string;
-  code: string;
-  name: string;
-  curriculum: string;
-}
 
 function Tool({
   label,
@@ -49,6 +59,8 @@ export function ContentEditor({
   value,
   editable,
   options = [],
+  roster = [],
+  teachers = [],
   fetchInfo,
   onSave,
 }: {
@@ -56,10 +68,16 @@ export function ContentEditor({
   editable: boolean;
   /** Lesson của giáo trình lớp, để gõ `@` chọn. */
   options?: LessonOption[];
-  /** Lấy phần Thông tin (HTML) của lesson đã chọn; `null` khi không lấy được. */
+  /** Học sinh, giáo viên của lớp, để gõ `@` chọn (trống: không có loại đó). */
+  roster?: Person[];
+  teachers?: Person[];
+  /** Lấy phần Nội dung (HTML) của lesson đã chọn; `null` khi không lấy được. */
   fetchInfo?: (o: LessonOption) => Promise<string | null>;
   onSave: (html: string) => void;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useFull(root);
+  const [dateChip, setDateChip] = useState<HTMLElement | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const range = useRef<Range | null>(null);
   const saved = useRef(cleanHtml(value));
@@ -79,6 +97,7 @@ export function ContentEditor({
     const el = box.current;
     if (!el) return;
     el.innerHTML = saved.current;
+    dress(el);
     return () => {
       if (editable) flush(el);
     };
@@ -127,44 +146,56 @@ export function ContentEditor({
     }
     flush(el);
   };
-  const readAt = () => {
+  const onInput = () => {
     remember();
-    const r = range.current;
-    const t = r?.startContainer;
-    const m =
-      options.length && t?.nodeType === Node.TEXT_NODE
-        ? /@([^@]{0,40})$/.exec((t.textContent ?? '').slice(0, r!.startOffset))
-        : null;
-    setQuery(m ? m[1] : null);
+    setQuery(readAt(range.current));
   };
-  const pick = async (o: LessonOption) => {
-    const r = range.current;
+  const insert = (node: Node) => {
+    const r = restore();
+    r.deleteContents();
+    r.insertNode(node);
+    r.setStartAfter(node);
+    r.collapse(true);
+    const s = getSelection()!;
+    s.removeAllRanges();
+    s.addRange(r);
+    remember();
+  };
+  const pick = async (it: AtItem) => {
+    const cut = atRange(range.current);
     setQuery(null);
-    const html = fetchInfo ? await fetchInfo(o) : null;
-    if (!r || r.startContainer.nodeType !== Node.TEXT_NODE || !box.current) return;
-    // Cắt đoạn "@tên" đã gõ rồi chèn tiêu đề lesson và phần Thông tin của nó.
-    const at = (r.startContainer.textContent ?? '').slice(0, r.startOffset).lastIndexOf('@');
-    if (at < 0) return;
-    const cut = r.cloneRange();
-    cut.setStart(r.startContainer, at);
+    if (!cut) return;
+    if (it.kind !== 'lesson') {
+      range.current = cut;
+      const chip = chipOf(it);
+      if (!chip) return;
+      insert(chip);
+      insert(document.createTextNode(' '));
+      dress(box.current!);
+      flush(box.current!);
+      return;
+    }
+    const html = fetchInfo ? await fetchInfo(it.lesson) : null;
+    if (!box.current) return;
+    // Cắt đoạn "@tên" đã gõ rồi chèn tiêu đề lesson và phần Nội dung của nó.
     cut.deleteContents();
-    const wrap = document.createElement('div');
-    wrap.innerHTML = cleanHtml(
-      `<h2>${o.code ? `${o.code} · ` : ''}${o.name.replace(/</g, '&lt;')}</h2>${html ?? ''}`,
-    );
-    const frag = document.createDocumentFragment();
-    frag.append(...wrap.childNodes);
-    cut.insertNode(frag);
+    cut.insertNode(lessonFragment(it.lesson, html));
     flush(box.current);
   };
+  /** Bấm thẻ ngày thì mở ô chọn ngày. */
+  const onClick = (e: React.MouseEvent) => {
+    const d = (e.target as HTMLElement).closest<HTMLElement>('.mention--d');
+    if (d && editable && box.current?.contains(d)) setDateChip(d);
+  };
 
-  const needle = foldName(query ?? '');
-  const list = options
-    .filter((o) => !needle || foldName(`${o.code} ${o.name}`).includes(needle))
-    .slice(0, 8);
+  const items = atItems(query ?? '', { roster, teachers, lessons: options });
 
   return (
-    <div className="rich" data-testid="content-editor">
+    <div
+      ref={root}
+      className={full ? 'rich rich--full' : 'rich'}
+      data-testid="content-editor"
+    >
       {editable && (
         <div className="rich-tools" role="toolbar" aria-label="Định dạng nội dung buổi học">
           <Tool label="Chữ đậm" act={() => run('bold')}>
@@ -222,6 +253,7 @@ export function ContentEditor({
               </span>
             )}
           </span>
+          <FullTool full={full} onToggle={() => setFull((v) => !v)} />
         </div>
       )}
       <div
@@ -235,11 +267,10 @@ export function ContentEditor({
         suppressContentEditableWarning
         data-testid="sb-content-note"
         data-placeholder={
-          options.length
-            ? 'Nội dung buổi học; gõ @ rồi tên hoặc mã bài để lấy phần Thông tin của bài'
-            : 'Nội dung buổi học'
+          'Nội dung buổi học; gõ @ để chèn học sinh, giáo viên, ngày hoặc nội dung của bài'
         }
-        onInput={readAt}
+        onInput={onInput}
+        onClick={onClick}
         onKeyUp={remember}
         onMouseUp={remember}
         onPaste={(e) => {
@@ -253,23 +284,15 @@ export function ContentEditor({
           if (editable) flush(e.currentTarget);
         }}
       />
-      {query !== null && (
-        <ul className="mention-list" data-testid="lesson-at-list">
-          {list.map((o) => (
-            <li key={o.key}>
-              <button
-                type="button"
-                // Giữ con trỏ trong ô đang gõ.
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => void pick(o)}
-              >
-                <span className="gt-node__code">{o.code}</span>
-                {o.name} <span className="acc-muted">{o.curriculum}</span>
-              </button>
-            </li>
-          ))}
-          {!list.length && <li className="acc-muted">Không có lesson khớp.</li>}
-        </ul>
+      {query !== null && <AtList items={items} onPick={(it) => void pick(it)} />}
+      {dateChip && (
+        <DatePop
+          chip={dateChip}
+          onDone={(changed) => {
+            if (changed && box.current) flush(box.current);
+            else setDateChip(null);
+          }}
+        />
       )}
     </div>
   );

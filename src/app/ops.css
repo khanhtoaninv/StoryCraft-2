@@ -2872,7 +2872,6 @@ button.brief-card:hover {
   content: attr(data-placeholder);
   color: var(--ui-textMuted);
 }
-.plan-box img,
 .plan-box video {
   max-width: 100%;
   height: auto;
@@ -2889,7 +2888,7 @@ button.brief-card:hover {
   list-style: decimal;
   padding-left: var(--ui-space-4);
 }
-.plan-box .mention {
+.rich-box .mention {
   display: inline-flex;
   gap: 4px;
   align-items: center;
@@ -2898,7 +2897,7 @@ button.brief-card:hover {
   background: var(--ui-surfaceAlt);
   white-space: nowrap;
 }
-.plan-box .mention::before {
+.rich-box .mention::before {
   content: attr(data-initials);
   display: inline-flex;
   align-items: center;
@@ -5512,4 +5511,102 @@ li[draggable='true'] {
 .gt-info {
   display: grid;
   gap: var(--ui-space-4);
+}
+
+/* Ô soạn: nút toàn khung, thẻ giáo viên / ngày, khung ảnh (bản phác soan-thao-toan-khung-anh.html). */
+.rich-tool--end {
+  margin-left: auto;
+}
+.rich--full {
+  position: fixed;
+  z-index: 60;
+  grid-template-rows: auto minmax(0, 1fr);
+  box-shadow: var(--ui-shadowPop);
+}
+.rich--full .rich-box {
+  overflow-y: auto;
+  min-height: 0;
+}
+.rich-box .mention--t::before {
+  background: var(--ui-accent);
+}
+.rich-box .mention--d {
+  padding-left: 8px;
+  cursor: pointer;
+}
+.rich-box .mention--d::before,
+.mention-ico {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentcolor;
+  border-top-width: 5px;
+  border-radius: 3px;
+  background: none;
+}
+.mention-ico {
+  margin-right: var(--ui-space-1);
+}
+.rich-datepop {
+  position: fixed;
+  z-index: 70;
+  width: auto;
+}
+.pimg {
+  position: relative;
+  display: block;
+  height: var(--h, 280px);
+  min-height: 80px;
+  max-height: 900px;
+  margin: var(--ui-space-2) 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceAlt);
+  overflow: hidden;
+  resize: vertical;
+  cursor: grab;
+  user-select: none;
+}
+.pimg.is-sel {
+  outline: 2px solid var(--ui-accent);
+}
+.pimg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--x, 50%) var(--y, 50%);
+  transform: scale(var(--s, 1));
+  transform-origin: var(--x, 50%) var(--y, 50%);
+  pointer-events: none;
+}
+.rich-framebar {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  gap: var(--ui-space-1);
+  align-items: center;
+  padding: 4px var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-primary);
+  color: var(--ui-onPrimary);
+  font-size: var(--ui-size-xs);
+  transform: translateX(-50%);
+}
+.rich-framebar button {
+  height: 24px;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.rich-framebar button:hover,
+.rich-framebar .is-on {
+  background: var(--ui-onPrimary);
+  color: var(--ui-primary);
 }

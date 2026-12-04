@@ -321,6 +321,7 @@ export function SessionPanel({
           s={s as SessionView & { liveMode?: LiveMode }}
           canTeach={canTeach}
           teacherName={teacherName}
+          teachers={teachers}
           joinCode={code}
           roster={roster}
           previous={previous}

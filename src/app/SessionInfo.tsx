@@ -53,6 +53,7 @@ export function SessionInfo({
   teacherName,
   joinCode,
   roster,
+  teachers = [],
   call,
   onChanged,
   children,
@@ -66,6 +67,8 @@ export function SessionInfo({
   teacherName: string;
   joinCode: string | null;
   roster: Person[];
+  /** Giáo viên của trường, để gõ `@` chèn thẻ giáo viên. */
+  teachers?: Person[];
   /** Không còn dùng ở tab này (khối "Buổi trước" đã bỏ); giữ để nơi gọi không phải đổi. */
   previous?: PrevReport | null;
   call: (method: 'PATCH', path: string, body: unknown) => Promise<unknown>;
@@ -128,18 +131,20 @@ export function SessionInfo({
     const got = await api<InfoRef[]>('GET', `${base}/info-refs`);
     if (got.ok) setRefs(got.data);
   };
-  /** Chọn lesson bằng `@`: nhớ lesson, lấy phần Thông tin để chèn vào ô Nội dung buổi học. */
-  const fetchInfo = async (o: LessonOption) => {
+  /** Chọn lesson bằng `@`: nhớ lesson, lấy thông tin của lesson (Nội dung, Lesson Plan) để chèn vào ô đang gõ. */
+  const fetchRef = async (o: LessonOption) => {
     const opt = options.find((x) => x.key === o.key);
     if (!opt) return null;
     if (!refs.some((r) => r.curriculumId === opt.curriculumId && r.lessonId === opt.lessonId))
       await saveRefs([...refs, { curriculumId: opt.curriculumId, lessonId: opt.lessonId }]);
     const got = await api<InfoRef[]>('GET', `${base}/info-refs`);
     return got.ok
-      ? (got.data.find((r) => r.curriculumId === opt.curriculumId && r.lessonId === opt.lessonId)
-          ?.info ?? '')
+      ? (got.data.find((r) => r.curriculumId === opt.curriculumId && r.lessonId === opt.lessonId) ??
+          null)
       : null;
   };
+  const fetchInfo = async (o: LessonOption) => (await fetchRef(o))?.info ?? null;
+  const fetchPlan = async (o: LessonOption) => (await fetchRef(o))?.plan ?? null;
   const saveContent = async (html: string) => {
     const r = await api('PUT', `${base}/prep`, { content: html });
     if (!r.ok) return toast(r.message, 'error');
@@ -344,6 +349,8 @@ export function SessionInfo({
               value={prep.content}
               editable={writable}
               options={options}
+              roster={roster}
+              teachers={teachers}
               fetchInfo={fetchInfo}
               onSave={(html) => void saveContent(html)}
             />
@@ -362,6 +369,9 @@ export function SessionInfo({
             value={prep.html}
             editable={writable}
             roster={roster}
+            teachers={teachers}
+            options={options}
+            fetchPlan={fetchPlan}
             onSave={(html) => void savePlan(html)}
           />
         ) : (

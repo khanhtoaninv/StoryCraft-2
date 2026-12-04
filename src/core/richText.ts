@@ -20,6 +20,20 @@ const TAGS = new Set([
   'video',
 ]);
 const VOID = new Set(['br', 'img']);
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** Số nguyên trong khoảng; thiếu hoặc sai thì lấy mặc định. */
+const whole = (v: string | undefined, lo: number, hi: number, d: number) => {
+  const n = v === undefined || v === '' ? NaN : Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d;
+};
+/** Khung ảnh (cao, thu phóng %, tâm x / y %); app đặt kiểu từ các số đã kiểm, không nhận `style` từ ngoài. */
+function frameOpen(a: Map<string, string>) {
+  const h = whole(a.get('data-h'), 80, 900, 280);
+  const z = whole(a.get('data-z'), 100, 400, 100);
+  const x = whole(a.get('data-x'), 0, 100, 50);
+  const y = whole(a.get('data-y'), 0, 100, 50);
+  return `<span class="pimg" data-frame="1" data-h="${h}" data-z="${z}" data-x="${x}" data-y="${y}" style="--h:${h}px;--s:${z / 100};--x:${x}%;--y:${y}%" contenteditable="false">`;
+}
 /** Thẻ bỏ cả nội dung bên trong. */
 const DROP = /<(script|style|template|iframe|object|svg|math)\b[\s\S]*?(<\/\1\s*>|$)/gi;
 const TOKEN =
@@ -70,6 +84,13 @@ export function cleanHtml(input: string): string {
   let out = '';
   let last = 0;
   const stack: string[] = [];
+  /** Vị trí (độ sâu ngăn xếp) của các khung ảnh đang mở. */
+  const frames: number[] = [];
+  const pop = () => {
+    const n = stack.pop();
+    if (frames.at(-1) === stack.length) frames.pop();
+    return n;
+  };
   for (const m of src.matchAll(TOKEN)) {
     out += text(src.slice(last, m.index));
     last = m.index + m[0].length;
@@ -78,7 +99,7 @@ export function cleanHtml(input: string): string {
     if (m[1]) {
       const k = stack.lastIndexOf(name);
       if (k < 0) continue;
-      while (stack.length > k) out += `</${stack.pop()}>`;
+      while (stack.length > k) out += `</${pop()}>`;
       continue;
     }
     const a = attrsOf(m[3] ?? '');
@@ -94,11 +115,29 @@ export function cleanHtml(input: string): string {
         name === 'img'
           ? ` alt="${escapeHtml(a.get('alt') ?? '')}"`
           : ' controls preload="metadata"';
+      // Ảnh lẻ (chưa có khung) tự vào khung mặc định: vừa ngang, cao cố định.
+      if (name === 'img' && !frames.length) {
+        out += `${frameOpen(new Map())}<img${attrs}></span>`;
+        continue;
+      }
     } else if (name === 'span') {
       // Giữ thẻ nhắc tên học sinh (`@tên`) và chữ màu.
       const id = a.get('data-student') ?? '';
+      const tid = a.get('data-teacher') ?? '';
+      const day = DAY.exec(a.get('data-date') ?? '');
       if (/^[\w-]{1,64}$/.test(id))
         attrs = ` class="mention" data-student="${id}" contenteditable="false"`;
+      // Thẻ giáo viên và thẻ ngày (icon Lịch).
+      else if (/^[\w-]{1,64}$/.test(tid))
+        attrs = ` class="mention mention--t" data-teacher="${tid}" contenteditable="false"`;
+      else if (day && Number(day[2]) >= 1 && Number(day[2]) <= 12 && Number(day[3]) >= 1 && Number(day[3]) <= 31)
+        attrs = ` class="mention mention--d" data-date="${day[0]}" contenteditable="false"`;
+      else if (a.get('data-frame') === '1') {
+        frames.push(stack.length);
+        out += `${frameOpen(a)}`;
+        stack.push('span');
+        continue;
+      }
       // Chữ màu của ô Nội dung buổi học: một trong năm màu theme (`data-c` 1–5).
       else if (/^[1-5]$/.test(a.get('data-c') ?? '')) attrs = ` data-c="${a.get('data-c')}"`;
     }
@@ -106,8 +145,9 @@ export function cleanHtml(input: string): string {
     if (!VOID.has(name)) stack.push(name);
   }
   out += text(src.slice(last));
-  while (stack.length) out += `</${stack.pop()}>`;
-  return out;
+  while (stack.length) out += `</${pop()}>`;
+  // Khung ảnh không còn ảnh thì bỏ.
+  return out.replace(/<span class="pimg"[^>]*><\/span>/g, '');
 }
 
 /** Chữ thường thành HTML (ghi chú nhập dạng chữ). */

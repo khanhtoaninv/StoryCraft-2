@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.5: ô soạn Thông tin buổi: toàn khung, khung ảnh, chip @, @ bài giảng (04/12/2026; chưa chạy test)
+- **Kết quả mức 2 của 0.13.4:** đơn vị 1084/1084 (`countries.test` thiếu `world-atlas`), máy chủ 231/231, trình duyệt 32 đạt, 2 bỏ qua, 3 đỏ. Chạy riêng: `m12-lich` đạt; hai ca `m12-giao-trinh-unit` chỉ do máy chủ thử ghi lần đầu chậm (~7 s, quá ngưỡng 10 s), chạy với ngưỡng 15 s thì đạt. Không phải lỗi mã; đã nới ngưỡng chờ lên 40 s.
+- **Nút toàn khung** (icon, cuối thanh công cụ, cả "Nội dung buổi học" và Lesson Plan): ô phủ kín hộp chi tiết (`.ops-drawer__panel`), Esc hoặc bấm lại để thu (Esc chỉ thu ô, không thoát trang). Mã chung ở `richKit.tsx`.
+- **Khung ảnh** trong Lesson Plan (mọi nơi dùng `PlanEditor`): ảnh nằm trong khung cao cố định, vừa ngang; kéo để dời tâm, `−/+` thu phóng 100–400%, Giữa, Đặt lại, kéo góc phải dưới đổi chiều cao. `cleanHtml` (`richText.ts`) lưu `span.pimg[data-frame,data-h,data-z,data-x,data-y]` và tự dựng `style` từ số đã kiểm; ảnh lẻ cũ tự vào khung mặc định (280px); khung không còn ảnh bị bỏ.
+- **Chip @:** học sinh (avatar + tên, không dấu @), giáo viên (`data-teacher`, avatar màu nhấn), ngày (`data-date`, icon Lịch, mặc định ngày tạo, bấm để chọn ngày khác, hiện `DD/MM/YYYY`). Menu @ chung cho hai ô: Ngày, học sinh, giáo viên (danh sách `teachers` của lớp), bài giảng.
+- **@ tên bài giảng:** mỗi ô chỉ chèn phần của mình (Nội dung buổi học: Nội dung; Lesson Plan: Lesson Plan), kèm tiêu đề `mã · tên`, giữ trình bày như mục Thông tin của cây Giáo trình; sửa tự do; gõ @ lại thì chèn thêm một bộ.
+- **Bản phác:** `docs/ban-phac/mo-13a/soan-thao-toan-khung-anh.html` (4 phần). **Kiểm:** `richText.test.ts` (khung, chip), `e2e/m13a-soan-thao.spec.ts` (toàn khung, chip ngày / học sinh); chưa chạy.
+- **Tự quyết:** chỉ ô đang gõ nhận nội dung của bài; menu @ ở Giáo trình / Unit chỉ có Ngày (không có lớp); tiêu đề `mã · tên` giữ nguyên như 0.13.2; icon Lịch vẽ bằng CSS.
+- **Đề nghị sửa đặc tả:** §11.8 (ô soạn có toàn khung, khung ảnh, chip học sinh / giáo viên / ngày, @ bài giảng theo ô).
+
 ## Đợt 0.13.4: sửa lỗi test 0.13.3, Link trong Dạy thử, Xem bài, header Map, Việc tồn cột phải (04/12/2026; chưa chạy test)
 - **Lỗi test mức 2 của 0.13.3:** `.hw-hist__lb` 11px lên 12px; `plan` của lesson/Unit lọc bằng `richText.cleanHtml` (giữ H1–H3) thay `richHtml.cleanHtml` (làm mất tiêu đề, lỗi thật); spec `m12-giao-trinh-unit` dùng ô "Nội dung buổi học" trong `gt-lesson-info`.
 - **Dạy thử:** mục Link/HTML nguồn link chiếu bản nhúng YouTube (`youtubeEmbed`); link ngoài không nhúng được hiện thẻ địa chỉ + "Mở ở tab mới" (`WebFrame`). "Xem bài" trong Buổi mở `#/day-thu/<id>?ve=<hash buổi>` (loại `usesView`), Thoát về trang buổi; loại khác vẫn lớp xem đè.

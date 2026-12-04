@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.13.4` (mốc 13a; `0.13.4` = sửa lỗi test `0.13.3`, Link trong Dạy thử, Xem bài, header Map, Việc tồn cột phải; chưa chạy test; `0.13.1` = cả năm đợt). **Mức 3 của `0.13.1` đạt (04/12/2026):** đơn vị 1082/1082 (tệp `countries.test` không nạp vì worktree thiếu `world-atlas`, chạy `npm install`), máy chủ 231/231, trình duyệt 785 đạt + 24 ca hết giờ lượt đầu, chạy lại tuần tự 29/29 đạt.
+- **Phiên bản app:** `0.13.5` (mốc 13a; `0.13.5` = ô soạn: toàn khung, khung ảnh, chip @; chưa chạy test; `0.13.1` = cả năm đợt). **Mức 3 của `0.13.1` đạt (04/12/2026):** đơn vị 1082/1082 (tệp `countries.test` không nạp vì worktree thiếu `world-atlas`, chạy `npm install`), máy chủ 231/231, trình duyệt 785 đạt + 24 ca hết giờ lượt đầu, chạy lại tuần tự 29/29 đạt.
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.13.4` chưa chạy test** (mức 2 của `0.13.3`: đơn vị 3 đỏ, trình duyệt 1 đỏ, đã sửa ở `0.13.4`; `sync.test #4` chập chờn, `countries.test` thiếu `world-atlas`). `0.13.3`: trang buổi, Dạy thử, Thông tin của lesson; chi tiết `LICH-SU.md` "Đợt 0.13.3", "Đợt 0.13.4".
+0. **`0.13.5` chưa chạy test.** Mức 2 của `0.13.4`: đơn vị 1084/1084, máy chủ 231/231, trình duyệt 32 đạt, 3 đỏ do máy chủ thử ghi chậm (~7 s; đã nới ngưỡng chờ). `countries.test` thiếu `world-atlas`. Chi tiết `LICH-SU.md` "Đợt 0.13.5".
 1. **Xem tay 13a** theo danh sách ở mục Bàn giao; hạn chế đã biết ở `LICH-SU.md` "Đợt 0.13.1".
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch. PDF ở máy thử từng báo `Invalid workerSrc type` (nghi do môi trường).
 3. **Còn hạn chế:** từ trang một mục vào "Sửa" rồi thoát ra Thư viện thì mất chữ tìm.
