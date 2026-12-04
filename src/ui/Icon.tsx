@@ -257,6 +257,14 @@ const PATHS = {
   chevronRight: <path d="m9 6 6 6-6 6" />,
   tools: <path d="M3 4h18v12H3zM12 16v4M8 20h8" />,
   fitWidth: <path d="M4 5v14M20 5v14M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3M16 12l-3 3" />,
+  fitHeight: <path d="M5 4h14M5 20h14M12 8v8M12 8 9 11M12 8l3 3M12 16l-3-3M12 16l3-3" />,
+  pageOne: <rect x="6" y="3" width="12" height="18" rx="1.500" />,
+  pageTwo: (
+    <>
+      <rect x="3" y="4" width="8" height="16" rx="1.500" />
+      <rect x="13" y="4" width="8" height="16" rx="1.500" />
+    </>
+  ),
   fullscreen: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
   folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,

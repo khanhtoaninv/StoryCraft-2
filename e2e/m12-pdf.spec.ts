@@ -148,7 +148,9 @@ test('soạn: xóa nhanh rồi hoàn tác; Ctrl+A, Delete, Ctrl+Z', async ({ pag
   await gv.dispose();
 });
 
-test('dạy: bước, lùi, trang, hết phiếu, dạy lại, trang đôi, bút tạm, thoát', async ({ page }) => {
+test('dạy: bước, lùi, trang, ô tới trang, hết phiếu, dạy lại, trang đôi, thoát', async ({
+  page,
+}) => {
   const { gv, id } = await setup(page);
   await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
   await page.goto(`/#/pf/${id}`);
@@ -163,37 +165,49 @@ test('dạy: bước, lùi, trang, hết phiếu, dạy lại, trang đôi, bút
   await page.keyboard.press('Backspace');
   await expect(page.getByTestId('pdf-ring')).toHaveAttribute('data-shown', '0');
   await page.keyboard.press('.');
-  await expect(page.getByTestId('pdf-pages')).toContainText('2/2');
+  await expect(page.getByTestId('pdf-goto')).toHaveValue('2');
   await page.keyboard.press(',');
-  await expect(page.getByTestId('pdf-pages')).toContainText('1/2');
+  await expect(page.getByTestId('pdf-goto')).toHaveValue('1');
+  // Ô tới trang (0.13.10): gõ số rồi Enter.
+  await page.getByTestId('pdf-goto').fill('2');
+  await page.getByTestId('pdf-goto').press('Enter');
+  await expect(page.getByTestId('pdf-goto')).toHaveValue('2');
+  await page.getByTestId('pdf-goto').fill('1');
+  await page.getByTestId('pdf-goto').press('Enter');
+  await expect(page.getByTestId('pdf-goto')).toHaveValue('1');
   for (let i = 0; i < 6; i++) await page.keyboard.press('Space');
   await expect(page.getByText('Hết phiếu')).toBeVisible();
   await page.keyboard.press('Shift+Home');
   await expect(page.getByTestId('pdf-count')).toContainText('0 / 4');
-  await page.keyboard.press('d');
-  await expect(page.getByTestId('pdf-pages')).toContainText('1–2/2');
-  await page.keyboard.press('d');
-  await page.keyboard.press('p');
-  const pen = page.getByTestId('pdf-pen');
-  await expect(pen).toBeVisible();
-  const b = (await pen.boundingBox())!;
-  await page.mouse.move(b.x + 50, b.y + 50);
-  await page.mouse.down();
-  await page.mouse.move(b.x + 150, b.y + 90, { steps: 5 });
-  await page.mouse.up();
-  const ink = () =>
-    pen.evaluate((c: HTMLCanvasElement) =>
-      c
-        .getContext('2d')!
-        .getImageData(0, 0, c.width, c.height)
-        .data.some((v, i) => i % 4 === 3 && v > 0),
-    );
-  expect(await ink()).toBe(true);
-  await page.keyboard.press('x');
-  expect(await ink()).toBe(false);
+  await page.getByTestId('pdf-mode').click();
+  await expect(page.getByTestId('pdf-mode')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pf-page')).toHaveCount(2);
+  await page.getByTestId('pdf-mode-one').click();
+  await expect(page.locator('.pf-page')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('pdf-play')).toHaveCount(0);
+  await gv.dispose();
+});
+
+test('dạy thử PDF (0.13.10): có thanh Trình chiếu và ngăn Quản lớp, thanh PDF không có Thoát, Bút, Xóa nét', async ({
+  page,
+}) => {
+  const { gv, id } = await setup(page);
+  await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
+  await page.goto(`/#/day-thu/${id}`);
+  await expect(page.getByTestId('pdf-play')).toBeVisible();
+  // Thanh Trình chiếu (đáy) và ngăn Quản lớp không bị trang PDF che.
+  await expect(page.getByTestId('teach-bar')).toBeVisible();
+  await expect(page.getByTestId('teach-drawer')).toBeVisible();
+  const bar = page.getByTestId('pdf-bar');
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Thoát' })).toHaveCount(0);
+  for (const gone of ['Bút', 'Xóa nét', 'Toàn trang'])
+    await expect(bar.getByRole('button', { name: gone, exact: true })).toHaveCount(0);
+  await expect(bar.getByText('Làm nổi chỗ đang nói')).toHaveCount(0);
+  await expect(bar.getByText('Chiếu vùng nhìn')).toBeVisible();
+  await expect(page.getByTestId('pdf-goto')).toHaveValue('1');
   await gv.dispose();
 });
 

@@ -156,7 +156,7 @@ describe('dữ liệu demo theo tình huống', () => {
     expect(c.attLate).toBeGreaterThan(0);
     expect(c.attAbsent).toBeGreaterThan(0);
     expect([c.liveCourse, c.liveQuiz]).toEqual([1, 1]);
-    expect(c.lessonsOpen).toBe(1);
+    expect(c.lessonsOpen).toBe(0); // 0.13.9: không còn tự gán bài nên không có bài dạy dở
     expect(c.works).toBe(5);
     expect(c.items).toBeGreaterThanOrEqual(2);
     expect(c.summariesOpen).toBe(1);

@@ -176,7 +176,7 @@ describe('mã buổi', () => {
     expect(open.data.live.sessionId).toBe(list[0].id);
     const now = ((await gv.get(base)).data as any[]).find((x) => x.id === list[0].id);
     expect(now.status).toBe('live');
-    expect(now.lesson.kind).toBe('lesson');
+    expect(now.lesson.kind).toBe('auto'); // 0.13.9: không tự gán bài, chủ nhiệm chọn bài mới có `lesson`
     expect((await gv.post(`${S()}/classes/${list[0].classId}/live/end`)).status).toBe(200);
   });
 

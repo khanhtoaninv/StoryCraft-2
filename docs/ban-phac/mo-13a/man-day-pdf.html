@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mốc 13a · Màn dạy PDF: thanh công cụ PDF, thanh Trình chiếu, ngăn Quản lớp (bản phác)</title>
+<style>
+:root{--bg:#f4f4f5;--sf:#fff;--alt:#f0f0f2;--bd:#e4e4e7;--tx:#18181b;--mu:#5f5f68;--pr:#18181b;--on:#fff;--ac:#0b8ce9;--ok:#16a34a;--pop:0 8px 28px rgba(0,0,0,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,sans-serif;padding:16px;max-width:1120px;margin:0 auto}
+button,input{font:inherit;color:inherit;cursor:pointer}
+h1{font-size:16px;margin-bottom:4px}h2{font-size:14px;margin:26px 0 4px}.mu{color:var(--mu)}
+.mock{background:#fffbeb;border:1px solid #fde68a;color:#713f12;padding:6px 10px;font-size:12px;border-radius:8px;margin:8px 0 14px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+kbd{border:1px solid var(--bd);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;font-size:11px}
+.cap{font-size:12px;color:var(--mu);margin:4px 0 8px}.cap b{color:var(--tx)}
+ul.pts{margin:6px 0 0 18px;font-size:12.5px;color:var(--mu)}ul.pts li{margin:2px 0}ul.pts b{color:var(--tx)}
+/* khung màn dạy */
+.scr{position:relative;height:520px;background:#0b0b0c;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #27272a}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;transition:padding-right .2s}
+.scr.dr .stage{padding-right:374px}
+.pg{background:#fff;height:100%;aspect-ratio:3/4;border-radius:2px;position:relative;padding:18px 20px;color:#27272a;overflow:hidden}
+.pg.fit{aspect-ratio:auto;width:100%;max-width:640px}
+.pg h4{font-size:15px;margin-bottom:10px}.pg .ln{height:8px;border-radius:4px;background:#e4e4e7;margin:8px 0}.pg .ln.s{width:60%}
+.pg .ans{display:inline-block;min-width:90px;height:22px;border:1.5px dashed #94a3b8;border-radius:5px;vertical-align:middle;margin:0 4px;background:rgba(14,165,233,.08)}
+.pg .ans.on{background:rgba(22,163,74,.15);border-color:var(--ok);border-style:solid}
+.pg .no{position:absolute;bottom:8px;right:12px;font-size:11px;color:#94a3b8}
+/* thanh công cụ PDF (mới) */
+.pbar{flex:none;min-height:46px;background:#0f0f10;border-top:1px solid #27272a;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;color:#e4e4e7;flex-wrap:wrap}
+.pbar .g{display:flex;align-items:center;gap:2px;padding:0 6px;height:32px;border-radius:999px;background:#1c1c1f}
+.pbar .sep{width:1px;height:20px;background:#3f3f46;margin:0 4px}
+.pbar button{display:inline-flex;align-items:center;justify-content:center;height:28px;min-width:28px;padding:0 10px;border-radius:999px;border:0;background:transparent;color:inherit;font-weight:500;white-space:nowrap}
+.pbar button:hover{background:#2e2e33}
+.pbar button.sq{padding:0;width:28px}
+.pbar button[aria-pressed=true]{background:#fff;color:#18181b}
+.pbar .cnt{font-variant-numeric:tabular-nums;padding:0 4px;color:#d4d4d8}
+.pbar .pgbox{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.pbar .pgbox input{width:38px;height:24px;border-radius:7px;border:1px solid #52525b;background:#0b0b0c;color:#fff;text-align:center}
+.pbar label{display:inline-flex;align-items:center;gap:6px;padding:0 8px;height:32px;border-radius:999px;background:#1c1c1f;white-space:nowrap}
+.pbar label input{accent-color:#0b8ce9;width:14px;height:14px}
+.pbar .btn2{background:#1c1c1f;height:32px;padding:0 14px}
+/* thanh Trình chiếu (công cụ dạy) */
+.dock{position:absolute;left:0;right:0;bottom:0;z-index:5;pointer-events:none}
+.dock .ear{pointer-events:auto;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:64px;height:14px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.35);display:grid;place-items:center;color:#fff;border:0;padding:0}
+.dock .ear svg{width:12px;height:12px}
+.dock .tb{pointer-events:auto;position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);height:50px;display:none;align-items:center;gap:6px;padding:0 12px;color:var(--tx)}
+.scr.up .dock .tb{display:flex}.scr.up .dock .ear{display:none}
+.tb .l,.tb .m,.tb .r{display:flex;align-items:center;gap:2px}.tb .m{flex:1;justify-content:center}
+.tb .t{width:32px;height:32px;border-radius:999px;border:0;background:transparent;display:grid;place-items:center;padding:0}.tb .t:hover{background:var(--alt)}.tb .t.on{background:var(--pr);color:var(--on)}
+.tb .nb{border:1px solid var(--bd);background:#fff;border-radius:999px;height:30px;padding:0 14px;font-weight:500}
+.tb .nm{color:var(--mu);margin-left:6px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* tai Quản lớp + ngăn */
+.ear2{position:absolute;right:0;top:46%;z-index:6;width:14px;height:60px;border-radius:10px 0 0 10px;border:0;background:var(--ac);color:#fff;display:grid;place-items:center;padding:0;transition:right .2s}
+.ear2 svg{width:12px;height:12px}
+.scr.dr .ear2{right:360px}
+.drawer{position:absolute;right:-362px;top:0;bottom:0;width:360px;z-index:5;background:var(--sf);color:var(--tx);border-left:1px solid var(--bd);display:flex;flex-direction:column;transition:right .2s}
+.scr.dr .drawer{right:0}
+.dh{display:flex;align-items:center;padding:12px 14px 8px;font-weight:600}.dh .x{margin-left:auto;border:0;background:none;width:28px;height:28px;border-radius:999px;display:grid;place-items:center}.dh .x:hover{background:var(--alt)}
+.tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--bd)}
+.tabs span{padding:9px 7px;color:var(--mu);border-bottom:2px solid transparent;font-weight:500;white-space:nowrap}.tabs span.s{color:var(--tx);font-weight:600;border-bottom-color:var(--tx)}
+.db{padding:12px 14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.srch{height:32px;border-radius:999px;background:var(--alt);padding:0 14px;display:flex;align-items:center;color:var(--mu)}
+.grp{border:1px solid var(--bd);border-radius:12px;overflow:hidden}.grp .h{padding:9px 12px;font-weight:600;background:#fafafa}
+.it{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--bd)}.it .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it.cur{background:#f4f4f5}.it .pill{height:20px;padding:0 8px;border-radius:999px;background:var(--alt);font-size:12px;display:inline-flex;align-items:center}
+/* chuyển trạng thái */
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.sw button{border:1px solid var(--bd);background:#fff;border-radius:999px;height:28px;padding:0 12px;font-weight:500}.sw button[aria-pressed=true]{background:var(--pr);color:var(--on);border-color:var(--pr)}
+.hint{position:absolute;left:12px;top:10px;z-index:4;color:#a1a1aa;font-size:12px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px 10px;display:none}
+.scr.try .hint{display:block}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}td,th{border:1px solid var(--bd);padding:5px 8px;text-align:left;vertical-align:top}th{background:#fafafa}
+</style></head><body>
+<h1>Màn dạy PDF: thanh công cụ PDF, thanh Trình chiếu, ngăn Quản lớp</h1>
+<p class="mu">Bản phác chờ duyệt (0.13.10). Màn dạy PDF hiện tại gộp mọi nút vào một thanh dài; bản này gọn lại và nói rõ chỗ thanh Trình chiếu (công cụ dạy ở đáy) và ngăn Quản lớp (bên phải) xuất hiện hay không.</p>
+<div class="mock">Bản phác chỉ để duyệt bố cục, nhãn, vị trí. Mọi nút bấm được; nội dung trang là giả. Màu và cỡ theo Soft Mono.</div>
+
+<h2>1. Xem thử các trạng thái</h2>
+<div class="sw" id="sw">
+  <button data-v="try" aria-pressed="true">Dạy thử (mở từ Thư viện)</button>
+  <button data-v="ses" aria-pressed="false">Dạy trong buổi, ngăn đóng</button>
+  <button data-v="up" aria-pressed="false">Dạy trong buổi, kéo thanh Trình chiếu lên</button>
+  <button data-v="dr" aria-pressed="false">Dạy trong buổi, mở Quản lớp</button>
+</div>
+<p class="cap" id="cap"></p>
+
+<div class="scr try" id="scr">
+  
+  <div class="stage" id="stage"></div>
+
+  <!-- Thanh công cụ PDF: luôn có ở mọi trạng thái -->
+  <div class="pbar" id="pbar" data-testid="pdf-bar">
+    <span class="g">
+      <button class="sq" id="bBack" title="Lùi (Backspace)"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span class="cnt" id="step">Bước 0 / 6</span>
+      <button class="sq" id="bNext" title="Tiếp (Space)"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </span>
+    <span class="g">
+      <button class="sq" id="pPrev" title="Trang trước"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span class="pgbox" title="Bấm số để nhập trang cần tới">Trang <input id="pgIn" value="1" inputmode="numeric" aria-label="Trang"> / <b id="pgTot">4</b></span>
+      <button class="sq" id="pNext" title="Trang sau"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </span>
+    <span class="g" role="group" aria-label="Chế độ xem">
+      <button class="sq" data-m="fit" title="Vừa chiều dọc"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></button>
+      <button class="sq" data-m="one" title="Trang đơn (D)" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5"/></svg></button>
+      <button class="sq" data-m="two" title="Trang đôi (D)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg></button>
+    </span>
+    <label title="Chỉ chiếu nội dung của vùng nhìn khi phóng"><input type="checkbox" checked> Chiếu vùng nhìn</label>
+    <button class="btn2" id="bAll" title="Hiện hết (A)">Hiện hết</button>
+    <button class="btn2" id="bNone" title="Ẩn hết (Shift+A)">Ẩn hết</button>
+    <button class="btn2" title="Phím tắt">Phím</button>
+  </div>
+
+  <!-- Thanh Trình chiếu (công cụ dạy), chỉ khi dạy trong buổi -->
+  <div class="dock" id="dock">
+    <button class="ear" id="ear" title="Kéo thanh lên (Tab)" aria-label="Thanh công cụ dạy"><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+    <div class="tb">
+      <div class="l">
+        <button class="t on" title="Con trỏ (V)"><svg class="i" viewBox="0 0 24 24"><path d="m5 3 14 8-6 2-2 6z"/></svg></button>
+        <button class="t" title="Bút (P)"><svg class="i" viewBox="0 0 24 24"><path d="m4 20 4-1 11-11-3-3L5 16z"/></svg></button>
+        <button class="t" title="Hình khối (R)"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></button>
+        <button class="t" title="Dạ quang (H)"><svg class="i" viewBox="0 0 24 24"><path d="m9 11 6 6M4 20h6l8-8-6-6-8 8z"/></svg></button>
+        <button class="t" title="Tẩy (E)"><svg class="i" viewBox="0 0 24 24"><path d="m7 21-4-4 11-11 7 7-7 8z"/></svg></button>
+        <button class="t" title="Xóa hết (Del)"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      </div>
+      <div class="m">
+        <button class="t" title="Đèn soi (S)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="t" title="Phóng to vùng (Z)"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg></button>
+        <button class="t" title="Chữ (T)"><svg class="i" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+        <button class="t" title="Che / hiện (C)"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/><path d="m4 6 16 12"/></svg></button>
+        <button class="t" title="Màn đen (B)"><svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
+        <button class="t" title="Bảng trắng (W)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8M12 17v4"/></svg></button>
+        <button class="t" title="Hẹn giờ"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 2M9 3h6"/></svg></button>
+      </div>
+      <div class="r">
+        <button class="t" title="Toàn màn hình (F)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="nb" id="bExit">Thoát</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="ear2" id="ear2" title="Quản lớp (Q)" aria-label="Quản lớp"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <aside class="drawer" id="drawer" aria-label="Quản lớp">
+    <div class="dh"><span>Quản lớp</span><button class="x" id="dX" title="Đóng Quản lớp (Q)"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="tabs"><span>Điểm danh</span><span class="s">Bài giảng</span><span>BTVN</span><span>Gamify</span><span>Live</span></div>
+    <div class="db">
+      <div class="srch">Tìm trong thư viện…</div>
+      <div class="grp"><div class="h">Giáo trình</div>
+        <div class="it"><span class="n">Unit 3 · Phiếu bài tập: My day</span><span class="pill">Đang chiếu</span></div>
+        <div class="it"><span class="n">Unit 3 · Bài hát Hello</span></div></div>
+      <div class="grp"><div class="h">Thư viện</div>
+        <div class="it"><span class="n">Flashcards: Animals</span></div></div>
+    </div>
+  </aside>
+</div>
+
+<ul class="pts">
+  <li><b>Thanh công cụ PDF</b> nằm ở đáy màn, giữa; không còn tên phiếu, không còn Bút, Xóa nét, Làm nổi chỗ đang nói, Toàn trang, Thoát.</li>
+  <li><b>Nhóm 1 · Bước:</b> <code>‹ Bước x / y ›</code> (Space / Backspace).</li>
+  <li><b>Nhóm 2 · Trang:</b> <code>‹ Trang [x] / y ›</code>; bấm ô số, gõ số trang, Enter để tới trang đó.</li>
+  <li><b>Nhóm 3 · Chế độ xem:</b> ba biểu tượng: vừa chiều dọc, trang đơn, trang đôi. Trang đôi ghép theo cặp 1–2, 3–4, …; bấm sang trang là nhảy cả cặp, trang cuối lẻ thì đứng một mình ở bên trái.</li>
+  <li>Sau đó: ô tick <b>Chiếu vùng nhìn</b>, <b>Hiện hết</b>, <b>Ẩn hết</b>, <b>Phím</b>.</li>
+</ul>
+
+<h2>2. Bảng so sánh các trạng thái</h2>
+<table>
+  <tr><th></th><th>Dạy thử (từ Thư viện)</th><th>Dạy trong buổi</th></tr>
+  <tr><td><b>Thanh công cụ PDF</b></td><td>Có</td><td>Có, nằm trên thanh Trình chiếu khi thanh này kéo lên</td></tr>
+  <tr><td><b>Thanh Trình chiếu</b> (bút, hình, đèn soi, …, Thoát)</td><td>Có</td><td>Có: tụt xuống còn cái tai, kéo lên bằng tai hoặc <kbd>Tab</kbd></td></tr>
+  <tr><td><b>Ngăn Quản lớp</b></td><td>Có (chỉ Bài giảng và Gamify)</td><td>Có: tai xanh ở mép phải, mở bằng tai hoặc <kbd>Q</kbd></td></tr>
+  <tr><td><b>Thoát</b></td><td>Nút Thoát ở thanh Trình chiếu, hoặc <kbd>Esc</kbd></td><td>Nút Thoát ở thanh Trình chiếu, hoặc <kbd>Esc</kbd></td></tr>
+</table>
+
+<h2>3. Điểm cần duyệt</h2>
+<ul class="pts">
+  <li><b>Sửa so với bản gửi trước:</b> dạy thử có đủ thanh Trình chiếu và ngăn Quản lớp (trước đây trang PDF phủ kín nên che mất hai thanh này).</li>
+  <li><b>Dạy trong buổi:</b> trước đây thanh PDF có nút Bút / Xóa nét riêng; giờ dùng Bút và Tẩy của thanh Trình chiếu. Nét vẽ lưu theo buổi và theo trang như các loại tài nguyên khác.</li>
+  <li><b>Trang đôi và vùng nhìn:</b> "Chiếu vùng nhìn" áp cho cả hai trang khi phóng.</li>
+  <li><b>Thứ tự dọc:</b> khi thanh Trình chiếu kéo lên, thanh PDF dịch lên trên nó (không bị che).</li>
+</ul>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const scr=$('#scr'),stage=$('#stage');let mode='one',page=1;const TOT=4,STEPS=6;let step=0;
+const CAP={try:'<b>Dạy thử từ Thư viện.</b> Như dạy trong buổi: thanh công cụ PDF, thanh Trình chiếu (tai ở đáy) và ngăn Quản lớp (tai xanh). Ngăn chỉ có Bài giảng và Gamify, không có học sinh, không Live.',
+ses:'<b>Dạy trong buổi.</b> Thanh Trình chiếu tụt xuống còn cái tai ở giữa mép đáy; tai xanh Quản lớp ở mép phải. Thanh công cụ PDF luôn hiện.',
+up:'<b>Kéo thanh Trình chiếu lên</b> (bấm tai hoặc <kbd>Tab</kbd>): thanh công cụ dạy nhô lên đè đáy; thanh PDF dịch lên trên nó.',
+dr:'<b>Mở Quản lớp</b> (bấm tai xanh hoặc <kbd>Q</kbd>): ngăn 360px ở bên phải, trang PDF co lại cho vừa phần còn lại.'};
+function pg(n){const ans=step>=n?'on':'';return '<div class="pg '+(mode==='fit'?'fit':'')+'"><h4>My day · trang '+n+'</h4><div class="ln"></div><div class="ln s"></div><p style="margin-top:12px">I get up at <span class="ans '+ans+'"></span> and brush my teeth.</p><div class="ln"></div><p style="margin-top:8px">I go to school at <span class="ans '+(step>=n+1?'on':'')+'"></span>.</p><div class="no">'+n+' / '+TOT+'</div></div>'}
+function draw(){
+  let h;
+  if(mode==='two'){const a=page%2?page:page-1;h=pg(a)+(a+1<=TOT?pg(a+1):'<div class="pg" style="background:transparent"></div>');page=a}
+  else h=pg(page);
+  stage.innerHTML=h;
+  $('#pgIn').value=page;$('#pgTot').textContent=TOT;$('#step').textContent='Bước '+step+' / '+STEPS;
+  $$('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+}
+function view(v){
+  $$('#sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  scr.classList.toggle('try',v==='try');scr.classList.toggle('up',v==='up'||v==='dr'&&false);scr.classList.toggle('dr',v==='dr');
+  const ses=true;$('#dock').style.display=ses?'':'none';$('#ear2').style.display=ses?'':'none';$('#drawer').style.display=ses?'':'none';
+  $('#pbar').style.marginBottom=(v==='up')?'50px':'0';
+  $('#cap').innerHTML=CAP[v];
+}
+$$('#sw button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+$$('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+$('#bNext').onclick=()=>{step=Math.min(STEPS,step+1);draw()};$('#bBack').onclick=()=>{step=Math.max(0,step-1);draw()};
+$('#bAll').onclick=()=>{step=STEPS;draw()};$('#bNone').onclick=()=>{step=0;draw()};
+const go=d=>{const s=mode==='two'?2:1;page=Math.min(TOT,Math.max(1,page+d*s));draw()};
+$('#pNext').onclick=()=>go(1);$('#pPrev').onclick=()=>go(-1);
+$('#pgIn').onchange=e=>{page=Math.min(TOT,Math.max(1,parseInt(e.target.value)||1));draw()};
+$('#ear').onclick=()=>{view('up')};$('#bExit').onclick=()=>view('ses');
+$('#ear2').onclick=()=>view('dr');$('#dX').onclick=()=>view('ses');
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Tab'){e.preventDefault();view(scr.classList.contains('up')?'ses':'up')}if(e.key==='q'||e.key==='Q')view(scr.classList.contains('dr')?'ses':'dr')});
+view('try');draw();
+</script>
+</body></html>

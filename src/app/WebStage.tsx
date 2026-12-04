@@ -37,8 +37,9 @@ export function WebFrame({
     return () => removeEventListener('keydown', key);
   }, [onEscape]);
   // Nguồn link là YouTube: chiếu bản nhúng, vì trang xem thường bị YouTube chặn khung (0.12.175).
-  const embed = external ? youtubeEmbed(external) : null;
-  if (kind === 'link')
+  // Mục Link là YouTube cũng nhúng ngay trong màn xem (0.13.10); trang khác chặn khung nên giữ thẻ địa chỉ.
+  const embed = youtubeEmbed(external ?? (kind === 'link' ? url : null));
+  if (kind === 'link' && !embed)
     return (
       <div className="wstage wstage--card" data-testid="web-link">
         <p className="wstage__title">{title}</p>
@@ -69,19 +70,19 @@ export function WebFrame({
         title={title}
         src={embed ?? url}
         // Nguồn link giữ gốc của trang (nhiều trang cần lưu trữ cục bộ); bài của app thì không (gốc rỗng, §16c).
-        sandbox={`allow-scripts allow-forms allow-popups allow-pointer-lock allow-modals${external ? ' allow-same-origin' : ''}`}
+        sandbox={`allow-scripts allow-forms allow-popups allow-pointer-lock allow-modals${external || kind === 'link' ? ' allow-same-origin' : ''}`}
         referrerPolicy={
           embed ? 'strict-origin-when-cross-origin' : external ? 'no-referrer' : undefined
         }
         allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
         data-testid="web-frame"
       />
-      {external && (
+      {(external || kind === 'link') && (
         <button
           type="button"
           className="ui-btn ui-btn--line wstage__ext"
           data-testid="web-open"
-          onClick={() => openOut(external)}
+          onClick={() => openOut(external ?? url)}
         >
           Mở ở tab mới
         </button>

@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.10: thanh PDF mới, dạy thử PDF có Trình chiếu / Quản lớp, Link YouTube nhúng, sửa 4 test đỏ (04/12/2026; chưa chạy lại test)
+- **Lệnh:** "code tất cả đi" sau khi duyệt bản phác `docs/ban-phac/mo-13a/man-day-pdf.html` (cảnh "Dạy thử" trong bản phác sửa lại: có đủ Trình chiếu và Quản lớp).
+- **Nguyên nhân màn dạy thử PDF thiếu Trình chiếu / Quản lớp:** `PdfPlay` luôn `position: fixed` phủ kín màn nên che thanh đáy và ngăn bên phải của `TeachShell`. Khi `embedded` (`pdf.css` `.pf-play[data-embedded]`) giờ nằm trong vùng chiếu.
+- **Thanh PDF** (`PdfPlay.tsx`): `‹ Bước x / y ›`, `‹ Trang [x] / y ›` (gõ số rồi Enter, `pdf-goto`), ba biểu tượng Vừa chiều dọc (về toàn trang, thay nút Toàn trang) / Trang đơn / Trang đôi (cặp 1–2, 3–4), ô "Chiếu vùng nhìn", Hiện hết, Ẩn hết, Phím. Bỏ: tên phiếu, Làm nổi chỗ đang nói, Bút, Xóa nét (phím P, X). Nút Thoát chỉ còn khi không `embedded` (màn `#/pf` mở từ Xem thử trong màn sửa); trong màn dạy thoát bằng thanh Trình chiếu. Biểu tượng mới `fitHeight`, `pageOne`, `pageTwo` ở `Icon.tsx`.
+- **Link YouTube** (`WebStage.tsx`): mục Link là YouTube nhúng ngay trong màn xem (`/embed/`), kèm nút "Mở ở tab mới"; trang khác vẫn hiện thẻ địa chỉ.
+- **Lỗi thật tìm ra khi sửa test:** hồ sơ học sinh (`records.ts`) chỉ đọc buổi `done` / `live`, nên điểm danh và sản phẩm nhập tự do ở buổi chưa dạy không hiện; nay đọc cả buổi `planned` có điểm danh hoặc sản phẩm của em.
+- **Test:** sửa kỳ vọng `m12-demo` (`lessonsOpen` 0), `m12-vao-buoi` (`lesson.kind` `auto`); `m12-pdf` đổi theo thanh mới và thêm ca dạy thử PDF. Còn mở: `m12-hom-nay` `POST /end` treo 30 s (chưa tái hiện).
+- **Tự quyết:** biểu tượng "Vừa chiều dọc" làm việc của nút Toàn trang cũ (chỉ bật khi đang phóng); nét vẽ trong dạy thử dùng Bút / Tẩy của thanh Trình chiếu.
+
 ## Đợt 0.13.9: Xong / Chưa xong, Chốt buổi và khóa, tab Live, bỏ tự gán bài (04/12/2026; chưa chạy test)
 - **Lệnh:** "Code luôn các việc đi", theo mục "Thảo luận: Xong / Chưa xong" ngay dưới và bản phác `docs/ban-phac/mo-13a/chot-buoi-live.html` (đã sửa cho khớp cấu trúc tab chốt cuối).
 - **Máy chủ:** migration `sch/0017_chot_buoi` (buổi `done` chưa có `closed_at` được ghi dấu chốt bằng giờ kết thúc: "coi là xong", **kèm khóa**; lệch lời tôi báo trước là "không khóa", chọn vậy để một quy tắc duy nhất: Xong ⇔ `closed_at`, Mở buổi sửa được). `PUT .../summary`: `close:true` chốt (409 `incomplete` nếu còn em chưa điểm danh hoặc nhận xét chung trống; buổi `live` thì kết thúc, mã hết; buổi `planned` sang `done`, `end_reason 'closed'`), `close:false` là Mở buổi (chỉ bỏ dấu chốt); `assertOpen` (409 `locked`) ở `records`, `summary`, `PATCH` lesson, mục, lesson, sản phẩm, Lesson Plan, `info-refs`, `start`. Nhập sổ cho buổi chưa dạy được (bỏ điều kiện `live`/`done`). Bỏ `planLessons` (thay `fixedLessons`), `marksOfClass`, tick `done`, gợi ý ở `GET .../brief` (bỏ `suggest`, `doneRefs`, `taughtRefs`); bỏ `PUT/GET .../lessons`. `sessionOut` thêm `closedAt`. Việc tồn "báo cáo chưa viết" = buổi `done` chưa chốt trong 14 ngày.

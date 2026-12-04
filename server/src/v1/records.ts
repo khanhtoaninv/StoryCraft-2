@@ -395,10 +395,13 @@ export const RECORD_H: Record<string, Handler> = {
     const sessions = (
       await store.all<SessionRow & { class_name: string }>(
         `SELECT x.*, k.name AS class_name FROM sessions x JOIN classes k ON k.id = x.class_id
-         WHERE x.status IN ('done', 'live') AND x.class_id IN
+         WHERE (x.status IN ('done', 'live') OR (x.status = 'planned' AND (
+                 x.id IN (SELECT session_id FROM attendance WHERE student_id = ?)
+                 OR x.id IN (SELECT session_id FROM student_works WHERE student_id = ?))))
+           AND x.class_id IN
            (SELECT class_id FROM student_classes WHERE student_id = ?)
          ORDER BY x.scheduled_at`,
-        [stid],
+        [stid, stid, stid],
       )
     ).filter((s) => mine(s.class_id));
     const ids = sessions.map((s) => s.id);

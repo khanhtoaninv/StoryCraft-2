@@ -134,8 +134,6 @@ function Stage({
   const [mode, setMode] = useState<'one' | 'two'>('one');
   const [zoom, setZoom] = useState<string | null>(null);
   const [clip, setClip] = useState(true);
-  const [spot, setSpot] = useState(false);
-  const [pen, setPen] = useState(false);
   const [end, setEnd] = useState(false);
   const [help, setHelp] = useState(false);
 
@@ -310,11 +308,8 @@ function Stage({
       else if (low === 'a' && !e.ctrlKey && !e.metaKey) reveal(!e.shiftKey);
       else if (low === 'd' && !e.ctrlKey && !e.metaKey)
         setMode((m) => (m === 'one' ? 'two' : 'one'));
-      else if (low === 'p' && !e.ctrlKey && !e.metaKey) setPen((v) => !v);
-      else if (low === 'x' && !e.ctrlKey && !e.metaKey) clearPen.current();
       else if (k === 'Escape') {
-        if (pen) setPen(false);
-        else if (zoom) setZoom(null);
+        if (zoom) setZoom(null);
         else leave();
       } else return;
       e.preventDefault();
@@ -323,52 +318,15 @@ function Stage({
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  /* ---- bút tạm ---- */
-  const penRef = useRef<HTMLCanvasElement>(null);
-  const clearPen = useRef(() => {
-    const c = penRef.current;
-    c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
-  });
-  useEffect(() => clearPen.current(), [pos, zoom, over]);
-  useEffect(() => {
-    const c = penRef.current;
-    if (!c) return;
-    c.width = W;
-    c.height = H;
-  }, [W, H]);
-  const drawing = useRef<{ x: number; y: number } | null>(null);
-  const penDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    drawing.current = { x: e.clientX - r.left, y: e.clientY - r.top };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const penMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const d = drawing.current;
-    if (!d) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const ctx = e.currentTarget.getContext('2d')!;
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    ctx.strokeStyle =
-      getComputedStyle(document.documentElement).getPropertyValue('--ui-danger').trim() || 'red';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(d.x, d.y);
-    ctx.lineTo(x, y);
-    ctx.stroke();
-    drawing.current = { x, y };
-  };
-
   /* ---- đếm ---- */
   const stepNo = events.slice(0, pos + 1).filter((e) => e.step > 0).length;
-  const pageText = (() => {
-    const at = shownPages.map((p) => act.indexOf(p) + 1).filter((n) => n > 0);
-    if (!at.length) return `Trang ${page?.n ?? 1}`;
-    return at.length > 1
-      ? `Trang ${at[0]}–${at[at.length - 1]}/${act.length}`
-      : `Trang ${at[0]}/${act.length}`;
-  })();
+  const pageNo = Math.max(1, act.indexOf(shownPages[0] ?? pi) + 1);
+  const [pageText, setPageText] = useState<string | null>(null);
+  const goPage = () => {
+    const n = Number.parseInt(pageText ?? '', 10);
+    setPageText(null);
+    if (Number.isFinite(n)) jumpPage(n - 1);
+  };
 
   if (error)
     return (
@@ -389,18 +347,6 @@ function Stage({
         </button>
       </div>
     );
-
-  // Chỗ đang nói: khung bao các ô của bước vừa hiện.
-  const talk = (() => {
-    if (!spot || !cur || cur.step === 0) return null;
-    const rs = stepsOf(data.pages[cur.pi]!)[cur.step - 1] ?? [];
-    if (!rs.length) return null;
-    const x0 = Math.min(...rs.map((r) => r.x));
-    const y0 = Math.min(...rs.map((r) => r.y));
-    const x1 = Math.max(...rs.map((r) => r.x + r.w));
-    const y1 = Math.max(...rs.map((r) => r.y + r.h));
-    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, pi: cur.pi };
-  })();
 
   return (
     <div
@@ -471,17 +417,6 @@ function Stage({
                       Phóng
                     </button>
                   ))}
-                {talk && talk.pi === p && (
-                  <div
-                    className="pf-talk"
-                    style={{
-                      left: `${talk.x * 100}%`,
-                      top: `${talk.y * 100}%`,
-                      width: `${talk.w * 100}%`,
-                      height: `${talk.h * 100}%`,
-                    }}
-                  />
-                )}
               </div>
             );
           })}
@@ -501,14 +436,6 @@ function Stage({
             <Icon name="close" />
           </button>
         )}
-        <canvas
-          ref={penRef}
-          className={pen ? 'pf-pen pf-pen--on' : 'pf-pen'}
-          onPointerDown={penDown}
-          onPointerMove={penMove}
-          onPointerUp={() => (drawing.current = null)}
-          data-testid="pdf-pen"
-        />
         {end && (
           <p className="pf-end" role="status">
             Hết phiếu · Backspace để lùi, Shift+Home để dạy lại
@@ -516,77 +443,112 @@ function Stage({
         )}
       </div>
       <div className="pf-bar" data-testid="pdf-bar">
-        <span className="pf-bar__title" title={got.title}>
-          {got.title}
+        <span className="pf-bar__g">
+          <button
+            type="button"
+            className="ui-btn ui-btn--soft"
+            onClick={back}
+            aria-label="Lùi (Backspace)"
+          >
+            <Icon name="chevronLeft" />
+          </button>
+          <span className="pf-bar__count" data-testid="pdf-count">
+            Bước {stepNo} / {totals.total}
+          </span>
+          <button
+            type="button"
+            className="ui-btn ui-btn--soft"
+            onClick={next}
+            aria-label="Tiếp (Space)"
+          >
+            <Icon name="chevronRight" />
+          </button>
         </span>
-        <button
-          type="button"
-          className="ui-btn ui-btn--soft"
-          onClick={back}
-          aria-label="Lùi (Backspace)"
-        >
-          <Icon name="chevronLeft" />
-        </button>
-        <span className="pf-bar__count" data-testid="pdf-count">
-          Bước {stepNo} / {totals.total}
+        <span className="pf-bar__g" data-testid="pdf-pages">
+          <button
+            type="button"
+            className="ui-btn ui-btn--soft"
+            onClick={() => jumpPage(posInAct - (mode === 'two' ? 2 : 1))}
+            aria-label="Trang trước"
+            title="Trang trước (,)"
+          >
+            <Icon name="chevronLeft" />
+          </button>
+          <span className="pf-bar__count">
+            Trang{' '}
+            <input
+              className="pf-bar__pg"
+              inputMode="numeric"
+              value={pageText ?? String(pageNo)}
+              aria-label="Tới trang"
+              title="Gõ số trang rồi Enter"
+              data-testid="pdf-goto"
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => setPageText(e.target.value)}
+              onBlur={() => setPageText(null)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  goPage();
+                  e.currentTarget.blur();
+                } else if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  setPageText(null);
+                  e.currentTarget.blur();
+                }
+              }}
+            />{' '}
+            / {act.length}
+          </span>
+          <button
+            type="button"
+            className="ui-btn ui-btn--soft"
+            onClick={() => jumpPage(posInAct + (mode === 'two' ? 2 : 1))}
+            aria-label="Trang sau"
+            title="Trang sau (.)"
+          >
+            <Icon name="chevronRight" />
+          </button>
         </span>
-        <button
-          type="button"
-          className="ui-btn ui-btn--soft"
-          onClick={next}
-          aria-label="Tiếp (Space)"
-        >
-          <Icon name="chevronRight" />
-        </button>
-        <span className="pf-bar__count" data-testid="pdf-pages">
-          {pageText}
-          {zoom ? ' · Đang phóng' : ' · Toàn trang'}
+        <span className="pf-bar__g" role="group" aria-label="Chế độ xem">
+          <button
+            type="button"
+            className="ui-btn ui-btn--soft"
+            onClick={() => setZoom(null)}
+            disabled={!zoom}
+            aria-label="Vừa chiều dọc"
+            title="Vừa chiều dọc: về toàn trang (G, 0)"
+            data-testid="pdf-fit"
+          >
+            <Icon name="fitHeight" />
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--soft"
+            data-testid="pdf-mode-one"
+            aria-pressed={mode === 'one'}
+            aria-label="Trang đơn"
+            title="Trang đơn (D)"
+            onClick={() => setMode('one')}
+          >
+            <Icon name="pageOne" />
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--soft"
+            data-testid="pdf-mode"
+            aria-pressed={mode === 'two'}
+            aria-label="Trang đôi"
+            title="Trang đôi (D): ghép cặp 1–2, 3–4, …"
+            onClick={() => setMode('two')}
+          >
+            <Icon name="pageTwo" />
+          </button>
         </span>
-        <span className="pf-bar__sep" />
-        <button
-          type="button"
-          className="ui-btn ui-btn--soft"
-          data-testid="pdf-mode"
-          aria-pressed={mode === 'two'}
-          onClick={() => setMode((m) => (m === 'one' ? 'two' : 'one'))}
-          title="Trang đơn / Trang đôi (D)"
-        >
-          {mode === 'one' ? 'Trang đơn' : 'Trang đôi'}
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--soft"
-          onClick={() => setZoom(null)}
-          disabled={!zoom}
-          title="Toàn trang (G, 0)"
-        >
-          Toàn trang
-        </button>
         <label className="pf-bar__chk" title="Chỉ chiếu nội dung của vùng nhìn khi phóng">
           <input type="checkbox" checked={clip} onChange={(e) => setClip(e.target.checked)} />
-          Chỉ chiếu vùng nhìn
+          Chiếu vùng nhìn
         </label>
-        <label className="pf-bar__chk" title="Làm nổi chỗ đang nói">
-          <input type="checkbox" checked={spot} onChange={(e) => setSpot(e.target.checked)} />
-          Làm nổi chỗ đang nói
-        </label>
-        <button
-          type="button"
-          className="ui-btn ui-btn--soft"
-          aria-pressed={pen}
-          onClick={() => setPen((v) => !v)}
-          title="Bút tạm (P)"
-        >
-          Bút
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--soft"
-          onClick={() => clearPen.current()}
-          title="Xóa nét (X)"
-        >
-          Xóa nét
-        </button>
         <button
           type="button"
           className="ui-btn ui-btn--soft"
@@ -611,14 +573,16 @@ function Stage({
         >
           Phím
         </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--primary"
-          onClick={leave}
-          title="Thoát (Esc)"
-        >
-          Thoát
-        </button>
+        {!embedded && (
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            onClick={leave}
+            title="Thoát (Esc)"
+          >
+            Thoát
+          </button>
+        )}
       </div>
       {help && (
         <div className="pf-help" role="dialog" aria-label="Phím tắt">
@@ -626,7 +590,7 @@ function Stage({
             <b>Space / → / PageDown</b> hiện bước · <b>Backspace / ← / PageUp</b> lùi · <b>, .</b>{' '}
             hoặc <b>Ctrl+←→</b> đổi trang · <b>1–9</b> tới trang · <b>G, 0</b> toàn trang · <b>A</b>{' '}
             hiện hết · <b>Shift+A</b> ẩn hết · <b>Shift+Home</b> về đầu · <b>D</b> trang đơn / đôi ·{' '}
-            <b>P</b> bút · <b>X</b> xóa nét · <b>Esc</b> thoát từng tầng. Bấm đáp án để hiện / ẩn.
+            <b>Esc</b> thoát từng tầng. Bấm đáp án để hiện / ẩn.
           </p>
         </div>
       )}
