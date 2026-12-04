@@ -16,6 +16,8 @@ Cần Node 22 trở lên. Không cần tài khoản Cloudflare, khóa API hay m�
 
 Chạy lại `npm run seed:server` không tạo trùng.
 
+**Máy khác cùng mạng (Wi-Fi) dùng bản trên máy:** ở bước 4 chạy `npm run dev:lan` thay cho `npm run dev`. Vite nghe mọi địa chỉ mạng, dùng HTTPS chứng chỉ tự ký (`@vitejs/plugin-basic-ssl`) và in địa chỉ `Network: https://<IP>:5173/`; máy khác mở địa chỉ đó, lần đầu bấm "Nâng cao → Tiếp tục" qua cảnh báo chứng chỉ. Cần HTTPS vì camera (quét QR), sao chép, `crypto.subtle` (tải tệp lên) chỉ chạy ở địa chỉ an toàn. Máy chủ API vẫn chỉ nghe `127.0.0.1` (Vite chuyển `/api`, cả WebSocket). Windows hỏi tường lửa thì cho Node.js trên mạng Private.
+
 Dữ liệu demo theo tình huống (5 bước, xem `docs/DEMO.md`): `npm run demo -- buoc N` hoặc `npm run demo -- tong`; hoặc nút ở màn đăng nhập.
 
 ## 2. Tài khoản quản trị hệ thống đầu tiên
