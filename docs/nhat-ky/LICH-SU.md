@@ -2,7 +2,7 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
-## Đợt 0.13.1: màn đang dạy mốc 13a, cả năm đợt (04/12/2026; chưa chạy test)
+## Đợt 0.13.1: màn đang dạy mốc 13a, cả năm đợt (04/12/2026; mức 3 đạt)
 - **Lệnh:** người dùng ra lệnh "code tất cả các đợt luôn đi": làm cả năm đợt trong một lần code, nên một số `0.13.1` cho cả năm đợt.
 - **Đợt 1, khung và công cụ vẽ:** thanh đáy tụt xuống, "tai" ở giữa mép đáy (hoặc Tab) kéo lên: trái lật trang, giữa công cụ, phải Thoát; tai thứ hai ở mép phải mở ngăn Quản lớp (hoặc Q). Con trỏ, bút (Shift thẳng, Shift+Ctrl chéo 45°), hình khối, dạ quang, tẩy, Xóa hết (hộp xác nhận nếu hơn 3 đối tượng), Ctrl+Z / Ctrl+Y theo trang (60 bước), chọn / kéo / Alt+kéo nhân đôi / đổi cỡ bốn góc, phím 1–5 đổi màu, bảng công cụ (nút ?). Nét lưu theo buổi và theo trang trong IndexedDB `storycraft-teach`, không vào course.
 - **Đợt 2, công cụ còn lại:** đèn soi (nền mờ / đen đặc, cuộn đổi cỡ), phóng to vùng (chip "Thu về", vẽ tiếp được), chữ (thanh S / M / L và màu trên ô gõ), che / hiện, màn đen / trắng, bảng trắng toàn màn hình (+ Bảng) và bảng nhỏ trong bài (dời, đổi cỡ), hẹn giờ (chip nổi, tạm dừng, tiếng tíc tắc, màn đầy, hết giờ đỏ).
@@ -22,7 +22,7 @@ Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hi�
 - **Đối chiếu bản phác:** đã chụp và so (trang thử tạm, đã gỡ) các màn: thanh đáy và hộp phụ, bút, hình khối, chữ, ô che, đèn soi, phóng to vùng, hẹn giờ, Điểm danh, Bài giảng, BTVN, Gamify Vòng quay, sinh nhật. **Chưa kiểm bằng mắt / tai:** hoạt ảnh quay và tiếng tích / vỗ tay / nhạc thật (khung xem ẩn nên rAF không chạy), Alt+kéo nhân đôi, kéo góc đổi cỡ, bảng nhỏ, tìm thư viện và "+ Thêm" với máy chủ thật, điểm danh ghi lên máy chủ, màn dạy với bài app thật (trang, lật trang).
 - **Còn lệch bản phác / chưa làm:** tab Live (đã tắt, mốc 14); nút tắt tiếng vòng quay; nội dung ngoài (Storyline zip, PDF → trang, link); chỉ dời, chưa sắp xếp lại mục trong nhóm; điện thoại điều khiển; Gamify chỉ gọi một em theo vòng, chưa có "chế độ cộng dồn" thật giữa ba chế độ (mới là lựa chọn lưu).
 - **Đề nghị sửa đặc tả (bổ sung mục dưới, chờ duyệt, chưa sửa `SPEC.md`):** §10.3 ghi thêm tọa độ nét theo khung ảo 16:9 và nội dung một trang; §16.2 hiệu ứng điểm lấy từ WebAudio ở 13a; §20 `GET students` trả ngày sinh cho người dạy lớp.
-- **Test:** viết `src/teach/inkKit.test.ts`, `teachLogic.test.ts`, `teachModel.test.ts` (chưa chạy). Đã chạy: `tsc -b`, `eslint`, `vite build` (đạt). Đề xuất ba mức đã gửi người dùng.
+- **Test (mức 3, 04/12/2026):** đơn vị 1082/1082 (`countries.test` không nạp: thiếu `node_modules/world-atlas` trong worktree); máy chủ 231/231; trình duyệt (cổng 4173/8887) 785 đạt, 24 ca đỏ do hết giờ 30 s khi chạy 2 luồng, chạy lại `--last-failed --workers=1` đạt 29/29 (gồm `m12-ui-day`, `m12-van-hanh:92`). Ba tệp test mới đạt. Còn xem tay: âm thanh, hoạt ảnh, Alt+kéo, kéo góc, bảng nhỏ.
 
 ## Bản phác 13a duyệt và kế hoạch code mốc 13a (04/12/2026, app `0.12.175`; chỉ tài liệu, chưa code)
 - **Duyệt:** người dùng duyệt bản phác `docs/ban-phac/mo-13a/man-dang-day.html` (commit `644e307`, chưa đăng Artifacts). Bản phác gồm: khung dạy với công cụ vẽ (Alt+kéo nhân đôi, Xóa hết có hộp xác nhận, Ctrl+Z / Ctrl+Y theo trang), hẹn giờ (chip nổi, màn đầy, tạm dừng, tiếng), ngăn Quản lớp bốn tab **Điểm danh, Bài giảng, BTVN, Gamify** (Live làm sau, tắt).
