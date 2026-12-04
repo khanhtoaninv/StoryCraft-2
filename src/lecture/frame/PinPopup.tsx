@@ -2,7 +2,7 @@
 // một cỡ cố định (rộng bằng một nửa của Chung màn); Thông tin xếp ảnh / video sát mép trên, rồi Title, Content;
 // chỉ có ảnh / video thì khung ôm theo tỉ lệ của nó. Đóng bằng ✕, Esc hoặc bấm vùng tối; đóng thì dừng âm và
 // video. Toàn màn hình thì khung lên lớp trên cùng (popover) để phủ cả cửa sổ mà không dựng lại video, bản đồ.
-// Khung Map có một hàng: tên, ô quốc gia, "Xem", "Get Info", "Khung ban đầu", toàn màn hình, ✕; nước chọn khi dạy
+// Khung Map có một hàng: tên, ô quốc gia, "Xem", "Get Info", "View đầu", toàn màn hình, ✕; nước chọn khi dạy
 // không lưu.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { countryBox, countryList, countryPolygons, HOME_COUNTRY } from '../../core/countries';
@@ -569,11 +569,12 @@ export function PinPopup({
               className={`lt-pinpop__head${popup.kind === 'map' ? ' is-tools' : ''}`}
               style={headStyle}
             >
-              {heading(
-                popup.kind === 'info'
-                  ? title || (empties ? popup.name : edit ? popup.name : '')
-                  : head,
-              )}
+              {popup.kind !== 'map' &&
+                heading(
+                  popup.kind === 'info'
+                    ? title || (empties ? popup.name : edit ? popup.name : '')
+                    : head,
+                )}
               {popup.kind !== 'audio' && listenButton}
               {countryTools}
               {popup.kind === 'map' && (
@@ -586,7 +587,7 @@ export function PinPopup({
                     onClick={home}
                     style={tight}
                   >
-                    Khung ban đầu
+                    View đầu
                   </button>
                   {fullButton(popup.mapFull, 'pin-map-full', 'mapFull')}
                 </>

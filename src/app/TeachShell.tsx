@@ -2,6 +2,8 @@
 // toàn màn hình; góc có mã buổi + QR; thanh buổi nhỏ: các mục của buổi (bấm để chuyển), số học sinh đã vào,
 // "Thoát" (về Trang buổi; buổi tự kết thúc khi hết khung giờ). Chiếu PDF / Storyline trong khung có
 // thanh công cụ là mốc 13: ở đây PDF, video mở trong khung xem của trình duyệt.
+import { youtubeEmbed } from './linkEmbed';
+import { WebFrame } from './WebStage';
 import { goBack, keepSessionPage } from './navBack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../core/apiClient';
@@ -223,6 +225,11 @@ export function TeachShell({
         : item?.kind === 'link'
           ? item.ref
           : null;
+  // Link ngoài không nhúng được (không phải YouTube): hiện địa chỉ và nút mở ở tab mới, không khung trắng.
+  const linkCard =
+    !!viewUrl &&
+    (item?.kind === 'link' || (info?.kind === 'link' && info.id === item?.ref)) &&
+    !youtubeEmbed(viewUrl);
   // Mục có khung tương tác mở ở khung của app (SPEC §11.7).
   const mine = item?.kind === 'item' && info?.id === item.ref ? info : null;
   const framed = mine && isFramed(mine.kind) ? mine : null;
@@ -321,12 +328,23 @@ export function TeachShell({
                 {framed && (
                   <Framed key={item!.key} id={framed.id} embedded onExit={() => undefined} />
                 )}
-                {item && item.kind !== 'lesson' && viewUrl && !framed && (
+                {item && item.kind !== 'lesson' && viewUrl && !framed && linkCard && (
+                  <WebFrame
+                    key={item.key}
+                    kind="link"
+                    title={item.title}
+                    url={viewUrl}
+                    external={viewUrl}
+                  />
+                )}
+                {item && item.kind !== 'lesson' && viewUrl && !framed && !linkCard && (
                   <iframe
                     key={item.key}
                     className="teach-shell__frame"
-                    src={viewUrl}
+                    // YouTube chặn trang xem trong khung: chiếu bản nhúng (0.13.4).
+                    src={youtubeEmbed(viewUrl) ?? viewUrl}
                     title={item.title}
+                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                   />
                 )}
                 {item && item.kind !== 'lesson' && !viewUrl && !framed && (

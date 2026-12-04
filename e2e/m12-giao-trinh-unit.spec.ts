@@ -1,5 +1,5 @@
 // Giáo trình theo đơn vị giảng dạy (bản phác `docs/ban-phac/giao-trinh/cay-giao-trinh.html`): Unit không chia lesson
-// là đơn vị giảng dạy; "Khởi tạo Bài giảng" mở hai tab Nội dung, Bài giảng; "Gỡ Bài giảng" xóa; Unit có lesson là nhóm.
+// là đơn vị giảng dạy; "Khởi tạo Bài giảng" mở hai tab Thông tin, Bài giảng; "Gỡ Bài giảng" xóa; Unit có lesson là nhóm.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
@@ -38,8 +38,10 @@ test('Unit không chia lesson: Khởi tạo Bài giảng, soạn Nội dung, th�
     await expect(page.getByTestId('gt-dot-on')).toHaveCount(1);
     await expect(page.getByTestId('gt-add-lesson-tree')).toHaveCount(0);
     await expect(page.getByTestId('gt-drop')).toHaveText('Gỡ Bài giảng');
-    // Tab Nội dung: gõ chữ, rời ô thì ghi (đã lọc HTML).
-    const body = page.getByTestId('gt-note-body');
+    // Tab Thông tin: gõ chữ, rời ô thì ghi (đã lọc HTML).
+    const body = page
+      .getByTestId('gt-lesson-info')
+      .getByRole('textbox', { name: 'Nội dung buổi học' });
     await body.click();
     await page.keyboard.type('Mục tiêu buổi học');
     await page.getByTestId('gt-tab-lecture').click();

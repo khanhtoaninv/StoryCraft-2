@@ -1,10 +1,12 @@
 // Chọn vị trí và tầm nhìn của icon Map ngay trên ảnh (SPEC §11.7, §11.8): thẻ bản đồ trên khung (cùng tỉ lệ 16:10
 // với khung khi dạy), ô tọa độ và các nút ở panel. Khung nhìn chỉ vào bài khi bấm "Dùng khung nhìn này".
+import type { CSSProperties } from 'react';
 import type { PinMap } from '../core/imageKit';
 import { spanKm } from '../core/mapKit';
 import type { Theme } from '../core/types';
 import { BOX } from '../lecture/frame/CuePopup';
 import { pinColors } from '../lecture/ImageStage';
+import { LectureIcon } from '../lecture/icons';
 import { MapView } from '../lecture/map/MapView';
 import { colorOf, unit } from '../lecture/theme';
 import type { MapPick } from './useMapPick';
@@ -111,6 +113,15 @@ export function MapCard({
   onClose: () => void;
 }) {
   const u = unit(frame as Parameters<typeof unit>[0]);
+  const pill: CSSProperties = {
+    height: 56 * u,
+    minWidth: 56 * u,
+    borderRadius: 999,
+    background: colorOf(theme, 'card'),
+    color: colorOf(theme, 'ink'),
+    border: `${Math.max(1, 2 * u)}px solid ${colorOf(theme, 'line')}`,
+    gap: 10 * u,
+  };
   return (
     <div
       className="lt-cuepop"
@@ -138,7 +149,32 @@ export function MapCard({
             justifyContent: 'center',
           }}
         >
-          <b style={{ fontSize: 34 * u }}>Chọn vị trí và tầm nhìn</b>
+          {/* Cùng hàng đầu với khung Map khi dạy (0.13.4): bỏ chữ Map, "View đầu" về khung ban đầu, ✕ đóng. */}
+          <div
+            className="lt-pinpop__head is-tools"
+            style={{ gap: 10 * u, justifyContent: 'flex-end' }}
+          >
+            <button
+              type="button"
+              className="lt-btn lt-pinpop__home"
+              data-testid="map-picker-home"
+              onClick={() => pick.handle.current?.show(pick.first)}
+              style={{ ...pill, padding: `0 ${16 * u}px`, fontSize: 22 * u }}
+            >
+              View đầu
+            </button>
+            <button
+              type="button"
+              className="lt-btn lt-pinpop__close"
+              aria-label="Đóng"
+              title="Đóng"
+              data-testid="map-picker-close"
+              onClick={onClose}
+              style={{ ...pill, width: 56 * u, padding: 14 * u }}
+            >
+              <LectureIcon name="close" />
+            </button>
+          </div>
           <span>
             <b>Khung viền xanh là đúng những gì hiện khi dạy.</b> Kéo để dời, cuộn hoặc + / − để
             chỉnh tầm nhìn, bấm lên bản đồ để đặt ghim.

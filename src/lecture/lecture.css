@@ -2652,7 +2652,7 @@ div.lt-lesson__title {
 .lt-pinpop .lt-pinpop__media > video ~ .lt-pinpop__listen {
   bottom: 3.6em;
 }
-/* Hàng đầu khung Map: tên (dài thì cắt "…"), ô quốc gia, các nút; "Khung ban đầu" trở đi dồn sang phải. */
+/* Hàng đầu khung Map: tên (dài thì cắt "…"), ô quốc gia, các nút; "View đầu" trở đi dồn sang phải. */
 .lt-pinpop__head.is-tools h2 {
   flex: 0 1 auto;
   /* Chữ ngắn như "Map" không bị cắt: ô quốc gia nhường chỗ trước. */

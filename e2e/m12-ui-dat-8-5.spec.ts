@@ -213,7 +213,9 @@ test('E màn 5: tab Thông tin có Thông tin chung, Tên buổi học và Lesso
   await expect(page.getByTestId('prep-class-link')).toHaveCount(0);
 });
 
-test('E màn 14: Lịch dạy một cột: Việc tồn → lịch; lịch chuyển tuần / tháng', async ({ page }) => {
+test('E màn 14: Lịch dạy: lịch ở giữa, Việc tồn là cột phải 300px; lịch chuyển tuần / tháng', async ({
+  page,
+}) => {
   const s = await freshSchool(['An']);
   await sessionsOn(s, [3]);
   await loginPage(page, s.teacher.email);
@@ -221,8 +223,11 @@ test('E màn 14: Lịch dạy một cột: Việc tồn → lịch; lịch chuy�
   await expect(page.getByTestId('today-near')).toHaveCount(0);
   const backlog = (await page.getByTestId('today-backlog-empty').boundingBox())!;
   const week = (await page.getByTestId('week').boundingBox())!;
-  expect(backlog.y).toBeLessThan(week.y);
-  expect(Math.abs(week.width - backlog.width)).toBeLessThan(2);
+  // 0.13.4: Việc tồn là cột bên phải lịch, cùng mép trên.
+  expect(backlog.x).toBeGreaterThan(week.x + week.width - 2);
+  expect(Math.abs(backlog.y - week.y)).toBeLessThan(40);
+  expect(Math.abs(backlog.width - 300)).toBeLessThan(4);
+  await expect(page.getByTestId('today-backlog-empty')).toContainText('Không còn việc tồn');
   await page.getByRole('button', { name: 'Tháng', exact: true }).click();
   await expect(page.getByTestId('month-day')).toHaveCount(42);
   await expect(page.getByTestId('month-item')).toHaveCount(1);

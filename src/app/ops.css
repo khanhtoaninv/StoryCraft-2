@@ -5478,7 +5478,7 @@ li[draggable='true'] {
 .hw-hist__lb {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
 }
 .hw-pill {
   padding: 1px var(--ui-space-2);

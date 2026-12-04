@@ -528,3 +528,45 @@ body:has(.acc):has([aria-modal='true']) {
   color: var(--ui-warning);
   font-size: 12px;
 }
+
+/* Lịch dạy (0.13.4): lịch ở giữa, Việc tồn là cột phải 300px, cuộn riêng khi dài; dưới 1100px xếp chồng, Việc tồn lên trên. */
+.today-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--ui-space-3);
+  align-items: start;
+}
+.today-split > .today-side {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: var(--ui-space-3);
+  max-height: calc(100vh - 2 * var(--ui-space-3));
+  overflow-y: auto;
+}
+.today-split > :not(.today-side) {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.today-backlog__what {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+@media (max-width: 1100px) {
+  .today-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .today-split > .today-side,
+  .today-split > :not(.today-side) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .today-split > .today-side {
+    order: -1;
+    position: static;
+    max-height: none;
+  }
+}

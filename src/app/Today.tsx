@@ -90,8 +90,13 @@ function Schedule() {
   useEffect(load, [load]);
   return (
     <Shell title="Lịch dạy" sub={<span data-testid="today-date">{dayText(today)}</span>}>
-      {soon && <Backlog week={soon} />}
-      <Calendar today={today} />
+      {/* 0.13.4: lịch tuần ở giữa, Việc tồn là cột bên phải (hẹp thì lên trên lịch). */}
+      <div className="today-split">
+        <div className="today-main">
+          <Calendar today={today} />
+        </div>
+        {soon && <Backlog week={soon} />}
+      </div>
       <SoonList
         items={[
           ['Cảnh báo sớm (vắng liền, bỏ bài, điểm giảm) và báo cáo đến hạn', 'Mốc 15'],
@@ -122,13 +127,13 @@ function Backlog({ week }: { week: Week }) {
   ];
   if (!rows.length)
     return (
-      <section className="acc-card" data-testid="today-backlog-empty">
+      <section className="acc-card today-side" data-testid="today-backlog-empty">
         <h2 className="acc-h2">Việc tồn</h2>
         <p className="acc-muted">Không còn việc tồn.</p>
       </section>
     );
   return (
-    <section className="acc-card" data-testid="today-backlog">
+    <section className="acc-card today-side" data-testid="today-backlog">
       <h2 className="acc-h2">Việc tồn ({rows.length})</h2>
       <ul className="ops-list today-backlog">
         {rows.map(({ s, what, tab }) => (
@@ -137,11 +142,13 @@ function Backlog({ week }: { week: Week }) {
               className="acc-row acc-row--between today-backlog__row"
               href={sessionHash(s.schoolId, s.classId!, s.id, tab)}
             >
-              <span>
-                <b>Lớp {s.className}</b> · {whenText(s.scheduledAt)}
-                <span className="acc-muted"> · {s.schoolName}</span>
+              <span className="today-backlog__what">
+                <b>Lớp {s.className}</b>
+                <span className="acc-muted">
+                  {whenText(s.scheduledAt)} · {s.schoolName}
+                </span>
+                <Badge tone="warn">{what}</Badge>
               </span>
-              <Badge tone="warn">{what}</Badge>
             </a>
           </li>
         ))}

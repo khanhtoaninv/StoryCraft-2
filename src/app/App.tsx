@@ -35,8 +35,11 @@ const dayFromHash = () => {
 
 /** Dạy thử một tài nguyên của Thư viện: #/day-thu/<mã mục>. */
 const trialFromHash = () => {
-  const m = /^#\/day-thu\/([\w-]+)$/.exec(location.hash);
-  return m ? { id: m[1] } : null;
+  const m = /^#\/day-thu\/([\w-]+)(?:\?ve=([^&]*))?$/.exec(location.hash);
+  if (!m) return null;
+  // `ve`: nơi quay về khi thoát (trang buổi); chỉ nhận đường trong app.
+  const ve = m[2] ? decodeURIComponent(m[2]) : '';
+  return { id: m[1], ve: /^#\/[\w\-./?=&%]*$/.test(ve) ? ve : '' };
 };
 
 export function App() {
@@ -47,9 +50,10 @@ export function App() {
   const [day, setDay] = useState(dayFromHash);
   const [trial, setTrial] = useState(trialFromHash);
   const trialId = trial?.id;
+  const trialVe = trial?.ve;
   const trialProp = useMemo(
-    () => (trialId ? { id: trialId, back: resourceHash(trialId) } : undefined),
-    [trialId],
+    () => (trialId ? { id: trialId, back: trialVe || resourceHash(trialId) } : undefined),
+    [trialId, trialVe],
   );
   const [account, setAccount] = useState<AccountRoute | null>(() =>
     parseAccountHash(location.hash),

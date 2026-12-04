@@ -239,7 +239,7 @@ describe('Lesson Plan của lesson (0.13.3)', () => {
             name: 'Unit 2',
             ready: true,
             items: [],
-            plan: '<h2>Kế hoạch</h2>',
+            plan: '<h2>Kế hoạch</h2><p>Bước 1</p>',
           },
         ],
       },
@@ -247,7 +247,7 @@ describe('Lesson Plan của lesson (0.13.3)', () => {
     );
     expect(d.units[0].lessons[0].plan).toBe('<p>Bước 1</p>');
     expect(d.units[0].lessons[1].plan).toBeUndefined();
-    expect(d.units[1].plan).toBe('<h2>Kế hoạch</h2>');
+    expect(d.units[1].plan).toBe('<h2>Kế hoạch</h2><p>Bước 1</p>');
     expect(normalizeData(d, 'X')).toEqual(d);
   });
 });

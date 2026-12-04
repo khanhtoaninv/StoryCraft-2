@@ -9,6 +9,8 @@ import { STATUS_NAME, teachPhase } from '../core/schedule';
 import { confirmDialog, toast } from '../ui/overlay';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import type { JourneySession } from './journeyTypes';
+import { usesView } from '../core/draftKit';
+import { go } from './accountRoutes';
 import { teach } from './KhoBai';
 import type { Person } from './MentionArea';
 import { Badge, Drawer, SoonList, Tabs, type Tone } from './OpsKit';
@@ -281,9 +283,16 @@ export function SessionPanel({
               className="ui-btn ui-btn--line"
               disabled={!viewItem}
               title={viewItem ? undefined : 'Bài giảng chưa có tài nguyên'}
-              onClick={() =>
-                viewItem && teach({ kind: viewItem.itemKind as ItemKind, id: viewItem.ref })
-              }
+              onClick={() => {
+                if (!viewItem) return;
+                const it = { kind: viewItem.itemKind as ItemKind, id: viewItem.ref };
+                // 0.13.4: "Xem bài" là Dạy thử của tài nguyên (đủ công cụ Trình chiếu, Quản lớp); Thoát về trang buổi.
+                if (usesView(it.kind))
+                  go(
+                    `#/day-thu/${encodeURIComponent(it.id)}?ve=${encodeURIComponent(location.hash)}`,
+                  );
+                else teach(it);
+              }}
               data-testid="panel-view"
             >
               Xem bài

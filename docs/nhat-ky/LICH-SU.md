@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.4: sửa lỗi test 0.13.3, Link trong Dạy thử, Xem bài, header Map, Việc tồn cột phải (04/12/2026; chưa chạy test)
+- **Lỗi test mức 2 của 0.13.3:** `.hw-hist__lb` 11px lên 12px; `plan` của lesson/Unit lọc bằng `richText.cleanHtml` (giữ H1–H3) thay `richHtml.cleanHtml` (làm mất tiêu đề, lỗi thật); spec `m12-giao-trinh-unit` dùng ô "Nội dung buổi học" trong `gt-lesson-info`.
+- **Dạy thử:** mục Link/HTML nguồn link chiếu bản nhúng YouTube (`youtubeEmbed`); link ngoài không nhúng được hiện thẻ địa chỉ + "Mở ở tab mới" (`WebFrame`). "Xem bài" trong Buổi mở `#/day-thu/<id>?ve=<hash buổi>` (loại `usesView`), Thoát về trang buổi; loại khác vẫn lớp xem đè.
+- **Map:** khung Map bỏ chữ "Map", nút "Khung ban đầu" đổi "View đầu". Hộp "Chọn vị trí và tầm nhìn" (`SetMap`) bỏ tiêu đề lớn, thêm hàng đầu: View đầu, ✕. Chưa có ô quốc gia, Xem, Get Info, phóng to ở hộp này.
+- **Lịch dạy:** Việc tồn là cột phải 300px (dính, cuộn riêng, hiện hết), dưới 1100px lên trên lịch; rỗng hiện "Không còn việc tồn". Bản phác `viec-ton.html`. Spec `m12-ui-dat-8-5` màn 14 sửa theo.
+- **Tự quyết:** hộp chọn vị trí chỉ có View đầu và ✕ (chưa phóng to); `ve` chỉ nhận đường `#/` trong app.
+- **Đề nghị sửa đặc tả:** §11.8 (Xem bài trong Buổi = Dạy thử; Việc tồn cột phải; header Map).
+
 ## Đợt 0.13.3: sửa lỗi 0.13.2, trang buổi 5 tab, Thông tin của lesson, Dạy thử (04/12/2026; chưa chạy test)
 - **Lệnh:** "Duyệt. Giờ thì code tất cả đi". Bản phác: `docs/ban-phac/mo-13a/` (`trang-buoi-thong-tin`, `tab-btvn`, `giao-trinh-thong-tin`, `viec-ton`, `xem-tai-nguyen`, `man-day-thu`).
 - **Sửa lỗi test mức 2 của 0.13.2:** đăng ký migration `sch/0016` vào `server/src/migrate.ts` (thiếu nên cột `title` không có, Tên buổi học không lưu); đổi tên buổi báo lên `SessionPanel` để tiêu đề cập nhật; `richText.test` theo `<u>` được giữ.
