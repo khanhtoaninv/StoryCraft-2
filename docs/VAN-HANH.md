@@ -60,7 +60,7 @@ Hai môi trường trong `server/wrangler.toml`: `thu` (Thử, tên có hậu t�
 4. Triển khai: `npm run build` (app), rồi `npm run deploy:thu` (Worker). Chạy thật: thay `thu` bằng `that` ở mọi bước, lệnh `npm run deploy:that`. Luôn triển khai Thử trước (KIEN-TRUC 9.1).
 5. Tệp di chuyển (`server/migrations/`) **chạy tự động**: D1 `sys` lúc Worker nhận yêu cầu đầu tiên, kho mỗi trường lúc mở kho trường đó. Không có bước chạy tay.
 6. Tạo quản trị hệ thống: `npm run tao-quan-tri -- <email> --url https://<địa chỉ Worker> --token <mã ở bước 3>`.
-7. App (thư mục `dist/`) đặt cùng gốc với Worker (`/api` trỏ vào Worker), ví dụ Cloudflare Pages với tuyến `/api/*` tới Worker. Cách đặt cụ thể chọn lúc triển khai thật.
+7. App (thư mục `dist/`) do chính Worker phục vụ (khóa `assets` trong khối `[env.*]`, `run_worker_first = ["/api/*"]`): app và `/api` cùng một địa chỉ `https://<tên Worker>.<tài khoản>.workers.dev`, không cần Pages. Vì vậy phải `npm run build` trước mỗi lần triển khai. Tên miền riêng (tùy chọn): trang quản lý Cloudflare → Workers → Settings → Domains & Routes. Gói Workers Free giới hạn 10 ms CPU mỗi yêu cầu, băm mật khẩu PBKDF2 100.000 vòng lúc đăng nhập có thể vượt; nên dùng Workers Paid.
 
 Ghi lần triển khai Thử và lần diễn tập khôi phục vào `docs/KIEM-THU-TAY.md`.
 

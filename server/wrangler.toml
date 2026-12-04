@@ -72,6 +72,11 @@ bucket_name = "storycraft-thu-du-phong"
 
 [env.thu]
 name = "storycraft-thu"
+# Tài khoản Cloudflare của môi trường Thử: đăng nhập wrangler bằng tài khoản khác thì deploy báo lỗi, không lên nhầm.
+account_id = "3b2a2dc429fbfb0b659c5e43bd686c4d"
+# App (`npm run build` → `dist/`) do chính Worker phục vụ, cùng gốc với `/api` (VAN-HANH mục 6 bước 7).
+# Chỉ đặt ở khối môi trường: đặt ở cấp trên thì `dev:server` và kiểm máy chủ đòi có `dist/`.
+assets = { directory = "../dist", run_worker_first = ["/api/*"] }
 # Sao lưu hằng tuần: 18:13 UTC thứ Bảy (01:13 sáng Chủ nhật giờ Việt Nam).
 triggers = { crons = ["13 18 * * 6"] }
 # Không có DEV_TOOLS; BOOTSTRAP_TOKEN là bí mật (`wrangler secret put BOOTSTRAP_TOKEN --env …`).
@@ -82,8 +87,8 @@ durable_objects.bindings = [
   { name = "COURSE_LOCK", class_name = "CourseLock" },
 ]
 d1_databases = [
-  { binding = "DB", database_name = "storycraft-thu-mau8", database_id = "DIEN-SAU-KHI-TAO" },
-  { binding = "SYS", database_name = "storycraft-sys-thu", database_id = "DIEN-SAU-KHI-TAO" },
+  { binding = "DB", database_name = "storycraft-thu-mau8", database_id = "7a66f180-6b04-4dd1-9ffa-9ccb0720acd5" },
+  { binding = "SYS", database_name = "storycraft-sys-thu", database_id = "0426753d-fad0-4e26-904b-1a9ecdd5d4f6" },
 ]
 r2_buckets = [
   { binding = "R2", bucket_name = "storycraft-thu" },
@@ -92,6 +97,7 @@ r2_buckets = [
 
 [env.that]
 name = "storycraft"
+assets = { directory = "../dist", run_worker_first = ["/api/*"] }
 triggers = { crons = ["13 18 * * 6"] }
 # Không có DEV_TOOLS; BOOTSTRAP_TOKEN là bí mật (`wrangler secret put BOOTSTRAP_TOKEN --env …`).
 vars = { DEV_TOOLS = "0" }
