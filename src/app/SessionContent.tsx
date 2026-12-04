@@ -315,8 +315,6 @@ export function SessionContent({
     );
   // Mục cố định của dữ liệu cũ (không thuộc lesson nào đang theo).
   const loose = curItems.filter((x) => !lessons.some((h) => ofLesson(h).includes(x)));
-  /** Bài tính theo giáo trình cho buổi này (chưa ai thêm gì): hiện mờ để biết "Xem bài" mở bài nào. */
-  const ghosts = s.lesson.items.filter((i) => i.ref && i.title);
   const withWork = roster.filter((p) => works.some((w) => w.studentId === p.id));
   const boxLabel = sessionLabel(s.scheduledAt, s.lesson.items.find((i) => i.unit)?.unit?.unitName);
   const toGroup = (g: PickGroup) => {
@@ -360,20 +358,6 @@ export function SessionContent({
             <ul className="ops-list">{loose.map((it) => row('curriculum', it))}</ul>
           )}
         </>,
-        ghosts.length ? (
-          <div className="sb-ghost" data-testid="prep-ghost">
-            {ghosts.map((i) => (
-              <p key={`${i.branch}~${i.ref}`}>
-                <Badge tone="muted">Theo giáo trình</Badge>{' '}
-                <b>{i.code ? `${i.code} · ${i.title}` : i.title}</b>
-              </p>
-            ))}
-            <span className="acc-muted">
-              Chưa thêm nội dung riêng cho buổi; buổi dùng bài này theo giáo trình của lớp. Bấm "+
-              Nội dung" để thêm.
-            </span>
-          </div>
-        ) : undefined,
       )}
       {section(
         'library',

@@ -1,11 +1,4 @@
-<!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trang buổi: tab Thông tin</title>
-<style>
-:root{--bg:#d4d4d8;--sf:#fff;--page:#f4f4f5;--alt:#f0f0f2;--bd:#e4e4e7;--bds:#d4d4d8;--tx:#18181b;--mu:#5f5f68;--pr:#18181b;--on:#fff;--ac:#0b8ce9;--sel:#e9e9ec;--wn:#ea580c}
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trang buổi: tab Thông tin (bản 2)</title><style>:root{--bg:#d4d4d8;--sf:#fff;--page:#f4f4f5;--alt:#f0f0f2;--bd:#e4e4e7;--bds:#d4d4d8;--tx:#18181b;--mu:#5f5f68;--pr:#18181b;--on:#fff;--ac:#0b8ce9;--sel:#e9e9ec;--wn:#ea580c;--ok:#16a34a}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
@@ -16,113 +9,63 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .top{display:flex;align-items:center;gap:10px;height:54px;padding:0 14px;background:var(--sf);border-bottom:1px solid var(--bd)}
 .b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);font-weight:500;white-space:nowrap}
 .b.p{background:var(--pr);border-color:var(--pr);color:var(--on)}
+.b[disabled]{opacity:.45;cursor:not-allowed}
 .mu{color:var(--mu)}
 .in{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
-.badge{align-self:flex-start;background:#fff1e6;color:var(--wn);font-weight:600;border-radius:999px;padding:2px 10px;font-size:12px}
 .hd{display:flex;align-items:center;gap:8px}.hd h2{font-size:16px;flex:1}
 .tabs{display:flex;gap:22px;border-bottom:1px solid var(--bd)}
 .tabs span{padding:9px 2px;color:var(--mu)}.tabs .on{color:var(--tx);font-weight:600;border-bottom:2px solid var(--tx)}
 .card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.card h3{font-size:13px;color:var(--mu);font-weight:600;letter-spacing:.2px}
-/* hàng thông tin gọn */
-.line{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.kv{display:flex;gap:8px;align-items:baseline}.kv .mu{white-space:nowrap}
-.sel{height:32px;border-radius:999px;border:0;background:var(--alt);padding:0 12px;display:inline-flex;align-items:center;gap:6px}
-.fld{display:flex;flex-direction:column;gap:5px}
-.fld>span{color:var(--mu);font-size:12px}
-.inp{height:38px;border-radius:12px;border:0;background:var(--alt);padding:0 12px;width:100%}
-.hint{font-size:12px;color:var(--mu)}
-/* ô soạn có thanh công cụ */
+.card h3{font-size:13px;color:var(--mu);font-weight:600}
+.fld{display:flex;flex-direction:column;gap:5px;position:relative}.fld>span{color:var(--mu);font-size:12px}
+.inp{min-height:38px;border-radius:12px;background:var(--alt);padding:8px 12px;width:100%;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .rich{border-radius:14px;background:var(--alt);overflow:hidden}
 .tb{display:flex;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
 .tb button{min-width:30px;height:28px;border:0;background:none;border-radius:8px;font-weight:600}
-.tb button:hover{background:#e0e0e4}
 .tb .sep{width:1px;height:18px;background:var(--bds);margin:0 4px}
-.tb .col{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--bds)}
-.ed{min-height:130px;padding:12px 14px;position:relative;background:var(--sf);margin:6px;border-radius:10px}
+.tb .col{width:18px;height:18px;border-radius:50%;display:inline-block;background:#0b8ce9;border:2px solid #fff;box-shadow:0 0 0 1px var(--bds)}
+.ed{min-height:100px;padding:12px 14px;background:var(--sf);margin:6px;border-radius:10px}
 .ed h4{font-size:15px;margin-bottom:4px}
 .tag{display:inline-flex;align-items:center;gap:6px;background:#e8f1fb;color:#0b5da3;border-radius:8px;padding:1px 8px;font-weight:600}
-.pop{position:absolute;left:14px;top:96px;z-index:3;width:380px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;box-shadow:0 10px 30px #0002;padding:6px;display:none}
-.pop.on{display:block}
-.pop div{display:flex;gap:8px;padding:7px 10px;border-radius:9px;align-items:center}
-.pop div:first-child{background:var(--sel)}
-.pop .code{font-weight:700;min-width:58px}
-.note{max-width:860px;margin:0 auto 18px;padding:0 14px;font-size:12px;color:#3f3f46}
-.note li{margin:3px 0 3px 18px}
-</style>
-</head>
-<body>
-<div class="mock">Bản phác: trang buổi, tab Thông tin sau khi gọn lại
-  <button id="at" aria-pressed="false">Gõ @ lấy thông tin bài</button>
-  <button id="live" aria-pressed="false">Buổi đang dạy (hiện mã vào buổi)</button>
-</div>
-
+.pop{position:absolute;left:0;top:62px;z-index:3;width:400px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;box-shadow:0 10px 30px #0002;padding:6px;display:none}
+.pop.on{display:block}.pop div{display:flex;gap:8px;padding:7px 10px;border-radius:9px}.pop div:first-child{background:var(--sel)}.pop .code{font-weight:700;min-width:58px}
+.note{max-width:860px;margin:0 auto 18px;padding:0 14px;font-size:12px;color:#3f3f46}.note li{margin:3px 0 3px 18px}
+.dlgm{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:9}.dlgm.on{display:flex}
+.dlgm>div{background:var(--sf);border-radius:16px;padding:18px;width:380px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px #0005}
+.dlgm .r{display:flex;gap:8px;justify-content:flex-end}</style></head><body>
+<div class="mock">Bản phác 2: trang buổi, tab Thông tin
+<button id="at" aria-pressed="false">Gõ @ ở Tên buổi học</button>
+<button id="ask" aria-pressed="false">Hai ô đã có chữ: hỏi trước khi ghi đè</button>
+<button id="live" aria-pressed="false">Buổi đang dạy (mã vào buổi)</button></div>
 <div class="dlg">
-  <div class="top"><button class="b">‹ Thoát</button><span class="mu">Lớp 3A › <b style="color:var(--tx)">Thứ 6 04/12/2026 07:30</b></span></div>
-  <div class="in">
-    <span class="badge">Đã qua giờ, chưa ghi sổ</span>
-    <div class="hd"><h2>Starters 1: Hello!</h2><button class="b p">Ghi sổ bù</button><button class="b">Xem bài</button></div>
-    <div class="tabs"><span class="on">Thông tin</span><span>Bài giảng</span><span>Hoạt động</span><span>Báo cáo</span></div>
-
-    <!-- 1. THÔNG TIN CHUNG -->
-    <section class="card">
-      <h3>Thông tin chung</h3>
-      <div class="line">
-        <div class="kv"><span class="mu">Ngày giờ</span><b>Thứ 6 04/12/2026 07:30 · 45 phút</b></div>
-        <div class="kv"><span class="mu">Giáo viên</span><b>Chủ nhiệm lớp</b></div>
-      </div>
-      <div class="line">
-        <div class="kv"><span class="mu">Hình thức</span><span class="sel">Tại lớp ⌄</span></div>
-        <div class="kv"><span class="mu">Chế độ buổi</span><span class="sel">Trình chiếu ⌄</span></div>
-      </div>
-      <div id="joinbox" style="display:none;gap:12px;align-items:center" class="line">
-        <div style="width:88px;height:88px;background:repeating-conic-gradient(#18181b 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:8px"></div>
-        <div><span class="mu">Mã buổi</span><br><b style="font-size:22px;letter-spacing:3px">482 913</b><br><span class="hint">Học sinh mở trang /#/hoc, nhập mã hoặc quét QR.</span></div>
-      </div>
-      <label class="fld"><span>Tên buổi học</span>
-        <input class="inp" value="Starters 1: Hello!"></label>
-      <div class="fld"><span>Nội dung buổi học</span>
-        <div class="rich">
-          <div class="tb"><button><b>B</b></button><button><i>I</i></button><button><u>U</u></button><span class="sep"></span><button>H1</button><button>H2</button><button>H3</button><span class="sep"></span><button title="Màu chữ"><span class="col" style="display:inline-block;background:#0b8ce9"></span></button></div>
-          <div class="ed" id="ed">
-            <h4>Hello! Chào hỏi và giới thiệu bản thân</h4>
-            <p>Học sinh nói được: Hello, I'm …, What's your name?</p>
-            <p>Từ vựng: <b>hello, goodbye, name</b>. Mẫu câu: <i>What's your name? My name is …</i></p>
-            <p id="typed" style="margin-top:6px"><span class="tag">@ST-1-1 · Starters 1: Hello!</span> <span class="mu">đã lấy phần thông tin của bài</span></p>
-            <div class="pop" id="pop">
-              <div><span class="code">ST-1-1</span>Starters 1: Hello! <span class="mu">Giáo trình Starters</span></div>
-              <div><span class="code">ST-1-2</span>Starters 2: Colors <span class="mu">Giáo trình Starters</span></div>
-              <div><span class="code">ST-1-3</span>Starters 3: Numbers <span class="mu">Giáo trình Starters</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. LESSON PLAN (như hiện tại) -->
-    <section class="card">
-      <h3>Lesson Plan</h3>
-      <div class="rich">
-        <div class="tb"><button><b>B</b></button><button><i>I</i></button><button><u>U</u></button><span class="sep"></span><button>H1</button><button>H2</button><button>H3</button><span class="sep"></span><button><span class="col" style="display:inline-block;background:#0b8ce9"></span></button><span class="sep"></span><button>≡</button><button>☰</button><button>@</button></div>
-        <div class="ed" style="min-height:90px"><span class="mu">Như hiện tại: giữ nguyên ô Lesson Plan và các nút của nó.</span></div>
-      </div>
-    </section>
-
-  </div>
-</div>
-
+<div class="top"><button class="b">‹ Thoát</button><span class="mu">Lớp 3A › <b style="color:var(--tx)">Thứ 6 04/12/2026 07:30</b></span></div>
+<div class="in">
+<div class="hd"><h2>Starters 1: Hello!</h2><button class="b">Xem bài</button></div>
+<div class="tabs"><span class="on">Thông tin</span><span>Bài giảng</span><span>BTVN</span><span>Hoạt động</span><span>Báo cáo</span></div>
+<section class="card"><h3>Thông tin chung</h3>
+<div style="display:flex;gap:20px;flex-wrap:wrap"><div><span class="mu">Ngày giờ</span> <b>Thứ 6 04/12/2026 07:30 · 45 phút</b></div><div><span class="mu">Giáo viên</span> <b>Chủ nhiệm lớp</b></div></div>
+<div style="display:flex;gap:20px;flex-wrap:wrap"><div><span class="mu">Hình thức</span> <span class="b" style="height:28px">Tại lớp ⌄</span></div><div><span class="mu">Chế độ buổi</span> <span class="b" style="height:28px">Trình chiếu ⌄</span></div></div>
+<div id="joinbox" style="display:none;gap:12px;align-items:center"><div style="width:88px;height:88px;background:repeating-conic-gradient(#18181b 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:8px"></div><div><span class="mu">Mã buổi</span><br><b style="font-size:22px;letter-spacing:3px">482 913</b></div></div>
+<label class="fld"><span>Tên buổi học · gõ @ để chọn bài trong giáo trình</span>
+<div class="inp"><span class="tag">ST-1-1 · Starters 1: Hello!</span><span>(ôn thêm phần chào hỏi)</span></div>
+<div class="pop" id="pop"><div><span class="code">ST-1-1</span>Starters 1: Hello! <span class="mu">Giáo trình Starters</span></div><div><span class="code">ST-1-2</span>Starters 2: Colors <span class="mu">Giáo trình Starters</span></div><div><span class="code">ST-1-3</span>Starters 3: Numbers <span class="mu">Giáo trình Starters</span></div></div></label>
+<div class="fld"><span>Nội dung buổi học · tự điền khi chọn bài; gõ @ để chèn thêm thông tin của bài khác</span>
+<div class="rich"><div class="tb"><button><b>B</b></button><button><i>I</i></button><button><u>U</u></button><span class="sep"></span><button>H1</button><button>H2</button><button>H3</button><button>¶</button><span class="sep"></span><button title="Màu chữ"><span class="col"></span></button></div>
+<div class="ed"><h4>Hello! Chào hỏi và giới thiệu bản thân</h4><p>Học sinh nói được: Hello, I'm …, What's your name?</p><p>Từ vựng: <b>hello, goodbye, name</b>. Mẫu câu: <i>What's your name?</i></p></div></div></div>
+</section>
+<section class="card"><h3>Lesson Plan</h3><div class="fld"><span>Tự điền từ Lesson Plan của bài; gõ @ để nhắc tên học sinh</span>
+<div class="rich"><div class="tb"><button><b>B</b></button><button><i>I</i></button><button><u>U</u></button><span class="sep"></span><button>H1</button><button>H2</button><button>H3</button><button>¶</button><span class="sep"></span><button title="Màu chữ"><span class="col"></span></button><span class="sep"></span><button>•</button><button>1.</button><span class="sep"></span><button>🔗</button><button>🖼</button><button>🔊</button><button>🎬</button></div>
+<div class="ed"><h4>Các bước dạy</h4><p>1. Warm-up: bài hát Hello (3 phút)</p><p>2. Presentation: flashcards tên và chào hỏi</p><p>3. Practice: hỏi đáp theo cặp. Nhắc <span class="tag">@Minh An</span> đọc mẫu.</p></div></div></div>
+<p class="mu">Giáo viên và người dạy thay đọc được; không gửi phụ huynh.</p></section>
+</div></div>
+<div class="dlgm" id="m"><div><b>Bài đã có nội dung</b><span class="mu">Hai ô Nội dung buổi học và Lesson Plan đã có chữ. Điền thông tin của "Starters 2: Colors" thế nào?</span><div class="r"><button class="b" onclick="ask.click()">Giữ nguyên</button><button class="b">Thêm vào cuối</button><button class="b p">Thay</button></div></div></div>
 <ul class="note">
-  <li><b>Bỏ khối "Buổi trước"</b> khỏi tab.</li>
-  <li><b>Gỡ khỏi tab:</b> Thể loại, ô chọn giáo trình, tên Unit / "Buổi 5/4", thẻ "Bài của buổi", "Theo kế hoạch", "Mở bài", nút "Xem trang lớp", ô "Lấy thông tin lesson" và "Viết thêm".</li>
-  <li><b>Một dòng:</b> Ngày giờ + Giáo viên; Hình thức + Chế độ buổi (thu gọn thành ô nhỏ). Đang dạy thì hiện thêm mã vào buổi + QR dưới hai ô đó.</li>
-  <li><b>Tên buổi học:</b> ô mới; gợi ý sẵn theo bài của lớp, sửa được. Chưa có ở dữ liệu hiện tại.</li>
-  <li><b>Nội dung buổi học:</b> ô soạn có B, I, U, H1–H3, màu chữ; gõ @ chọn bài thì chèn phần Thông tin của bài tại chỗ con trỏ.</li>
+<li><b>Bỏ nút "Ghi sổ bù"</b> và nhãn "Đã qua giờ, chưa ghi sổ"; thêm tab <b>BTVN</b> sau Bài giảng. Việc buổi quá giờ chưa làm nhắc ở "Việc tồn" (bản phác viec-ton.html).</li>
+<li><b>Tên buổi học:</b> gõ @ chọn lesson; chữ gõ thêm giữ nguyên. Chọn xong, hệ thống điền Nội dung buổi học và Lesson Plan từ lesson, giáo viên sửa tiếp. Bài chọn là bài của buổi.</li>
+<li>Hai ô đã có chữ: hỏi Thay / Thêm vào cuối / Giữ nguyên. Hai @ trong tên: nội dung nối vào cuối. Đổi bài: hỏi như trên. Không tự thêm tài nguyên vào tab Bài giảng.</li>
+<li><b>Lesson Plan:</b> cùng thanh công cụ vuông như Nội dung buổi học (B, I, U, H1–H3, ¶, màu) cộng danh sách, link, ảnh, audio, video; @ chỉ nhắc học sinh.</li>
 </ul>
-
-<script>
-const pop=document.getElementById('pop'),at=document.getElementById('at'),lv=document.getElementById('live'),jb=document.getElementById('joinbox');
+<script>const pop=document.getElementById('pop'),at=document.getElementById('at'),ask=document.getElementById('ask'),lv=document.getElementById('live'),jb=document.getElementById('joinbox'),m=document.getElementById('m');
 at.onclick=()=>{const v=!pop.classList.contains('on');pop.classList.toggle('on',v);at.setAttribute('aria-pressed',v)};
-lv.onclick=()=>{const v=jb.style.display==='none';jb.style.display=v?'flex':'none';lv.setAttribute('aria-pressed',v)};
-</script>
-</body>
-</html>
+ask.onclick=()=>{const v=!m.classList.contains('on');m.classList.toggle('on',v);ask.setAttribute('aria-pressed',v)};
+lv.onclick=()=>{const v=jb.style.display==='none';jb.style.display=v?'flex':'none';lv.setAttribute('aria-pressed',v)};</script></body></html>

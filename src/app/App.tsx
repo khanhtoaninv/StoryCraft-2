@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { resourceHash } from './resourceActions';
 import { validateCourse } from '../core/validate';
 import { OverlayHost, toast } from '../ui/overlay';
 import { applyMode, initMode, initMotion, writePref, type UiMode } from '../ui/prefs';
@@ -32,12 +33,24 @@ const dayFromHash = () => {
   return m ? { sid: m[1], cid: m[2], seid: m[3] } : null;
 };
 
+/** Dạy thử một tài nguyên của Thư viện: #/day-thu/<mã mục>. */
+const trialFromHash = () => {
+  const m = /^#\/day-thu\/([\w-]+)$/.exec(location.hash);
+  return m ? { id: m[1] } : null;
+};
+
 export function App() {
   const [mode, setMode] = useState<UiMode>(initMode);
   useState(initMotion);
   const [route, setRoute] = useState<string | null>(idFromHash);
   const [playId, setPlayId] = useState<string | null>(playFromHash);
   const [day, setDay] = useState(dayFromHash);
+  const [trial, setTrial] = useState(trialFromHash);
+  const trialId = trial?.id;
+  const trialProp = useMemo(
+    () => (trialId ? { id: trialId, back: resourceHash(trialId) } : undefined),
+    [trialId],
+  );
   const [account, setAccount] = useState<AccountRoute | null>(() =>
     parseAccountHash(location.hash),
   );
@@ -63,6 +76,7 @@ export function App() {
       setRoute(idFromHash());
       setPlayId(playFromHash());
       setDay(dayFromHash());
+      setTrial(trialFromHash());
       setAccount(parseAccountHash(location.hash));
     };
     window.addEventListener('hashchange', onHash);
@@ -137,7 +151,11 @@ export function App() {
 
   return (
     <>
-      {day ? (
+      {trial ? (
+        <Suspense fallback={<div className="loading">Đang tải…</div>}>
+          <TeachShell key={trial.id} sid="" cid="" seid="" trial={trialProp!} />
+        </Suspense>
+      ) : day ? (
         <Suspense fallback={<div className="loading">Đang tải…</div>}>
           <TeachShell key={day.seid} sid={day.sid} cid={day.cid} seid={day.seid} />
         </Suspense>

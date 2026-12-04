@@ -1,5 +1,6 @@
-// Trình soạn Lesson Plan của buổi: đậm, nghiêng, tiêu đề, danh sách, bôi màu, link, ảnh, audio, video (tải lên
-// "Của lớp"), `@học sinh` (kèm avatar). HTML lọc theo danh sách thẻ cho phép khi hiện và khi lưu (`richText`).
+// Trình soạn Lesson Plan (của buổi, hoặc của lesson trong cây Giáo trình): cùng thanh công cụ vuông với ô Nội dung
+// buổi học (B, I, U, H1–H3, ¶, chữ màu) cộng danh sách, link, ảnh, audio, video (tải lên "Của lớp"; chỉ ở buổi),
+// `@học sinh` (kèm avatar; chỉ ở buổi). HTML lọc theo danh sách thẻ cho phép khi hiện và khi lưu (`richText`).
 // Tự lưu khi rời ô.
 import { useEffect, useRef, useState } from 'react';
 import { cleanHtml, safeUrl } from '../core/richText';
@@ -18,6 +19,15 @@ const dress = (root: HTMLElement) =>
     .querySelectorAll<HTMLElement>('.mention')
     .forEach((m) => m.setAttribute('data-initials', initials(m.textContent ?? '')));
 
+/** Năm màu chữ (`data-c` 1–5), xem `ops.css` `.rich-box [data-c]`. */
+const COLORS = [
+  ['1', 'Xanh'],
+  ['2', 'Đỏ'],
+  ['3', 'Xanh lá'],
+  ['4', 'Cam'],
+  ['5', 'Tím'],
+] as const;
+
 function Tool({
   label,
   icon,
@@ -26,13 +36,13 @@ function Tool({
 }: {
   label: string;
   icon?: IconName;
-  text?: string;
+  text?: React.ReactNode;
   act: () => void;
 }) {
   return (
     <button
       type="button"
-      className="ui-btn ui-btn--line plan-tool"
+      className="rich-tool"
       aria-label={label}
       title={label}
       // Giữ vùng chữ đang bôi đen trong ô soạn.
@@ -49,14 +59,16 @@ export function PlanEditor({
   cid,
   value,
   editable,
-  roster,
+  roster = [],
   onSave,
 }: {
-  sid: string;
-  cid: string;
+  /** Thiếu `sid` hoặc `cid` (lesson trong cây Giáo trình): không có ảnh, audio, video tải lên. */
+  sid?: string;
+  cid?: string;
   value: string;
   editable: boolean;
-  roster: Person[];
+  /** Trống: không có `@học sinh`. */
+  roster?: Person[];
   onSave: (html: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -66,6 +78,8 @@ export function PlanEditor({
   const file = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [palette, setPalette] = useState(false);
+  const canMedia = !!sid && !!cid;
   useEffect(() => {
     save.current = onSave;
   });
@@ -110,12 +124,24 @@ export function PlanEditor({
     document.execCommand(command, false, arg);
     remember();
   };
-  const highlight = () => {
+  const paint = (c: string | null) => {
     const r = restore();
-    if (r.collapsed) return toast('Bôi đen đoạn chữ cần tô màu.', 'warn');
-    const mark = document.createElement('mark');
-    mark.append(r.extractContents());
-    r.insertNode(mark);
+    setPalette(false);
+    const el = box.current!;
+    if (c === null) {
+      // Bỏ màu: gỡ thẻ màu bao quanh con trỏ / vùng chọn.
+      const from = r.commonAncestorContainer;
+      const node = from.nodeType === Node.TEXT_NODE ? from.parentElement : (from as HTMLElement);
+      const span = node?.closest<HTMLElement>('[data-c]');
+      if (span && el.contains(span)) span.replaceWith(...span.childNodes);
+    } else if (r.collapsed) return toast('Bôi đen đoạn chữ cần tô màu.', 'warn');
+    else {
+      const span = document.createElement('span');
+      span.dataset.c = c;
+      span.append(r.extractContents());
+      r.insertNode(span);
+    }
+    flush(el);
   };
   const link = async () => {
     remember();
@@ -154,6 +180,7 @@ export function PlanEditor({
   const upload = async (f: File) => {
     setBusy(true);
     try {
+      if (!sid || !cid) return;
       const made = await uploadClassFile(sid, cid, f);
       const tag = f.type.startsWith('image/')
         ? 'img'
@@ -186,7 +213,7 @@ export function PlanEditor({
     const r = range.current;
     const t = r?.startContainer;
     const m =
-      t?.nodeType === Node.TEXT_NODE
+      roster.length && t?.nodeType === Node.TEXT_NODE
         ? /@([^@]{0,30})$/.exec((t.textContent ?? '').slice(0, r!.startOffset))
         : null;
     setQuery(m ? m[1] : null);
@@ -215,57 +242,106 @@ export function PlanEditor({
       <span className="ops-field__label" id="plan-label">
         Lesson Plan
       </span>
-      {editable && (
-        <div className="plan-tools" role="toolbar" aria-label="Định dạng Lesson Plan">
-          <Tool label="Chữ đậm" text="B" act={() => run('bold')} />
-          <Tool label="Chữ nghiêng" text="I" act={() => run('italic')} />
-          <Tool label="Tiêu đề" text="H" act={() => run('formatBlock', 'h3')} />
-          <Tool label="Đoạn thường" text="¶" act={() => run('formatBlock', 'p')} />
-          <Tool label="Danh sách chấm" text="•" act={() => run('insertUnorderedList')} />
-          <Tool label="Danh sách số" text="1." act={() => run('insertOrderedList')} />
-          <Tool label="Bôi màu" text="Bôi màu" act={highlight} />
-          <Tool label="Gắn link" icon="link" act={() => void link()} />
-          <Tool label="Chèn ảnh" icon="image" act={() => media('image/*')} />
-          <Tool label="Chèn audio" icon="audio" act={() => media('audio/*')} />
-          <Tool label="Chèn video" icon="video" act={() => media('video/*')} />
-          {busy && <span className="acc-muted">Đang tải lên…</span>}
-          <input
-            ref={file}
-            type="file"
-            hidden
-            data-testid="plan-file"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void upload(f);
-              e.target.value = '';
-            }}
-          />
-        </div>
-      )}
-      <div
-        ref={box}
-        className="ui-input plan-box"
-        role="textbox"
-        aria-multiline="true"
-        aria-labelledby="plan-label"
-        aria-readonly={!editable}
-        contentEditable={editable}
-        suppressContentEditableWarning
-        data-testid="plan-box"
-        data-placeholder="Soạn các bước dạy; gõ @ để nhắc tên học sinh"
-        onInput={readMention}
-        onKeyUp={remember}
-        onMouseUp={remember}
-        onPaste={(e) => {
-          e.preventDefault();
-          document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
-        }}
-        onBlur={(e) => {
-          remember();
-          setQuery(null);
-          if (editable) flush(e.currentTarget);
-        }}
-      />
+      <div className="rich">
+        {editable && (
+          <div className="rich-tools" role="toolbar" aria-label="Định dạng Lesson Plan">
+            <Tool label="Chữ đậm" act={() => run('bold')} text={<b>B</b>} />
+            <Tool label="Chữ nghiêng" act={() => run('italic')} text={<i>I</i>} />
+            <Tool label="Gạch chân" act={() => run('underline')} text={<u>U</u>} />
+            <span className="rich-sep" aria-hidden="true" />
+            <Tool label="Tiêu đề 1" text="H1" act={() => run('formatBlock', 'h1')} />
+            <Tool label="Tiêu đề 2" text="H2" act={() => run('formatBlock', 'h2')} />
+            <Tool label="Tiêu đề 3" text="H3" act={() => run('formatBlock', 'h3')} />
+            <Tool label="Đoạn thường" text="¶" act={() => run('formatBlock', 'p')} />
+            <span className="rich-sep" aria-hidden="true" />
+            <span className="rich-colors">
+              <Tool
+                label="Màu chữ"
+                act={() => setPalette((v) => !v)}
+                text={<span className="rich-dot" data-c="1" />}
+              />
+              {palette && (
+                <span className="rich-palette" role="menu">
+                  {COLORS.map(([c, name]) => (
+                    <button
+                      key={c}
+                      type="button"
+                      role="menuitem"
+                      className="rich-tool"
+                      aria-label={name}
+                      title={name}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => paint(c)}
+                    >
+                      <span className="rich-dot" data-c={c} />
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="rich-tool"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => paint(null)}
+                  >
+                    Bỏ màu
+                  </button>
+                </span>
+              )}
+            </span>
+            <span className="rich-sep" aria-hidden="true" />
+            <Tool label="Danh sách chấm" text="•" act={() => run('insertUnorderedList')} />
+            <Tool label="Danh sách số" text="1." act={() => run('insertOrderedList')} />
+            <span className="rich-sep" aria-hidden="true" />
+            <Tool label="Gắn link" icon="link" act={() => void link()} />
+            {canMedia && (
+              <>
+                <Tool label="Chèn ảnh" icon="image" act={() => media('image/*')} />
+                <Tool label="Chèn audio" icon="audio" act={() => media('audio/*')} />
+                <Tool label="Chèn video" icon="video" act={() => media('video/*')} />
+              </>
+            )}
+            {busy && <span className="acc-muted">Đang tải lên…</span>}
+            <input
+              ref={file}
+              type="file"
+              hidden
+              data-testid="plan-file"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void upload(f);
+                e.target.value = '';
+              }}
+            />
+          </div>
+        )}
+        <div
+          ref={box}
+          className="rich-box plan-box"
+          role="textbox"
+          aria-multiline="true"
+          aria-labelledby="plan-label"
+          aria-readonly={!editable}
+          contentEditable={editable}
+          suppressContentEditableWarning
+          data-testid="plan-box"
+          data-placeholder={
+            roster.length ? 'Soạn các bước dạy; gõ @ để nhắc tên học sinh' : 'Soạn các bước dạy'
+          }
+          onInput={readMention}
+          onKeyUp={remember}
+          onMouseUp={remember}
+          onPaste={(e) => {
+            e.preventDefault();
+            document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+          }}
+          onBlur={(e) => {
+            remember();
+            setPalette(false);
+            setQuery(null);
+            if (editable) flush(e.currentTarget);
+          }}
+        />
+      </div>
       {query !== null && <MentionList roster={roster} query={query} onPick={mention} />}
       <p className="acc-muted">Giáo viên và người dạy thay đọc được; không gửi phụ huynh.</p>
     </div>

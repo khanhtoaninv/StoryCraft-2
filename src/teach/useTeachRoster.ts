@@ -26,6 +26,7 @@ export function useTeachRoster(sid: string, cid: string, seid: string, scheduled
   const [homework, setHomework] = useState<string | null>(null);
 
   const load = useCallback(() => {
+    if (!sid) return;
     void api<{ students: { id: string; name: string; birth?: string }[] }>(
       'GET',
       `/schools/${sid}/classes/${cid}/students`,
@@ -45,6 +46,7 @@ export function useTeachRoster(sid: string, cid: string, seid: string, scheduled
   }, [load]);
   // Bài về nhà giao ở buổi trước.
   useEffect(() => {
+    if (!sid) return;
     void api<{ recent: PrevReport[] }>('GET', `/schools/${sid}/classes/${cid}/brief`).then((r) => {
       if (!r.ok) return;
       const p = r.data.recent.find(

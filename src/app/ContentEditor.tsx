@@ -48,16 +48,16 @@ function Tool({
 export function ContentEditor({
   value,
   editable,
-  options,
+  options = [],
   fetchInfo,
   onSave,
 }: {
   value: string;
   editable: boolean;
   /** Lesson của giáo trình lớp, để gõ `@` chọn. */
-  options: LessonOption[];
+  options?: LessonOption[];
   /** Lấy phần Thông tin (HTML) của lesson đã chọn; `null` khi không lấy được. */
-  fetchInfo: (o: LessonOption) => Promise<string | null>;
+  fetchInfo?: (o: LessonOption) => Promise<string | null>;
   onSave: (html: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -132,7 +132,7 @@ export function ContentEditor({
     const r = range.current;
     const t = r?.startContainer;
     const m =
-      t?.nodeType === Node.TEXT_NODE
+      options.length && t?.nodeType === Node.TEXT_NODE
         ? /@([^@]{0,40})$/.exec((t.textContent ?? '').slice(0, r!.startOffset))
         : null;
     setQuery(m ? m[1] : null);
@@ -140,7 +140,7 @@ export function ContentEditor({
   const pick = async (o: LessonOption) => {
     const r = range.current;
     setQuery(null);
-    const html = await fetchInfo(o);
+    const html = fetchInfo ? await fetchInfo(o) : null;
     if (!r || r.startContainer.nodeType !== Node.TEXT_NODE || !box.current) return;
     // Cắt đoạn "@tên" đã gõ rồi chèn tiêu đề lesson và phần Thông tin của nó.
     const at = (r.startContainer.textContent ?? '').slice(0, r.startOffset).lastIndexOf('@');
@@ -234,7 +234,11 @@ export function ContentEditor({
         contentEditable={editable}
         suppressContentEditableWarning
         data-testid="sb-content-note"
-        data-placeholder="Nội dung buổi học; gõ @ rồi tên hoặc mã bài để lấy phần Thông tin của bài"
+        data-placeholder={
+          options.length
+            ? 'Nội dung buổi học; gõ @ rồi tên hoặc mã bài để lấy phần Thông tin của bài'
+            : 'Nội dung buổi học'
+        }
         onInput={readAt}
         onKeyUp={remember}
         onMouseUp={remember}

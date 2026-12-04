@@ -5420,11 +5420,6 @@ li[draggable='true'] {
 .rich-dot[data-c='5'] {
   color: var(--ui-kind-block);
 }
-.sb-ghost {
-  display: grid;
-  gap: var(--ui-space-1);
-  opacity: 0.7;
-}
 .lib-bar .lib-select.ui-input {
   width: auto;
   height: var(--ui-ctlH);
@@ -5432,4 +5427,89 @@ li[draggable='true'] {
 }
 .lib-bar:has(> .lib-select) {
   justify-content: flex-start;
+}
+
+/* Tab BTVN của trang buổi (bản phác tab-btvn.html) */
+.hw-tab {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+.hw-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.hw-card__title {
+  display: grid;
+  flex: 1;
+}
+.hw-stats {
+  display: flex;
+  gap: var(--ui-space-2);
+}
+.hw-stat {
+  display: grid;
+  flex: 1;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surfaceAlt);
+}
+.hw-stat b {
+  font-size: 22px;
+}
+.hw-hist {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  height: 48px;
+}
+.hw-hist i {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: var(--ui-primary);
+  opacity: 0.8;
+}
+.hw-hist__lb {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+.hw-pill {
+  padding: 1px var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surfaceAlt);
+  color: var(--ui-textMuted);
+  font-weight: 500;
+}
+.hw-list {
+  display: grid;
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hw-row {
+  display: flex;
+  gap: var(--ui-space-3);
+  align-items: center;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.hw-row--no {
+  opacity: 0.6;
+}
+.hw-row__name {
+  flex: 1;
+}
+.gt-info {
+  display: grid;
+  gap: var(--ui-space-4);
 }

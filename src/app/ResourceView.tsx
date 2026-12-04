@@ -41,7 +41,7 @@ import {
 import { ResourceInfoForm } from './ResourceInfo';
 import type { Picked } from './ResourcePicker';
 import { ScreenHead } from './ScreenHead';
-import { enterFullscreen, ShowScreen } from './ShowScreen';
+import { ShowScreen } from './ShowScreen';
 import { UseForSession } from './UseForSession';
 import { WebStage } from './WebStage';
 import { useLibPlace } from './useLibPlace';
@@ -504,12 +504,10 @@ export function ResourceView({
               type="button"
               className="ui-btn ui-btn--line"
               data-testid="res-teach"
-              onClick={() => {
-                enterFullscreen();
-                setFull(true);
-              }}
+              title="Dạy thử: màn dạy đủ công cụ, không lưu vào buổi nào"
+              onClick={() => go(`#/day-thu/${encodeURIComponent(item.id)}`)}
             >
-              Toàn màn hình
+              Dạy thử
             </button>
           </span>
         </ScreenHead>

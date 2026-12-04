@@ -410,6 +410,7 @@ export const JOURNEY_H: Record<string, Handler> = {
         name: k?.name ?? 'Lesson không còn',
         curriculum: k?.curriculum ?? '',
         info: k?.body ?? null,
+        plan: k?.plan ?? null,
         gone: !k,
       };
     });

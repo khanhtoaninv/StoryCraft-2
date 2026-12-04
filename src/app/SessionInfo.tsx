@@ -1,16 +1,17 @@
 // Trang buổi, tab Thông tin (bản phác `docs/ban-phac/mo-13a/trang-buoi-thong-tin.html`): "Thông tin chung" (ngày giờ,
 // giáo viên; hình thức và chế độ buổi một hàng; mã vào buổi khi Live; tên buổi học; nội dung buổi học, gõ `@` lấy
 // Thông tin của lesson) rồi Lesson Plan. Không có danh sách học sinh.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
 import { sessionLink } from '../core/rosterRules';
 import { MODE_NAME, MODES, type SessionMode } from '../core/schedule';
 import { unitEntries } from '../core/curriculumData';
 import type { Curriculum } from '../core/serverLib';
-import { toast } from '../ui/overlay';
+import { cleanHtml, isEmptyRich } from '../core/richText';
+import { confirmDialog, toast } from '../ui/overlay';
 import { whenText, type SessionView } from './ClassSchedule';
 import { libApi } from './ctx';
-import type { Person } from './MentionArea';
+import { foldName, type Person } from './MentionArea';
 import { ContentEditor, type LessonOption } from './ContentEditor';
 import { PlanEditor } from './PlanEditor';
 import { Qr } from './QrCode';
@@ -30,6 +31,8 @@ interface InfoRef {
   curriculum: string;
   /** Nội dung của lesson (HTML đã lọc). */
   info: string | null;
+  /** Lesson Plan của lesson (HTML đã lọc). */
+  plan: string | null;
   gone: boolean;
 }
 export interface PrevReport {
@@ -51,6 +54,7 @@ export function SessionInfo({
   joinCode,
   roster,
   call,
+  onChanged,
   children,
 }: {
   sid: string;
@@ -65,6 +69,8 @@ export function SessionInfo({
   /** Không còn dùng ở tab này (khối "Buổi trước" đã bỏ); giữ để nơi gọi không phải đổi. */
   previous?: PrevReport | null;
   call: (method: 'PATCH', path: string, body: unknown) => Promise<unknown>;
+  /** Báo nơi gọi đọc lại buổi (tên buổi, bài của buổi đổi). */
+  onChanged?: () => void;
   /** Phần của Vận hành (dạy thay, nghỉ). */
   children?: ReactNode;
 }) {
@@ -75,6 +81,10 @@ export function SessionInfo({
   const [refs, setRefs] = useState<InfoRef[]>([]);
   const [prep, setPrep] = useState<{ html: string; content: string; title: string } | null>(null);
   const [title, setTitle] = useState('');
+  const titleBox = useRef<HTMLInputElement>(null);
+  const [atQ, setAtQ] = useState<string | null>(null);
+  /** Đổi sau mỗi lần hệ thống điền hai ô từ lesson, để hai ô soạn nạp lại nội dung. */
+  const [fill, setFill] = useState(0);
   useEffect(() => {
     void libApi()
       ?.curricula()
@@ -142,6 +152,68 @@ export function SessionInfo({
     if (!r.ok) return toast(r.message, 'error');
     setPrep((p) => p && { ...p, title: text.trim() });
     toast('Đã lưu tên buổi học.');
+    onChanged?.();
+  };
+  const onTitle = (v: string, caret: number) => {
+    setTitle(v);
+    const m = /@([^@]{0,40})$/.exec(v.slice(0, caret));
+    setAtQ(writable && m ? m[1] : null);
+  };
+  const needle = foldName(atQ ?? '');
+  const pickList = options
+    .filter((o) => !needle || foldName(`${o.code} ${o.name}`).includes(needle))
+    .slice(0, 8);
+  /**
+   * Chọn `@bài` ở Tên buổi học: chữ `@…` thành tên bài, bài thành bài của buổi, rồi điền Nội dung buổi học và
+   * Lesson Plan từ lesson. Hai ô đã có chữ thì hỏi Thay / Thêm vào cuối / Giữ nguyên.
+   */
+  const pickLesson = async (o: (typeof options)[number]) => {
+    if (!prep) return;
+    const caret = titleBox.current?.selectionStart ?? title.length;
+    const head = title.slice(0, caret).replace(/@[^@]{0,40}$/, '');
+    const next = `${head}${o.name}${title.slice(caret)}`.slice(0, 200);
+    setAtQ(null);
+    setTitle(next);
+    const named = await api('PUT', `${base}/prep`, { title: next });
+    if (!named.ok) return toast(named.message, 'error');
+    const branch = branches.find((b) => b.curriculumId === o.curriculumId)?.id;
+    if (planned && branch)
+      await call('PATCH', base, { lesson: { items: [{ branch, ref: o.lessonId }] } });
+    if (!refs.some((r) => r.curriculumId === o.curriculumId && r.lessonId === o.lessonId))
+      await saveRefs([...refs, { curriculumId: o.curriculumId, lessonId: o.lessonId }]);
+    const got = await api<InfoRef[]>('GET', `${base}/info-refs`);
+    const src = got.ok
+      ? got.data.find((r) => r.curriculumId === o.curriculumId && r.lessonId === o.lessonId)
+      : undefined;
+    const info = src?.info ?? '';
+    const plan = src?.plan ?? '';
+    let content = prep.content;
+    let html = prep.html;
+    if (!isEmptyRich(info) || !isEmptyRich(plan)) {
+      let how: 'replace' | 'append' | 'keep' = 'replace';
+      if (!isEmptyRich(prep.content) || !isEmptyRich(prep.html)) {
+        const d = await confirmDialog({
+          title: 'Buổi đã có nội dung',
+          body: `Nội dung buổi học và Lesson Plan đã có chữ. Điền thông tin của "${o.name}" thế nào?`,
+          confirmLabel: 'Thay',
+          extraLabel: 'Thêm vào cuối',
+          cancelLabel: 'Giữ nguyên',
+        });
+        how = d.ok ? 'replace' : d.extra ? 'append' : 'keep';
+      }
+      if (how !== 'keep') {
+        const mix = (old: string, add: string) =>
+          isEmptyRich(add) ? old : how === 'append' ? cleanHtml(`${old}${add}`) : add;
+        content = mix(prep.content, info);
+        html = mix(prep.html, plan);
+      }
+    }
+    const r = await api('PUT', `${base}/prep`, { content, html });
+    if (!r.ok) return toast(r.message, 'error');
+    setPrep((p) => p && { ...p, title: next.trim(), content, html });
+    setFill((n) => n + 1);
+    toast('Đã điền thông tin buổi học từ bài.');
+    onChanged?.();
   };
   const savePlan = async (html: string) => {
     const r = await api('PUT', `${base}/prep`, { html });
@@ -224,23 +296,51 @@ export function SessionInfo({
             Mã vào buổi có khi bắt đầu buổi.
           </p>
         )}
-        <label className="ops-field">
-          <span className="ops-field__label">Tên buổi học</span>
+        <div className="ops-field ses-title">
+          <label className="ops-field__label" htmlFor="sb-title">
+            Tên buổi học · gõ @ để chọn bài trong giáo trình
+          </label>
           <input
+            id="sb-title"
+            ref={titleBox}
             className="ui-input"
             value={title}
             maxLength={200}
             disabled={!writable || !prep}
-            placeholder={s.lesson.items.find((i) => i.title)?.title ?? 'Tên buổi học'}
+            placeholder="Tên buổi học"
             data-testid="sb-title"
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => void saveTitle(title)}
+            onChange={(e) =>
+              onTitle(e.target.value, e.target.selectionStart ?? e.target.value.length)
+            }
+            onBlur={() => {
+              setAtQ(null);
+              void saveTitle(title);
+            }}
           />
-        </label>
+          {atQ !== null && (
+            <ul className="mention-list" data-testid="title-at-list">
+              {pickList.map((o) => (
+                <li key={o.key}>
+                  <button
+                    type="button"
+                    // Giữ con trỏ trong ô đang gõ.
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => void pickLesson(o)}
+                  >
+                    <span className="gt-node__code">{o.code}</span>
+                    {o.name} <span className="acc-muted">{o.curriculum}</span>
+                  </button>
+                </li>
+              ))}
+              {!pickList.length && <li className="acc-muted">Không có lesson khớp.</li>}
+            </ul>
+          )}
+        </div>
         <div className="ops-field">
           <span className="ops-field__label">Nội dung buổi học</span>
           {prep ? (
             <ContentEditor
+              key={`c${fill}`}
               value={prep.content}
               editable={writable}
               options={options}
@@ -256,6 +356,7 @@ export function SessionInfo({
       <section className="acc-card">
         {prep ? (
           <PlanEditor
+            key={`p${fill}`}
             sid={sid}
             cid={cid}
             value={prep.html}

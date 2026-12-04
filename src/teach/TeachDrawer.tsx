@@ -31,6 +31,7 @@ export function TeachDrawer({
   onChange,
   roster,
   joined,
+  trial,
 }: {
   m: TeachModel;
   base: string;
@@ -40,6 +41,8 @@ export function TeachDrawer({
   onChange: () => void;
   roster: ReturnType<typeof useTeachRoster>;
   joined: number;
+  /** Dạy thử: chỉ tab Bài giảng và Gamify, không có học sinh. */
+  trial?: boolean;
 }) {
   useTeach(m);
   const { stu, works } = roster;
@@ -59,9 +62,11 @@ export function TeachDrawer({
       <div className="tw-dh">
         <b>Quản lớp</b>
         <Version />
-        <span className="tw-mu tw-dh__j" data-testid="bar-joined">
-          Đã vào {joined}
-        </span>
+        {!trial && (
+          <span className="tw-mu tw-dh__j" data-testid="bar-joined">
+            Đã vào {joined}
+          </span>
+        )}
         <button
           type="button"
           className="tw-dx"
@@ -73,7 +78,7 @@ export function TeachDrawer({
         </button>
       </div>
       <div className="tw-tabs" role="tablist">
-        {TABS.map(([k, t]) => (
+        {TABS.filter(([k]) => !trial || k === 'les' || k === 'gam').map(([k, t]) => (
           <button
             key={k}
             type="button"
@@ -104,6 +109,7 @@ export function TeachDrawer({
             onChange={onChange}
             stu={stu}
             works={works}
+            trial={trial}
           />
         )}
         {m.tab === 'hw' && (

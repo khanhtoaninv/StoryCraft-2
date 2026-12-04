@@ -30,7 +30,7 @@ import { TeachDialogs } from '../teach/TeachDialogs';
 import { TeachDock } from '../teach/TeachDock';
 import { TeachDrawer } from '../teach/TeachDrawer';
 import { TeachLayer } from '../teach/TeachLayer';
-import { makeTeachStore } from '../teach/inkStore';
+import { makeTeachStore, MemoryTeachStore } from '../teach/inkStore';
 import { TeachModel } from '../teach/teachModel';
 import { useTeachRoster } from '../teach/useTeachRoster';
 import './ops.css';
@@ -74,7 +74,25 @@ export function entriesOf(s: JourneySession): Entry[] {
   ];
 }
 
-export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid: string }) {
+/** Dạy thử một tài nguyên của Thư viện (không có buổi, lớp, học sinh; không lưu vào buổi nào). */
+export interface Trial {
+  /** Mã mục thư viện. */
+  id: string;
+  /** Nơi "Thoát" về khi không còn bước lùi. */
+  back: string;
+}
+
+export function TeachShell({
+  sid,
+  cid,
+  seid,
+  trial,
+}: {
+  sid: string;
+  cid: string;
+  seid: string;
+  trial?: Trial;
+}) {
   const base = `/schools/${sid}/classes/${cid}/sessions/${seid}`;
   const [s, setS] = useState<JourneySession | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -83,7 +101,18 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   const [codeOpen, setCodeOpen] = useState(true);
   const [help, setHelp] = useState(false);
   // Ghi chú, công cụ dạy, ngăn Quản lớp (mốc 13a): trạng thái nằm ở mô hình riêng, lưu theo buổi.
-  const m = useMemo(() => new TeachModel(seid, makeTeachStore()), [seid]);
+  const m = useMemo(() => {
+    const model = new TeachModel(
+      trial ? `thu-${trial.id}` : seid,
+      trial ? new MemoryTeachStore() : makeTeachStore(),
+    );
+    // Dạy thử: ngăn Quản lớp mở ở Bài giảng; vòng quay dùng dãy số (không có học sinh).
+    if (trial) {
+      model.tab = 'les';
+      model.wh.kind = 'num';
+    }
+    return model;
+  }, [seid, trial]);
   useEffect(() => {
     void m.hydrate();
     return () => m.flushSave();
@@ -92,7 +121,8 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   const onCtl = useCallback((c: { step: (dir: 'prev' | 'next') => void } | null) => {
     ctl.current = c;
   }, []);
-  const roster = useTeachRoster(sid, cid, seid, s?.scheduledAt ?? null);
+  const roster = useTeachRoster(trial ? '' : sid, cid, seid, s?.scheduledAt ?? null);
+  const [trialTitle, setTrialTitle] = useState('');
   const [info, setInfo] = useState<ItemInfo | null>(null);
   const [klass, setKlass] = useState('');
   const [full, setFull] = useState(() => !!document.fullscreenElement);
@@ -103,23 +133,42 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   }, []);
   // Tên lớp cho đường dẫn của thanh đầu.
   useEffect(() => {
+    if (trial) return;
     void api<{ className: string }>('GET', `/schools/${sid}/classes/${cid}/students`).then(
       (r) => r.ok && setKlass(r.data.className),
     );
-  }, [sid, cid]);
+  }, [sid, cid, trial]);
   const loadJourney = useCallback(() => {
+    if (trial) return;
     void api<Journey>('GET', `/schools/${sid}/classes/${cid}/journey`).then((r) => {
       if (!r.ok) return setErr(r.message);
       const x = r.data.sessions.find((y) => y.id === seid);
       if (!x) setErr('Không có buổi này.');
       else setS(x);
     });
-  }, [sid, cid, seid]);
+  }, [sid, cid, seid, trial]);
   useEffect(loadJourney, [loadJourney]);
-  const list = useMemo(() => (s ? entriesOf(s) : []), [s]);
+  const list = useMemo<Entry[]>(
+    () =>
+      trial
+        ? [
+            {
+              key: 'thu',
+              title: trialTitle || 'Tài nguyên đang thử',
+              kind: 'item',
+              ref: trial.id,
+              group: 'library',
+            },
+          ]
+        : s
+          ? entriesOf(s)
+          : [],
+    [s, trial, trialTitle],
+  );
   const item = list[cur] ?? null;
   // Số học sinh đã vào, đọc lại 5 giây một lần.
   useEffect(() => {
+    if (trial) return;
     const tick = () =>
       void api<{ joined: number }>('GET', `${base}/joined`).then(
         (r) => r.ok && setJoined(r.data.joined),
@@ -127,7 +176,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
     tick();
     const t = setInterval(tick, 5000);
     return () => clearInterval(t);
-  }, [base]);
+  }, [base, trial]);
   // Mục không phải bài app: một trang duy nhất (nét vẽ theo mục). Bài app báo trang qua `onPage` của trình dạy.
   useEffect(() => {
     if (item && item.kind !== 'lesson')
@@ -135,8 +184,8 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   }, [item, m]);
   // Báo mục đang chiếu (màn chờ học sinh hiện tên bài).
   useEffect(() => {
-    if (item) void api('PUT', `${base}/current`, { title: item.title });
-  }, [base, item]);
+    if (item && !trial) void api('PUT', `${base}/current`, { title: item.title });
+  }, [base, item, trial]);
   // Tài nguyên ngoài app: đọc đường xem.
   useEffect(() => {
     if (!item || item.kind !== 'item') return;
@@ -144,13 +193,17 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
     void libApi()
       ?.item(item.ref)
       .then(
-        (x) => !stale && setInfo(x),
+        (x) => {
+          if (stale) return;
+          setInfo(x);
+          if (trial) setTrialTitle(x.title);
+        },
         () => !stale && setInfo(null),
       );
     return () => {
       stale = true;
     };
-  }, [item]);
+  }, [item, trial]);
   if (err)
     return (
       <div className="teach-shell teach-shell--msg">
@@ -160,8 +213,8 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
         </a>
       </div>
     );
-  if (!s) return <div className="loading">Đang mở buổi…</div>;
-  const code = s.joinCode ?? null;
+  if (!s && !trial) return <div className="loading">Đang mở buổi…</div>;
+  const code = s?.joinCode ?? null;
   const viewUrl =
     item?.kind === 'item'
       ? (info?.launchUrl ?? info?.fileUrl ?? info?.url ?? null)
@@ -192,7 +245,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
   const leave = () => {
     m.flushSave();
     leaveFullscreen();
-    goBack(sessionPage);
+    goBack(trial ? trial.back : sessionPage);
   };
   // Sản phẩm học sinh đang chiếu thay nội dung của mục (từ tab Bài giảng / BTVN).
   const work = m.work;
@@ -206,14 +259,18 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
           testId="teach-head"
           backTest="teach-exit"
           back={leave}
-          crumbs={[
-            { label: klass ? `Lớp ${klass}` : 'Lớp', href: `#/truong/${sid}/lop/${cid}` },
-            { label: whenText(s.scheduledAt), href: sessionPage },
-          ]}
+          crumbs={
+            trial
+              ? [{ label: 'Thư viện', href: trial.back }]
+              : [
+                  { label: klass ? `Lớp ${klass}` : 'Lớp', href: `#/truong/${sid}/lop/${cid}` },
+                  { label: whenText(s!.scheduledAt), href: sessionPage },
+                ]
+          }
           leaf={headed.title}
         >
           {code && <TeachCode code={code} joined={joined} />}
-          <span className="shead__tag">Đang dạy</span>
+          <span className="shead__tag">{trial ? 'Dạy thử' : 'Đang dạy'}</span>
           <button
             type="button"
             className="ui-btn ui-btn--line"
@@ -317,6 +374,7 @@ export function TeachShell({ sid, cid, seid }: { sid: string; cid: string; seid:
           onChange={loadJourney}
           roster={roster}
           joined={joined}
+          trial={!!trial}
         />
       </div>
       <TeachDock m={m} onExit={leave} onHelp={() => setHelp(true)} />

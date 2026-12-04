@@ -42,12 +42,14 @@ test('diễn tập rút gọn: giáo trình → lịch → dạy → sự cố �
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
   await page.getByTestId('backlog-session').first().locator('a').click();
-  await page.getByTestId('panel-late').click();
+  // Việc tồn mở thẳng tab Hoạt động của buổi quá giờ: hỏi ghi sổ bù ngay.
   await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
   await page.getByRole('button', { name: /còn lại là có mặt/ }).click();
   await page.getByTestId('panel-exit').click();
   await page.goto('/#/hom-nay');
-  await expect(page.locator('[data-testid="backlog-session"][data-what="hoat-dong"]')).toHaveCount(0);
+  await expect(page.locator('[data-testid="backlog-session"][data-what="hoat-dong"]')).toHaveCount(
+    0,
+  );
   // Xem lại hồ sơ một em.
   await page.goto(`/#/truong/${s.sid}/hs/${s.students[0].id}`);
   await expect(page.getByText('Nguyễn An').first()).toBeVisible();

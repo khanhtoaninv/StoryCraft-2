@@ -485,14 +485,13 @@ test('"Xem thử", "Toàn màn hình": thanh đầu có nhãn, không thanh dư�
   await expect(page.getByTestId('show-screen')).toHaveCount(0);
   await expect(page.getByTestId('audio-editor')).toBeVisible();
   await leave(page);
+  // 0.13.3: "Toàn màn hình" thành "Dạy thử" (màn dạy đủ công cụ, không có buổi); Thoát về trang mục.
   await page.getByTestId('res-teach').click();
-  await expect(page.getByTestId('show-label')).toHaveText('Toàn màn hình');
-  // Một trình chiếu duy nhất, địa chỉ không đổi.
-  await expect(page.getByTestId('player')).toHaveCount(1);
-  await expect(page).toHaveURL(new RegExp(`#/thu-vien/${id}$`));
-  await page.getByTestId('show-exit').click();
-  await expect(page.getByTestId('show-screen')).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  await expect(page.getByTestId('teach-shell')).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`#/day-thu/${id}$`));
+  await expect(page.getByTestId('tool-full')).toBeVisible();
+  await page.getByTestId('teach-exit').click();
+  await expect(page.getByTestId('teach-shell')).toHaveCount(0);
 });
 
 test('sửa ngay trên khung: quick menu, che chữ, quiz 2 đáp án, Esc từng lớp, chỉnh ảnh', async ({

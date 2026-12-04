@@ -26,6 +26,7 @@ export function LessonTab({
   onChange,
   stu,
   works,
+  trial,
 }: {
   m: TeachModel;
   base: string;
@@ -35,6 +36,8 @@ export function LessonTab({
   onChange: () => void;
   stu: Stu[];
   works: Work[];
+  /** Dạy thử: chỉ có tài nguyên đang thử, không tìm thêm, không nhóm Học sinh. */
+  trial?: boolean;
 }) {
   const [q, setQ] = useState(m.q);
   const [res, setRes] = useState<KhoItem[] | null>(null);
@@ -114,62 +117,64 @@ export function LessonTab({
     .filter((x) => x.w.length);
   return (
     <>
-      <div className="tw-sch" ref={box}>
-        <TIcon name="search" />
-        <input
-          type="search"
-          value={q}
-          placeholder="Tìm trong thư viện để thêm vào buổi…"
-          autoComplete="off"
-          aria-label="Tìm nội dung trong thư viện"
-          data-testid="lib-search"
-          onChange={(e) => {
-            setQ(e.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.stopPropagation();
-              setQ('');
-              setOpen(false);
-              e.currentTarget.blur();
-            }
-          }}
-        />
-        {open && q.trim() && res && (
-          <div className="tw-sres" data-testid="lib-results">
-            {res.length ? (
-              res.map((x) => (
-                <div key={x.id} className="tw-sr">
-                  <div className="tw-grow">
-                    <div className="tw-sr__t">{x.title}</div>
-                    <div className="tw-sr__m">{x.ownerName}</div>
+      {!trial && (
+        <div className="tw-sch" ref={box}>
+          <TIcon name="search" />
+          <input
+            type="search"
+            value={q}
+            placeholder="Tìm trong thư viện để thêm vào buổi…"
+            autoComplete="off"
+            aria-label="Tìm nội dung trong thư viện"
+            data-testid="lib-search"
+            onChange={(e) => {
+              setQ(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                setQ('');
+                setOpen(false);
+                e.currentTarget.blur();
+              }
+            }}
+          />
+          {open && q.trim() && res && (
+            <div className="tw-sres" data-testid="lib-results">
+              {res.length ? (
+                res.map((x) => (
+                  <div key={x.id} className="tw-sr">
+                    <div className="tw-grow">
+                      <div className="tw-sr__t">{x.title}</div>
+                      <div className="tw-sr__m">{x.ownerName}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="tw-btn tw-btn--sm"
+                      disabled={busy || have(x.id)}
+                      data-testid="lib-add"
+                      onClick={() => void add(x)}
+                    >
+                      {have(x.id) ? (
+                        'Đã thêm'
+                      ) : (
+                        <>
+                          <TIcon name="plus" />
+                          Thêm
+                        </>
+                      )}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="tw-btn tw-btn--sm"
-                    disabled={busy || have(x.id)}
-                    data-testid="lib-add"
-                    onClick={() => void add(x)}
-                  >
-                    {have(x.id) ? (
-                      'Đã thêm'
-                    ) : (
-                      <>
-                        <TIcon name="plus" />
-                        Thêm
-                      </>
-                    )}
-                  </button>
-                </div>
-              ))
-            ) : (
-              <div className="tw-sres__none">Không thấy "{q}" trong thư viện.</div>
-            )}
-          </div>
-        )}
-      </div>
+                ))
+              ) : (
+                <div className="tw-sres__none">Không thấy "{q}" trong thư viện.</div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       {groups.map(([g, name, items]) => (
         <div key={g}>
           <div className="tw-gh">
@@ -205,54 +210,58 @@ export function LessonTab({
           })}
         </div>
       ))}
-      <div className="tw-gh">
-        Học sinh{' '}
-        <span className="tw-pill">
-          {withWorks.length}/{stu.length} đã nộp
-        </span>
-      </div>
-      <div className="tw-grid">
-        {stu.map((s, i) => {
-          const w = works.filter((x) => x.studentId === s.id);
-          const ok = w.length > 0;
-          return (
-            <div key={s.id} className="tw-pickwrap">
-              <button
-                type="button"
-                className={`tw-stu${ok ? '' : ' tw-stu--no'}${m.work && w.some((x) => x.id === m.work!.id) ? ' tw-stu--cur' : ''}`}
-                disabled={!ok}
-                aria-label={`${s.name}${ok ? `, ${w.length} sản phẩm` : ' (chưa nộp)'}`}
-                data-testid="work-stu"
-                onClick={() =>
-                  w.length === 1 ? project(w[0]!) : setPick(pick === s.id ? null : s.id)
-                }
-              >
-                <TAv i={i} name={s.name}>
-                  {ok && <span className="tw-nsub">{w.length}</span>}
-                </TAv>
-                <small>{s.name}</small>
-                <small className="tw-sc">{ok ? hwText(s) : 'chưa nộp'}</small>
-              </button>
-              {pick === s.id && w.length > 1 && (
-                <div className="tw-pk" data-testid="work-pick">
-                  {w.map((x, j) => (
-                    <div key={x.id} className="tw-sr">
-                      <span className="tw-grow tw-sr__t">{x.note || `Sản phẩm ${j + 1}`}</span>
-                      <button
-                        type="button"
-                        className="tw-btn tw-btn--sm tw-btn--s"
-                        onClick={() => project(x)}
-                      >
-                        Chiếu
-                      </button>
+      {!trial && (
+        <>
+          <div className="tw-gh">
+            Học sinh{' '}
+            <span className="tw-pill">
+              {withWorks.length}/{stu.length} đã nộp
+            </span>
+          </div>
+          <div className="tw-grid">
+            {stu.map((s, i) => {
+              const w = works.filter((x) => x.studentId === s.id);
+              const ok = w.length > 0;
+              return (
+                <div key={s.id} className="tw-pickwrap">
+                  <button
+                    type="button"
+                    className={`tw-stu${ok ? '' : ' tw-stu--no'}${m.work && w.some((x) => x.id === m.work!.id) ? ' tw-stu--cur' : ''}`}
+                    disabled={!ok}
+                    aria-label={`${s.name}${ok ? `, ${w.length} sản phẩm` : ' (chưa nộp)'}`}
+                    data-testid="work-stu"
+                    onClick={() =>
+                      w.length === 1 ? project(w[0]!) : setPick(pick === s.id ? null : s.id)
+                    }
+                  >
+                    <TAv i={i} name={s.name}>
+                      {ok && <span className="tw-nsub">{w.length}</span>}
+                    </TAv>
+                    <small>{s.name}</small>
+                    <small className="tw-sc">{ok ? hwText(s) : 'chưa nộp'}</small>
+                  </button>
+                  {pick === s.id && w.length > 1 && (
+                    <div className="tw-pk" data-testid="work-pick">
+                      {w.map((x, j) => (
+                        <div key={x.id} className="tw-sr">
+                          <span className="tw-grow tw-sr__t">{x.note || `Sản phẩm ${j + 1}`}</span>
+                          <button
+                            type="button"
+                            className="tw-btn tw-btn--sm tw-btn--s"
+                            onClick={() => project(x)}
+                          >
+                            Chiếu
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
+        </>
+      )}
       {m.work && (
         <button
           type="button"

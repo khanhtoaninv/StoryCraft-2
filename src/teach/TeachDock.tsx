@@ -1,5 +1,7 @@
 // Thanh đáy của màn dạy (mốc 13a; bản phác): bình thường tụt xuống, chỉ còn cái "tai" ở giữa mép đáy; bấm tai
 // (hoặc Tab) thì cả thanh nhô lên: trái lật trang, giữa công cụ, phải Thoát. Tai thứ hai ở mép phải mở ngăn Quản lớp.
+import { useEffect, useState } from 'react';
+import { enterFullscreen, leaveFullscreen } from '../app/ShowScreen';
 import { TIcon, type TIconName } from './TIcon';
 import { INK_COLORS, INK_NAMES, INK_WIDTHS, type TextSize } from './inkKit';
 import { useTeach, type Tool, type TeachModel } from './teachModel';
@@ -24,6 +26,41 @@ const LEFT: ToolId[] = ['cur', 'pen', 'shape', 'hl', 'er', 'clr'];
 const MID: ToolId[] = ['spot', 'zoom'];
 const RIGHT: ToolId[] = ['text', 'cover'];
 const END: ToolId[] = ['blk', 'brd', 'tim'];
+
+/** Công cụ cuối thanh: phóng to / thu nhỏ cả màn dạy (phím F). */
+function FullTool() {
+  const [full, setFull] = useState(() => !!document.fullscreenElement);
+  useEffect(() => {
+    const sync = () => setFull(!!document.fullscreenElement);
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key.toLowerCase() !== 'f' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (document.fullscreenElement) leaveFullscreen();
+      else enterFullscreen();
+    };
+    document.addEventListener('fullscreenchange', sync);
+    window.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('fullscreenchange', sync);
+      window.removeEventListener('keydown', key);
+    };
+  }, []);
+  return (
+    <button
+      type="button"
+      className="tw-t"
+      data-testid="tool-full"
+      title="Toàn màn hình (F) · Phóng to hoặc thu nhỏ cả màn dạy"
+      aria-label={full ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+      aria-pressed={full}
+      onClick={() => (full ? leaveFullscreen() : enterFullscreen())}
+    >
+      <TIcon name="expand" />
+      <span className="tw-k">F</span>
+    </button>
+  );
+}
 
 export function TeachDock({
   m,
@@ -276,6 +313,7 @@ export function TeachDock({
               ...RIGHT.map(btn),
               <span key="s2" className="tw-sep" />,
               ...END.map(btn),
+              <FullTool key="full" />,
               <span key="s3" className="tw-sep" />,
               <button
                 key="help"

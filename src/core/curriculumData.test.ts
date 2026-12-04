@@ -210,3 +210,44 @@ describe('đơn vị giảng dạy và Khởi tạo Bài giảng', () => {
     );
   });
 });
+
+describe('Lesson Plan của lesson (0.13.3)', () => {
+  it('giữ plan đã lọc ở lesson và Unit không chia lesson; lesson chưa khởi tạo thì bỏ', () => {
+    const d = normalizeData(
+      {
+        code: 'X',
+        units: [
+          {
+            id: 'u1',
+            code: 'U1',
+            name: 'Unit 1',
+            lessons: [
+              {
+                id: 'l1',
+                code: 'L1',
+                name: 'A',
+                ready: true,
+                items: [],
+                plan: '<p onclick="x">Bước 1</p>',
+              },
+              { id: 'l2', code: 'L2', name: 'B', plan: '<p>bỏ</p>', items: [] },
+            ],
+          },
+          {
+            id: 'u2',
+            code: 'U2',
+            name: 'Unit 2',
+            ready: true,
+            items: [],
+            plan: '<h2>Kế hoạch</h2>',
+          },
+        ],
+      },
+      'X',
+    );
+    expect(d.units[0].lessons[0].plan).toBe('<p>Bước 1</p>');
+    expect(d.units[0].lessons[1].plan).toBeUndefined();
+    expect(d.units[1].plan).toBe('<h2>Kế hoạch</h2>');
+    expect(normalizeData(d, 'X')).toEqual(d);
+  });
+});

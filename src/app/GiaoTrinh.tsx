@@ -15,12 +15,13 @@ import { confirmDialog, toast } from '../ui/overlay';
 import { useAccount } from './accountState';
 import { Shell } from './AccountShell';
 import { libApi } from './ctx';
+import { ContentEditor } from './ContentEditor';
 import { CurriculaTabs } from './curriculaTabs';
 import { CurriculumTree, parseSel, selText, type GtSel } from './CurriculumTree';
 import { NeedSchool, teach, viewItem } from './KhoBai';
 import { LessonPicker } from './LessonPicker';
-import { NoteEditor } from './NoteEditor';
 import { Badge, MoreMenu } from './OpsKit';
+import { PlanEditor } from './PlanEditor';
 import { ResourceLine } from './ResourceLine';
 
 /** Mục đang chọn ghi trên địa chỉ (`?gt=<giáo trình>&muc=<mục>`). */
@@ -78,16 +79,19 @@ function LeafPane({
   ready,
   canEdit,
   body,
+  plan,
   lead,
   hint,
   lecture,
   onInit,
   onRemove,
   onBody,
+  onPlan,
 }: {
   ready: boolean;
   canEdit: boolean;
   body: string;
+  plan: string;
   /** Bên trái hàng phụ (định mức của Unit). */
   lead?: React.ReactNode;
   /** Gợi ý ở khung trống. */
@@ -97,6 +101,7 @@ function LeafPane({
   onInit: () => void;
   onRemove: () => void;
   onBody: (html: string) => void;
+  onPlan: (html: string) => void;
 }) {
   const [tab, setTab] = useState<'body' | 'lecture'>('body');
   if (!ready)
@@ -137,7 +142,7 @@ function LeafPane({
       <div className="gt-subtabs" role="tablist" aria-label="Nội dung đơn vị giảng dạy">
         {(
           [
-            ['body', 'Nội dung'],
+            ['body', 'Thông tin'],
             ['lecture', 'Bài giảng'],
           ] as const
         ).map(([id, label]) => (
@@ -155,7 +160,13 @@ function LeafPane({
         ))}
       </div>
       {tab === 'body' ? (
-        <NoteEditor value={body} canEdit={canEdit} onSave={onBody} />
+        <div className="gt-info" data-testid="gt-lesson-info">
+          <div className="ops-field">
+            <span className="ops-field__label">Nội dung buổi học</span>
+            <ContentEditor value={body} editable={canEdit} onSave={onBody} />
+          </div>
+          <PlanEditor value={plan} editable={canEdit} onSave={onPlan} />
+        </div>
       ) : (
         <section data-testid="gt-lesson-lecture">{lecture}</section>
       )}
@@ -299,6 +310,13 @@ export function GiaoTrinh() {
     if (li === null) setUnit(ui, { body: html || undefined });
     else setLesson(ui, li, { body: html || undefined });
   };
+  /** Đặt Lesson Plan của Unit (`li` null) hoặc lesson; trống thì bỏ. */
+  const setPlan = (ui: number, li: number | null, html: string) => {
+    const old = li === null ? cur?.units[ui].plan : cur?.units[ui].lessons[li].plan;
+    if (html === (old ?? '')) return;
+    if (li === null) setUnit(ui, { plan: html || undefined });
+    else setLesson(ui, li, { plan: html || undefined });
+  };
   const initLeaf = (ui: number, li: number | null) =>
     li === null ? setUnit(ui, { ready: true }) : setLesson(ui, li, { ready: true });
   /** Gỡ Bài giảng = xóa nội dung và bài giảng; hỏi kèm số buổi bị ảnh hưởng. */
@@ -315,7 +333,7 @@ export function GiaoTrinh() {
       const r = await confirmDialog({
         title: `Gỡ Bài giảng của "${name}"?`,
         body: [
-          `Sẽ xóa Nội dung và ${items} mục bài giảng.`,
+          `Sẽ xóa Thông tin (Nội dung buổi học, Lesson Plan) và ${items} mục bài giảng.`,
           n
             ? `${n} lượt buổi đã thêm mục này (đã dạy hoặc đã lên lịch) mất tài nguyên gắn vào; giáo viên phải tự tìm lại tài nguyên để dùng.`
             : '',
@@ -327,7 +345,7 @@ export function GiaoTrinh() {
         danger: true,
       });
       if (!r.ok) return;
-      const clear = { ready: undefined, body: undefined, items: [] };
+      const clear = { ready: undefined, body: undefined, plan: undefined, items: [] };
       if (li === null) setUnit(ui, clear);
       else setLesson(ui, li, clear);
     });
@@ -822,6 +840,23 @@ export function GiaoTrinh() {
                       {u.quota ? `Định mức ${u.quota} buổi` : 'Chưa đặt định mức'}
                     </span>
                   );
+                  const milestoneEl = canEdit ? (
+                    <label className="acc-inline">
+                      <span className="acc-muted">Mốc sau {u.name}</span>
+                      <select
+                        className="ui-input"
+                        aria-label={`Mốc kỳ sau ${u.name}`}
+                        value={cur.milestones.find((m) => m.after === u.id)?.kind ?? ''}
+                        onChange={(e) =>
+                          setMilestone(u.id, e.target.value as CMilestone['kind'] | '')
+                        }
+                      >
+                        <option value="">Không có mốc</option>
+                        <option value="mid">Mốc giữa kỳ</option>
+                        <option value="final">Mốc cuối kỳ</option>
+                      </select>
+                    </label>
+                  ) : null;
                   return (
                     <div
                       key={u.id}
@@ -877,7 +912,10 @@ export function GiaoTrinh() {
                       </div>
                       {group ? (
                         <>
-                          <div className="gt-meta">{quotaEl}</div>
+                          <div className="gt-meta">
+                            {quotaEl}
+                            {milestoneEl}
+                          </div>
                           {sectionHead(
                             `Lesson (${u.lessons.length})`,
                             canEdit && (
@@ -960,7 +998,13 @@ export function GiaoTrinh() {
                           ready={!!u.ready}
                           canEdit={canEdit}
                           body={u.body ?? ''}
-                          lead={u.ready ? quotaEl : undefined}
+                          plan={u.plan ?? ''}
+                          lead={
+                            <>
+                              {u.ready && quotaEl}
+                              {milestoneEl}
+                            </>
+                          }
                           hint="Mục này chưa có nội dung giảng dạy. Khởi tạo Bài giảng để soạn Nội dung và Bài giảng, hoặc bấm + ở hàng Unit để chia thành lesson."
                           lecture={
                             <>
@@ -974,24 +1018,8 @@ export function GiaoTrinh() {
                           onInit={() => initLeaf(ui, null)}
                           onRemove={() => void dropLeaf(ui, null)}
                           onBody={(html) => setBody(ui, null, html)}
+                          onPlan={(html) => setPlan(ui, null, html)}
                         />
-                      )}
-                      {canEdit && (
-                        <label className="acc-inline">
-                          <span className="acc-muted">Mốc sau {u.name}</span>
-                          <select
-                            className="ui-input"
-                            aria-label={`Mốc kỳ sau ${u.name}`}
-                            value={cur.milestones.find((m) => m.after === u.id)?.kind ?? ''}
-                            onChange={(e) =>
-                              setMilestone(u.id, e.target.value as CMilestone['kind'] | '')
-                            }
-                          >
-                            <option value="">Không có mốc</option>
-                            <option value="mid">Mốc giữa kỳ</option>
-                            <option value="final">Mốc cuối kỳ</option>
-                          </select>
-                        </label>
                       )}
                       {cur.milestones
                         .filter((m) => m.after === u.id)
@@ -1048,6 +1076,7 @@ export function GiaoTrinh() {
                         ready={!!k.ready}
                         canEdit={canEdit}
                         body={k.body ?? ''}
+                        plan={k.plan ?? ''}
                         hint="Mục này chưa có nội dung giảng dạy. Khởi tạo Bài giảng để soạn Nội dung và Bài giảng."
                         lecture={
                           <>
@@ -1061,6 +1090,7 @@ export function GiaoTrinh() {
                         onInit={() => initLeaf(ui, li)}
                         onRemove={() => void dropLeaf(ui, li)}
                         onBody={(html) => setBody(ui, li, html)}
+                        onPlan={(html) => setPlan(ui, li, html)}
                       />
                     </div>
                   );

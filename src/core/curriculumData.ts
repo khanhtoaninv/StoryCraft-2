@@ -23,6 +23,8 @@ export interface CLesson {
   ready?: true;
   /** Nội dung của lesson (HTML đã lọc, `richHtml.ts`); trống thì không lưu. */
   body?: string;
+  /** Lesson Plan của lesson (HTML đã lọc); trống thì không lưu. Nguồn tự điền cho buổi học khi chọn `@bài`. */
+  plan?: string;
   /** Mã dòng bài (`origin_id`) theo thứ tự. */
   items: string[];
   /** Chỉ có ở "lesson của Unit" (nội dung riêng của Unit, xem `unitEntry`); không lưu. */
@@ -40,6 +42,8 @@ export interface CUnit {
   items: string[];
   /** Nội dung của Unit không có lesson (HTML đã lọc); trống thì không lưu. */
   body?: string;
+  /** Lesson Plan của Unit không có lesson (HTML đã lọc); trống thì không lưu. */
+  plan?: string;
   lessons: CLesson[];
 }
 export interface CMilestone {
@@ -157,6 +161,7 @@ function readUnit(u: unknown, at: string, ui: number, used: Set<string>): CUnit 
     for (let k = 2; used.has(id); k++) id = `ls_${at}_${i + 1}_${k}`;
     used.add(id);
     const body = readBody(l);
+    const plan = cleanHtml(l.plan);
     const kept = [...new Set(items)].slice(0, MAX_ITEMS_PER_LESSON);
     // Lesson cũ có nội dung hoặc bài giảng thì coi như đã khởi tạo.
     const ready = l.ready === true || kept.length > 0 || !!body;
@@ -166,6 +171,7 @@ function readUnit(u: unknown, at: string, ui: number, used: Set<string>): CUnit 
       name: s(l.name).trim(),
       ...(ready ? { ready: true as const } : {}),
       ...(ready && body ? { body } : {}),
+      ...(ready && !htmlEmpty(plan) ? { plan } : {}),
       items: ready ? kept : [],
     });
   });
@@ -173,6 +179,7 @@ function readUnit(u: unknown, at: string, ui: number, used: Set<string>): CUnit 
     o.quota === undefined &&
     (raw.some((x) => obj(x).sessions !== undefined) || Array.isArray(o.counts));
   const ubody = readBody(o);
+  const uplan = cleanHtml(o.plan);
   const uitems = [
     ...new Set(
       arr(o.items)
@@ -208,6 +215,7 @@ function readUnit(u: unknown, at: string, ui: number, used: Set<string>): CUnit 
     quota: readQuota(o.quota) ?? (counted && lessons.length ? Math.min(20, sum) : null),
     ...(ready ? { ready: true as const } : {}),
     ...(ready && ubody ? { body: ubody } : {}),
+    ...(ready && !htmlEmpty(uplan) ? { plan: uplan } : {}),
     items: ready ? uitems : [],
     lessons,
   };
@@ -311,6 +319,7 @@ export function unitEntry(u: CUnit): CLesson | null {
     name: u.name,
     ready: true,
     ...(u.body ? { body: u.body } : {}),
+    ...(u.plan ? { plan: u.plan } : {}),
     items: u.items,
     own: true,
   };

@@ -5,7 +5,7 @@ import { cleanHtml, isEmptyRich, plainText, safeUrl, textToHtml } from './richTe
 describe('lọc Lesson Plan', () => {
   it('giữ định dạng cho phép, bỏ thẻ và thuộc tính lạ', () => {
     expect(cleanHtml('<h3 onclick="x()">Mở đầu</h3><p style="a"><b>Đậm</b> <u>gạch</u></p>')).toBe(
-      '<h3>Mở đầu</h3><p><b>Đậm</b> gạch</p>',
+      '<h3>Mở đầu</h3><p><b>Đậm</b> <u>gạch</u></p>',
     );
     expect(cleanHtml('<ul><li><mark>một</mark></ul>')).toBe('<ul><li><mark>một</mark></li></ul>');
   });

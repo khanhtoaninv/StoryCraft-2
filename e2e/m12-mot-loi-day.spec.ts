@@ -35,7 +35,7 @@ test('KB3.1 dán sản phẩm: khớp tên, sửa tay dòng chưa khớp, hồ s
   const list = await sessionsOn(s, [-1]);
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
-  await page.getByTestId('panel-late').click();
+  await page.getByRole('tab', { name: 'Hoạt động' }).click(); // mở tab ghi sổ của buổi quá giờ thì hỏi ghi sổ bù
   await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
   await page
     .getByTestId('works-paste')

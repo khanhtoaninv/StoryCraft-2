@@ -831,6 +831,7 @@ export const SESSION_H: Record<string, Handler> = {
     const sessions = [];
     const pending = [];
     const unreported = [];
+    const ungraded = [];
     const notices: {
       id: string;
       schoolId: string;
@@ -878,6 +879,16 @@ export const SESSION_H: Record<string, Handler> = {
           )
         ).map((r) => r.id),
       );
+      // Bài về nhà đã nộp (đủ hoặc một phần) mà chưa có điểm: nhắc "Chấm điểm BTVN".
+      const toGrade = new Set(
+        (
+          await store.all<{ session_id: string }>(
+            `SELECT DISTINCT r.session_id FROM homework_results r
+             LEFT JOIN session_scores s ON s.session_id = r.session_id AND s.student_id = r.student_id
+             WHERE r.state IN ('done', 'partial') AND r.score IS NULL AND s.hw_score IS NULL`,
+          )
+        ).map((r) => r.session_id),
+      );
       for (const k of classes) {
         const home = k.homeroom_id === uid;
         if (!home && !subs.some((x) => x.class_id === k.id)) continue;
@@ -886,6 +897,7 @@ export const SESSION_H: Record<string, Handler> = {
           (x.substitute_id === uid && x.status !== 'cancelled' && (x.edit_until ?? 0) > now());
         // Báo cáo chưa viết: buổi đã dạy trong 14 ngày, chưa chốt và chưa có nhận xét chung.
         const noReport = new Set<string>();
+        const noGrade = new Set<string>();
         const plan = await classPlan(c, store, k.id, (x) => {
           if (!mine(x) || x.scheduled_at === null) return false;
           if (
@@ -895,7 +907,9 @@ export const SESSION_H: Record<string, Handler> = {
             x.scheduled_at > today - 14 * DAY
           )
             noReport.add(x.id);
-          if (noReport.has(x.id)) return true;
+          if (x.status === 'done' && toGrade.has(x.id) && x.scheduled_at > today - 14 * DAY)
+            noGrade.add(x.id);
+          if (noReport.has(x.id) || noGrade.has(x.id)) return true;
           if (x.scheduled_at >= lo && x.scheduled_at < hi) return true;
           // Việc tồn: buổi trước hôm nay còn đang dạy, hoặc đã qua giờ mà chưa dạy, chưa ghi nghỉ.
           return (
@@ -913,14 +927,16 @@ export const SESSION_H: Record<string, Handler> = {
             prepared: ready.has(p.id),
           };
           if (noReport.has(p.id)) unreported.push(row);
+          if (noGrade.has(p.id)) ungraded.push(row);
           if (p.scheduledAt! >= lo && p.scheduledAt! < hi) sessions.push(row);
-          else if (!noReport.has(p.id)) pending.push(row);
+          else if (!noReport.has(p.id) && !noGrade.has(p.id)) pending.push(row);
         }
       }
     }
     sessions.sort((a, b) => a.scheduledAt! - b.scheduledAt!);
     pending.sort((a, b) => a.scheduledAt! - b.scheduledAt!);
     unreported.sort((a, b) => b.scheduledAt! - a.scheduledAt!);
+    ungraded.sort((a, b) => b.scheduledAt! - a.scheduledAt!);
     const fix = (
       await c.env.SYS.prepare(
         `SELECT id, title, kind, review_note FROM library_items
@@ -929,7 +945,17 @@ export const SESSION_H: Record<string, Handler> = {
         .bind(uid)
         .all<{ id: string; title: string; kind: string; review_note: string | null }>()
     ).results.map((r) => ({ id: r.id, title: r.title, kind: r.kind, note: r.review_note }));
-    return { from, days, now: now(), sessions, pending, unreported, needsFix: fix, notices };
+    return {
+      from,
+      days,
+      now: now(),
+      sessions,
+      pending,
+      unreported,
+      ungraded,
+      needsFix: fix,
+      notices,
+    };
   },
 
   /** Lịch tuần của cả trường (Vận hành): mọi buổi mọi lớp đang mở trong `days` ngày từ `from`. */

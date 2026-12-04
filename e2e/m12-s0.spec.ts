@@ -36,7 +36,7 @@ test('KB0.3 thẻ lớp tóm tắt dẫn vào Trang lớp; buổi đã qua chưa
   await card.click();
   await expect(page.getByTestId('class-journey')).toBeVisible();
   await page.locator('[data-testid="session-row"][data-overdue="1"]').click();
-  await page.getByTestId('panel-late').click();
+  await page.getByRole('tab', { name: 'Hoạt động' }).click(); // mở tab ghi sổ của buổi quá giờ thì hỏi ghi sổ bù
   await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
   await expect(page.getByTestId('after-students')).toBeVisible();
   await page.getByRole('button', { name: /Đánh dấu 2 em còn lại là có mặt/ }).click();

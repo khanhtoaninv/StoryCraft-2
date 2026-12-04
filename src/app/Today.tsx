@@ -41,6 +41,8 @@ interface Week {
   pending: WeekSession[];
   /** Buổi đã dạy chưa viết báo cáo. */
   unreported?: WeekSession[];
+  /** Buổi đã dạy có bài về nhà đã nộp mà chưa chấm điểm. */
+  ungraded?: WeekSession[];
   needsFix: { id: string; title: string; kind: string; note: string | null }[];
   /** Nhắc nhở của Vận hành (S2a). */
   notices?: {
@@ -101,7 +103,7 @@ function Schedule() {
 }
 
 /**
- * Việc tồn (0.12.175): chỉ nhắc buổi đã qua còn thiếu điểm danh hoặc báo cáo. Mỗi buổi một hàng nói rõ lớp, giờ,
+ * Việc tồn (0.12.175): nhắc buổi đã qua còn thiếu điểm danh, báo cáo hoặc chấm điểm BTVN (0.13.3). Mỗi buổi một hàng nói rõ lớp, giờ,
  * thiếu gì; bấm hàng mở thẳng tab cần làm của Trang buổi; làm xong thì buổi hết nằm trong danh sách.
  */
 function Backlog({ week }: { week: Week }) {
@@ -111,6 +113,11 @@ function Backlog({ week }: { week: Week }) {
       s,
       what: 'Chưa viết báo cáo',
       tab: 'bao-cao' as const,
+    })),
+    ...(week.ungraded ?? []).map((s) => ({
+      s,
+      what: 'Chấm điểm BTVN',
+      tab: 'btvn' as const,
     })),
   ];
   if (!rows.length)
