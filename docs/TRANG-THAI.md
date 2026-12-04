@@ -4,21 +4,22 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.13.8` (mốc 13a; `0.13.8` = tạo tài khoản kèm mật khẩu tạm; `0.13.7` = trang Admin › Tài khoản; `0.13.6` = trang Trường; `0.13.5` = ô soạn toàn khung; chưa chạy test hết; `0.13.1` = cả năm đợt). **Mức 3 của `0.13.1` đạt (04/12/2026):** đơn vị 1082/1082, máy chủ 231/231, trình duyệt 785 đạt + 24 ca hết giờ, chạy lại tuần tự 29/29.
+- **Phiên bản app:** `0.13.8` (mốc 13a; `0.13.8` = Admin tạo tài khoản kèm mật khẩu tạm; `0.13.7` = Admin › Tài khoản; `0.13.1` = cả năm đợt). Mức 3 `0.13.1` đạt (`LICH-SU.md` "Đợt 0.13.1").
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.13.8` chưa chạy test** (`server/test/m13a-mat-khau-tam`, ca 2 của `e2e/m13a-tai-khoan`, migration `sys/0023`; cổng chặn mật khẩu tạm ở `handleV1`, nên chạy mức 3 trước khi gộp). **`0.13.7` mức 2 đạt** (đơn vị 1086/1086, máy chủ 233/233, trình duyệt 4 tệp; `m12-admin` hết giờ khi chạy hai luồng, tuần tự thì đạt). `countries.test` thiếu `world-atlas`. 7 ca hết giờ của `0.13.5` chưa chạy lại tuần tự.
+0. **Kế (đã duyệt bản phác `docs/ban-phac/mo-13a/chot-buoi-live.html`, chờ lệnh "code", dự kiến `0.13.9`):** Xong = Chốt buổi (khóa, có Mở buổi), dấu ✓ / –, bỏ chữ Đã dạy / Đang dạy, bỏ Xem bài, tab Live, bỏ tự gán bài và tick lesson, nhập tự do (`LICH-SU.md` "Thảo luận: Xong / Chưa xong"). Cần chọn: buổi cũ `done` chưa chốt coi là xong hay để cam.
+0b. **`0.13.8` mức 2 đạt** (04/12/2026; máy chủ thử chậm ~20 s mỗi lần tạo nên nâng hạn chờ e2e). Nên mức 3 trước khi đẩy (cổng mật khẩu tạm ở `handleV1`). `countries.test` thiếu `world-atlas`; 7 ca hết giờ của `0.13.5` chưa chạy lại.
 1. **Xem tay 13a** theo danh sách ở mục Bàn giao; hạn chế đã biết ở `LICH-SU.md` "Đợt 0.13.1".
-2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch. PDF ở máy thử từng báo `Invalid workerSrc type` (nghi do môi trường).
+2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch.
 3. **Còn hạn chế:** từ trang một mục vào "Sửa" rồi thoát ra Thư viện thì mất chữ tìm.
 - `.156`–`.164` (`LICH-SU.md`): chờ xem tay; trang Unit / tổng quan Giáo trình chưa chuẩn hóa; `WeekGrid` còn nút chữ.
 - **Chuẩn UX** (làm bước mới mới đọc `BAN-GIAO-CHUAN-UX.md`): `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md`. Bước 1, 2 đã duyệt; bước 3, 4, 6, 7 (`.119`–`.137`) chờ xem tay. Bước 9–11 (`.138`–`.142`): chưa mức 3 / chưa chạy test, chưa chụp `pdf.html`, chưa xem tay; PDF ⋯ chưa có Chia sẻ, Xóa. Kế: bước 8 Map tour (vẽ bản phác trước).
 - `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
 - Xem tay cũ (Map tour, Ảnh tương tác, PDF, HTML, Thư mục, Reading, `KIEM-TAY-MOC-12.md`): `LICH-SU.md` "Bản lưu mục cũ".
 - **E2e phải chạy cổng riêng** (`playwright.tam.config.ts`, 4173 / 8887, xem `docs/CHUP-CHAM-LAI-UI.md`): cấu hình gốc dùng lại máy chủ 8787 của người dùng và ghi dữ liệu thử vào đó (phiên 03/12/2026 đã lỡ chạy hai lượt như vậy).
-- Không commit `*.tam.config.ts`.
+- Không commit `*.tam.config.ts`, `.claude/launch.json`.
 
 ## Việc khác còn lại
 1. Portfolio trong hồ sơ học sinh (3.2).
@@ -28,12 +29,12 @@
 5. Còn mở: mẫu báo cáo, bộ khởi đầu, dạy thử; nền mốc 10.
 
 ## Chờ duyệt
-- Đề nghị sửa SPEC: §11.8 (`.162`, `.164`, `.165`: "+ Tạo" trong buổi bớt loại; "Xem" / "Dạy" mở đè; vòng đời buổi theo giờ), §11.5 (`.160`), §11.7 / §11.8 (`.168`: Link YouTube xem trong app; bỏ dòng gợi ý lesson; nút Xem; thanh Thư viện một hàng), định nghĩa và bố cục Set (`.169`: Set chỉ cùng chủ, cha dẫn đầu; ✕ trên cha giải tán; bìa phẳng), `.170` (ô Loại thay chip, tên và thứ tự menu Admin, bìa thẻ màu theo loại, khối cây Giáo trình 36px), `.171`–`.173` (chi tiết ở `LICH-SU.md`). Chưa làm ở hồ sơ: cột trái "lớp phụ trách", "buổi sắp tới", thống kê buổi (mới có trường, vai, số tài nguyên).
 - Ảnh tương tác `.108`–`.113`; 7 điểm tự quyết ở SPEC 3.3.
+- Đề nghị sửa SPEC (mới nhất: "Thảo luận: Xong / Chưa xong" ở `LICH-SU.md`): §11.8 (`.162`, `.164`, `.165`: "+ Tạo" trong buổi bớt loại; "Xem" / "Dạy" mở đè; vòng đời buổi theo giờ), §11.5 (`.160`), §11.7 / §11.8 (`.168`: Link YouTube xem trong app; bỏ dòng gợi ý lesson; nút Xem; thanh Thư viện một hàng), định nghĩa và bố cục Set (`.169`: Set chỉ cùng chủ, cha dẫn đầu; ✕ trên cha giải tán; bìa phẳng), `.170` (ô Loại thay chip, tên và thứ tự menu Admin, bìa thẻ màu theo loại, khối cây Giáo trình 36px), `.171`–`.173` (chi tiết ở `LICH-SU.md`). Chưa làm ở hồ sơ: cột trái "lớp phụ trách", "buổi sắp tới", thống kê buổi (mới có trường, vai, số tài nguyên).
 - "Tự quyết", "Đề nghị sửa đặc tả" của các đợt `.1`–`.72`, `.140`: "Bản lưu mục cũ" trong `LICH-SU.md`.
 
 ## Thảo luận chưa chốt
-- Audio từ chữ; Take note chèn ảnh; chế độ đọc; FreeQuiz kéo từ, đảo câu; gợi ý từng câu Task chung; Game (mốc 17); Worksheet repo riêng; hạn sao lưu, khôi phục `sys`.
+- Audio từ chữ; Take note chèn ảnh; chế độ đọc; FreeQuiz kéo từ, đảo câu; Game (mốc 17); Worksheet repo riêng; hạn sao lưu, khôi phục `sys`.
 
 ## Bản phác (`https://claude.ai/artifact/…`)
 - Mốc 13a: tệp HTML trong repo, chưa đăng Artifacts.
@@ -45,4 +46,4 @@
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Git
-- `main` cục bộ ở `0.13.6`; đã đẩy lần cuối khi đóng phiên 04/12/2026.
+- `main` cục bộ ở `0.13.8` (đã gộp, chưa đẩy); nhánh phiên có thêm bản phác `7a1b90a`.
