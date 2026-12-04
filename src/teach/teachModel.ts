@@ -24,7 +24,7 @@ export type Tool = 'cur' | 'pen' | 'shape' | 'hl' | 'er' | 'spot' | 'zoom' | 'te
 /** Hộp phụ đang mở trên thanh công cụ. */
 export type Pop = 'ink' | 'shape' | 'text' | 'spot' | 'board' | 'tim' | null;
 export type Sel = { k: 's'; o: Stroke } | { k: 't'; o: TextObj } | { k: 'c'; o: Cover } | null;
-export type Tab = 'att' | 'les' | 'hw' | 'gam';
+export type Tab = 'att' | 'les' | 'hw' | 'gam' | 'live';
 export type GameMode = 'duo' | 'call' | 'wheel';
 
 /** Trang đang chiếu, do nội dung báo lên. `step` chỉ có khi nội dung tự lật trang được (slide của bài). */

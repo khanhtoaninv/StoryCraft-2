@@ -40,15 +40,15 @@ test('Trang buổi: bốn tab, nút Bắt đầu trong màn đầu, hai danh sá
   await expect(page.getByTestId('session-panel').getByRole('tab')).toHaveText([
     'Thông tin',
     'Bài giảng',
+    'BTVN',
     'Hoạt động',
-    'Báo cáo',
+    'Live',
   ]);
+  // 0.13.9: buổi chưa có bài thì Giảng bài và tab Live mờ.
+  await expect(page.getByTestId('panel-start')).toBeDisabled();
+  await expect(page.getByRole('tab', { name: 'Live' })).toBeDisabled();
   await expect(page.getByTestId('prep-student')).toHaveCount(0);
-  const mode = (await page.getByTestId('sb-mode').boundingBox())!;
-  const live = (await page.getByTestId('prep-live-mode').boundingBox())!;
-  expect(Math.abs(mode.y - live.y)).toBeLessThan(2);
-  await page.getByTestId('prep-live-mode').selectOption('live_course');
-  await expect(page.getByTestId('sb-code-later')).toBeVisible();
+  await expect(page.getByTestId('sb-mode')).toBeVisible();
   await page.getByRole('tab', { name: 'Bài giảng' }).click();
   await expect(page.getByTestId('item-row')).toHaveCount(0);
   await page.getByTestId('prep-add-curriculum').click();

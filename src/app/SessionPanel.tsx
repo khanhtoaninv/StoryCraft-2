@@ -1,33 +1,31 @@
-// Trang buổi (ngăn rộng ở trang lớp; kế hoạch "Lịch dạy và Trang buổi"): đầu trang là tên buổi (đậm) cùng một nút
-// theo giờ: "Xem bài" (xa giờ; mờ khi Bài giảng chưa có tài nguyên) hoặc "Giảng bài" (trong khung giờ; bấm là buổi
-// sang Đang dạy). Buổi quá giờ chưa dạy: không có nút riêng; mở tab Hoạt động / BTVN / Báo cáo thì hỏi ghi sổ bù
-// (0.13.3), việc tồn ở Lịch dạy dẫn tới đó. Năm tab Thông tin · Bài giảng · BTVN · Hoạt động · Báo cáo. Vận hành: dạy thay, nghỉ (cuối tab Thông tin). Gộp trang "Sau buổi" cũ vào hai tab sau.
+// Trang buổi (ngăn rộng ở trang lớp; kế hoạch "Lịch dạy và Trang buổi"; 0.13.9): đầu trang là tên buổi (đậm), dấu
+// Xong / Chưa xong và nút "Giảng bài" (mờ khi tab Bài giảng chưa có tài nguyên; mở màn dạy ở Trình chiếu, không cấp
+// mã, không đổi trạng thái buổi). Năm tab Thông tin · Bài giảng · BTVN · Hoạt động (Điểm danh, Gamify, Báo cáo +
+// Chốt / Mở buổi) · Live. Nhập tự do ở mọi thời điểm; Chốt buổi là khóa (Xong), "Mở buổi" để sửa. Vận hành: dạy
+// thay, nghỉ (cuối tab Thông tin).
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
-import type { ItemKind } from '../core/serverLib';
-import { STATUS_NAME, teachPhase } from '../core/schedule';
+import { DONE_NAME, hasResources, sessionState, type DoneState } from '../core/schedule';
 import { confirmDialog, toast } from '../ui/overlay';
 import { lessonText, whenText, type SessionView } from './ClassSchedule';
 import type { JourneySession } from './journeyTypes';
-import { usesView } from '../core/draftKit';
-import { go } from './accountRoutes';
-import { teach } from './KhoBai';
 import type { Person } from './MentionArea';
 import { Badge, Drawer, SoonList, Tabs, type Tone } from './OpsKit';
 import { SessionActivity } from './SessionActivity';
 import { classLines, type BookRow, type Report } from './sessionBook';
 import { SessionContent } from './SessionContent';
 import { SessionHomework } from './SessionHomework';
-import { SessionInfo, type LiveMode, type PrevReport } from './SessionInfo';
+import { SessionInfo, type PrevReport } from './SessionInfo';
+import { liveBlock, SessionLive } from './SessionLive';
 import type { SessionTab } from './sessionLinks';
 import { SessionReport } from './SessionReport';
-import { startAndTeach } from './TeachShell';
+import { openTeach } from './TeachShell';
 import { ScreenHead } from './ScreenHead';
 
-export const STATUS_TONE: Record<SessionView['status'], Tone> = {
-  planned: 'muted',
-  live: 'info',
+export const STATE_TONE: Record<DoneState, Tone> = {
+  open: 'muted',
   done: 'ok',
+  overdue: 'warn',
   cancelled: 'bad',
 };
 
@@ -59,21 +57,24 @@ export function SessionPanel({
 }) {
   const base = `/schools/${sid}/classes/${cid}/sessions/${s.id}`;
   const live = s.status === 'live';
-  const taught = s.status === 'live' || s.status === 'done';
   const cancelled = s.status === 'cancelled';
-  const [tab, setTab] = useState<string>(startTab ?? (live ? 'hoat-dong' : 'thong-tin'));
+  const closed = !!s.closedAt;
+  // Nhập tự do ở mọi thời điểm (kể cả dạy chay, trước giờ); chỉ buổi nghỉ không có gì để ghi.
+  const active = !cancelled;
+  // Địa chỉ `tab=bao-cao` mở tab Hoạt động rồi cuộn tới phần Báo cáo.
+  const [tab, setTab] = useState<string>(
+    startTab === 'bao-cao' ? 'hoat-dong' : (startTab ?? 'thong-tin'),
+  );
+  const [toReport, setToReport] = useState(startTab === 'bao-cao');
   const [rows, setRows] = useState<BookRow[] | null>(null);
   const [isExam, setExam] = useState(s.isExam);
   const [picking, setPicking] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
   const [roster, setRoster] = useState<Person[]>([]);
   const [previous, setPrevious] = useState<PrevReport | null | undefined>(undefined);
-  const [code, setCode] = useState<string | null>(
-    (s as SessionView & { joinCode?: string | null }).joinCode ?? null,
-  );
 
   const load = useCallback(() => {
-    if (!taught) return;
+    if (!active) return;
     void api<{ session: { isExam: boolean; rows: BookRow[] } | null }>(
       'GET',
       `/schools/${sid}/classes/${cid}/book?session=${s.id}`,
@@ -82,12 +83,12 @@ export function SessionPanel({
       setRows(r.data.session.rows);
       setExam(r.data.session.isExam);
     });
-  }, [sid, cid, s.id, taught]);
+  }, [sid, cid, s.id, active]);
   useEffect(load, [load]);
   useEffect(() => {
-    if (!taught) return;
+    if (!active) return;
     void api<Report>('GET', `${base}/summary`).then((r) => r.ok && setReport(r.data));
-  }, [base, taught]);
+  }, [base, active, s.closedAt]);
   useEffect(() => {
     void api<{ students: Person[] }>('GET', `/schools/${sid}/classes/${cid}/students`).then(
       (r) => r.ok && setRoster(r.data.students),
@@ -104,22 +105,22 @@ export function SessionPanel({
       );
     });
   }, [sid, cid, s.id, s.scheduledAt]);
-  // Đang dạy: học sinh vào buổi là có mặt; đọc lại 5 giây một lần.
+  // Đang Live: học sinh vào buổi là có mặt; đọc lại 5 giây một lần.
   useEffect(() => {
     if (!live) return;
     const t = setInterval(load, 5000);
     return () => clearInterval(t);
   }, [live, load]);
+  // Cuộn tới phần Báo cáo khi mở bằng địa chỉ `tab=bao-cao`.
   useEffect(() => {
-    if (!live || code) return;
-    void api<{ live: { joinCode: string | null } | null }>(
-      'GET',
-      `/schools/${sid}/classes/${cid}/live`,
-    ).then((r) => r.ok && setCode(r.data.live?.joinCode ?? null));
-  }, [live, code, sid, cid]);
+    if (!toReport || tab !== 'hoat-dong' || !report) return;
+    document.getElementById('sec-bao-cao')?.scrollIntoView({ block: 'start' });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cuộn một lần
+    setToReport(false);
+  }, [toReport, tab, report]);
 
   const call = async (method: 'POST' | 'PUT' | 'PATCH', path: string, body?: unknown) => {
-    const r = await api<{ joinCode?: string }>(method, path, body);
+    const r = await api(method, path, body);
     if (!r.ok) {
       toast(r.message, 'error');
       return null;
@@ -127,44 +128,18 @@ export function SessionPanel({
     onChange();
     return r.data;
   };
-  // S1c: một lối dạy: bắt đầu là mở thẳng màn dạy (mục đầu của buổi, mã + QR, thanh buổi).
-  // S0: buổi đã qua giờ mà chưa bắt đầu: ghi sổ bù (chuyển thẳng sang Đã dạy, có dấu "ghi bù").
-  // Giờ hiện tại, cập nhật mỗi 30 giây để nút đổi theo khung giờ.
+  // Giờ hiện tại, cập nhật mỗi 30 giây để dấu và tab Live đổi theo giờ.
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setClock(Date.now()), 30_000);
     return () => clearInterval(t);
   }, []);
-  const phase = teachPhase(s, clock);
-  const overdue = s.status === 'planned' && phase === 'over';
-  /** Mở tab ghi sổ của buổi quá giờ chưa dạy: hỏi ghi sổ bù trước (buổi sang "Đã dạy (ghi bù)", không cấp mã). */
-  const goTab = async (next: string) => {
-    if (overdue && canTeach && ['hoat-dong', 'btvn', 'bao-cao'].includes(next)) {
-      const ok = await confirmDialog({
-        title: 'Ghi sổ bù buổi này?',
-        body: 'Buổi chuyển sang "Đã dạy (ghi bù)" để ghi điểm danh, điểm, báo cáo. Học sinh không vào buổi bằng mã được.',
-        confirmLabel: 'Ghi sổ buổi này',
-      });
-      if (!ok.ok) return false;
-      if (!(await call('POST', `${base}/late`))) return false;
-    }
-    setTab(next);
-    return true;
-  };
-  // Mở thẳng tab ghi sổ (từ việc tồn) của buổi quá giờ: cũng hỏi ghi sổ bù.
-  useEffect(() => {
-    if (overdue && canTeach && ['hoat-dong', 'btvn', 'bao-cao'].includes(tab)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- hỏi ghi sổ bù một lần khi mở thẳng tab ghi sổ
-      void goTab(tab).then((ok) => ok || setTab('thong-tin'));
-    }
-    // Chỉ khi mở trang.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const state = sessionState(s, clock);
   const cancel = async (on: boolean) => {
     if (on) {
       const ok = await confirmDialog({
         title: `Cho lớp nghỉ buổi ${whenText(s.scheduledAt)}?`,
-        body: 'Buổi giữ trong lịch, ghi là nghỉ. Bài không dời: buổi sau gợi ý lesson chưa xong.',
+        body: 'Buổi giữ trong lịch, ghi là nghỉ.',
         confirmLabel: 'Nghỉ buổi này',
         danger: true,
       });
@@ -172,13 +147,12 @@ export function SessionPanel({
     }
     await call('POST', `${base}/cancel`, { cancelled: on });
   };
-  const editable = canTeach && taught;
+  const editable = canTeach && active && !closed;
   const items = (s as JourneySession).items ?? [];
   const teacherName = s.substituteId
     ? `Dạy thay: ${teachers.find((t) => t.id === s.substituteId)?.name ?? 'có'}`
     : 'Chủ nhiệm lớp';
-  // "Xem bài" mở tài nguyên đầu của tab Bài giảng; chưa có tài nguyên thì mờ.
-  const viewItem = items.find((i) => i.kind === 'item' && !i.disabled);
+  const resources = hasResources(s as JourneySession);
   const title =
     s.title || (s.lesson.items.length || s.lesson.kind !== 'auto' ? lessonText(s) : 'Chưa có bài');
   const lessons = s.lesson.items
@@ -186,12 +160,8 @@ export function SessionPanel({
     .map((i) => i.title ?? '')
     .filter(Boolean)
     .join(', ');
-  const notYet = (
-    <section className="acc-card" data-testid="sb-not-taught">
-      <p className="acc-muted">Buổi chưa dạy: chưa có gì để ghi.</p>
-    </section>
-  );
-  const ops = manage && s.status !== 'done' && (
+  const noLive = liveBlock(s as JourneySession, canTeach, clock);
+  const ops = manage && !closed && s.status !== 'done' && (
     <section className="acc-card">
       <h3 className="acc-h3">Vận hành</h3>
       {(s.status === 'planned' || live) && (
@@ -251,12 +221,13 @@ export function SessionPanel({
       }
     >
       <div className="acc-row">
-        {s.status !== 'planned' && (
-          <Badge tone={STATUS_TONE[s.status]}>
-            {STATUS_NAME[s.status]}
-            {s.late ? ' (ghi bù)' : ''}
+        {state !== 'open' && (
+          <Badge tone={STATE_TONE[state]}>
+            {DONE_NAME[state]}
+            {closed ? ' · đã khóa' : ''}
           </Badge>
         )}
+        {live && <Badge tone="info">Đang Live</Badge>}
         {s.isExam && <Badge tone="muted">Có kiểm tra</Badge>}
         {s.substituteId && <Badge tone="warn">{teacherName}</Badge>}
       </div>
@@ -265,37 +236,16 @@ export function SessionPanel({
           <b className="ses-head__title">{title}</b>
         </span>
         <span className="acc-row">
-          {canTeach && (live || (s.status === 'planned' && phase === 'now')) && (
+          {!cancelled && (
             <button
               type="button"
               className="ui-btn ui-btn--primary"
-              onClick={() =>
-                void startAndTeach(sid, cid, s.id, live).then((ok) => ok && onChange())
-              }
+              disabled={!resources}
+              title={resources ? undefined : 'Bài giảng chưa có tài nguyên'}
+              onClick={() => openTeach(sid, cid, s.id)}
               data-testid="panel-start"
             >
               Giảng bài
-            </button>
-          )}
-          {s.status !== 'cancelled' && !(live || phase === 'now') && (
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              disabled={!viewItem}
-              title={viewItem ? undefined : 'Bài giảng chưa có tài nguyên'}
-              onClick={() => {
-                if (!viewItem) return;
-                const it = { kind: viewItem.itemKind as ItemKind, id: viewItem.ref };
-                // 0.13.4: "Xem bài" là Dạy thử của tài nguyên (đủ công cụ Trình chiếu, Quản lớp); Thoát về trang buổi.
-                if (usesView(it.kind))
-                  go(
-                    `#/day-thu/${encodeURIComponent(it.id)}?ve=${encodeURIComponent(location.hash)}`,
-                  );
-                else teach(it);
-              }}
-              data-testid="panel-view"
-            >
-              Xem bài
             </button>
           )}
         </span>
@@ -303,13 +253,13 @@ export function SessionPanel({
       <Tabs
         label="Phần của buổi"
         value={tab}
-        onChange={(t) => void goTab(t)}
+        onChange={setTab}
         items={[
           { id: 'thong-tin', label: 'Thông tin' },
           { id: 'bai-giang', label: 'Bài giảng' },
           { id: 'btvn', label: 'BTVN' },
           { id: 'hoat-dong', label: 'Hoạt động' },
-          { id: 'bao-cao', label: 'Báo cáo' },
+          { id: 'live', label: 'Live', disabled: !!noLive, title: noLive ?? undefined },
         ]}
       />
       {tab === 'thong-tin' && (
@@ -318,11 +268,10 @@ export function SessionPanel({
           sid={sid}
           cid={cid}
           base={base}
-          s={s as SessionView & { liveMode?: LiveMode }}
+          s={s}
           canTeach={canTeach}
           teacherName={teacherName}
           teachers={teachers}
-          joinCode={code}
           roster={roster}
           previous={previous}
           call={(method, path, body) => call(method, path, body)}
@@ -354,49 +303,73 @@ export function SessionPanel({
         />
       )}
       {tab === 'btvn' && (
-        <SessionHomework rows={rows} homework={previous?.homeworkText ?? null} taught={taught} />
+        <SessionHomework rows={rows} homework={previous?.homeworkText ?? null} taught={active} />
       )}
       {tab === 'hoat-dong' &&
-        (taught ? (
-          <SessionActivity
-            sid={sid}
-            base={base}
-            className={className}
-            scheduledAt={s.scheduledAt}
-            live={live}
-            isExam={isExam}
-            editable={editable}
-            rows={rows}
-            setRows={(f) => setRows((list) => list && f(list))}
-            reload={load}
-            shared={report ? classLines(report, lessons, roster) : []}
-            previousHomework={previous?.homeworkText ?? null}
-          />
+        (!active ? (
+          <section className="acc-card" data-testid="sb-not-taught">
+            <p className="acc-muted">Buổi nghỉ: không có gì để ghi.</p>
+          </section>
         ) : (
-          notYet
+          <>
+            <nav className="ses-index" aria-label="Các phần của Hoạt động" data-testid="act-index">
+              {[
+                ['sec-diem-danh', 'Điểm danh'],
+                ['sec-gamify', 'Gamify'],
+                ['sec-bao-cao', 'Báo cáo'],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start' })}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <SessionActivity
+              sid={sid}
+              base={base}
+              className={className}
+              scheduledAt={s.scheduledAt}
+              live={live}
+              isExam={isExam}
+              editable={editable}
+              rows={rows}
+              setRows={(f) => setRows((list) => list && f(list))}
+              reload={load}
+              shared={report ? classLines(report, lessons, roster) : []}
+              previousHomework={previous?.homeworkText ?? null}
+            />
+            <section id="sec-bao-cao" className="ses-section">
+              <h2 className="acc-h3 ses-section__head">Báo cáo</h2>
+              {report ? (
+                <SessionReport
+                  key={s.id}
+                  base={base}
+                  className={className}
+                  s={s}
+                  items={items}
+                  roster={roster}
+                  rows={rows}
+                  report={report}
+                  editable={editable}
+                  canTeach={canTeach}
+                  onSaved={(next, changed) => {
+                    setReport(next);
+                    if (changed) onChange();
+                  }}
+                />
+              ) : (
+                <p className="acc-muted">Đang tải…</p>
+              )}
+            </section>
+          </>
         ))}
-      {tab === 'bao-cao' &&
-        (!taught ? (
-          notYet
-        ) : report ? (
-          <SessionReport
-            key={s.id}
-            base={base}
-            className={className}
-            s={s}
-            items={items}
-            roster={roster}
-            rows={rows}
-            report={report}
-            editable={editable}
-            onSaved={(next, closed) => {
-              setReport(next);
-              if (closed) onChange();
-            }}
-          />
-        ) : (
-          <p className="acc-muted">Đang tải…</p>
-        ))}
+      {tab === 'live' && (
+        <SessionLive base={base} s={s as JourneySession} canTeach={canTeach} onChange={onChange} />
+      )}
       <SoonList
         items={[
           ['Thanh công cụ trình chiếu, chiếu PDF trong khung', 'Mốc 13'],

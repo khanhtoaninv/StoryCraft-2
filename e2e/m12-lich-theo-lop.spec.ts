@@ -1,5 +1,5 @@
 // Lịch dạy theo lớp: hàng là lớp, cột là thứ; bấm tên lớp đi tới lớp, bấm buổi mở khung nổi và đóng thì về lại
-// trang lịch; buổi đang dạy có dấu gạch ngang đỏ, buổi đã dạy có dấu tích xanh.
+// trang lịch; buổi đã Chốt có dấu tích xanh (Xong); đang Live hoặc chưa chốt trong ngày thì chưa có dấu.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { expect, test } from './fixtures';
 import { as, freshSchool, loginPage } from './m11Kit';
@@ -8,7 +8,7 @@ const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 
 const weekday = () => new Date(Date.now() + 7 * 3_600_000).getUTCDay() || 7;
 
 test('lịch tuần theo lớp: tên lớp, khung nổi đóng về lịch, dấu trạng thái', async ({ page }) => {
-  const s = await freshSchool();
+  const s = await freshSchool(['An']);
   const qt = await as(s.admin.email);
   await qt.put(`/schools/${s.sid}/classes/${s.classId}/schedules`, {
     schedules: [
@@ -39,13 +39,19 @@ test('lịch tuần theo lớp: tên lớp, khung nổi đóng về lịch, dấ
   await expect(page.getByTestId('session-panel')).toHaveCount(0);
   await expect(page).toHaveURL(/#\/hom-nay/);
   await expect(page.getByTestId('week-table')).toBeVisible();
-  // Bắt đầu buổi qua máy chủ: dấu đang dạy; kết thúc: dấu đã dạy.
+  // Bắt đầu rồi kết thúc Live qua máy chủ: chưa có dấu; chỉ Chốt buổi mới là Xong (dấu tích xanh).
   const gv = await as(s.teacher.email);
   const base = `/schools/${s.sid}/classes/${s.classId}/sessions/${list[0].id}`;
   await gv.post(`${base}/start`, {});
   await page.reload();
-  await expect(page.getByTestId('sess-mark')).toHaveAttribute('data-status', 'live');
+  await expect(page.getByTestId('sess-mark')).toHaveCount(0);
   await gv.post(`${base}/end`, {});
+  await page.reload();
+  await expect(page.getByTestId('sess-mark')).toHaveCount(0);
+  await gv.put(`${base}/records`, {
+    attendance: s.students.map((x: { id: string }) => ({ studentId: x.id, state: 'present' })),
+  });
+  await gv.put(`${base}/summary`, { text: 'Cả lớp tập trung.', close: true });
   await gv.dispose();
   await page.reload();
   await expect(page.getByTestId('sess-mark')).toHaveAttribute('data-status', 'done');
@@ -85,7 +91,11 @@ test('thanh lịch: nút icon trước / sau, chip tháng có tên lớp bên tr
   const cls = chip.locator('.cal-chip__cls');
   const time = chip.locator('.cal-chip__open');
   await expect(cls).toBeVisible();
-  const [c, t, box] = await Promise.all([cls.boundingBox(), time.boundingBox(), chip.boundingBox()]);
+  const [c, t, box] = await Promise.all([
+    cls.boundingBox(),
+    time.boundingBox(),
+    chip.boundingBox(),
+  ]);
   expect(c!.x).toBeLessThan(t!.x);
   expect(c!.x - box!.x).toBeLessThan(12);
   expect(box!.x + box!.width - (t!.x + t!.width)).toBeLessThan(30);

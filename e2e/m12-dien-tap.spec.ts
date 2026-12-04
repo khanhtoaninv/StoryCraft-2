@@ -28,23 +28,23 @@ test('diễn tập rút gọn: giáo trình → lịch → dạy → sự cố �
   });
   await qt.dispose();
   const list = await sessionsOn(s, [-1, 1, 2, 3]);
-  // Bản 3.2 (D2): bỏ số buổi của lesson (gộp thành định mức Unit): buổi 1 bài đầu, buổi 2 bài sau, buổi 3 hết.
+  // 0.13.9: bỏ tự gán bài: buổi chưa chọn bài thì chưa có bài (không còn cảnh báo "hết bài").
   const titles = list.map((x: any) => x.lesson.items[0]?.ref ?? null);
-  expect(titles[1]).not.toBe(titles[0]);
-  expect(titles[2]).toBeNull();
-  // Vận hành nhắc chốt buổi hôm qua; giáo viên ghi bù.
+  expect(titles.every((t: string | null) => t === null)).toBe(true);
+  // Vận hành nhắc chốt buổi hôm qua; giáo viên ghi sổ và Chốt buổi.
   await loginPage(page, s.admin.email);
   await page.goto(`/#/truong/${s.sid}`);
   await page.getByTestId('remind-close').first().click();
-  await expect(page.getByTestId('ov-warnings')).toContainText('hết bài');
-  await page.getByTestId('warn-academic').first().click();
   await page.context().clearCookies();
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
   await page.getByTestId('backlog-session').first().locator('a').click();
-  // Việc tồn mở thẳng tab Hoạt động của buổi quá giờ: hỏi ghi sổ bù ngay.
-  await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
+  // Việc tồn mở thẳng tab Hoạt động của buổi quá giờ: nhập tự do, rồi Chốt buổi.
   await page.getByRole('button', { name: /còn lại là có mặt/ }).click();
+  await page.getByTestId('after-summary').fill('Cả lớp tập trung.');
+  await page.getByTestId('after-summary').blur();
+  await page.getByTestId('after-close').click();
+  await expect(page.getByTestId('after-bar')).toContainText('Xong');
   await page.getByTestId('panel-exit').click();
   await page.goto('/#/hom-nay');
   await expect(page.locator('[data-testid="backlog-session"][data-what="hoat-dong"]')).toHaveCount(

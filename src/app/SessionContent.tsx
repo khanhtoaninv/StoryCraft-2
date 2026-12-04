@@ -12,7 +12,7 @@ import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import type { SessionView } from './ClassSchedule';
 import { libApi } from './ctx';
-import { CurriculumPickBox, type LessonHistory } from './CurriculumPickBox';
+import { CurriculumPickBox } from './CurriculumPickBox';
 import { DISABLED_NAME, ITEM_KIND_NAME, type LessonHead, type SessionItem } from './journeyTypes';
 import { teach, viewItem } from './KhoBai';
 import type { Person } from './MentionArea';
@@ -110,7 +110,6 @@ export function SessionContent({
   const [workFor, setWorkFor] = useState<string | null>(null);
   const [cur, setCur] = useState<Curriculum[]>([]);
   const [works, setWorks] = useState<PrepWork[]>([]);
-  const [history, setHistory] = useState<LessonHistory | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const [closed, setClosed] = useState<PickGroup[]>([]);
   const load = useCallback(() => {
@@ -121,15 +120,7 @@ export function SessionContent({
     void libApi()
       ?.curricula()
       .then(setCur, () => setCur([]));
-    void api<LessonHistory>('GET', `/schools/${sid}/classes/${cid}/brief`).then(
-      (r) =>
-        r.ok &&
-        setHistory({
-          doneRefs: r.data.doneRefs ?? [],
-          taughtRefs: r.data.taughtRefs ?? [],
-        }),
-    );
-  }, [load, sid, cid]);
+  }, [load]);
 
   const group = (g: string) =>
     items.filter((x) => (x.group ?? 'library') === g).sort((a, b) => a.pos - b.pos);
@@ -459,7 +450,6 @@ export function SessionContent({
           cur={cur}
           sid={sid}
           cid={cid}
-          history={history}
           session={boxLabel}
           have={lessons}
           onClose={() => setBox(false)}

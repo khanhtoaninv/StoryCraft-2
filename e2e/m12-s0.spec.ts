@@ -21,7 +21,7 @@ test('KB0.2 địa chỉ gốc đưa giáo viên về Hôm nay, Vận hành về
   await expect(page).toHaveURL(new RegExp(`#/truong/${s.sid}$`));
 });
 
-test('KB0.3 thẻ lớp tóm tắt dẫn vào Trang lớp; buổi đã qua chưa ghi sổ → ghi sổ bù → Đã dạy (ghi bù)', async ({
+test('KB0.3 thẻ lớp tóm tắt dẫn vào Trang lớp; buổi đã qua chưa chốt: ghi sổ tự do (không hỏi ghi bù) rồi Chốt buổi → Xong', async ({
   page,
 }) => {
   const s = await freshSchool(['An', 'Bình']);
@@ -36,12 +36,16 @@ test('KB0.3 thẻ lớp tóm tắt dẫn vào Trang lớp; buổi đã qua chưa
   await card.click();
   await expect(page.getByTestId('class-journey')).toBeVisible();
   await page.locator('[data-testid="session-row"][data-overdue="1"]').click();
-  await page.getByRole('tab', { name: 'Hoạt động' }).click(); // mở tab ghi sổ của buổi quá giờ thì hỏi ghi sổ bù
-  await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
+  await page.getByRole('tab', { name: 'Hoạt động' }).click(); // 0.13.9: nhập sổ tự do, không hỏi ghi bù
   await expect(page.getByTestId('after-students')).toBeVisible();
+  await expect(page.getByTestId('after-close')).toBeDisabled(); // chưa điểm danh, chưa có báo cáo
   await page.getByRole('button', { name: /Đánh dấu 2 em còn lại là có mặt/ }).click();
-  await page.getByRole('tab', { name: 'Báo cáo' }).click();
-  await expect(page.getByTestId('after-bar')).toContainText('ghi bù');
+  await page.getByTestId('after-summary').fill('Cả lớp tập trung.');
+  await page.getByTestId('after-summary').blur();
+  await expect(page.getByTestId('after-close')).toBeEnabled();
+  await page.getByTestId('after-close').click();
+  await expect(page.getByTestId('after-bar')).toContainText('Xong');
+  await expect(page.getByTestId('after-reopen')).toBeVisible();
 });
 
 test('KB0.4 nhật ký truy cập viết bằng lời, gộp lượt trùng, lọc theo tên em', async ({ page }) => {

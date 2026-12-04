@@ -1770,3 +1770,20 @@ kbd {
     animation-duration: 0.01s;
   }
 }
+
+/* Buổi đã chốt (0.13.9): ngăn Quản lớp chỉ đọc, có dải báo và nút Mở buổi. */
+.tw-lock {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-textMuted);
+  font-size: var(--ui-size-xs);
+}
+.tw-dbody--locked > * {
+  pointer-events: none;
+  opacity: 0.7;
+}

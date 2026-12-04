@@ -2,6 +2,7 @@
 // Nam, buổi đã qua.
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { as, type Fresh } from './m11Kit';
+import { lessonInSession } from './m12UiKit';
 
 export const vnDate = (ms = Date.now()) => new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10);
 /** Giờ Việt Nam hiện tại (HH:MM): buổi lập lúc này luôn nằm trong khung giờ "Giảng bài". */
@@ -38,9 +39,26 @@ export async function setLiveMode(s: Fresh, sesId: string, liveMode = 'live_cour
   await gv.dispose();
 }
 
-/** Lịch dạy: mở Trang buổi đầu tiên trong lịch tuần rồi bấm "Giảng bài" (buổi nằm trong khung giờ dạy). */
-export async function startFromSchedule(page: import('@playwright/test').Page) {
+/**
+ * Lịch dạy (0.13.9): mở Trang buổi đầu tiên trong lịch tuần, tab Live → Bắt đầu Live (cấp mã), rồi bấm "Giảng bài"
+ * (màn dạy). Buổi phải có bài (không thì Live mờ): truyền `s` để tự thêm một bài khi Live đang mờ.
+ */
+export async function startFromSchedule(
+  page: import('@playwright/test').Page,
+  s?: Fresh,
+  mode = 'live_course',
+) {
   await page.getByTestId('week-open').first().click();
+  const tab = page.getByRole('tab', { name: 'Live' });
+  if (s && (await tab.isDisabled())) {
+    const id = /buoi=([\w-]+)/.exec(page.url())![1];
+    await lessonInSession(s, id);
+    await page.reload();
+  }
+  await tab.click();
+  await page.getByTestId('live-mode').selectOption(mode);
+  await page.getByTestId('live-start').click();
+  await page.getByTestId('session-code').waitFor();
   await page.getByTestId('panel-start').click();
 }
 
@@ -53,7 +71,7 @@ export async function startTodayLive(page: import('@playwright/test').Page, s: F
   // Nạp lại app: trang có thể đang ở "Lịch dạy" (đổi hash sang chính nó thì không tải lại danh sách buổi).
   await page.goto('about:blank');
   await page.goto('/#/hom-nay');
-  await startFromSchedule(page);
+  await startFromSchedule(page, s);
   const code = page.getByTestId('session-code');
   await code.waitFor();
   return (await code.textContent())!.trim();

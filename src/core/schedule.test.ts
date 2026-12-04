@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocal,
   checkScheduleRows,
+  DONE_NAME,
   editUntil,
   expandLessons,
   expandSchedules,
@@ -18,13 +19,15 @@ import {
   normTime,
   normWeekday,
   parseLessonRef,
-  planLessons,
+  fixedLessons,
+  hasResources,
   regenSessions,
-  type Branch,
-  type PlanSession,
+  sessionState,
   type ScheduleSpec,
+  type SessionStatus,
 } from './schedule';
 
+const DAY = 86_400_000;
 const MON_THU: ScheduleSpec[] = [
   {
     id: 's1',
@@ -47,26 +50,6 @@ const MON_THU: ScheduleSpec[] = [
     toDate: '2026-11-12',
   },
 ];
-const BRANCHES: Branch[] = [
-  {
-    id: 'b1',
-    isDefault: true,
-    lessons: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10'],
-  },
-  {
-    id: 'b2',
-    isDefault: false,
-    lessons: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'],
-  },
-];
-const asPlan = (slots: ReturnType<typeof expandSchedules>): PlanSession[] =>
-  slots.map((s, i) => ({
-    id: `x${String(i + 1).padStart(2, '0')}`,
-    at: s.at,
-    status: 'planned',
-    branchIds: s.branchIds,
-    lessonRef: null,
-  }));
 
 describe('giờ Việt Nam', () => {
   it('ngày, giờ, thứ theo UTC+7; Thứ 2 của tuần', () => {
@@ -116,103 +99,6 @@ describe('buổi tự sinh từ lịch', () => {
     expect(localDate(slots[19].at)).toBe('2026-11-12');
     for (const s of slots) expect(localWeekday(s.at)).toBe(s.scheduleId === 's1' ? 1 : 4);
     expect(slots.filter((s) => s.mode === 'remote')).toHaveLength(10);
-  });
-
-  it('lesson đúng thứ tự mỗi nhánh', () => {
-    const plan = planLessons(asPlan(expandSchedules(MON_THU)), BRANCHES);
-    const refs = [...plan.values()].map((p) => p.items.map((i) => i.ref).join());
-    expect(refs).toEqual([
-      'a1',
-      'p1',
-      'a2',
-      'p2',
-      'a3',
-      'p3',
-      'a4',
-      'p4',
-      'a5',
-      'p5',
-      'a6',
-      'p6',
-      'a7',
-      'p7',
-      'a8',
-      'p8',
-      'a9',
-      'p9',
-      'a10',
-      'p10',
-    ]);
-  });
-
-  it('buổi trống nhánh học nhánh mặc định; hết bài thì báo null', () => {
-    const plan = planLessons(
-      [
-        { id: 'a', at: 1, status: 'planned', branchIds: [], lessonRef: null },
-        { id: 'b', at: 2, status: 'planned', branchIds: ['b9'], lessonRef: null },
-      ],
-      [{ id: 'b1', isDefault: true, lessons: ['x'] }],
-    );
-    expect(plan.get('a')!.items).toEqual([{ branch: 'b1', ref: 'x' }]);
-    expect(plan.get('b')!.items).toEqual([{ branch: 'b1', ref: null }]);
-  });
-
-  it('nghỉ buổi 3 → bài của buổi 3 dời sang buổi kế tiếp cùng nhánh, các buổi sau dời theo; buổi đã dạy không đổi', () => {
-    const one: Branch[] = [
-      { id: 'b1', isDefault: true, lessons: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'] },
-    ];
-    const base: PlanSession[] = [1, 2, 3, 4, 5].map((n) => ({
-      id: `s${n}`,
-      at: n,
-      status: 'planned',
-      branchIds: [],
-      lessonRef: null,
-    }));
-    // Buổi 1, 2 đã dạy (lesson cố định khi bắt đầu).
-    base[0] = {
-      ...base[0],
-      status: 'done',
-      lessonRef: { kind: 'lesson', items: [{ branch: 'b1', ref: 'L1' }] },
-    };
-    base[1] = {
-      ...base[1],
-      status: 'done',
-      lessonRef: { kind: 'lesson', items: [{ branch: 'b1', ref: 'L2' }] },
-    };
-    const before = planLessons(base, one);
-    expect(base.map((s) => before.get(s.id)!.items[0].ref)).toEqual(['L1', 'L2', 'L3', 'L4', 'L5']);
-    const cancelled = base.map((s) => (s.id === 's3' ? { ...s, status: 'cancelled' as const } : s));
-    const after = planLessons(cancelled, one);
-    expect(after.get('s3')!.items).toEqual([]);
-    expect(after.get('s4')!.items[0].ref).toBe('L3');
-    expect(after.get('s5')!.items[0].ref).toBe('L4');
-    expect(after.get('s1')!.items[0].ref).toBe('L1');
-    expect(after.get('s2')!.items[0].ref).toBe('L2');
-  });
-
-  it('ôn tập / kiểm tra / tự do không lấy bài; bài chọn tay đánh dấu đã dùng', () => {
-    const one: Branch[] = [{ id: 'b1', isDefault: true, lessons: ['L1', 'L2', 'L3'] }];
-    const plan = planLessons(
-      [
-        { id: 's1', at: 1, status: 'planned', branchIds: [], lessonRef: { kind: 'review' } },
-        { id: 's2', at: 2, status: 'planned', branchIds: [], lessonRef: null },
-        {
-          id: 's3',
-          at: 3,
-          status: 'planned',
-          branchIds: [],
-          lessonRef: { kind: 'lesson', items: [{ branch: 'b1', ref: 'L2' }] },
-        },
-        { id: 's4', at: 4, status: 'planned', branchIds: [], lessonRef: null },
-      ],
-      one,
-    );
-    expect(plan.get('s1')).toEqual({ kind: 'review', items: [] });
-    expect(plan.get('s2')!.items[0].ref).toBe('L1');
-    expect(plan.get('s3')!.items[0].ref).toBe('L2');
-    expect(plan.get('s4')!.items[0].ref).toBe('L3');
-    expect(parseLessonRef('{"kind":"test"}')).toEqual({ kind: 'test' });
-    expect(parseLessonRef('hỏng')).toBeNull();
   });
 
   it('đổi lịch: chỉ sinh lại buổi planned chưa có dữ liệu; buổi giữ lại giữ chỗ giờ của nó', () => {
@@ -294,47 +180,76 @@ describe('màn Hôm nay', () => {
   });
 });
 
-describe('lesson nhiều buổi (S2b phiên 47)', () => {
-  it('lộ trình hai nhánh có lesson 2 buổi: 20 buổi đúng, bài nhiều buổi liền nhau', () => {
-    const a = expandLessons([
-      { lessons: [{ ref: 'a1' }, { ref: 'a2', sessions: 2 }] },
-      { lessons: Array.from({ length: 7 }, (_, i) => ({ ref: `a${i + 3}` })) },
-    ]);
-    expect(a).toEqual(['a1', 'a2', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']);
-    const plan = planLessons(asPlan(expandSchedules(MON_THU)), [
-      { ...BRANCHES[0], lessons: a },
-      BRANCHES[1],
-    ]);
-    const refs = [...plan.values()].map((p) => p.items.map((i) => i.ref).join());
-    expect(refs).toHaveLength(20);
-    expect(refs.filter((_, i) => i % 2 === 0)).toEqual(a);
+describe('dấu Xong / Chưa xong của buổi (0.13.9)', () => {
+  const at = atLocal('2026-12-07', '08:00');
+  const s = (o: { status?: SessionStatus; closedAt?: number | null }) => ({
+    status: 'planned' as SessionStatus,
+    closedAt: null,
+    scheduledAt: at,
+    ...o,
   });
+  it('đã chốt là Xong; hết 23:59 mà chưa chốt là Chưa xong; trong ngày hoặc chưa tới thì không dấu; nghỉ là Nghỉ', () => {
+    const endOfDay = atLocal('2026-12-07', '23:59');
+    expect(sessionState(s({ closedAt: at + 1 }), at)).toBe('done');
+    expect(sessionState(s({ closedAt: at + 1, status: 'done' }), endOfDay + DAY)).toBe('done');
+    expect(sessionState(s({}), at - 5 * DAY)).toBe('open');
+    expect(sessionState(s({}), endOfDay)).toBe('open');
+    expect(sessionState(s({ status: 'live' }), endOfDay + 59_000)).toBe('open');
+    expect(sessionState(s({}), endOfDay + 60_000)).toBe('overdue');
+    expect(sessionState(s({ status: 'done' }), endOfDay + DAY)).toBe('overdue');
+    expect(sessionState(s({ status: 'cancelled' }), endOfDay + DAY)).toBe('cancelled');
+    expect(sessionState({ ...s({}), scheduledAt: null }, at)).toBe('open');
+    expect(DONE_NAME.done).toBe('Xong');
+    expect(DONE_NAME.overdue).toBe('Chưa xong');
+  });
+  it('buổi có bài giảng khi tab Bài giảng có tài nguyên (kể cả bị tắt)', () => {
+    expect(hasResources({ items: [], lesson: { items: [] } })).toBe(false);
+    expect(hasResources({ items: [{}], lesson: { items: [] } })).toBe(true);
+    expect(hasResources({ lesson: { items: [{ itemId: 'x' }] } })).toBe(true);
+    expect(hasResources({ lesson: { items: [{ itemId: null }] } })).toBe(false);
+  });
+});
 
-  it('buổi đã dạy phần 1 của lesson 2 buổi: buổi sau vẫn học phần 2', () => {
-    const branches: Branch[] = [{ id: 'b1', isDefault: true, lessons: ['L1', 'L2', 'L2', 'L3'] }];
-    const plan = planLessons(
-      [
-        {
-          id: 's1',
-          at: 1,
-          status: 'done',
-          branchIds: [],
-          lessonRef: { kind: 'lesson', items: [{ branch: 'b1', ref: 'L1' }] },
-        },
-        {
-          id: 's2',
-          at: 2,
-          status: 'done',
-          branchIds: [],
-          lessonRef: { kind: 'lesson', items: [{ branch: 'b1', ref: 'L2' }] },
-        },
-        { id: 's3', at: 3, status: 'planned', branchIds: [], lessonRef: null },
-        { id: 's4', at: 4, status: 'planned', branchIds: [], lessonRef: null },
-      ],
-      branches,
-    );
-    expect(plan.get('s3')!.items[0].ref).toBe('L2');
-    expect(plan.get('s4')!.items[0].ref).toBe('L3');
+describe('lesson của buổi (0.13.9: không tự gán)', () => {
+  it('chỉ buổi được chọn bài mới có bài; buổi chưa chọn và buổi nghỉ không có', () => {
+    const plan = fixedLessons([
+      { id: 'a', at: 1, status: 'planned', branchIds: [], lessonRef: null },
+      {
+        id: 'b',
+        at: 2,
+        status: 'planned',
+        branchIds: [],
+        lessonRef: { kind: 'lesson', items: [{ branch: 'b1', ref: 'L2' }] },
+      },
+      { id: 'c', at: 3, status: 'planned', branchIds: [], lessonRef: { kind: 'review' } },
+      {
+        id: 'd',
+        at: 4,
+        status: 'cancelled',
+        branchIds: [],
+        lessonRef: { kind: 'lesson', items: [{ branch: 'b1', ref: 'L3' }] },
+      },
+    ]);
+    expect(plan.get('a')).toEqual({ kind: 'auto', items: [] });
+    expect(plan.get('b')).toEqual({ kind: 'lesson', items: [{ branch: 'b1', ref: 'L2' }] });
+    expect(plan.get('c')).toEqual({ kind: 'review', items: [] });
+    expect(plan.get('d')!.items).toEqual([]);
+  });
+});
+
+describe('lesson nhiều buổi (S2b phiên 47)', () => {
+  it('lesson 2 buổi chiếm hai buổi liền nhau', () => {
+    expect(
+      expandLessons([
+        { lessons: [{ ref: 'a1' }, { ref: 'a2', sessions: 2 }] },
+        { lessons: [{ ref: 'a3' }] },
+      ]),
+    ).toEqual(['a1', 'a2', 'a2', 'a3']);
+  });
+  it('đọc lesson_ref đã lưu; hỏng thì coi như chưa chọn', () => {
+    expect(parseLessonRef(JSON.stringify({ kind: 'review' }))).toEqual({ kind: 'review' });
+    expect(parseLessonRef('{hỏng')).toBeNull();
+    expect(parseLessonRef(null)).toBeNull();
   });
 });
 

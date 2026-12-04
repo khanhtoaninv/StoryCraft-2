@@ -10,10 +10,12 @@ import {
   atLocal,
   localDate,
   localTime,
+  DONE_NAME,
   localWeekday,
   mondayOf,
   MODE_NAME,
   MODES,
+  sessionState,
   WEEKDAY_NAME,
   type SessionMode,
 } from '../core/schedule';
@@ -35,7 +37,7 @@ import {
   useGet,
 } from './OpsKit';
 import { useEntryState } from './navBack';
-import { STATUS_TONE } from './SessionPanel';
+import { STATE_TONE } from './SessionPanel';
 import { sessionHash } from './sessionLinks';
 import { LessonWarnActions, SchoolToday } from './SchoolToday';
 
@@ -402,7 +404,7 @@ export function LessonGrid({ sid }: { sid: string }) {
                           const none =
                             s.status === 'planned' &&
                             s.lesson.kind === 'auto' &&
-                            s.lesson.items.some((i) => !i.ref);
+                            !s.lesson.items.length;
                           return (
                             <button
                               key={s.id}
@@ -424,13 +426,9 @@ export function LessonGrid({ sid }: { sid: string }) {
                                 {localTime(s.scheduledAt!)}
                               </b>
                               <span>{lessonText(s)}</span>
-                              {s.status !== 'planned' && (
-                                <Badge tone={STATUS_TONE[s.status]}>
-                                  {s.status === 'done'
-                                    ? 'Đã dạy'
-                                    : s.status === 'live'
-                                      ? 'Đang dạy'
-                                      : 'Nghỉ'}
+                              {sessionState(s, Date.now()) !== 'open' && (
+                                <Badge tone={STATE_TONE[sessionState(s, Date.now())]}>
+                                  {DONE_NAME[sessionState(s, Date.now())]}
                                 </Badge>
                               )}
                             </button>

@@ -8,7 +8,7 @@ import { randomHex } from '../secret';
 import type { SchoolStore } from '../schoolDb';
 import type { Ctx, Handler } from './api';
 import { fail, str } from './http';
-import { classPlan, mySub, sessionIn, wholeClass, type SessionRow } from './sessions';
+import { assertOpen, classPlan, mySub, sessionIn, wholeClass, type SessionRow } from './sessions';
 
 const now = () => Date.now();
 const DAY = 86_400_000;
@@ -272,8 +272,9 @@ export const RECORD_H: Record<string, Handler> = {
    */
   sessionRecords: async (c) => {
     const s = await sessionIn(c);
-    if (s.status !== 'live' && s.status !== 'done')
-      throw fail(409, 'status', 'Chỉ ghi sổ cho buổi đang dạy hoặc đã dạy.');
+    // 0.13.9: nhập sổ tự do ở mọi thời điểm (kể cả dạy chay, trước giờ); buổi đã chốt thì khóa.
+    if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
+    assertOpen(s);
     const store = c.db!;
     // Bản 3.2 D4: danh sách theo ngày của buổi (em chuyển đến / đi có ngày hiệu lực).
     const roster = new Set(

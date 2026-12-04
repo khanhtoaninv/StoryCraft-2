@@ -97,12 +97,10 @@ for (const size of SIZES) {
       await expectNoSideScroll(page, '14 Lịch dạy');
 
       await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
-      await page.getByRole('tab', { name: 'Hoạt động' }).click(); // mở tab ghi sổ của buổi quá giờ thì hỏi ghi sổ bù
-      await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
+      await page.getByRole('tab', { name: 'Hoạt động' }).click();
       await expect(page.getByTestId('tab-activity')).toBeVisible();
       await expectNoSideScroll(page, '15 Hoạt động');
-      await page.getByRole('tab', { name: 'Báo cáo' }).click();
-      await expect(page.getByTestId('tab-report')).toBeVisible();
+      await expect(page.getByTestId('tab-report')).toBeVisible(); // 0.13.9: Báo cáo nằm trong Hoạt động
       await expectNoSideScroll(page, '15 Báo cáo');
     });
 

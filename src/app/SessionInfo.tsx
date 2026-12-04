@@ -1,9 +1,8 @@
 // Trang buổi, tab Thông tin (bản phác `docs/ban-phac/mo-13a/trang-buoi-thong-tin.html`): "Thông tin chung" (ngày giờ,
-// giáo viên; hình thức và chế độ buổi một hàng; mã vào buổi khi Live; tên buổi học; nội dung buổi học, gõ `@` lấy
+// giáo viên; hình thức; tên buổi học; nội dung buổi học, gõ `@` lấy
 // Thông tin của lesson) rồi Lesson Plan. Không có danh sách học sinh.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from '../core/apiClient';
-import { sessionLink } from '../core/rosterRules';
 import { MODE_NAME, MODES, type SessionMode } from '../core/schedule';
 import { unitEntries } from '../core/curriculumData';
 import type { Curriculum } from '../core/serverLib';
@@ -14,14 +13,6 @@ import { libApi } from './ctx';
 import { foldName, type Person } from './MentionArea';
 import { ContentEditor, type LessonOption } from './ContentEditor';
 import { PlanEditor } from './PlanEditor';
-import { Qr } from './QrCode';
-
-export const LIVE_MODE_NAME = {
-  present: 'Trình chiếu',
-  live_course: 'Live Course',
-  live_quiz: 'Live Quiz',
-} as const;
-export type LiveMode = keyof typeof LIVE_MODE_NAME;
 
 interface InfoRef {
   curriculumId: string;
@@ -51,7 +42,6 @@ export function SessionInfo({
   s,
   canTeach,
   teacherName,
-  joinCode,
   roster,
   teachers = [],
   call,
@@ -62,10 +52,9 @@ export function SessionInfo({
   cid: string;
   /** Đường API của buổi. */
   base: string;
-  s: SessionView & { liveMode?: LiveMode };
+  s: SessionView;
   canTeach: boolean;
   teacherName: string;
-  joinCode: string | null;
   roster: Person[];
   /** Giáo viên của trường, để gõ `@` chèn thẻ giáo viên. */
   teachers?: Person[];
@@ -104,8 +93,6 @@ export function SessionInfo({
     });
   }, [sid, cid, base]);
 
-  const live = s.status === 'live';
-  const mode = s.liveMode ?? 'present';
   const planned = canTeach && s.status === 'planned';
   const writable = canTeach && s.status !== 'cancelled';
   const options: (LessonOption & { curriculumId: string; lessonId: string })[] = branches
@@ -265,42 +252,7 @@ export function SessionInfo({
               ))}
             </select>
           </label>
-          <label className="ses-kv">
-            <span className="acc-muted">Chế độ buổi</span>
-            <select
-              className="ui-input ses-select"
-              value={mode}
-              disabled={!writable || s.status === 'done'}
-              data-testid="prep-live-mode"
-              onChange={(e) => void call('PATCH', base, { liveMode: e.target.value as LiveMode })}
-            >
-              {(Object.keys(LIVE_MODE_NAME) as LiveMode[]).map((m) => (
-                <option key={m} value={m}>
-                  {LIVE_MODE_NAME[m]}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
-        {live && joinCode && (
-          <div className="acc-row" data-testid="panel-join">
-            <Qr text={sessionLink(location.origin, joinCode)} width={150} testId="session-qr" />
-            <div className="acc-group">
-              <span className="acc-muted">Mã buổi</span>
-              <b className="acc-code ops-stat__value" data-testid="session-code">
-                {joinCode}
-              </b>
-              <span className="acc-muted">
-                Học sinh mở {location.origin}/#/hoc, nhập mã (hoặc quét QR), chọn tên.
-              </span>
-            </div>
-          </div>
-        )}
-        {mode !== 'present' && s.status === 'planned' && (
-          <p className="acc-muted" data-testid="sb-code-later">
-            Mã vào buổi có khi bắt đầu buổi.
-          </p>
-        )}
         <div className="ops-field ses-title">
           <label className="ops-field__label" htmlFor="sb-title">
             Tên buổi học · gõ @ để chọn bài trong giáo trình

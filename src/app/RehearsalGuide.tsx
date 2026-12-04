@@ -145,7 +145,7 @@ function tasksOf(me: Me): Task[] {
       {
         id: 'gv3',
         week: 'Tuần 1',
-        text: 'Kết thúc: điểm danh ba biểu tượng, tick "Đã dạy xong lesson chính", Chốt buổi',
+        text: 'Kết thúc: điểm danh ba biểu tượng, viết báo cáo, Chốt buổi (dấu Xong)',
         href: '#/hom-nay',
       },
       { id: 'gv4', week: 'Tuần 2', text: 'Ghi sổ bù buổi quên chốt', href: '#/hom-nay' },

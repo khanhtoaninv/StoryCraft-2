@@ -153,6 +153,9 @@ export interface TabItem {
   label: string;
   count?: number;
   soon?: string;
+  /** Tab mờ, không bấm được; `title` nói lý do. */
+  disabled?: boolean;
+  title?: string;
 }
 export function Tabs({
   items,
@@ -174,6 +177,8 @@ export function Tabs({
           role="tab"
           className="ops-tab"
           aria-selected={t.id === value}
+          disabled={t.disabled}
+          title={t.disabled ? t.title : undefined}
           onClick={() => onChange(t.id)}
         >
           {t.label}

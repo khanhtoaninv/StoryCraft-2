@@ -14,7 +14,8 @@ import {
   localWeekday,
   MODE_NAME,
   MODES,
-  STATUS_NAME,
+  DONE_NAME,
+  stateNow,
   WEEKDAY_NAME,
   type ScheduleFileRow,
   type ScheduleSpec,
@@ -48,6 +49,8 @@ export interface SessionView {
   late?: boolean;
   /** Tên buổi học do giáo viên đặt. */
   title?: string | null;
+  /** Giờ Chốt buổi (có là buổi Xong, đã khóa). */
+  closedAt?: number | null;
   lesson: {
     kind: 'auto' | 'review' | 'test' | 'free' | 'lesson';
     items: {
@@ -60,7 +63,6 @@ export interface SessionView {
       kind: string | null;
       /** Bản 3.2 đợt 5: buổi thứ mấy của Unit so với định mức; lesson đã tick xong (buổi đã dạy). */
       unit?: { unitName: string; n: number; quota: number | null; over: boolean } | null;
-      done?: boolean | null;
     }[];
   };
 }
@@ -70,9 +72,9 @@ export function lessonText(s: Pick<SessionView, 'status' | 'lesson'>): string {
   if (s.status === 'cancelled') return '—';
   if (s.lesson.kind !== 'auto' && s.lesson.kind !== 'lesson')
     return LESSON_KIND_NAME[s.lesson.kind];
-  if (!s.lesson.items.length) return 'Lớp chưa có giáo trình';
+  if (!s.lesson.items.length) return 'Chưa có bài';
   return s.lesson.items
-    .map((i) => (i.ref ? (i.title ?? 'Thiếu bài (chưa duyệt)') : 'Hết bài của nhánh'))
+    .map((i) => (i.ref ? (i.title ?? 'Thiếu bài (chưa duyệt)') : 'Chưa có bài'))
     .join(' · ');
 }
 export const whenText = (at: number | null) =>
@@ -555,15 +557,9 @@ export function SessionList({
                           {i.unit!.quota ? `/${i.unit!.quota}` : ''}
                         </span>
                       ))}
-                    {s.status === 'done' && s.lesson.items.some((i) => i.done === false) && (
-                      <span className="acc-warn" data-testid="session-partial">
-                        {' '}
-                        · dạy dở
-                      </span>
-                    )}
                   </td>
                   <td>{MODE_NAME[s.mode]}</td>
-                  <td>{STATUS_NAME[s.status]}</td>
+                  <td>{DONE_NAME[stateNow(s)] || '—'}</td>
                   <td>
                     {manage && (s.status === 'planned' || s.status === 'live') ? (
                       <select

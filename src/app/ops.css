@@ -4761,13 +4761,8 @@ button.vid-group__head {
 .sess-mark--done {
   color: var(--ui-ok);
 }
-.sess-mark--live {
+.sess-mark--overdue {
   color: var(--ui-warning);
-}
-/* Cùng ký hiệu nằm trong hàng (hộp Chọn từ giáo trình). */
-.sess-mark--inline {
-  position: static;
-  flex: none;
 }
 .cal-chip .sess-mark {
   position: static;
@@ -5683,4 +5678,23 @@ li[draggable='true'] {
     border: 0;
     padding: 2px 0;
   }
+}
+
+/* Trang buổi, tab Hoạt động (0.13.9): mục lục các phần và tiêu đề phần Báo cáo; tab mờ (Live chưa bật). */
+.ses-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+.ses-section {
+  display: grid;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+.ses-section__head {
+  margin: 0;
+}
+.ops-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

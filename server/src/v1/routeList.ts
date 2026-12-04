@@ -192,21 +192,7 @@ export const ROUTES: RouteDef[] = [
   ),
   // Hành trình lớp, mục của buổi, ghi chú chuẩn bị, thanh buổi, sản phẩm học sinh (sửa UX S1a, S1c, S3).
   d('classJourney', 'GET', '/schools/:sid/classes/:cid/journey', 'school', 'class.log'),
-  // Bản 3.2 đợt 5 (D6): tiến độ theo lesson của buổi; "Cần biết trước khi dạy" của lớp.
-  d(
-    'sessionLessons',
-    'PUT',
-    '/schools/:sid/classes/:cid/sessions/:seid/lessons',
-    'school',
-    'session.teach',
-  ),
-  d(
-    'sessionLessonsGet',
-    'GET',
-    '/schools/:sid/classes/:cid/sessions/:seid/lessons',
-    'school',
-    'class.log',
-  ),
+  // "Cần biết trước khi dạy" của lớp (0.13.9: bỏ tiến độ / tick lesson).
   d('classBrief', 'GET', '/schools/:sid/classes/:cid/brief', 'school', 'class.log'),
   // Bản 3.2 đợt 7: nhận xét chung của buổi, Lưu nháp / Chốt buổi.
   d(

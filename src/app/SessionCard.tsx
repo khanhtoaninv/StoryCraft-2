@@ -1,11 +1,11 @@
 // Thẻ buổi trên Hành trình lớp (S1a phiên 47; SPEC 3.1): ngày giờ, trạng thái (màu theo §9.2), bài theo lộ
 // trình, mục đã gắn, ghi chú chuẩn bị; buổi đã dạy thêm kết quả. Bấm thẻ mở ngăn buổi (Trước / Trong / Sau).
-import { STATUS_NAME } from '../core/schedule';
+import { DONE_NAME, sessionState } from '../core/schedule';
 import { lessonText, whenText } from './ClassSchedule';
 import type { JourneySession } from './journeyTypes';
 import { ITEM_KIND_NAME } from './journeyTypes';
 import { Badge } from './OpsKit';
-import { STATUS_TONE } from './SessionPanel';
+import { STATE_TONE } from './SessionPanel';
 
 export function SessionCard({
   s,
@@ -16,9 +16,8 @@ export function SessionCard({
   now: number;
   onOpen: (id: string) => void;
 }) {
-  const overdue = s.status === 'planned' && (s.scheduledAt ?? Infinity) + s.minutes * 60_000 < now;
-  const empty =
-    s.status === 'planned' && s.lesson.kind === 'auto' && s.lesson.items.some((i) => !i.ref);
+  const state = sessionState(s, now);
+  const overdue = state === 'overdue';
   const r = s.result;
   return (
     <button
@@ -36,8 +35,7 @@ export function SessionCard({
       </span>
       <span className="ops-jcard__body">
         <span data-testid="session-lesson">
-          {lessonText(s)} {empty && <Badge tone="warn">Hết bài</Badge>}{' '}
-          {s.isExam && <Badge tone="info">Kiểm tra</Badge>}
+          {lessonText(s)} {s.isExam && <Badge tone="info">Kiểm tra</Badge>}
         </span>
         {s.items.length > 0 && (
           <span className="acc-muted" data-testid="session-items">
@@ -63,14 +61,7 @@ export function SessionCard({
       </span>
       <span className="acc-row">
         {s.substituteId && <Badge tone="warn">Dạy thay</Badge>}
-        {overdue ? (
-          <Badge tone="warn">Chưa ghi sổ</Badge>
-        ) : (
-          <Badge tone={STATUS_TONE[s.status]}>
-            {STATUS_NAME[s.status]}
-            {s.late ? ' (ghi bù)' : ''}
-          </Badge>
-        )}
+        {state !== 'open' && <Badge tone={STATE_TONE[state]}>{DONE_NAME[state]}</Badge>}
       </span>
     </button>
   );

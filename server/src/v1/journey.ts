@@ -20,6 +20,7 @@ import { lessonItems, lessonMap, linksOf, parseLessonItemId, removedOf } from '.
 import { isManager, mayRead, namesOf, notFresh, type ItemRow as LibRow } from './library';
 import { loadLinks, seen } from './libShare';
 import {
+  assertOpen,
   branchesOfClass,
   classPlan,
   mySub,
@@ -360,6 +361,7 @@ export const JOURNEY_H: Record<string, Handler> = {
    */
   sessionLessonAdd: async (c) => {
     const s = await sessionIn(c);
+    assertOpen(s);
     if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
     const cur = str(c.body.curriculumId, 64);
     const id = str(c.body.lessonId, 64);
@@ -385,6 +387,7 @@ export const JOURNEY_H: Record<string, Handler> = {
   /** Gỡ cả một lesson khỏi buổi (giao diện hỏi xác nhận). */
   sessionLessonRemove: async (c) => {
     const s = await sessionIn(c);
+    assertOpen(s);
     const n = await c.db!.run(
       'DELETE FROM session_lesson_links WHERE session_id = ? AND curriculum_id = ? AND lesson_id = ?',
       [s.id, c.params.cuid, c.params.lid],
@@ -418,6 +421,7 @@ export const JOURNEY_H: Record<string, Handler> = {
 
   sessionInfoRefsPut: async (c) => {
     const s = await sessionIn(c);
+    assertOpen(s);
     if (!Array.isArray(c.body.refs) || c.body.refs.length > 20)
       throw fail(400, 'refs', 'Danh sách lesson không hợp lệ.');
     const mine = await branchesOfClass(c, c.db!, s.class_id!);
@@ -440,6 +444,7 @@ export const JOURNEY_H: Record<string, Handler> = {
   /** Thêm một mục vào buổi (bài thư viện, tài nguyên, tệp của lớp, link). */
   sessionItemAdd: async (c) => {
     const s = await sessionIn(c);
+    assertOpen(s);
     if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
     const it = await readItem(c, s.class_id!);
     const n = await c.db!.first<{ n: number; m: number | null }>(
@@ -486,6 +491,7 @@ export const JOURNEY_H: Record<string, Handler> = {
   /** Sắp lại thứ tự mục của buổi: `order` = mã mục theo thứ tự mới. */
   sessionItemsOrder: async (c) => {
     const s = await sessionIn(c);
+    assertOpen(s);
     const order = Array.isArray(c.body.order) ? c.body.order.map((x) => str(x, 64)) : [];
     await c.db!.batch(
       order.map((id, i) => ({
@@ -499,6 +505,7 @@ export const JOURNEY_H: Record<string, Handler> = {
   /** Bỏ một mục khỏi buổi (giao diện hỏi xác nhận trước). */
   sessionItemDelete: async (c) => {
     const s = await sessionIn(c);
+    assertOpen(s);
     const virtual = parseLessonItemId(c.params.itid);
     if (virtual) {
       await dropLessonItem(c, s, virtual);
@@ -530,6 +537,7 @@ export const JOURNEY_H: Record<string, Handler> = {
    */
   sessionPrepPut: async (c) => {
     const s = await sessionIn(c);
+    assertOpen(s);
     const sets: string[] = [];
     const params: (string | null)[] = [];
     if (c.body.html !== undefined || c.body.text !== undefined) {
@@ -601,6 +609,7 @@ export const JOURNEY_H: Record<string, Handler> = {
   /** Thêm sản phẩm (giáo viên dán, đã khớp tên): `rows: [{ studentId, url, note? }]`. Buổi đang / đã dạy. */
   sessionWorksAdd: async (c) => {
     const s = await sessionIn(c);
+    assertOpen(s);
     // Bản 3.2 D7: chuẩn bị buổi (trước buổi) cũng thêm được sản phẩm để chiếu, chữa.
     if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
     const list = Array.isArray(c.body.rows) ? c.body.rows.slice(0, 200) : [];
@@ -641,6 +650,7 @@ export const JOURNEY_H: Record<string, Handler> = {
   /** Bỏ một sản phẩm (giao diện hỏi xác nhận). */
   sessionWorkDelete: async (c) => {
     const s = await sessionIn(c);
+    assertOpen(s);
     const n = await c.db!.run('DELETE FROM student_works WHERE id = ? AND session_id = ?', [
       c.params.wid,
       s.id,

@@ -125,7 +125,6 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
         'liveGet',
         'sessionJoined',
         'sessionWorks',
-        'sessionLessonsGet',
         'sessionSummaryGet',
         'sessionPrepGet',
         'sessionInfoRefs',

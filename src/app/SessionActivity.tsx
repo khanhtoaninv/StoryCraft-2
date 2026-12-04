@@ -1,6 +1,7 @@
-// Trang buổi, tab Hoạt động: mỗi em một hàng: điểm danh (ba biểu tượng), bài về nhà giao ở buổi trước (đã làm /
-// chưa làm và điểm thang 10), điểm trên lớp, điểm kiểm tra (buổi kiểm tra), nhận xét riêng (chỉ vào báo cáo của
-// em đó), "⋯" sao chép / chia sẻ ảnh / ghi chú hồ sơ. Dưới là sản phẩm học sinh (dán "tên em – link").
+// Trang buổi, tab Hoạt động, hai phần đầu (phần Báo cáo ở `SessionReport`): Điểm danh: mỗi em một hàng với điểm
+// danh (ba biểu tượng), bài về nhà giao ở buổi trước (đã làm / chưa làm và điểm thang 10), nhận xét riêng (chỉ vào
+// báo cáo của em đó), "⋯" sao chép / chia sẻ ảnh / ghi chú hồ sơ; Gamify: điểm trên lớp, điểm kiểm tra (buổi kiểm
+// tra), sản phẩm học sinh (dán "tên em – link"). Cùng dữ liệu với tab Điểm danh và Gamify của ngăn Quản lớp.
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { AttIcons, AttLegend, Seg } from './attKit';
@@ -150,8 +151,8 @@ export function SessionActivity({
 
   return (
     <div className="sb-tab" data-testid="tab-activity">
-      <section className="acc-card" data-testid="after-students">
-        <h3 className="acc-h3">Học sinh ({rows.length})</h3>
+      <section className="acc-card" id="sec-diem-danh" data-testid="after-students">
+        <h3 className="acc-h3">Điểm danh ({rows.length} học sinh)</h3>
         <p className="acc-muted pre-line" data-testid="activity-homework">
           Bài về nhà (giao ở buổi trước): {previousHomework || 'không ghi'}
         </p>
@@ -177,8 +178,6 @@ export function SessionActivity({
                 <th>Học sinh · nhận xét riêng</th>
                 <th>Điểm danh</th>
                 <th>Bài về nhà · điểm</th>
-                <th>Trên lớp</th>
-                {isExam && <th>Kiểm tra</th>}
                 <th />
               </tr>
             </thead>
@@ -228,8 +227,6 @@ export function SessionActivity({
                       {score(r, 'homeworkScore', 'Điểm bài về nhà', 'hw-score')}
                     </span>
                   </td>
-                  <td>{score(r, 'classScore', 'Điểm trên lớp', 'class-score')}</td>
-                  {isExam && <td>{score(r, 'score', 'Điểm kiểm tra', 'exam-score')}</td>}
                   <td>
                     <MoreMenu label={`Gửi phụ huynh, ghi chú: ${r.name}`}>
                       <button
@@ -270,6 +267,40 @@ export function SessionActivity({
             tự ghi); giáo viên sửa tay được.
           </p>
         )}
+      </section>
+      <section className="acc-card" id="sec-gamify" data-testid="activity-gamify">
+        <h3 className="acc-h3">Gamify</h3>
+        <p className="acc-muted">
+          Điểm trên lớp (thang 10){isExam ? ' và điểm kiểm tra' : ''}; điểm gamify trong màn dạy ghi
+          ở đây.
+        </p>
+        <div className="acc-scroll">
+          <table className="acc-table after-table">
+            <thead>
+              <tr>
+                <th>Học sinh</th>
+                <th>Trên lớp</th>
+                {isExam && <th>Kiểm tra</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.studentId} data-testid="gam-row">
+                  <td className="after-who">
+                    <span className="ops-person">
+                      <Avatar name={r.name} size={24} />
+                      <span className="ops-nowrap" title={r.name}>
+                        {r.name}
+                      </span>
+                    </span>
+                  </td>
+                  <td>{score(r, 'classScore', 'Điểm trên lớp', 'class-score')}</td>
+                  {isExam && <td>{score(r, 'score', 'Điểm kiểm tra', 'exam-score')}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
       <StudentWorks
         base={base}

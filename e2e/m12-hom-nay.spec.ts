@@ -72,7 +72,7 @@ test('giáo viên dạy 2 trường: Lịch dạy có buổi của cả hai (k�
   await expect(cards.nth(1)).toContainText(b.schoolName);
   await expect(cards.nth(1)).toContainText('dạy thay');
   // Mở buổi đầu trong lịch rồi bắt đầu: hiện mã buổi + QR.
-  await startFromSchedule(page);
+  await startFromSchedule(page, a);
   await expect(page.getByTestId('session-code')).toHaveText(/^\d{6}$/);
   await endTeach(page);
   await expect(page.getByTestId('shell-code')).toHaveCount(0);

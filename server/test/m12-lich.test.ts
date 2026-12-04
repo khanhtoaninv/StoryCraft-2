@@ -146,7 +146,7 @@ describe('bảng khung, tệp di chuyển', () => {
 });
 
 describe('lịch, lộ trình, buổi nghỉ', () => {
-  it('lớp 2 nhánh, lịch 2 buổi / tuần → 20 buổi đúng ngày, lesson đúng thứ tự mỗi nhánh', async () => {
+  it('lớp 2 nhánh, lịch 2 buổi / tuần → 20 buổi đúng ngày, không tự gán bài (0.13.9)', async () => {
     const { qt, gv, k, st, ph, b1, b2 } = await twoBranchClass('Lịch hai nhánh');
     const put = await qt.call('PUT', `${S()}/classes/${k.id}/schedules`, {
       schedules: [
@@ -178,11 +178,9 @@ describe('lịch, lộ trình, buổi nghỉ', () => {
     expect(localDate(list[0].scheduledAt)).toBe('2027-01-11');
     expect(localDate(list[19].scheduledAt)).toBe('2027-03-18');
     for (const s of list) expect(localWeekday(s.scheduledAt)).toBe(s.mode === 'onsite' ? 1 : 4);
-    const mon = list.filter((s) => s.mode === 'onsite').map((s) => s.lesson.items[0].ref);
-    const thu = list.filter((s) => s.mode === 'remote').map((s) => s.lesson.items[0].ref);
-    expect(mon).toEqual(st);
-    expect(thu).toEqual(ph);
-    expect(list[0].lesson.items[0].title).toBe('Starters 1');
+    // Bỏ tự gán bài: buổi sinh từ lịch chưa có bài (hiện "Chưa có bài"), giáo viên tự chọn.
+    for (const s of list) expect(s.lesson).toEqual({ kind: 'auto', items: [] });
+    expect(st.length + ph.length).toBeGreaterThan(0);
     // Lưu lại cùng lịch: không sinh trùng.
     const again = await qt.call('PUT', `${S()}/classes/${k.id}/schedules`, {
       schedules: (await qt.get(`${S()}/classes/${k.id}/schedules`)).data.schedules,
@@ -197,7 +195,7 @@ describe('lịch, lộ trình, buổi nghỉ', () => {
     ).toBe(403);
   });
 
-  it('nghỉ buổi 3 → bài của buổi 3 dời sang buổi kế tiếp của nhánh; buổi đã dạy không đổi; khôi phục được', async () => {
+  it('buổi chỉ có bài khi giáo viên chọn; nghỉ buổi không lấy bài, khôi phục được; đổi sang ôn tập', async () => {
     const { qt, gv, k, st, b1 } = await twoBranchClass('Lịch nghỉ');
     await qt.call('PUT', `${S()}/classes/${k.id}/schedules`, {
       schedules: [
@@ -214,35 +212,23 @@ describe('lịch, lộ trình, buổi nghỉ', () => {
     });
     const base = `${S()}/classes/${k.id}/sessions`;
     let list = (await gv.get(base)).data as any[];
-    expect(list.map((s) => s.lesson.items[0].ref)).toEqual(st.slice(0, 5));
-    // Buổi 1 dạy xong (mở rồi kết thúc): lesson ghi cố định.
-    await gv.post(`${S()}/classes/${k.id}/live`);
-    await gv.post(`${S()}/classes/${k.id}/live/end`);
-    // Bản 3.2 D6: chưa tick "Đã dạy xong lesson chính" thì lesson là dạy dở, buổi sau gợi ý lại.
-    list = (await gv.get(base)).data as any[];
-    const taught = list.find((s) => s.status === 'done');
-    expect(list.find((s) => s.status === 'planned').lesson.items[0].ref).toBe(st[0]);
-    expect(
-      (
-        await gv.call('PUT', `${base}/${taught.id}/lessons`, {
-          items: [{ branch: b1, ref: st[0], role: 'main', done: true }],
-        })
-      ).status,
-    ).toBe(200);
+    expect(list.every((s) => s.lesson.items.length === 0)).toBe(true);
+    // Chủ nhiệm chọn bài cho buổi 1: chỉ buổi đó có bài.
+    const pick = await gv.call('PATCH', `${base}/${list[0].id}`, {
+      lesson: { items: [{ branch: b1, ref: st[0] }] },
+    });
+    expect(pick.status, pick.text).toBe(200);
     const cancel = await qt.post(`${base}/${list[2].id}/cancel`, { cancelled: true });
     expect(cancel.status, cancel.text).toBe(200);
     list = (await gv.get(base)).data as any[];
+    expect(list[0].lesson.items[0].ref).toBe(st[0]);
+    expect(list.filter((s) => s.lesson.items.length > 0)).toHaveLength(1);
     expect(list.find((s) => s.status === 'cancelled').lesson.items).toEqual([]);
-    // Buổi đã dạy (mở tay hôm nay, đã tick xong) giữ bài đầu; buổi theo kế hoạch học tiếp, buổi nghỉ không lấy bài:
-    // không nghỉ thì 4 buổi còn lại là bài 2, 3, 5, 6; có nghỉ thì 2, 3, 4, 5.
-    expect(list.find((s) => s.status === 'done').lesson.items[0].ref).toBe(st[0]);
-    const live = list.filter((s) => s.status === 'planned').map((s) => s.lesson.items[0].ref);
-    expect(live).toEqual(st.slice(1, 5));
     const off = list.find((s) => s.status === 'cancelled').id;
     expect((await qt.post(`${base}/${off}/cancel`, { cancelled: true })).status).toBe(409);
     expect((await qt.post(`${base}/${off}/cancel`, { cancelled: false })).status).toBe(200);
     // Chủ nhiệm đổi lesson của buổi: ôn tập không lấy bài.
-    const first = ((await gv.get(base)).data as any[]).find((s) => s.status === 'planned');
+    const first = ((await gv.get(base)).data as any[]).find((s) => s.id === list[1].id);
     expect((await gv.call('PATCH', `${base}/${first.id}`, { lesson: 'review' })).status).toBe(200);
     const after = ((await gv.get(base)).data as any[]).find((s) => s.id === first.id);
     expect(after.lesson).toEqual({ kind: 'review', items: [] });

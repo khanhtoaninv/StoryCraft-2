@@ -1,21 +1,16 @@
-// Trang buổi, tab Báo cáo: A. gửi phụ huynh (nhận xét chung, bài tập về nhà, sao chép thành văn bản dán Zalo);
-// B. nội bộ (Vấn đề và Kiến nghị); "Bài đã dạy", ô "Đã dạy xong lesson", điểm danh tự lấy từ tab Hoạt động;
-// Lưu nháp / Chốt buổi. Rời ô là tự lưu (không đổi trạng thái chốt).
-import { useCallback, useEffect, useState } from 'react';
+// Trang buổi, phần Báo cáo của tab Hoạt động: A. gửi phụ huynh (nhận xét chung, bài tập về nhà, sao chép thành
+// văn bản dán Zalo); B. nội bộ (Vấn đề và Kiến nghị); "Bài đã dạy" (bài đã mở), điểm danh lấy từ phần Điểm danh;
+// Lưu nháp / Chốt buổi / Mở buổi. Rời ô là tự lưu (không đổi trạng thái chốt). Chốt buổi: điểm danh đủ mọi học
+// sinh và báo cáo không trống; chốt là khóa buổi (0.13.9), bấm "Mở buổi" để sửa.
+import { useState } from 'react';
 import { api } from '../core/apiClient';
-import { toast } from '../ui/overlay';
+import { confirmDialog, toast } from '../ui/overlay';
 import { whenText, type SessionView } from './ClassSchedule';
 import type { SessionItem } from './journeyTypes';
 import { MentionArea, type Person } from './MentionArea';
 import { ATT_NAME, ATT_TONE, Badge, SoonList, type AttState } from './OpsKit';
 import { classLines, copyText, type BookRow, type Report } from './sessionBook';
 
-interface Mark {
-  branch: string;
-  ref: string;
-  role: string;
-  done: boolean;
-}
 type Field = 'summary' | 'homework' | 'issues';
 const BODY_KEY: Record<Field, string> = { summary: 'text', homework: 'homework', issues: 'issues' };
 
@@ -28,6 +23,7 @@ export function SessionReport({
   rows,
   report,
   editable,
+  canTeach,
   onSaved,
 }: {
   /** Đường API của buổi. */
@@ -38,7 +34,10 @@ export function SessionReport({
   roster: Person[];
   rows: BookRow[] | null;
   report: Report;
+  /** Sửa được: người dạy và buổi chưa chốt. */
   editable: boolean;
+  /** Người dạy (bấm được Chốt buổi / Mở buổi). */
+  canTeach: boolean;
   /** Báo cáo vừa ghi (cập nhật bản dùng chung; `closed` đổi thì đọc lại danh sách buổi). */
   onSaved: (next: Report, closed?: boolean) => void;
 }) {
@@ -47,20 +46,20 @@ export function SessionReport({
     homework: report.homework,
     issues: report.issues,
   });
-  const [marks, setMarks] = useState<Mark[]>([]);
-  const load = useCallback(
-    () => void api<Mark[]>('GET', `${base}/lessons`).then((r) => r.ok && setMarks(r.data)),
-    [base],
-  );
-  useEffect(load, [load]);
-  const mains = s.lesson.items.filter((m) => m.ref);
-  const doneOf = (ref: string) => !!marks.find((x) => x.ref === ref)?.done;
   const titles = (g: string) =>
     items.filter((x) => (x.group ?? 'library') === g).map((x) => x.title);
-  const lessons = mains
+  const lessons = s.lesson.items
+    .filter((m) => m.ref)
     .map((m) => m.title)
     .filter(Boolean)
     .join(', ');
+  // Điều kiện Chốt buổi: điểm danh đủ mọi học sinh, báo cáo (nhận xét chung) không trống.
+  const missing = [
+    ...(rows && rows.some((r) => !r.att)
+      ? [`còn ${rows.filter((r) => !r.att).length} học sinh chưa điểm danh`]
+      : []),
+    ...(!draft.summary.trim() ? ['nhận xét chung còn trống'] : []),
+  ];
 
   const blur = async (field: Field) => {
     if (draft[field].trim() === report[field].trim()) return;
@@ -77,27 +76,23 @@ export function SessionReport({
       text: draft.summary,
       homework: draft.homework,
       issues: draft.issues,
-      close,
+      ...(close ? { close: true } : {}),
     });
     if (!r.ok) return toast(r.message, 'error');
     toast(close ? 'Đã chốt buổi.' : 'Đã lưu nháp.');
-    onSaved({ ...report, ...draft, closedAt: close ? Date.now() : null }, true);
+    onSaved({ ...report, ...draft, closedAt: close ? Date.now() : null }, close);
   };
-  /** "Đã dạy xong lesson" của từng lesson (GT-20); không tích là dạy dở. */
-  const setDone = async (ref: string, v: boolean) => {
-    const list = [
-      ...mains.map((m) => ({
-        branch: m.branch,
-        ref: m.ref!,
-        role: 'main',
-        done: m.ref === ref ? v : doneOf(m.ref!),
-      })),
-      ...marks.filter((x) => x.role !== 'main' && !mains.some((m) => m.ref === x.ref)),
-    ];
-    setMarks(list);
-    const r = await api('PUT', `${base}/lessons`, { items: list });
-    if (!r.ok) toast(r.message, 'error');
-    load();
+  const reopen = async () => {
+    const ok = await confirmDialog({
+      title: 'Mở buổi để sửa?',
+      body: 'Dấu Xong của buổi mất ngay; sửa xong bấm Chốt buổi lại.',
+      confirmLabel: 'Mở buổi',
+    });
+    if (!ok.ok) return;
+    const r = await api('PUT', `${base}/summary`, { close: false });
+    if (!r.ok) return toast(r.message, 'error');
+    toast('Đã mở buổi.');
+    onSaved({ ...report, closedAt: null }, true);
   };
   const copy = async () => {
     const out = [
@@ -125,25 +120,56 @@ export function SessionReport({
     <div className="sb-tab" data-testid="tab-report">
       <div className="session-actions after-bar" data-testid="after-bar">
         <span className="acc-row">
-          {s.late && <Badge>Đã dạy (ghi bù)</Badge>}
-          {report.closedAt ? <Badge tone="ok">Đã chốt</Badge> : <Badge tone="warn">Nháp</Badge>}
+          {report.closedAt ? (
+            <Badge tone="ok">Xong · đã chốt (khóa)</Badge>
+          ) : (
+            <Badge tone="warn">Chưa chốt</Badge>
+          )}
         </span>
-        {editable && (
+        {canTeach && (
           <span className="acc-row">
-            <button type="button" className="ui-btn ui-btn--line" onClick={() => void save(false)}>
-              Lưu nháp
-            </button>
-            <button
-              type="button"
-              className="ui-btn ui-btn--primary"
-              data-testid="after-close"
-              onClick={() => void save(true)}
-            >
-              Chốt buổi
-            </button>
+            {report.closedAt ? (
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="after-reopen"
+                onClick={() => void reopen()}
+              >
+                Mở buổi
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  disabled={!editable}
+                  onClick={() => void save(false)}
+                >
+                  Lưu nháp
+                </button>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--primary"
+                  data-testid="after-close"
+                  disabled={!editable || missing.length > 0 || !rows}
+                  title={missing.length ? `Chưa chốt được: ${missing.join('; ')}` : undefined}
+                  onClick={() => void save(true)}
+                >
+                  Chốt buổi
+                </button>
+              </>
+            )}
           </span>
         )}
       </div>
+      {!report.closedAt && missing.length > 0 && (
+        <p className="acc-muted" data-testid="after-missing">
+          Chưa chốt được: {missing.join('; ')}.
+        </p>
+      )}
+      {report.closedAt && (
+        <p className="acc-muted">Buổi đã chốt nên chỉ đọc. Bấm "Mở buổi" để sửa.</p>
+      )}
       <section className="acc-card" data-testid="report-parents">
         <h3 className="acc-h3">A. Gửi phụ huynh</h3>
         <MentionArea
@@ -165,7 +191,7 @@ export function SessionReport({
           >
             Sao chép gửi Zalo
           </button>
-          <span className="acc-muted">Nhận xét riêng từng em gửi ở "⋯" của tab Hoạt động.</span>
+          <span className="acc-muted">Nhận xét riêng từng em gửi ở "⋯" của phần Điểm danh.</span>
         </span>
       </section>
       <section className="acc-card" data-testid="report-internal">
@@ -177,7 +203,7 @@ export function SessionReport({
         <div className="after-taught" data-testid="after-taught">
           {(
             [
-              ['Giáo trình', [...mains.map((m) => m.title ?? ''), ...titles('curriculum')]],
+              ['Giáo trình', titles('curriculum')],
               ['Thư viện', titles('library')],
             ] as [string, string[]][]
           ).map(([name, list]) => (
@@ -191,18 +217,6 @@ export function SessionReport({
             <span>{report.taught.student} sản phẩm</span>
           </section>
         </div>
-        {mains.map((m) => (
-          <label key={`${m.branch}~${m.ref}`} className="ui-check acc-check">
-            <input
-              type="checkbox"
-              data-testid="after-main-done"
-              checked={doneOf(m.ref!)}
-              disabled={!editable}
-              onChange={(e) => void setDone(m.ref!, e.target.checked)}
-            />
-            <span>Đã dạy xong lesson ({m.title ?? 'Lesson không còn'})</span>
-          </label>
-        ))}
         {rows && (
           <span className="acc-row" data-testid="report-att">
             {(Object.keys(ATT_NAME) as AttState[]).map((k) => (

@@ -10,7 +10,8 @@ import {
   unitEntries,
   type CLesson,
 } from '../../../src/core/curriculumData';
-import { unitTally, type LessonMark, type UnitInfo } from '../../../src/core/progress';
+import { activeSql } from '../../../src/core/rosterAt';
+import { unitTally, type UnitInfo } from '../../../src/core/progress';
 import {
   atLocal,
   checkScheduleRows,
@@ -19,7 +20,7 @@ import {
   expandSchedules,
   MODES,
   parseLessonRef,
-  planLessons,
+  fixedLessons,
   regenSessions,
   scheduleError,
   liveEndsAt,
@@ -159,10 +160,8 @@ export async function classPlan(
     [classId],
   );
   const branches = await branchesOfClass(c, store, classId);
-  const marks = await marksOfClass(store, classId);
-  const bySession = new Map<string, LessonMark[]>();
-  for (const m of marks) bySession.set(m.sessionId, [...(bySession.get(m.sessionId) ?? []), m]);
-  const plan = planLessons(
+  // 0.13.9: bỏ tự gán bài; buổi chỉ có bài khi giáo viên chọn (`lesson_ref`).
+  const plan = fixedLessons(
     rows.map((s) => ({
       id: s.id,
       at: s.scheduled_at,
@@ -170,12 +169,6 @@ export async function classPlan(
       branchIds: ids(s.branch_ids),
       lessonRef: parseLessonRef(s.lesson_ref),
     })),
-    branches,
-    // Bản 3.2 D6: buổi đã dạy chỉ trừ lesson đã tick "Đã dạy xong" (chưa ghi tiến độ thì theo lesson của buổi).
-    (x) => {
-      const m = bySession.get(x.id);
-      return m ? m.filter((k) => k.done).map((k) => ({ branch: k.branch, ref: k.ref })) : null;
-    },
   );
   // Đếm "Unit 1 · buổi 3/6" theo lesson chính của nhánh đầu của buổi (buổi nghỉ không tính).
   const ordered = rows.filter((s) => s.status !== 'cancelled');
@@ -218,53 +211,11 @@ export async function classPlan(
             title: k?.name ?? null,
             kind: it?.kind ?? null,
             unit: tallies.get(i.branch)?.get(s.id) ?? null,
-            done:
-              bySession.get(s.id)?.find((m) => m.branch === i.branch && m.ref === i.ref)?.done ??
-              null,
           };
         }),
       },
     };
   });
-}
-
-/** Dấu tiến độ (`session_lessons`) của mọi buổi đã dạy của lớp. */
-export async function marksOfClass(store: SchoolStore, classId: string): Promise<LessonMark[]> {
-  const rows = await store.all<{
-    session_id: string;
-    at: number | null;
-    branch: string;
-    ref: string;
-    role: string;
-    done: number;
-    shown: string;
-  }>(
-    `SELECT l.session_id, coalesce(s.started_at, s.scheduled_at) AS at, l.branch, l.ref, l.role, l.done,
-       '[]' AS shown FROM session_lessons l JOIN sessions s ON s.id = l.session_id
-     WHERE s.class_id = ? AND s.status IN ('live', 'done')`,
-    [classId],
-  );
-  return rows.map((r) => ({
-    sessionId: r.session_id,
-    at: r.at ?? 0,
-    branch: r.branch,
-    ref: r.ref,
-    role: (['main', 'extra', 'reopen'].includes(r.role) ? r.role : 'main') as LessonMark['role'],
-    done: r.done === 1,
-    shown: ids(r.shown),
-  }));
-}
-
-/** Ghi lesson chính của buổi vừa bắt đầu / ghi bù vào `session_lessons` (chưa xong). */
-async function markStarted(store: SchoolStore, sessionId: string, lesson: string | null) {
-  const l = parseLessonRef(lesson);
-  if (l?.kind !== 'lesson' || !l.items.length) return;
-  await store.batch(
-    l.items.map((i) => ({
-      sql: "INSERT OR IGNORE INTO session_lessons (session_id, branch, ref, role, done) VALUES (?, ?, ?, 'main', 0)",
-      params: [sessionId, i.branch, i.ref],
-    })),
-  );
 }
 
 export const sessionOut = (s: SessionRow) => ({
@@ -291,6 +242,8 @@ export const sessionOut = (s: SessionRow) => ({
   late: s.end_reason === 'late',
   /** Tên buổi học do giáo viên đặt (trống: hiện tên lesson). */
   title: s.title ?? null,
+  /** Chốt buổi (0.13.9): có giờ chốt là buổi Xong và bị khóa. */
+  closedAt: s.closed_at ?? null,
 });
 
 /** Người gọi xem / sửa cả lớp (Vận hành, chủ nhiệm), không chỉ các buổi dạy thay. */
@@ -313,6 +266,63 @@ export async function sessionIn(c: Ctx): Promise<SessionRow> {
   return s;
 }
 
+/** Buổi đã chốt thì khóa: mọi thao tác ghi vào buổi bị từ chối cho tới khi bấm "Mở buổi" (0.13.9). */
+export function assertOpen(s: Pick<SessionRow, 'closed_at'>) {
+  if (s.closed_at) throw fail(409, 'locked', 'Buổi đã chốt: bấm "Mở buổi" để sửa.');
+}
+
+/**
+ * Chốt buổi (0.13.9): điểm danh đủ mọi học sinh của buổi và báo cáo không trống. Buổi đang dạy thì kết thúc
+ * (mã hết hiệu lực); buổi chưa dạy (dạy chay, ghi sổ trước / sau giờ) chuyển sang `done`. Ghi giờ chốt.
+ */
+export async function closeSession(c: Ctx, s: SessionRow, reportText: string | null | undefined) {
+  if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
+  const store = c.db!;
+  const text = (reportText ?? s.summary ?? '').trim();
+  const roster = await rosterOfClassAt(store, s);
+  const marked = new Set(
+    (
+      await store.all<{ student_id: string }>(
+        'SELECT student_id FROM attendance WHERE session_id = ?',
+        [s.id],
+      )
+    ).map((r) => r.student_id),
+  );
+  const missing = roster.filter((id) => !marked.has(id)).length;
+  if (missing || !text)
+    throw fail(
+      409,
+      'incomplete',
+      [
+        missing ? `Còn ${missing} học sinh chưa điểm danh.` : '',
+        !text ? 'Báo cáo buổi còn trống.' : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
+  const at = now();
+  if (s.status === 'live') await closeLive(c.env, store, s, 'closed', at);
+  else if (s.status === 'planned')
+    await store.run(
+      `UPDATE sessions SET status = 'done', teacher_id = coalesce(teacher_id, ?), started_at = coalesce(started_at, scheduled_at, ?),
+       ended_at = ?, end_reason = coalesce(end_reason, 'closed') WHERE id = ?`,
+      [c.user!.id, at, at, s.id],
+    );
+  await store.run('UPDATE sessions SET closed_at = ? WHERE id = ?', [at, s.id]);
+}
+
+/** Mã học sinh thuộc lớp theo ngày của buổi. */
+async function rosterOfClassAt(store: SchoolStore, s: SessionRow): Promise<string[]> {
+  const t = s.scheduled_at ?? s.started_at ?? now();
+  return (
+    await store.all<{ id: string }>(
+      `SELECT s.id FROM students s JOIN student_classes k ON k.student_id = s.id
+       WHERE k.class_id = ? AND ${activeSql('k', t)} AND s.status = 'active'`,
+      [s.class_id],
+    )
+  ).map((r) => r.id);
+}
+
 /**
  * Bắt đầu buổi (`planned` → `live`; mốc 12 đợt 6): cấp mã vào buổi 6 số duy nhất trên mọi trường (K13, bản
  * chính ở `sys.join_codes`), ghi người dạy, giờ bắt đầu, và ghi cố định lesson đang khớp của buổi (buổi sau
@@ -320,6 +330,7 @@ export async function sessionIn(c: Ctx): Promise<SessionRow> {
  */
 export async function startSession(c: Ctx, s: SessionRow): Promise<SessionRow> {
   if (s.status !== 'planned') throw fail(409, 'status', 'Buổi này không ở trạng thái chưa dạy.');
+  assertOpen(s);
   const store = c.db!;
   if (s.class_id) {
     // Bắt đầu buổi mới thì buổi đang dạy trước đó của lớp tự kết thúc (không chặn giáo viên).
@@ -329,16 +340,7 @@ export async function startSession(c: Ctx, s: SessionRow): Promise<SessionRow> {
     );
     for (const o of others) await endSession(c, o, 'replaced');
   }
-  let lesson = s.lesson_ref;
-  if (!lesson && s.class_id) {
-    const p = (await classPlan(c, store, s.class_id, (x) => x.id === s.id))[0];
-    lesson = JSON.stringify({
-      kind: 'lesson',
-      items: (p?.lesson.items ?? [])
-        .filter((i) => i.ref)
-        .map((i) => ({ branch: i.branch, ref: i.ref })),
-    });
-  }
+  const lesson = s.lesson_ref;
   // Bản 3.2 D8: chỉ buổi Live (Live Course / Live Quiz) có mã vào buổi; buổi trình chiếu không phát sinh mã.
   const liveMode = (s as SessionRow & { live_mode?: string }).live_mode ?? 'present';
   let code: string | null = null;
@@ -361,7 +363,6 @@ export async function startSession(c: Ctx, s: SessionRow): Promise<SessionRow> {
      WHERE id = ?`,
     [c.user!.id, at, code, lesson, s.id],
   );
-  await markStarted(store, s.id, lesson);
   return {
     ...s,
     status: 'live',
@@ -682,7 +683,7 @@ export const SESSION_H: Record<string, Handler> = {
     const sets: string[] = [];
     const params: (string | number | null)[] = [];
     if (c.body.lesson !== undefined) {
-      if (s.status !== 'planned') throw fail(409, 'status', 'Chỉ đổi lesson của buổi chưa dạy.');
+      assertOpen(s);
       const l = readLesson(c.body.lesson);
       sets.push('lesson_ref = ?', 'is_exam = ?');
       params.push(l ? JSON.stringify(l) : null, l?.kind === 'test' ? 1 : 0);
@@ -747,16 +748,6 @@ export const SESSION_H: Record<string, Handler> = {
     if (s.status !== 'planned') throw fail(409, 'status', 'Chỉ ghi bù buổi chưa bắt đầu.');
     const endAt = (s.scheduled_at ?? now()) + s.minutes * 60_000;
     if (endAt > now()) throw fail(409, 'early', 'Buổi chưa qua giờ: bắt đầu buổi như thường.');
-    let lesson = s.lesson_ref;
-    if (!lesson && s.class_id) {
-      const p = (await classPlan(c, c.db!, s.class_id, (x) => x.id === s.id))[0];
-      lesson = JSON.stringify({
-        kind: 'lesson',
-        items: (p?.lesson.items ?? [])
-          .filter((i) => i.ref)
-          .map((i) => ({ branch: i.branch, ref: i.ref })),
-      });
-    }
     await c.db!.run(
       `UPDATE sessions SET status = 'done', teacher_id = ?, started_at = ?, ended_at = ?, end_reason = 'late',
        lesson_ref = ?, edit_until = ? WHERE id = ?`,
@@ -764,14 +755,13 @@ export const SESSION_H: Record<string, Handler> = {
         c.user!.id,
         s.scheduled_at,
         endAt,
-        lesson,
+        s.lesson_ref,
         s.substitute_id
           ? editUntil({ at: s.scheduled_at, minutes: s.minutes, endedAt: now() })
           : s.edit_until,
         s.id,
       ],
     );
-    await markStarted(c.db!, s.id, lesson);
     return { ok: true, status: 'done' };
   },
 
@@ -900,12 +890,7 @@ export const SESSION_H: Record<string, Handler> = {
         const noGrade = new Set<string>();
         const plan = await classPlan(c, store, k.id, (x) => {
           if (!mine(x) || x.scheduled_at === null) return false;
-          if (
-            x.status === 'done' &&
-            !x.closed_at &&
-            !x.summary &&
-            x.scheduled_at > today - 14 * DAY
-          )
+          if (x.status === 'done' && !x.closed_at && x.scheduled_at > today - 14 * DAY)
             noReport.add(x.id);
           if (x.status === 'done' && toGrade.has(x.id) && x.scheduled_at > today - 14 * DAY)
             noGrade.add(x.id);

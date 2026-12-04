@@ -1,6 +1,12 @@
-// Ngăn Quản lớp bên phải màn dạy (mốc 13a; SPEC §10.3; bản phác): bốn tab Điểm danh, Bài giảng, BTVN, Gamify
-// (tab Live làm ở mốc 14, đang tắt). Mở bằng cái tai ở mép phải hoặc phím Q; đóng bằng nút X ở góc phải trên.
+// Ngăn Quản lớp bên phải màn dạy (mốc 13a; SPEC §10.3; bản phác): năm tab Điểm danh, Bài giảng, BTVN, Gamify, Live
+// (0.13.9: Live chọn Live Course / Live Quiz, cấp mã + QR; mờ khi buổi chưa có bài, ngoài khung giờ hoặc đã chốt).
+// Điểm danh và Gamify cùng dữ liệu với phần Điểm danh / Gamify trong Hoạt động của Trang buổi. Buổi đã chốt thì
+// chỉ đọc, có nút Mở buổi. Mở bằng cái tai ở mép phải hoặc phím Q; đóng bằng nút X ở góc phải trên.
+import { api } from '../core/apiClient';
+import { confirmDialog, toast } from '../ui/overlay';
 import { Version } from '../ui/Version';
+import type { JourneySession } from '../app/journeyTypes';
+import { liveBlockNow, SessionLive } from '../app/SessionLive';
 import type { Entry } from '../app/TeachShell';
 import { AttendTab } from './AttendTab';
 import { GamifyTab } from './GamifyTab';
@@ -10,7 +16,7 @@ import { TIcon } from './TIcon';
 import { useTeach, type Tab, type TeachModel } from './teachModel';
 import type { useTeachRoster } from './useTeachRoster';
 
-const TABS: [Tab | 'live', string][] = [
+const TABS: [Tab, string][] = [
   ['att', 'Điểm danh'],
   ['les', 'Bài giảng'],
   ['hw', 'BTVN'],
@@ -32,6 +38,7 @@ export function TeachDrawer({
   roster,
   joined,
   trial,
+  session,
 }: {
   m: TeachModel;
   base: string;
@@ -43,8 +50,23 @@ export function TeachDrawer({
   joined: number;
   /** Dạy thử: chỉ tab Bài giảng và Gamify, không có học sinh. */
   trial?: boolean;
+  /** Buổi đang dạy (không có khi dạy thử): để bật Live và khóa khi đã chốt. */
+  session?: JourneySession | null;
 }) {
   useTeach(m);
+  const closed = !!session?.closedAt;
+  const noLive = session ? liveBlockNow(session, true) : 'Dạy thử không có Live.';
+  const reopen = async () => {
+    const ok = await confirmDialog({
+      title: 'Mở buổi để sửa?',
+      body: 'Dấu Xong của buổi mất ngay; sửa xong bấm Chốt buổi lại ở Trang buổi.',
+      confirmLabel: 'Mở buổi',
+    });
+    if (!ok.ok) return;
+    const r = await api('PUT', `${base}/summary`, { close: false });
+    if (!r.ok) return toast(r.message, 'error');
+    onChange();
+  };
   const { stu, works } = roster;
   const foot =
     m.tab === 'gam'
@@ -84,11 +106,10 @@ export function TeachDrawer({
             type="button"
             role="tab"
             aria-selected={m.tab === k}
-            disabled={k === 'live'}
-            title={k === 'live' ? 'Mở ở mốc 14' : undefined}
+            disabled={k === 'live' && !!noLive}
+            title={k === 'live' && noLive ? noLive : undefined}
             data-testid={`tab-${k}`}
             onClick={() => {
-              if (k === 'live') return;
               m.tab = k;
               m.emit();
             }}
@@ -97,7 +118,23 @@ export function TeachDrawer({
           </button>
         ))}
       </div>
-      <div className="tw-dbody">
+      {closed && (
+        <div className="tw-lock" data-testid="drawer-locked">
+          <span>Buổi đã chốt (Xong): chỉ đọc.</span>
+          <button
+            type="button"
+            className="tw-btn tw-btn--sm"
+            data-testid="drawer-reopen"
+            onClick={() => void reopen()}
+          >
+            Mở buổi
+          </button>
+        </div>
+      )}
+      <div className={`tw-dbody${closed && m.tab !== 'live' ? ' tw-dbody--locked' : ''}`}>
+        {m.tab === 'live' && session && (
+          <SessionLive base={base} s={session} canTeach onChange={onChange} />
+        )}
         {m.tab === 'att' && <AttendTab m={m} stu={stu} setAtt={roster.setAtt} />}
         {m.tab === 'les' && (
           <LessonTab

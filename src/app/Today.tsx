@@ -8,11 +8,13 @@ import { api } from '../core/apiClient';
 import {
   addDays,
   atLocal,
+  DONE_NAME,
   localDate,
   localTime,
   localWeekday,
   mondayOf,
   MODE_NAME,
+  sessionState,
   WEEKDAY_NAME,
 } from '../core/schedule';
 import { Icon } from '../ui/Icon';
@@ -59,18 +61,16 @@ const full = (d: string) => d.split('-').reverse().join('/');
 const dayText = (date: string) =>
   `${WEEKDAY_NAME[localWeekday(atLocal(date, '12:00'))]} ${full(date)}`;
 const hashOf = (s: WeekSession) => sessionHash(s.schoolId, s.classId!, s.id);
-const stateText = (s: WeekSession) =>
-  s.status === 'cancelled'
-    ? 'Nghỉ'
-    : s.status === 'live'
-      ? 'Đang dạy'
-      : s.status === 'done'
-        ? 'Đã dạy'
-        : s.prepared
-          ? 'Đã chuẩn bị'
-          : 'Chưa chuẩn bị';
-const stateKey = (s: WeekSession) =>
-  s.status === 'planned' ? (s.prepared ? 'ready' : 'todo') : s.status;
+// 0.13.9: chữ và dấu theo Xong / Chưa xong (Chốt buổi); buổi chưa chốt, chưa qua ngày thì nói đã chuẩn bị hay chưa.
+const stateText = (s: WeekSession) => {
+  const st = sessionState(s, Date.now());
+  if (st !== 'open') return DONE_NAME[st];
+  return s.prepared ? 'Đã chuẩn bị' : 'Chưa chuẩn bị';
+};
+const stateKey = (s: WeekSession) => {
+  const st = sessionState(s, Date.now());
+  return st !== 'open' ? st : s.prepared ? 'ready' : 'todo';
+};
 
 export function Today() {
   return <NeedLogin title="Lịch dạy">{() => <Schedule />}</NeedLogin>;
@@ -258,7 +258,7 @@ function Calendar({ today }: { today: string }) {
           items={sessions}
           cell={(s) => (
             <div className="wk-sess" data-testid="week-item" data-state={stateKey(s)}>
-              <StatusMark status={s.status} />
+              <StatusMark s={s} />
               <button
                 type="button"
                 className="wk-sess__open"
@@ -327,7 +327,7 @@ function Calendar({ today }: { today: string }) {
                   >
                     {localTime(s.scheduledAt!)}
                   </button>
-                  <StatusMark status={s.status} />
+                  <StatusMark s={s} />
                 </span>
               ))}
             </div>
@@ -498,7 +498,7 @@ function WeekGrid({
             data-testid="week-item"
             data-clash={clash.has(s.id) ? '1' : undefined}
           >
-            <StatusMark status={s.status} />
+            <StatusMark s={s} />
             <button
               type="button"
               className="wk-sess__open"

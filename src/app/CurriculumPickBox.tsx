@@ -1,29 +1,14 @@
 // Hộp "Chọn từ giáo trình" (khung chung `PickFrame`; kế hoạch GT-11, GT-12): tiêu đề nêu buổi và Unit; cột trái
-// chuyển nhóm; chọn giáo trình của lớp, tìm lesson theo mã hoặc tên, nhãn Gợi ý / Đã dạy xong / Dạy dở, mở xem tài
-// nguyên. Thêm một lesson là thêm đủ tài nguyên; lesson đã bỏ bớt mục thì "Thêm lại" lấy lại đủ.
+// chuyển nhóm; chọn giáo trình của lớp, tìm lesson theo mã hoặc tên, mở xem tài nguyên (0.13.9: không còn gợi ý
+// bài và nhãn đã dạy xong / dạy dở). Thêm một lesson là thêm đủ tài nguyên; lesson đã bỏ bớt mục thì "Thêm lại" lấy lại đủ.
 import { useEffect, useState } from 'react';
 import { api } from '../core/apiClient';
 import { unitEntries } from '../core/curriculumData';
 import type { Curriculum } from '../core/serverLib';
 import type { LessonHead } from './journeyTypes';
 import { teach, viewItem } from './KhoBai';
-import { LessonMark } from './ClassWeek';
-import { Badge } from './OpsKit';
 import { PickFrame, type PickGroup } from './PickFrame';
 import { ResourceLine } from './ResourceLine';
-
-export interface LessonHistory {
-  /** Lesson đã tick "Đã dạy xong" ở một buổi nào đó. */
-  doneRefs: string[];
-  /** Lesson đã dạy (xong hoặc dở). */
-  taughtRefs: string[];
-}
-
-export function lessonStatus(h: LessonHistory | null, ref: string) {
-  if (h?.doneRefs.includes(ref)) return { text: 'Đã dạy xong', tone: 'ok' as const };
-  if (h?.taughtRefs.includes(ref)) return { text: 'Dạy dở', tone: 'warn' as const };
-  return { text: 'Chưa dạy', tone: 'muted' as const };
-}
 
 const norm = (t: string) =>
   t.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
@@ -32,7 +17,6 @@ export function CurriculumPickBox({
   cur,
   sid,
   cid,
-  history,
   session,
   have,
   onClose,
@@ -42,7 +26,6 @@ export function CurriculumPickBox({
   cur: Curriculum[];
   sid: string;
   cid: string;
-  history: LessonHistory | null;
   /** Dòng phụ tiêu đề: buổi nào, Unit nào. */
   session?: string;
   /** Lesson đã có trong buổi. */
@@ -55,7 +38,7 @@ export function CurriculumPickBox({
     { id: string; curriculumId: string; name: string; isDefault?: boolean }[] | null
   >(null);
   const [bid, setBid] = useState('');
-  // `null`: chưa chọn tay, dùng lesson gợi ý; `''`: đã thu hết.
+  // `null` hoặc `''`: chưa mở lesson nào.
   const [chosen, setChosen] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
@@ -88,12 +71,7 @@ export function CurriculumPickBox({
     .map((id) => curOf(id))
     .filter((x): x is Curriculum => !!x);
   const everyLesson = everyCur.flatMap((x) => lessonsOf(x));
-  // Lesson gợi ý: đang dạy dở, không thì lesson đầu chưa dạy.
-  const suggested =
-    lessons.find((l) => history?.taughtRefs.includes(l.id) && !history.doneRefs.includes(l.id)) ??
-    lessons.find((l) => !history?.taughtRefs.includes(l.id)) ??
-    null;
-  const ref = chosen ?? (history ? (suggested?.key ?? '') : '');
+  const ref = chosen ?? '';
   const needle = norm(q.trim());
   const shown = (needle ? everyLesson : lessons).filter(
     (l) => !needle || norm(`${l.code} ${l.name} ${l.unit} ${l.cname}`).includes(needle),
@@ -152,7 +130,6 @@ export function CurriculumPickBox({
       </div>
       <ul className="pickbox__lessons" data-testid="curriculum-box-set">
         {shown.map((l) => {
-          const st = lessonStatus(history, l.id);
           const isOpen = l.key === ref;
           return (
             <li key={l.key} className="pickbox__lesson">
@@ -178,8 +155,6 @@ export function CurriculumPickBox({
                       {l.cname}
                     </span>
                   )}
-                  {suggested?.key === l.key && <Badge tone="info">Gợi ý</Badge>}
-                  {st.tone !== 'muted' && <LessonMark done={st.tone === 'ok'} label={st.text} />}
                   <span className="acc-muted pickbox__n">
                     {l.items.filter((r) => curOf(l.cid)?.items[r]).length} mục
                   </span>

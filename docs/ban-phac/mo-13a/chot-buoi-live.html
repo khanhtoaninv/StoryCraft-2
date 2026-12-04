@@ -81,14 +81,14 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <div class="card"><div class="cap"><b>2c. Lớp chưa có bài giảng</b></div>
 <div class="head"><b class="grow">Chưa có bài</b><button class="b" disabled title="Bài giảng chưa có tài nguyên">Giảng bài</button></div>
 <div class="note">Vô hiệu hóa (disable) khi tab Bài giảng không có bất kỳ tài nguyên nào (tài nguyên bị tắt thì vẫn tính là có bài, vẫn bấm được). Dạy chay vẫn điểm danh, chấm điểm, viết báo cáo và chốt ở các tab của trang buổi (xem 2d).</div></div>
-<div class="card"><div class="cap"><b>2d. Trang buổi có 6 tab; điểm danh nằm trong Hoạt động</b></div>
-<div class="tabs"><span>Thông tin</span><span>Bài giảng</span><span>BTVN</span><span class="on">Hoạt động</span><span>Báo cáo</span><span class="off" title="Buổi chưa có bài giảng">Live</span></div>
-<div class="note">Không thêm tab Điểm danh: điểm danh là phần đầu của Hoạt động (mỗi học sinh một hàng: điểm danh, điểm, nhận xét; kèm Gamify). Tab Live thêm vào cuối, mờ khi buổi chưa có bài (ví dụ trên). Ngăn Quản lớp ở màn Giảng bài có cùng các tab (Bài giảng, Hoạt động, BTVN, Live); Gamify cũng là một phần của Hoạt động, không có tab riêng. Hai nơi dùng chung một dữ liệu, thao tác ở đâu cũng được. Nhập ở mọi tab được tự do, ở mọi thời điểm; buổi đã chốt thì phải Mở buổi mới sửa.</div></div>
+<div class="card"><div class="cap"><b>2d. Trang buổi có 5 tab; Điểm danh, Gamify và Báo cáo là ba phần của Hoạt động</b></div>
+<div class="tabs"><span>Thông tin</span><span>Bài giảng</span><span>BTVN</span><span class="on">Hoạt động</span><span class="off" title="Buổi chưa có bài giảng">Live</span></div>
+<div class="note">Không có tab Báo cáo riêng. Tab Hoạt động xếp ba phần theo thứ tự, có mục lục nhỏ ở đầu (Điểm danh · Gamify · Báo cáo) để cuộn nhanh: <b>Điểm danh</b> (mỗi học sinh một hàng: điểm danh, bài về nhà, nhận xét riêng), <b>Gamify</b> (điểm trên lớp, điểm kiểm tra, sản phẩm học sinh), <b>Báo cáo</b> (nhận xét chung, BTVN, nội bộ; Chốt buổi / Mở buổi nằm ở đây). Tab Live ở cuối, mờ khi buổi chưa có bài (ví dụ trên). <b>Ngăn Quản lớp</b> ở màn Giảng bài vẫn là năm tab riêng như hiện có: Điểm danh, Bài giảng, BTVN, Gamify, Live; Điểm danh và Gamify ở đó dùng chung một dữ liệu với phần Điểm danh và Gamify trong Hoạt động (sửa ở đâu, nơi kia cũng thấy). Nhập tự do ở mọi tab, mọi thời điểm; buổi đã chốt thì phải Mở buổi mới sửa. Địa chỉ cũ <code>?tab=bao-cao</code> (việc tồn "báo cáo chưa viết") mở Hoạt động và cuộn tới phần Báo cáo.</div></div>
 
-<h2>3. Tab Báo cáo: Chốt buổi và Mở buổi</h2>
+<h2>3. Phần Báo cáo (trong tab Hoạt động): Chốt buổi và Mở buổi</h2>
 <div class="grid">
 <div class="card"><div class="cap"><b>3a. Chưa đủ: nút Chốt mờ, nói rõ còn thiếu gì</b></div>
- <div class="chk"><span class="mk no"><svg class="i"><use href="#ds"/></svg></span><span class="grow">Điểm danh</span><span class="mu">còn 3 học sinh chưa có trạng thái</span><button class="b sm">Mở Hoạt động</button></div>
+ <div class="chk"><span class="mk no"><svg class="i"><use href="#ds"/></svg></span><span class="grow">Điểm danh</span><span class="mu">còn 3 học sinh chưa có trạng thái</span><button class="b sm">Tới phần Điểm danh</button></div>
  <div class="chk"><span class="mk ok"><svg class="i"><use href="#ck"/></svg></span><span class="grow">Báo cáo buổi</span><span class="mu">đã viết</span></div>
  <div class="row" style="margin-top:10px"><span class="grow mu">Nhập đủ rồi mới chốt được.</span><button class="b p" disabled><svg class="i"><use href="#lk"/></svg>Chốt buổi</button></div></div>
 <div class="card"><div class="cap"><b>3b. Đủ: bấm Chốt</b></div>
@@ -101,28 +101,28 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <div class="card"><div class="cap"><b>3d. Hộp xác nhận khi bấm Mở buổi</b></div>
  <div class="dlg"><h4>Mở buổi để sửa?</h4><p class="mu">Buổi trở về "Chưa xong" cho tới khi chốt lại. Cần thì sửa điểm danh, điểm, báo cáo rồi chốt lại.</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b">Thôi</button><button class="b p"><svg class="i"><use href="#ul"/></svg>Mở buổi</button></div></div></div>
 </div>
-<div class="note">Người bấm được: chủ nhiệm hoặc người dạy thay (trong hạn quyền dạy thay). Vận hành chỉ xem. Chốt được ở mọi thời điểm khi đã đủ điểm danh và báo cáo. Tab Báo cáo không còn ô tick "Đã dạy xong lesson"; mục "Bài đã dạy" chỉ liệt kê các bài đã mở, thông tin chỉ cần viết.</div>
+<div class="note">Người bấm được: chủ nhiệm hoặc người dạy thay (trong hạn quyền dạy thay). Vận hành chỉ xem. Chốt được ở mọi thời điểm khi đã đủ điểm danh và báo cáo. Phần Báo cáo không còn ô tick "Đã dạy xong lesson"; mục "Bài đã dạy" chỉ liệt kê các bài đã mở, thông tin chỉ cần viết.</div>
 
 <h2>4. Màn Giảng bài: ngăn Quản lớp có thêm tab Live</h2>
 <div class="grid">
 <div><div class="cap"><b>4a. Tab Live, chưa bật (mặc định buổi là Trình chiếu, không mã)</b></div>
- <div class="drawer"><div class="tabs"><span>Bài giảng</span><span>Hoạt động</span><span>BTVN</span><span class="on">Live</span></div>
+ <div class="drawer"><div class="tabs"><span>Điểm danh</span><span>Bài giảng</span><span>BTVN</span><span>Gamify</span><span class="on">Live</span></div>
  <div class="body"><b>Cho học sinh vào buổi</b><p class="mu" style="margin-top:2px">Chọn chế độ rồi bắt đầu. Học sinh vào bằng mã hoặc QR.</p>
  <div class="seg"><label class="on"><b>Live Course</b><span class="mu">Học theo bài, tự ghi có mặt</span></label><label><b>Live Quiz</b><span class="mu">Câu hỏi trực tiếp</span></label></div>
  <button class="b p" style="width:100%;justify-content:center">Bắt đầu Live</button></div></div></div>
 <div><div class="cap"><b>4b. Đang Live: mã, QR, số học sinh đã vào</b></div>
- <div class="drawer"><div class="tabs"><span>Bài giảng</span><span>Hoạt động</span><span>BTVN</span><span class="on">Live</span></div>
+ <div class="drawer"><div class="tabs"><span>Điểm danh</span><span>Bài giảng</span><span>BTVN</span><span>Gamify</span><span class="on">Live</span></div>
  <div class="body"><div class="row"><span class="pill">Live Course</span><span class="grow"></span><span class="mu">14/20 đã vào</span></div>
  <div class="row" style="margin:12px 0;gap:14px"><div class="qr"></div><div><div class="mu">Mã buổi</div><div class="code">482 913</div></div></div>
  <button class="b dg" style="width:100%;justify-content:center">Kết thúc Live</button></div></div></div>
 <div><div class="cap"><b>4c. Buổi đã chốt: màn dạy chỉ đọc, tab Live mờ</b></div>
  <div class="drawer"><div class="lock"><svg class="i"><use href="#lk"/></svg><span class="grow">Buổi đã chốt. Mở buổi để sửa.</span><button class="b sm">Mở buổi</button></div>
- <div class="tabs"><span>Bài giảng</span><span>Hoạt động</span><span>BTVN</span><span class="off" title="Buổi đã chốt">Live</span></div>
+ <div class="tabs"><span>Điểm danh</span><span>Bài giảng</span><span>BTVN</span><span>Gamify</span><span class="off" title="Buổi đã chốt">Live</span></div>
  <div class="body mu">Nội dung các tab hiện như cũ nhưng không sửa được (lưới điểm danh, điểm, ghi chú xám, nút thao tác mờ).</div></div></div>
 <div><div class="cap"><b>4d. Ngoài khung giờ: tab Live mờ, nói lý do</b></div>
- <div class="drawer"><div class="tabs"><span>Bài giảng</span><span>Hoạt động</span><span>BTVN</span><span class="on">Live</span></div>
+ <div class="drawer"><div class="tabs"><span>Điểm danh</span><span>Bài giảng</span><span>BTVN</span><span>Gamify</span><span class="on">Live</span></div>
  <div class="body"><b>Chưa thể bắt đầu Live</b><p class="mu" style="margin-top:2px">Live chỉ bật trong khung giờ của buổi (từ 30 phút trước giờ đến hết giờ cộng 30 phút), buổi chưa chốt và có bài giảng. Không có bài thì tab Live disable. Dạy trình chiếu và điểm danh tay vẫn dùng bình thường.</p>
  <button class="b p" style="width:100%;justify-content:center;margin-top:10px" disabled>Bắt đầu Live</button></div></div></div>
 </div>
-<div class="note">Mở màn dạy lúc nào cũng được, mặc định Trình chiếu, không cấp mã. Khi không bật Live, điểm danh tay ở tab Hoạt động. Khi chốt buổi hoặc hết giờ, mã hết hiệu lực; mở buổi lại thì phải bấm Bắt đầu Live lại nếu cần. Live Quiz hiện chỉ là chế độ chọn và cấp mã; quiz tương tác nằm ở mốc sau.</div>
+<div class="note">Mở màn dạy lúc nào cũng được, mặc định Trình chiếu, không cấp mã. Khi không bật Live, điểm danh tay ở tab Điểm danh. Khi chốt buổi hoặc hết giờ, mã hết hiệu lực; mở buổi lại thì phải bấm Bắt đầu Live lại nếu cần. Live Quiz hiện chỉ là chế độ chọn và cấp mã; quiz tương tác nằm ở mốc sau.</div>
 </body></html>

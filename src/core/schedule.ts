@@ -22,12 +22,34 @@ export const MODE_NAME: Record<SessionMode, string> = {
   hybrid: 'Kết hợp',
 };
 export type SessionStatus = 'planned' | 'live' | 'done' | 'cancelled';
-export const STATUS_NAME: Record<SessionStatus, string> = {
-  planned: 'Theo kế hoạch',
-  live: 'Đang dạy',
-  done: 'Đã dạy',
+/**
+ * Dấu của buổi (0.13.9): Xong = đã Chốt buổi; Chưa xong = đã qua ngày (hết 23:59) mà chưa chốt; Nghỉ; còn lại
+ * (chưa tới, hoặc đang trong ngày chưa chốt) không có dấu.
+ */
+export type DoneState = 'done' | 'overdue' | 'cancelled' | 'open';
+export const DONE_NAME: Record<DoneState, string> = {
+  done: 'Xong',
+  overdue: 'Chưa xong',
   cancelled: 'Nghỉ',
+  open: '',
 };
+export function sessionState(
+  s: { status: SessionStatus; closedAt?: number | null; scheduledAt: number | null },
+  now: number,
+): DoneState {
+  if (s.status === 'cancelled') return 'cancelled';
+  if (s.closedAt) return 'done';
+  if (s.scheduledAt !== null && now > atLocal(localDate(s.scheduledAt), '23:59') + 59_999)
+    return 'overdue';
+  return 'open';
+}
+/** Dấu của buổi theo giờ hiện tại. */
+export const stateNow = (s: Parameters<typeof sessionState>[0]) => sessionState(s, Date.now());
+/** Buổi có bài giảng để dạy: tab Bài giảng có ít nhất một tài nguyên (tài nguyên bị tắt vẫn tính là có). */
+export const hasResources = (s: {
+  items?: unknown[];
+  lesson: { items: { itemId?: string | null }[] };
+}) => (s.items?.length ?? 0) > 0 || s.lesson.items.some((i) => i.itemId);
 /** Thứ theo ISO: 1 = Thứ 2 … 6 = Thứ 7, 7 = Chủ nhật. */
 export const WEEKDAY_NAME = ['', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
 
@@ -226,58 +248,13 @@ export function branchesOf(s: { branchIds: string[] }, branches: Branch[]): stri
 }
 
 /**
- * Khớp lesson cho mọi buổi của lớp. Buổi có lesson cố định (đã dạy, hoặc chủ nhiệm chọn bài) giữ bài đó và
- * đánh dấu bài đã dùng; buổi "theo lộ trình" lấy bài kế tiếp chưa dùng của từng nhánh, theo thứ tự giờ.
- * Buổi nghỉ, ôn tập, kiểm tra, tự do không lấy bài; buổi đã bắt đầu dùng lesson ghi lúc bắt đầu (đợt 6).
+ * Lesson của mọi buổi của lớp (0.13.9: bỏ tự gán bài theo lộ trình). Buổi chỉ có bài khi giáo viên chọn
+ * (`lessonRef`); chưa chọn thì không có bài (`items` rỗng). Buổi nghỉ không có bài.
  */
-export function planLessons(
-  sessions: PlanSession[],
-  branches: Branch[],
-  /**
-   * Bản 3.2 D6: lesson coi là đã xong của buổi đã dạy (`session_lessons` có tick "Đã dạy xong"). Trả `null`
-   * thì dùng lesson ghi ở buổi (dữ liệu cũ). Buổi dạy dở không trừ bài: buổi sau gợi ý lại đúng lesson.
-   */
-  doneOf?: (s: PlanSession) => { branch: string; ref: string }[] | null,
-): Map<string, PlanOut> {
-  // Đếm số lần mỗi bài đã được buổi cố định dùng (S2b: lesson nhiều buổi lặp lại mã bài trong nhánh, mỗi buổi
-  // cố định trừ đi một lần xuất hiện).
-  const used = new Map<string, Map<string, number>>(branches.map((b) => [b.id, new Map()]));
-  for (const s of sessions) {
-    if (s.status === 'cancelled') continue;
-    const fixed = s.lessonRef?.kind === 'lesson' ? s.lessonRef.items : [];
-    const list = s.status !== 'planned' ? (doneOf?.(s) ?? fixed) : fixed;
-    for (const it of list) {
-      const m = used.get(it.branch);
-      m?.set(it.ref, (m.get(it.ref) ?? 0) + 1);
-    }
-  }
-  const next = new Map(branches.map((b) => [b.id, 0]));
-  const take = (bid: string): string | null => {
-    const b = branches.find((x) => x.id === bid);
-    if (!b) return null;
-    const m = used.get(bid)!;
-    let i = next.get(bid)!;
-    while (i < b.lessons.length && (m.get(b.lessons[i]) ?? 0) > 0) {
-      m.set(b.lessons[i], m.get(b.lessons[i])! - 1);
-      i++;
-    }
-    const ref = b.lessons[i] ?? null;
-    next.set(bid, i + 1);
-    return ref;
-  };
-  const order = [...sessions].sort(
-    (a, b) => (a.at ?? Infinity) - (b.at ?? Infinity) || a.id.localeCompare(b.id),
-  );
+export function fixedLessons(sessions: PlanSession[]): Map<string, PlanOut> {
   const out = new Map<string, PlanOut>();
-  for (const s of order) {
-    if (s.status === 'cancelled') out.set(s.id, { kind: 'auto', items: [] });
-    // Buổi đã bắt đầu mà không ghi lesson (buổi cũ của mốc 11): không lấy bài của lộ trình.
-    else if (!s.lessonRef && s.status !== 'planned') out.set(s.id, { kind: 'auto', items: [] });
-    else if (!s.lessonRef)
-      out.set(s.id, {
-        kind: 'auto',
-        items: branchesOf(s, branches).map((branch) => ({ branch, ref: take(branch) })),
-      });
+  for (const s of sessions) {
+    if (s.status === 'cancelled' || !s.lessonRef) out.set(s.id, { kind: 'auto', items: [] });
     else if (s.lessonRef.kind === 'lesson')
       out.set(s.id, { kind: 'lesson', items: s.lessonRef.items });
     else out.set(s.id, { kind: s.lessonRef.kind, items: [] });

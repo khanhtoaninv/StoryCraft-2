@@ -11,7 +11,7 @@ test('KB1c.2 + KB3.2 một lối dạy, học sinh vào và tự gửi sản ph�
   await setLiveMode(s, today[0].id);
   await loginPage(page, s.teacher.email);
   await page.goto('/#/hom-nay');
-  await startFromSchedule(page);
+  await startFromSchedule(page, s);
   await expect(page.getByTestId('teach-shell')).toBeVisible();
   const code = (await page.getByTestId('session-code').textContent())!.trim();
   const kid = await (await browser.newContext()).newPage();
@@ -35,8 +35,7 @@ test('KB3.1 dán sản phẩm: khớp tên, sửa tay dòng chưa khớp, hồ s
   const list = await sessionsOn(s, [-1]);
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[0].id}`);
-  await page.getByRole('tab', { name: 'Hoạt động' }).click(); // mở tab ghi sổ của buổi quá giờ thì hỏi ghi sổ bù
-  await page.getByRole('button', { name: 'Ghi sổ buổi này' }).last().click();
+  await page.getByRole('tab', { name: 'Hoạt động' }).click(); // 0.13.9: nhập tự do, không hỏi ghi bù
   await page
     .getByTestId('works-paste')
     .fill('An - https://canva.com/a\nBé Bi: https://drive.google.com/b');

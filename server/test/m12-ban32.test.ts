@@ -401,8 +401,8 @@ describe('đợt 4 · xếp lớp ở mục Học sinh (D3, D4)', () => {
   });
 });
 
-describe('đợt 5 · tiến độ theo lesson, "Cần biết trước khi dạy" (D5, D6)', () => {
-  it('buổi dạy không tick xong: gợi ý tiếp tục lesson đó, thẻ "Còn dang dở"; tick xong thì sang lesson sau', async () => {
+describe('đợt 5 · "Cần biết trước khi dạy" (D5; 0.13.9: bỏ tiến độ và gợi ý bài)', () => {
+  it('không còn gợi ý bài; buổi được chọn bài mới có bài và đếm Unit', async () => {
     const gv = await login(srv, A().users.teacher);
     const hv = await login(srv, data.academic);
     const ops = await login(srv, A().users.ops);
@@ -435,27 +435,27 @@ describe('đợt 5 · tiến độ theo lesson, "Cần biết trước khi dạy
         },
       ],
     });
-    await gv.post(`${S}/live`);
-    await gv.post(`${S}/live/end`);
-    let brief = (await gv.get(`${S}/brief`)).data;
-    expect(brief.suggest[0].next[0]).toMatchObject({ ref: l1, partial: true });
-    expect(brief.suggest[0].partial.map((p: { ref: string }) => p.ref)).toEqual([l1]);
+    const branch = (await ops.get(`${S}/schedules`)).data.branches[0].id as string;
     const sessions = (await gv.get(`${S}/sessions`)).data as {
       id: string;
-      status: string;
-      lesson: { items: { unit: { n: number; quota: number } }[] };
+      lesson: { items: { ref: string | null; unit: { n: number; quota: number } | null }[] };
     }[];
-    const done = sessions.find((s) => s.status === 'done')!;
-    expect(sessions.find((s) => s.status === 'planned')!.lesson.items[0].unit).toMatchObject({
-      quota: 4,
+    // 0.13.9: bỏ tự gán bài; buổi sinh từ lịch chưa có bài.
+    expect(sessions.every((x) => x.lesson.items.length === 0)).toBe(true);
+    let brief = (await gv.get(`${S}/brief`)).data;
+    expect(brief.suggest).toBeUndefined();
+    expect(brief.next.items).toEqual([]);
+    // Chủ nhiệm chọn bài cho buổi đầu: buổi đó có bài và đếm "Unit · buổi n/định mức".
+    const pick = await gv.call('PATCH', `${S}/sessions/${sessions[0].id}`, {
+      lesson: { items: [{ branch, ref: l1 }] },
     });
-    const put = await gv.call('PUT', `${S}/sessions/${done.id}/lessons`, {
-      items: [{ branch: 'b1', ref: l1, role: 'main', done: true }],
-    });
-    expect(put.status, put.text).toBe(200);
+    expect(pick.status, pick.text).toBe(200);
+    const after = (await gv.get(`${S}/sessions`)).data as typeof sessions;
+    expect(after[0].lesson.items[0].unit).toMatchObject({ n: 1, quota: 4 });
+    expect(after[1].lesson.items).toEqual([]);
     brief = (await gv.get(`${S}/brief`)).data;
-    expect(brief.suggest[0].next[0]).toMatchObject({ ref: l2, partial: false });
-    expect(brief.suggest[0].partial).toEqual([]);
+    expect(brief.next.items[0].ref).toBe(l1);
+    expect(l2).toBeTruthy();
     // Giáo viên khác lớp không xem được.
     const gv2 = await login(srv, A().users.teacher2);
     expect((await gv2.get(`${S}/brief`)).status).toBe(403);

@@ -11,7 +11,6 @@ import { sessionLink } from '../core/rosterRules';
 import type { ItemInfo } from '../core/serverLib';
 import { Teach } from '../player/Teach';
 import { themed } from './systemTheme';
-import { toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { AudioPlay } from './AudioPlay';
 import { whenText } from './ClassSchedule';
@@ -393,6 +392,7 @@ export function TeachShell({
           roster={roster}
           joined={joined}
           trial={!!trial}
+          session={s}
         />
       </div>
       <TeachDock m={m} onExit={leave} onHelp={() => setHelp(true)} />
@@ -401,17 +401,12 @@ export function TeachShell({
   );
 }
 
-/** Bắt đầu buổi rồi mở thẳng màn dạy (từ Lịch dạy / Trang buổi). Buổi đang dạy thì chỉ mở. */
-export async function startAndTeach(sid: string, cid: string, seid: string, live = false) {
+/**
+ * Mở màn dạy của buổi (nút "Giảng bài", 0.13.9): mặc định Trình chiếu, không cấp mã, không đổi trạng thái buổi.
+ * Live bật riêng ở tab Live.
+ */
+export function openTeach(sid: string, cid: string, seid: string) {
   void document.documentElement.requestFullscreen?.().catch(() => undefined);
-  if (!live) {
-    const r = await api('POST', `/schools/${sid}/classes/${cid}/sessions/${seid}/start`);
-    if (!r.ok) {
-      toast(r.message, 'error');
-      return false;
-    }
-  }
   keepSessionPage(sid, cid, seid);
   go(`#/day/${sid}/${cid}/${seid}`);
-  return true;
 }

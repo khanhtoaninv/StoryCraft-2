@@ -1,53 +1,30 @@
-// Tiến độ theo lesson và trang lớp (mốc 12 bản 3.2 đợt 5; KIEN-TRUC 12.8 D6; SPEC §11.5, §15 bản 3.2).
-// - Ghi lesson đã dạy của buổi (chính / thêm / mở lại), cờ "Đã dạy xong lesson chính", mục set đã chiếu.
-// - "Cần biết trước khi dạy": 2–3 buổi gần nhất, thẻ "Còn dang dở", em vắng 2 buổi liên tiếp, ghi chú chuẩn bị,
-//   gợi ý lesson cho buổi tới (`nextLessons`), "Sang Unit tiếp" khi hết Unit.
+// Báo cáo buổi, Chốt / Mở buổi và trang lớp (mốc 12 bản 3.2 đợt 5; SPEC §11.5, §15 bản 3.2; 0.13.9).
+// - Báo cáo buổi: nhận xét chung, BTVN, Vấn đề; Chốt buổi (khóa) và Mở buổi.
+// - "Cần biết trước khi dạy": 2–3 buổi gần nhất, em vắng 2 buổi liên tiếp, ghi chú chuẩn bị. Bỏ gợi ý bài.
 import { activeSql } from '../../../src/core/rosterAt';
-import { absentStreak, lessonStates, nextLessons } from '../../../src/core/progress';
+import { absentStreak } from '../../../src/core/progress';
+import { parseLessonRef } from '../../../src/core/schedule';
 import { plainText } from '../../../src/core/richText';
 import type { Handler } from './api';
 import { fail, str } from './http';
 import { lessonItems } from './lessonLinks';
-import { branchesOfClass, classPlan, marksOfClass, sessionIn, type SessionRow } from './sessions';
+import {
+  assertOpen,
+  branchesOfClass,
+  classPlan,
+  closeSession,
+  sessionIn,
+  type SessionRow,
+} from './sessions';
 
 const now = () => Date.now();
 
-function readItems(v: unknown) {
-  if (!Array.isArray(v) || v.length > 30)
-    throw fail(400, 'items', 'Danh sách lesson không hợp lệ.');
-  return v.map((x) => {
-    const o = (x ?? {}) as Record<string, unknown>;
-    const ref = str(o.ref, 64);
-    if (!/^[\w-]{1,64}$/.test(ref)) throw fail(400, 'items', 'Mã lesson không hợp lệ.');
-    const role = ['main', 'extra', 'reopen'].includes(str(o.role, 10)) ? str(o.role, 10) : 'main';
-    return {
-      branch: str(o.branch, 64),
-      ref,
-      role,
-      done: o.done === true,
-    };
-  });
+function lessonsOf(raw: string | null) {
+  const l = parseLessonRef(raw);
+  return l?.kind === 'lesson' ? l.items : [];
 }
 
 export const PROGRESS_H: Record<string, Handler> = {
-  /**
-   * Ghi tiến độ của buổi: thay toàn bộ danh sách lesson của buổi (chính, thêm, mở lại) kèm cờ "Đã dạy xong
-   * lesson". Buổi chưa dạy cũng ghi được.
-   */
-  sessionLessons: async (c) => {
-    const s = await sessionIn(c);
-    if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
-    const items = readItems(c.body.items);
-    await c.db!.batch([
-      { sql: 'DELETE FROM session_lessons WHERE session_id = ?', params: [s.id] },
-      ...items.map((i) => ({
-        sql: 'INSERT OR REPLACE INTO session_lessons (session_id, branch, ref, role, done) VALUES (?, ?, ?, ?, ?)',
-        params: [s.id, i.branch, i.ref, i.role, i.done ? 1 : 0],
-      })),
-    ]);
-    return { ok: true };
-  },
-
   /**
    * Báo cáo buổi: nhận xét chung (`text`), bài tập về nhà (`homework`), Vấn đề và Kiến nghị (`issues`). Chỉ
    * trường được gửi mới ghi. `close: true` chốt buổi, `close: false` về nháp, không gửi thì giữ nguyên. Buổi
@@ -55,8 +32,13 @@ export const PROGRESS_H: Record<string, Handler> = {
    */
   sessionSummary: async (c) => {
     const s = await sessionIn(c);
-    if (s.status !== 'live' && s.status !== 'done')
-      throw fail(409, 'status', 'Chỉ ghi báo cáo cho buổi đang dạy hoặc đã dạy.');
+    if (s.status === 'cancelled') throw fail(409, 'cancelled', 'Buổi đã nghỉ.');
+    // Mở buổi: bỏ dấu chốt, buổi sửa được lại (ô khác trong cùng yêu cầu bị bỏ qua).
+    if (c.body.close === false) {
+      if (s.closed_at) await c.db!.run('UPDATE sessions SET closed_at = NULL WHERE id = ?', [s.id]);
+      return { ok: true, closed: false };
+    }
+    assertOpen(s);
     const sets: string[] = [];
     const params: (string | number | null)[] = [];
     const fields = [
@@ -69,12 +51,14 @@ export const PROGRESS_H: Record<string, Handler> = {
         sets.push(`${col} = ?`);
         params.push(str(c.body[key], 4000).trim() || null);
       }
-    if (typeof c.body.close === 'boolean') {
-      sets.push('closed_at = ?');
-      params.push(c.body.close ? now() : null);
-    }
     if (sets.length)
       await c.db!.run(`UPDATE sessions SET ${sets.join(', ')} WHERE id = ?`, [...params, s.id]);
+    if (c.body.close === true)
+      await closeSession(
+        c,
+        s,
+        c.body.text !== undefined ? str(c.body.text, 4000) : (s.summary ?? ''),
+      );
     return { ok: true, closed: c.body.close === true };
   },
   sessionSummaryGet: async (c) => {
@@ -102,16 +86,6 @@ export const PROGRESS_H: Record<string, Handler> = {
     };
   },
 
-  /** Tiến độ một buổi (để màn chuẩn bị / sau buổi hiện ô "Đã dạy xong lesson chính"). */
-  sessionLessonsGet: async (c) => {
-    const s = await sessionIn(c);
-    const rows = await c.db!.all<{ branch: string; ref: string; role: string; done: number }>(
-      'SELECT branch, ref, role, done FROM session_lessons WHERE session_id = ?',
-      [s.id],
-    );
-    return rows.map((r) => ({ branch: r.branch, ref: r.ref, role: r.role, done: r.done === 1 }));
-  },
-
   /**
    * "Cần biết trước khi dạy" của lớp: buổi tới và gợi ý lesson, thẻ "Còn dang dở", 3 buổi gần nhất (lesson, xong
    * hay dở, ghi chú chuẩn bị, điểm danh), em vắng 2 buổi liên tiếp. Chỉ tóm điều cần hành động.
@@ -122,7 +96,6 @@ export const PROGRESS_H: Record<string, Handler> = {
     const t = now();
     const plan = await classPlan(c, store, cid);
     const branches = await branchesOfClass(c, store, cid);
-    const marks = await marksOfClass(store, cid);
     const sessions = await store.all<SessionRow>(
       "SELECT * FROM sessions WHERE class_id = ? AND kind = 'class' AND status = 'done' ORDER BY coalesce(started_at, scheduled_at) DESC LIMIT 3",
       [cid],
@@ -130,15 +103,6 @@ export const PROGRESS_H: Record<string, Handler> = {
     const next = plan.find(
       (s) => s.status === 'planned' && (s.scheduledAt ?? 0) + s.minutes * 60_000 >= t,
     );
-    // Gợi ý lesson theo nhánh; lesson dạy dở có tên để thẻ "Còn dang dở".
-    const suggest = branches.map((b) => ({
-      branch: b.id,
-      branchName: b.name,
-      next: nextLessons(b.lessons, marks, b.id, b.unitOf, 1),
-      partial: [...lessonStates(b.id, marks).entries()]
-        .filter(([, v]) => v.partial)
-        .map(([ref, v]) => ({ ref, lastSession: v.lastSession })),
-    }));
     // Tên lesson theo mã nội bộ (nhánh nào có thì lấy).
     const title = (ref: string, branch?: string) => {
       const b = branches.find((x) => x.id === branch && x.byId.has(ref));
@@ -210,23 +174,13 @@ export const PROGRESS_H: Record<string, Handler> = {
             items: next.lesson.items,
           }
         : null,
-      suggest: suggest.map((x) => ({
-        branch: x.branch,
-        branchName: x.branchName,
-        next: x.next.map((n) => ({ ...n, title: title(n.ref, x.branch) })),
-        partial: x.partial.map((p) => ({ ...p, title: title(p.ref, x.branch) })),
-      })),
       recent: sessions.map((s) => ({
         id: s.id,
         at: s.started_at ?? s.scheduled_at,
-        lessons: marks
-          .filter((m) => m.sessionId === s.id)
-          .map((m) => ({
-            ref: m.ref,
-            title: title(m.ref, m.branch),
-            role: m.role,
-            done: m.done,
-          })),
+        lessons: lessonsOf(s.lesson_ref).map((m) => ({
+          ref: m.ref,
+          title: title(m.ref, m.branch),
+        })),
         prep: plainText(s.lesson_plan ?? '') || null,
         absent: att.filter((a) => a.session_id === s.id && a.state === 'absent').length,
         late: att.filter((a) => a.session_id === s.id && a.state === 'late').length,
@@ -243,8 +197,6 @@ export const PROGRESS_H: Record<string, Handler> = {
         closed: !!s.closed_at,
       })),
       noWork: namesOf(noWork.map((student_id) => ({ student_id }))),
-      doneRefs: [...new Set(marks.filter((m) => m.done).map((m) => m.ref))],
-      taughtRefs: [...new Set(marks.map((m) => m.ref))],
       absentStreak: names.map((n) => ({ id: n.id, name: n.display_name })),
     };
   },
