@@ -1,15 +1,15 @@
 // Admin chi tiết (S4 phiên 47): Trường (số đếm, đổi tên, khóa, lưu trữ, tạo trường kèm mời Vận hành), Tài khoản
 // người dùng (tìm theo email / tên, trường, vai, lần đăng nhập cuối, đặt lại mật khẩu, khóa / mở khóa), Nhật ký
 // hệ thống. Đặt lại mật khẩu bằng liên kết (màn công khai). Chỉ số đếm, không dữ liệu học sinh (K4).
-import { useEffect, useState, type FormEvent } from 'react';
-import { api, ROLE_NAME, type SchoolRole } from '../core/apiClient';
-import { confirmDialog, toast } from '../ui/overlay';
+import { useEffect, useState } from 'react';
+import { api } from '../core/apiClient';
 import { Denied, NeedLogin, Shell } from './AccountShell';
-import { go, type SysTab } from './accountRoutes';
-import { Avatar, Badge, Card, Empty } from './OpsKit';
+import { type SysTab } from './accountRoutes';
+import { Card, Empty } from './OpsKit';
 import { showLink } from './linkDialog';
 import { Schools } from './SchoolsAdmin';
 import { Settings } from './SysSettings';
+import { Users } from './UsersAdmin';
 
 const TITLE: Record<SysTab, string> = {
   truong: 'Trường',
@@ -30,204 +30,13 @@ export function SysPages({ tab }: { tab: SysTab }) {
         ) : (
           <Shell title={TITLE[tab]} crumbs={[{ label: 'Hệ thống', href: '#/he-thong' }]}>
             {tab === 'truong' && <Schools />}
-            {tab === 'tai-khoan' && <Users />}
+            {tab === 'tai-khoan' && <Users meId={me.user.id} />}
             {tab === 'nhat-ky' && <SysLog />}
             {tab === 'cai-dat' && <Settings />}
           </Shell>
         )
       }
     </NeedLogin>
-  );
-}
-
-interface UserRow {
-  id: string;
-  email: string;
-  name: string;
-  status: string;
-  admin: boolean;
-  academic: boolean;
-  lastLoginAt: number | null;
-  schools: { id: string; name: string; role: SchoolRole }[];
-}
-
-const USER_PAGE = 25;
-
-function Users() {
-  const [q, setQ] = useState('');
-  const [list, setList] = useState<UserRow[] | null>(null);
-  const [page, setPage] = useState(0);
-  const [total, setTotal] = useState(0);
-  // 0.12.171: vào trang là thấy cả danh sách (theo trang); ô tìm lọc theo email hoặc tên.
-  const load = async (to: number, query: string) => {
-    const r = await api<{ rows: UserRow[]; total: number }>(
-      'GET',
-      `/sys/users?q=${encodeURIComponent(query.trim())}&page=${to}&size=${USER_PAGE}`,
-    );
-    if (!r.ok) return toast(r.message, 'error');
-    setList(r.data.rows);
-    setTotal(r.data.total);
-    setPage(to);
-  };
-  const search = async (e?: FormEvent) => {
-    e?.preventDefault();
-    await load(e ? 0 : page, q);
-  };
-  useEffect(() => {
-    void api<{ rows: UserRow[]; total: number }>(
-      'GET',
-      `/sys/users?q=&page=0&size=${USER_PAGE}`,
-    ).then((r) => {
-      if (!r.ok) return toast(r.message, 'error');
-      setList(r.data.rows);
-      setTotal(r.data.total);
-    });
-  }, []);
-  const reset = async (u: UserRow) => {
-    const ok = await confirmDialog({
-      title: `Đặt lại mật khẩu cho ${u.name}?`,
-      body: 'Tạo một liên kết dùng một lần (hết hạn sau 3 ngày). Gửi liên kết cho người này; mật khẩu cũ vẫn dùng được tới khi họ đặt mật khẩu mới.',
-      confirmLabel: 'Tạo liên kết',
-    });
-    if (!ok.ok) return;
-    const r = await api<{ token: string }>('POST', `/sys/users/${u.id}/reset`);
-    if (!r.ok) return toast(r.message, 'error');
-    await showLink(
-      'Liên kết đặt lại mật khẩu',
-      `Gửi cho ${u.name} <${u.email}>. App chưa gửi email.`,
-      `${location.origin}/#/dat-lai/${r.data.token}`,
-    );
-  };
-  const lock = async (u: UserRow, on: boolean) => {
-    if (on) {
-      const ok = await confirmDialog({
-        title: `Khóa tài khoản ${u.name}?`,
-        body: 'Người này bị đăng xuất ngay và không đăng nhập được cho tới khi mở khóa. Dữ liệu giữ nguyên.',
-        confirmLabel: 'Khóa tài khoản',
-        danger: true,
-      });
-      if (!ok.ok) return;
-    }
-    const r = await api('POST', `/sys/users/${u.id}/lock`, { locked: on });
-    if (!r.ok) return toast(r.message, 'error');
-    void search();
-  };
-  return (
-    <Card title="Tài khoản" testId="sys-users">
-      <form className="acc-inline" onSubmit={(e) => void search(e)}>
-        <input
-          className="ui-input"
-          type="search"
-          placeholder="Tìm theo email hoặc tên"
-          aria-label="Email hoặc tên"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          data-testid="sys-user-q"
-        />
-        <button type="submit" className="ui-btn ui-btn--primary">
-          Tìm
-        </button>
-      </form>
-      {list && list.length === 0 && <Empty title="Không thấy tài khoản nào" />}
-      {list && list.length > 0 && (
-        <div className="acc-scroll">
-          <table className="acc-table">
-            <thead>
-              <tr>
-                <th>Người</th>
-                <th>Trường, vai</th>
-                <th>Đăng nhập cuối</th>
-                <th>Trạng thái</th>
-                <th aria-label="Thao tác" />
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((u) => (
-                <tr
-                  key={u.id}
-                  data-testid="sys-user"
-                  className="sys-user-row"
-                  onClick={() => go(`#/ho-so/${u.id}`)}
-                >
-                  <td>
-                    <Avatar name={u.name} size={28} userId={u.id} />{' '}
-                    <a
-                      href={`#/ho-so/${u.id}`}
-                      data-testid="sys-user-open"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <b>{u.name}</b>
-                    </a>{' '}
-                    <span className="acc-muted">{u.email}</span>
-                    {u.admin && <span className="acc-chip">Admin</span>}
-                    {u.academic && <span className="acc-chip">Học vụ</span>}
-                  </td>
-                  <td>
-                    {u.schools.map((s) => `${s.name} (${ROLE_NAME[s.role]})`).join(', ') || '—'}
-                  </td>
-                  <td>{dt(u.lastLoginAt)}</td>
-                  <td>
-                    <Badge tone={u.status === 'active' ? 'ok' : 'bad'}>
-                      {u.status === 'active' ? 'Dùng được' : 'Đang khóa'}
-                    </Badge>
-                  </td>
-                  <td className="acc-actions" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className="ui-btn ui-btn--line"
-                      data-testid="sys-user-reset"
-                      onClick={() => void reset(u)}
-                    >
-                      Đặt lại mật khẩu
-                    </button>
-                    {u.status === 'active' ? (
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--danger-line"
-                        onClick={() => void lock(u, true)}
-                      >
-                        Khóa…
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--line"
-                        onClick={() => void lock(u, false)}
-                      >
-                        Mở khóa
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {total > USER_PAGE && (
-        <div className="acc-row lib-more" data-testid="sys-user-pager">
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={page <= 0}
-            onClick={() => void load(page - 1, q)}
-          >
-            Trước
-          </button>
-          <span className="acc-muted">
-            Trang {page + 1} / {Math.ceil(total / USER_PAGE)} · {total} tài khoản
-          </span>
-          <button
-            type="button"
-            className="ui-btn ui-btn--line"
-            disabled={(page + 1) * USER_PAGE >= total}
-            onClick={() => void load(page + 1, q)}
-          >
-            Sau
-          </button>
-        </div>
-      )}
-    </Card>
   );
 }
 

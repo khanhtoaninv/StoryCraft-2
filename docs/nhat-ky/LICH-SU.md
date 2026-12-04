@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.7: trang Admin › Tài khoản làm lại (04/12/2026; chưa chạy test)
+- **Lệnh:** "Đồng ý, code", sau khi duyệt bản phác `docs/ban-phac/admin-tai-khoan/tai-khoan.html` (đánh giá cũ 4,5/10; bản phác ≈ 8,9) và kiểm máy chủ.
+- **Kiểm máy chủ:** đã có khóa (không tự khóa), đặt lại mật khẩu, thêm / gỡ Vận hành theo trường, `/sys/invites` (Vận hành, Học vụ). Thiếu: lọc, sắp xếp, số đếm ở `GET /sys/users`; cờ "Vận hành duy nhất"; không có đường nào cho Admin giao / gỡ vai Giáo viên (thuộc Vận hành của trường, K4).
+- **Máy chủ** (`sysAdmin.ts`, `sysUsers`): thêm tham số `status`, `role` (admin, academic, ops, teacher), `kind`, `never=1`, `sort` (name, new, login); trả thêm `counts` (all, active, locked, admin, never, google) và `onlyOps` ở mỗi trường của người dùng; một lượt lấy vai trường thay cho hỏi từng người.
+- **Giao diện** (`src/app/UsersAdmin.tsx`, tách khỏi `SysPages.tsx`): dòng tóm tắt, tìm khi gõ (300 ms, từ 2 ký tự), chip Đang dùng / Đang khóa / Tất cả / Chưa đăng nhập, nút "Lọc ▾" (Vai, Loại), sắp xếp, nhảy trang, khung xương, lỗi có Thử lại, rỗng có Xóa bộ lọc, trang cũ mờ khi chuyển trang; dòng gọn (huy hiệu loại, vai, "+N" trường, giờ tương đối, menu ⋯); bấm dòng mở hộp chi tiết (Thông tin, Trường và vai kèm Gỡ Vận hành / "Vận hành duy nhất" / + Thêm vào trường, Mật khẩu, Vùng nguy hiểm); "+ Mời người dùng"; khóa người là Admin hoặc Vận hành duy nhất bắt gõ lại tên; Admin không tự khóa mình; màn hẹp đổi bảng thành thẻ (CSS).
+- **Tự quyết:** (1) hộp mời và hộp "Thêm vào trường" chỉ có vai Vận hành (và Học vụ ở hộp mời); vai Giáo viên chỉ xem (đã thống nhất khi duyệt); (2) bảng đã chọn cấu hình Gmail chỉ hiện khi `counts.google > 0`; (3) hộp mời bắt nhập họ tên kể cả khi email đã có tài khoản; (4) hai hàng chip lọc gộp thành một hàng + menu "Lọc".
+- **Đề nghị sửa đặc tả:** §15 (Admin › Tài khoản: bố cục, hộp chi tiết, lọc, quy tắc khóa, vai Giáo viên chỉ xem).
+- **Kiểm:** `tsc` và eslint sạch; chưa chạy test. Tệp test mới: `server/test/m13a-tai-khoan.test.ts` (cổng 8865), `e2e/m13a-tai-khoan.spec.ts`; sửa `e2e/m12-admin.spec.ts` KB4.2 (menu ⋯, tìm khi gõ) và `e2e/m12-ho-so.spec.ts` (qua nút "Mở hồ sơ").
+- **Kết quả mức 2 của 0.13.6:** đơn vị 1085/1086 (đỏ: `process.test` vì `TRANG-THAI.md` 6177 byte, đã rút gọn; `countries.test` thiếu `world-atlas`); nhật ký máy chủ trống kết quả, trình duyệt chỉ chạy lẫn tệp khác nên chưa tin được: cần chạy lại.
+
 ## Đợt 0.13.6: trang Admin › Trường làm lại (04/12/2026; chưa chạy test)
 - **Lệnh:** "Kiểm máy chủ rồi code", sau khi duyệt bản phác `docs/ban-phac/admin-truong/truong.html` (đánh giá cũ 4,8/10; mục tiêu 9).
 - **Kiểm máy chủ:** đăng nhập chỉ email + mật khẩu (`users.email` là tên đăng nhập, không có cột riêng; `auth_kind` mặc định `password`); Google chưa có (`KIEN-TRUC.md` K10: để sau). Đã có `sysUsers`, `sysUserSet`, `sysInvite`, `sysUserReset`; thiếu danh sách Vận hành theo trường, hủy lời mời.

@@ -5610,3 +5610,77 @@ li[draggable='true'] {
   background: var(--ui-onPrimary);
   color: var(--ui-primary);
 }
+
+/* Admin › Tài khoản (0.13.7) */
+.usr-bar,
+.usr-wrap {
+  flex-wrap: wrap;
+}
+.usr-filter {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  background: var(--ui-surfaceAlt);
+}
+.usr-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+}
+.usr-dl dt {
+  color: var(--ui-textMuted);
+}
+.usr-dl dd {
+  margin: 0;
+}
+.usr-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  border: 0;
+  padding: 0;
+}
+.usr-pick {
+  max-height: 180px;
+  overflow: auto;
+}
+.usr-page {
+  width: 64px;
+  display: inline-block;
+}
+.usr-sk {
+  height: 14px;
+  margin: 14px 0;
+  border-radius: 7px;
+  background: var(--ui-surfaceAlt);
+}
+.usr-sk--s {
+  width: 70%;
+}
+.usr-loading {
+  opacity: 0.5;
+}
+@media (max-width: 760px) {
+  .usr-table thead {
+    display: none;
+  }
+  .usr-table,
+  .usr-table tbody,
+  .usr-table tr,
+  .usr-table td {
+    display: block;
+    width: 100%;
+  }
+  .usr-table tr {
+    padding: 8px 0;
+    border-top: 1px solid var(--ui-border);
+  }
+  .usr-table td {
+    border: 0;
+    padding: 2px 0;
+  }
+}

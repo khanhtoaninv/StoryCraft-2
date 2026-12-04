@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.13.6` (mốc 13a; `0.13.6` = trang Admin › Trường làm lại; `0.13.5` = ô soạn toàn khung, khung ảnh, chip @; cả hai chưa chạy test hết; `0.13.1` = cả năm đợt). **Mức 3 của `0.13.1` đạt (04/12/2026):** đơn vị 1082/1082 (tệp `countries.test` không nạp vì worktree thiếu `world-atlas`, chạy `npm install`), máy chủ 231/231, trình duyệt 785 đạt + 24 ca hết giờ lượt đầu, chạy lại tuần tự 29/29 đạt.
+- **Phiên bản app:** `0.13.7` (mốc 13a; `0.13.7` = trang Admin › Tài khoản làm lại; `0.13.6` = trang Trường; `0.13.5` = ô soạn toàn khung; chưa chạy test hết; `0.13.1` = cả năm đợt). **Mức 3 của `0.13.1` đạt (04/12/2026):** đơn vị 1082/1082, máy chủ 231/231, trình duyệt 785 đạt + 24 ca hết giờ, chạy lại tuần tự 29/29.
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.13.6` chưa chạy test** (trang Trường: `SchoolsAdmin.tsx`; test mới `m13a-truong-van-hanh`; `m12-admin` KB4.1 viết lại). **`0.13.5` mức 2:** đơn vị 1086/1086, máy chủ 231/231, `m13a-soan-thao` đạt sau khi sửa bộ chọn; 7 ca hết giờ chưa chạy lại tuần tự (`m12-giao-trinh-unit`, `m12-hanh-trinh`, `m12-ui-dat-8-5`). `countries.test` thiếu `world-atlas`.
+0. **`0.13.7` chưa chạy test** (`UsersAdmin.tsx`; test mới `m13a-tai-khoan` máy chủ + trình duyệt; sửa `m12-admin` KB4.2, `m12-ho-so`). **`0.13.6` mức 2:** đơn vị 1085/1086 (`process.test` đỏ vì tệp này quá 6 KB, đã rút), máy chủ và trình duyệt chưa có kết quả tin được, chạy lại. 7 ca hết giờ của `0.13.5` chưa chạy lại tuần tự. `countries.test` thiếu `world-atlas`.
 1. **Xem tay 13a** theo danh sách ở mục Bàn giao; hạn chế đã biết ở `LICH-SU.md` "Đợt 0.13.1".
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch. PDF ở máy thử từng báo `Invalid workerSrc type` (nghi do môi trường).
 3. **Còn hạn chế:** từ trang một mục vào "Sửa" rồi thoát ra Thư viện thì mất chữ tìm.
@@ -45,4 +45,4 @@
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Git
-- Nhánh phiên `claude/admin-page-flow-ui-bdc905` đã gộp vào `main` cục bộ (`.165`); đã đẩy khi đóng phiên 04/12/2026 (nhánh `claude/review-content-plan-485777` gộp `main`).
+- `main` cục bộ ở `0.13.6`; đã đẩy lần cuối khi đóng phiên 04/12/2026.

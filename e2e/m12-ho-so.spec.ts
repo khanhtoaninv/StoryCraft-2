@@ -16,9 +16,9 @@ test('HS1 Admin: Giáo trình đứng trên Thư viện; Tài khoản hiện s�
   const row = page.getByTestId('sys-user').filter({ hasText: s.teacher.email });
   await expect(page.getByTestId('sys-user').first()).toBeVisible({ timeout: 20_000 });
   await page.getByTestId('sys-user-q').fill(s.teacher.email);
-  await page.getByRole('button', { name: 'Tìm' }).click();
   await expect(row).toBeVisible({ timeout: 20_000 });
   await row.click();
+  await page.getByTestId('sys-user-profile').click();
   await expect(page.getByTestId('profile')).toBeVisible();
   await page.getByTestId('profile-f-display').fill('Cô Hồ Sơ');
   await page.getByTestId('profile-f-bio').fill('Giới thiệu thử');

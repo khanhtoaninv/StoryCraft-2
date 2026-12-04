@@ -48,17 +48,17 @@ const STATUS_NAME: Record<string, string> = {
 };
 /** Loại tài khoản (cột `auth_kind`); hiện chỉ có mật khẩu, Google để sau (K10). */
 const KIND_NAME: Record<string, string> = { password: 'Mật khẩu', google: 'Google' };
-const kindOf = (k: string) => KIND_NAME[k] ?? k;
+export const kindOf = (k: string) => KIND_NAME[k] ?? k;
 const SORTS = [
   { id: 'name', label: 'Tên' },
   { id: 'new', label: 'Mới tạo' },
   { id: 'students', label: 'Nhiều học sinh' },
 ] as const;
 type SortId = (typeof SORTS)[number]['id'];
-const fold = (s: string) =>
+export const fold = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 
-function inviteLink(token: string) {
+export function inviteLink(token: string) {
   return `${location.origin}/#/moi/${token}`;
 }
 

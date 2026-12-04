@@ -312,7 +312,13 @@ export const SYS2_H: Record<string, Handler> = {
     const page = Math.max(0, Number(c.url.searchParams.get('page')) || 0);
     // 0.12.172: tìm không phân biệt hoa thường và dấu ("Lê thi hoa" thấy "Lê Thị Hoa"): SQLite không bỏ dấu được nên lọc bằng JS rồi mới chia trang.
     const needle = foldVi(q);
-    const every = (
+    const p = c.url.searchParams;
+    const fStatus = p.get('status');
+    const fRole = p.get('role');
+    const fKind = p.get('kind');
+    const fNever = p.get('never') === '1';
+    const fSort = p.get('sort') ?? 'name';
+    const all = (
       await c.env.SYS.prepare(
         `SELECT id, email, name, status, auth_kind, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar FROM users ORDER BY name`,
       ).all<{
@@ -327,36 +333,67 @@ export const SYS2_H: Record<string, Handler> = {
         created_at: number;
         has_avatar: number;
       }>()
-    ).results.filter(
-      (u) => !needle || foldVi(u.email).includes(needle) || foldVi(u.name).includes(needle),
+    ).results;
+    // 0.13.7: một lượt lấy mọi vai trường (không hỏi từng người), kèm số người Vận hành mỗi trường để biết ai là Vận hành duy nhất.
+    const mem = (
+      await c.env.SYS.prepare(
+        `SELECT m.user_id, m.role, s.id, s.name FROM memberships m JOIN schools s ON s.id = m.school_id
+         WHERE s.status != 'deleted' ORDER BY s.name`,
+      ).all<{ user_id: string; role: string; id: string; name: string }>()
+    ).results;
+    const byUser = new Map<string, typeof mem>();
+    const opsN = new Map<string, number>();
+    for (const m of mem) {
+      byUser.set(m.user_id, [...(byUser.get(m.user_id) ?? []), m]);
+      if (m.role === 'ops') opsN.set(m.id, (opsN.get(m.id) ?? 0) + 1);
+    }
+    const hasRole = (u: (typeof all)[number], r: string) =>
+      r === 'admin'
+        ? u.sys_admin === 1
+        : r === 'academic'
+          ? u.is_academic === 1
+          : (byUser.get(u.id) ?? []).some((m) => m.role === r);
+    const every = all.filter(
+      (u) =>
+        (!needle || foldVi(u.email).includes(needle) || foldVi(u.name).includes(needle)) &&
+        (!fStatus || u.status === fStatus) &&
+        (!fRole || hasRole(u, fRole)) &&
+        (!fKind || u.auth_kind === fKind) &&
+        (!fNever || u.last_login_at === null),
     );
+    if (fSort === 'new') every.sort((x, y) => y.created_at - x.created_at);
+    else if (fSort === 'login')
+      every.sort((x, y) => (y.last_login_at ?? -1) - (x.last_login_at ?? -1));
     const total = every.length;
     const rows = every.slice(paged ? page * size : 0, paged ? (page + 1) * size : 50);
-    const out = [];
-    for (const u of rows) {
-      const m = (
-        await c.env.SYS.prepare(
-          `SELECT m.role, s.id, s.name FROM memberships m JOIN schools s ON s.id = m.school_id
-           WHERE m.user_id = ? AND s.status != 'deleted' ORDER BY s.name`,
-        )
-          .bind(u.id)
-          .all<{ role: string; id: string; name: string }>()
-      ).results;
-      out.push({
-        id: u.id,
-        email: u.email,
-        name: u.name,
-        status: u.status,
-        authKind: u.auth_kind,
-        admin: u.sys_admin === 1,
-        academic: u.is_academic === 1,
-        lastLoginAt: u.last_login_at,
-        createdAt: u.created_at,
-        hasAvatar: u.has_avatar === 1,
-        schools: m.map((x) => ({ id: x.id, name: x.name, role: x.role })),
-      });
-    }
-    return paged ? { rows: out, total, page, size } : out;
+    const out = rows.map((u) => ({
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      status: u.status,
+      authKind: u.auth_kind,
+      admin: u.sys_admin === 1,
+      academic: u.is_academic === 1,
+      lastLoginAt: u.last_login_at,
+      createdAt: u.created_at,
+      hasAvatar: u.has_avatar === 1,
+      schools: (byUser.get(u.id) ?? []).map((x) => ({
+        id: x.id,
+        name: x.name,
+        role: x.role,
+        onlyOps: x.role === 'ops' && opsN.get(x.id) === 1,
+      })),
+    }));
+    // Số đếm cho dòng tóm tắt và chip lọc (trên toàn bộ tài khoản, không theo bộ lọc).
+    const counts = {
+      all: all.length,
+      active: all.filter((u) => u.status === 'active').length,
+      locked: all.filter((u) => u.status === 'locked').length,
+      admin: all.filter((u) => u.sys_admin === 1).length,
+      never: all.filter((u) => u.last_login_at === null).length,
+      google: all.filter((u) => u.auth_kind === 'google').length,
+    };
+    return paged ? { rows: out, total, page, size, counts } : out;
   },
 
   /** Khóa / mở khóa tài khoản. Khóa: hủy mọi phiên đăng nhập ngay. Không tự khóa mình. */

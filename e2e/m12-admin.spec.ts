@@ -46,10 +46,10 @@ test('KB4.2 tìm giáo viên → đặt lại mật khẩu → liên kết dùng
   await expect(async () => {
     await page.getByTestId('sys-user-q').fill(s.teacher.email);
     const res = page.waitForResponse((r) => r.url().includes('/sys/users?q='), { timeout: 5000 });
-    await page.getByRole('button', { name: 'Tìm' }).click();
     expect((await res).status()).toBe(200);
     await expect(row).toContainText(s.schoolName, { timeout: 3000 });
   }).toPass({ timeout: 25_000 });
+  await row.getByTestId('sys-user-more').click();
   await row.getByTestId('sys-user-reset').click();
   await page.getByRole('button', { name: 'Tạo liên kết' }).click();
   const box = page.getByRole('alertdialog').getByLabel('Liên kết');
