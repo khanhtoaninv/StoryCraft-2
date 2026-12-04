@@ -234,12 +234,12 @@ export function ResourcePicker({
         await L.createItem({ kind: 'link', title: name.trim() || url.trim(), url: url.trim() }),
       );
     });
-  const done = async () => {
+  const send = async (list: PickChosen[], closeAfter: boolean) => {
     setBusy(true);
     setFailed(0);
     try {
       const left = await onPick(
-        chosen.map(({ entry: e }) => ({
+        list.map(({ entry: e }) => ({
           kind: e.file ? 'file' : e.kind === 'course' ? 'lesson' : 'item',
           ref: e.ref,
           title: e.title,
@@ -252,11 +252,15 @@ export function ResourcePicker({
         setFailed(left.length);
         return;
       }
-      onClose();
+      if (closeAfter) onClose();
+      else setChosen((c) => c.filter((x) => !list.includes(x)));
     } finally {
       setBusy(false);
     }
   };
+  const done = () => send(chosen, true);
+  /** "Thêm vào" ở một dòng: thêm ngay mục đó, hộp vẫn mở. */
+  const addOne = (entry: PickEntry) => send([{ entry, from: SOURCE_NAME[src] }], false);
 
   return (
     <>
@@ -362,6 +366,7 @@ export function ResourcePicker({
         addTest="pick-done"
         busy={busy}
         onAdd={() => void done()}
+        onAddOne={(e) => addOne(e)}
         onClose={onClose}
       />
       {create && html && <SessionHtml link={create} onClose={() => setHtml(false)} />}

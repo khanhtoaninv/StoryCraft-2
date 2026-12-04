@@ -75,7 +75,9 @@ test('chủ nhiệm xem buổi ở "Lớp học" và đổi lesson thành ôn t�
   await rows.first().click();
   await expect(page.getByLabel('Hình thức')).toHaveValue('remote');
   await expect(page.getByTestId('panel-lesson')).toContainText('Chưa có bài');
-  await page.getByTestId('sb-kind').selectOption({ label: 'Ôn tập' });
+  // Thể loại buổi đã gỡ khỏi tab Thông tin (bản phác 13a); tên buổi học đặt ở ô "Tên buổi học".
+  await page.getByTestId('sb-title').fill('Ôn tập Unit 1');
+  await page.getByTestId('sb-title').blur();
   await expect(page.getByTestId('panel-lesson')).toContainText('Ôn tập');
   // Giáo viên không lập lịch, không cho nghỉ buổi.
   await expect(page.getByRole('button', { name: 'Cho nghỉ buổi này…' })).toHaveCount(0);

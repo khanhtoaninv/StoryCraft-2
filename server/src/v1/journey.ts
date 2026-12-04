@@ -514,7 +514,13 @@ export const JOURNEY_H: Record<string, Handler> = {
   /** Lesson Plan và phần viết thêm của ô Nội dung. */
   sessionPrepGet: async (c) => {
     const s = await sessionIn(c);
-    return { html: s.lesson_plan ?? '', content: s.content_note ?? '' };
+    // Nội dung buổi học là HTML; bản cũ lưu chữ thường thì đổi sang HTML khi đọc.
+    const note = s.content_note ?? '';
+    return {
+      html: s.lesson_plan ?? '',
+      content: note && !/<[a-z][\s\S]*>/i.test(note) ? textToHtml(note) : note,
+      title: s.title ?? '',
+    };
   },
 
   /**
@@ -535,7 +541,14 @@ export const JOURNEY_H: Record<string, Handler> = {
     }
     if (c.body.content !== undefined) {
       sets.push('content_note = ?');
-      params.push(str(c.body.content, 4000).trim() || null);
+      const raw = String(c.body.content);
+      if (raw.length > RICH_MAX) throw fail(400, 'content', 'Nội dung buổi học quá dài.');
+      const html = cleanHtml(raw);
+      params.push(isEmptyRich(html) ? null : html);
+    }
+    if (c.body.title !== undefined) {
+      sets.push('title = ?');
+      params.push(str(c.body.title, 200).trim() || null);
     }
     if (sets.length)
       await c.db!.run(`UPDATE sessions SET ${sets.join(', ')} WHERE id = ?`, [...params, s.id]);

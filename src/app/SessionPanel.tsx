@@ -160,7 +160,9 @@ export function SessionPanel({
     ? `Dạy thay: ${teachers.find((t) => t.id === s.substituteId)?.name ?? 'có'}`
     : 'Chủ nhiệm lớp';
   const firstItem = s.lesson.items.find((i) => i.itemId);
-  const title = s.lesson.items.length || s.lesson.kind !== 'auto' ? lessonText(s) : 'Chưa có bài';
+  const title =
+    s.title ||
+    (s.lesson.items.length || s.lesson.kind !== 'auto' ? lessonText(s) : 'Chưa có bài');
   const lessons = s.lesson.items
     .filter((i) => i.ref)
     .map((i) => i.title ?? '')

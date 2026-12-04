@@ -65,6 +65,7 @@ export interface SessionRow {
   summary?: string | null;
   closed_at?: number | null;
   content_note?: string | null;
+  title?: string | null;
   lesson_plan?: string | null;
   homework_text?: string | null;
   issues?: string | null;
@@ -288,6 +289,8 @@ export const sessionOut = (s: SessionRow) => ({
   liveMode: (s as SessionRow & { live_mode?: string }).live_mode ?? 'present',
   /** Buổi ghi sổ bù (S0): đã qua giờ mà chưa bắt đầu, giáo viên ghi sổ sau. */
   late: s.end_reason === 'late',
+  /** Tên buổi học do giáo viên đặt (trống: hiện tên lesson). */
+  title: s.title ?? null,
 });
 
 /** Người gọi xem / sửa cả lớp (Vận hành, chủ nhiệm), không chỉ các buổi dạy thay. */

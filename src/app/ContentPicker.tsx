@@ -88,6 +88,7 @@ export function ContentPicker({
   addTest,
   busy,
   onAdd,
+  onAddOne,
   onClose,
 }: {
   title: string;
@@ -114,6 +115,8 @@ export function ContentPicker({
   addTest: string;
   busy?: boolean;
   onAdd: () => void;
+  /** Có thì mỗi dòng có nút "Thêm vào" (thêm ngay mục đó, hộp vẫn mở); không thì nút "Xem". */
+  onAddOne?: (e: PickEntry) => void | Promise<void>;
   onClose: () => void;
 }) {
   const [q, setQ] = useState('');
@@ -197,14 +200,26 @@ export function ContentPicker({
           <Icon name={expanded ? 'chevronDown' : 'chevronRight'} />
         </button>
       )}
-      <button
-        type="button"
-        className="ui-btn ui-btn--line"
-        data-testid="pick-view"
-        onClick={() => setViewing(e.key)}
-      >
-        Xem
-      </button>
+      {onAddOne ? (
+        <button
+          type="button"
+          className="ui-btn ui-btn--line"
+          data-testid="pick-add-one"
+          disabled={e.had || busy}
+          onClick={() => void onAddOne(e)}
+        >
+          Thêm vào
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="ui-btn ui-btn--line"
+          data-testid="pick-view"
+          onClick={() => setViewing(e.key)}
+        >
+          Xem
+        </button>
+      )}
     </li>
   );
 
@@ -288,35 +303,34 @@ export function ContentPicker({
         {tools}
       </div>
       <div className="lib-bar">
-        <div className="acc-chips" role="group" aria-label="Loại">
-          {(['', ...KINDS] as (ItemKind | '')[]).map((k) => (
-            <button
-              key={k || 'all'}
-              type="button"
-              className="ops-filter-chip"
-              aria-pressed={kind === k}
-              data-testid={`pick-kind-${k || 'all'}`}
-              onClick={() => {
-                setKind(k);
-                reset();
-              }}
-            >
-              {k ? KIND_NAME[k] : 'Tất cả'}
-            </button>
+        <select
+          className="ui-input lib-select"
+          aria-label="Loại"
+          data-testid="pick-kind"
+          value={kind}
+          onChange={(e) => {
+            setKind(e.target.value as ItemKind | '');
+            reset();
+          }}
+        >
+          <option value="">Loại: Tất cả{entries ? ` (${entries.length})` : ''}</option>
+          {KINDS.map((k) => (
+            <option key={k} value={k}>
+              {KIND_NAME[k]}
+              {entries ? ` (${entries.filter((x) => x.kind === k).length})` : ''}
+            </option>
           ))}
-        </div>
-        <span className="lib-bar__right">
-          <select
-            className="ui-input"
-            aria-label="Sắp xếp"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as LibSort)}
-          >
-            <option value="new">Mới nhất</option>
-            <option value="name">Tên A–Z</option>
-            <option value="kind">Theo loại</option>
-          </select>
-        </span>
+        </select>
+        <select
+          className="ui-input lib-select"
+          aria-label="Sắp xếp"
+          value={sort}
+          onChange={(e) => setSort(e.target.value as LibSort)}
+        >
+          <option value="new">Mới nhất</option>
+          <option value="name">Tên A–Z</option>
+          <option value="kind">Theo loại</option>
+        </select>
       </div>
       {tag && (
         <div className="acc-row">

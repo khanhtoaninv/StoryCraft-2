@@ -46,12 +46,15 @@ export interface SessionView {
   isExam: boolean;
   /** Buổi ghi sổ bù (S0). */
   late?: boolean;
+  /** Tên buổi học do giáo viên đặt. */
+  title?: string | null;
   lesson: {
     kind: 'auto' | 'review' | 'test' | 'free' | 'lesson';
     items: {
       branch: string;
       branchName: string;
       ref: string | null;
+      code?: string | null;
       itemId: string | null;
       title: string | null;
       kind: string | null;

@@ -45,7 +45,8 @@ test('Giáo viên: mở Set, tick mục cha chỉ lấy mục cha; xem tại ch�
   await expect(row(child.id).getByRole('checkbox')).not.toBeChecked();
   await row(child.id).getByRole('checkbox').check();
   await box.getByRole('button', { name: `Bỏ chọn Con ${tag}` }).click();
-  await row(parent.id).getByTestId('pick-view').click();
+  // Bấm vào dòng thì khung xem mở (nút "Thêm vào" thay nút "Xem" ở hộp Chọn từ Thư viện).
+  await row(parent.id).getByText(`Cha ${tag}`).first().click();
   await expect(box.getByTestId('pick-preview')).toContainText(`Cha ${tag}`);
   // Chân hộp ghim trong màn.
   await expect(box.getByTestId('pick-done')).toBeInViewport();

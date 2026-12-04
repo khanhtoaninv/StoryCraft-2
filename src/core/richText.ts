@@ -3,11 +3,12 @@
 
 export const RICH_MAX = 40_000;
 
-const BLOCK = new Set(['p', 'div', 'h3', 'ul', 'ol', 'li']);
+const BLOCK = new Set(['p', 'div', 'h1', 'h2', 'h3', 'ul', 'ol', 'li']);
 const TAGS = new Set([
   ...BLOCK,
   'br',
   'b',
+  'u',
   'strong',
   'i',
   'em',
@@ -94,10 +95,12 @@ export function cleanHtml(input: string): string {
           ? ` alt="${escapeHtml(a.get('alt') ?? '')}"`
           : ' controls preload="metadata"';
     } else if (name === 'span') {
-      // Chỉ giữ thẻ nhắc tên học sinh (`@tên`).
+      // Giữ thẻ nhắc tên học sinh (`@tên`) và chữ màu.
       const id = a.get('data-student') ?? '';
       if (/^[\w-]{1,64}$/.test(id))
         attrs = ` class="mention" data-student="${id}" contenteditable="false"`;
+      // Chữ màu của ô Nội dung buổi học: một trong năm màu theme (`data-c` 1–5).
+      else if (/^[1-5]$/.test(a.get('data-c') ?? '')) attrs = ` data-c="${a.get('data-c')}"`;
     }
     out += `<${name}${attrs}>`;
     if (!VOID.has(name)) stack.push(name);
@@ -117,7 +120,7 @@ export function plainText(html: string): string {
     html
       .replace(DROP, '')
       .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<\/(p|div|h3|li)\s*>/gi, '\n')
+      .replace(/<\/(p|div|h1|h2|h3|li)\s*>/gi, '\n')
       .replace(/<[^>]*>/g, ''),
   )
     .replace(/\u00a0/g, ' ')

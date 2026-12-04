@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.2: gọn tab Thông tin trang buổi, hộp chọn dropdown (04/12/2026; chưa chạy test)
+- **Lệnh:** "Duyệt bản phác, code các nội dung vừa thảo luận". Bản phác: `docs/ban-phac/mo-13a/trang-buoi-thong-tin.html`, `hop-chon-thu-vien.html`.
+- **Tab Thông tin:** còn hai khối. "Thông tin chung": Ngày giờ + Giáo viên một dòng; Hình thức + Chế độ buổi một dòng (ô nhỏ); mã vào buổi + QR khi Live; ô "Tên buổi học" (cột mới `sessions.title`, migration `sch/0016`; trống thì tiêu đề buổi lấy tên lesson); ô "Nội dung buổi học" soạn có định dạng (`ContentEditor.tsx`: B, I, U, H1–H3, ¶, chữ màu 5 màu theme, gõ `@` lấy phần Thông tin của lesson chèn tại con trỏ). Rồi "Lesson Plan" như cũ. Bỏ: Thể loại, Unit / Buổi n/m, thẻ "Bài của buổi" / "Theo kế hoạch", "Mở bài", "Xem trang lớp", "Lấy thông tin lesson", "Viết thêm", khối "Buổi trước".
+- **Dữ liệu:** `content_note` giờ lưu HTML (`cleanHtml` thêm h1, h2, u, `span[data-c=1..5]`); bản cũ chữ thường đổi sang HTML khi đọc (không cần chuyển dữ liệu). `PUT .../prep` nhận thêm `title`.
+- **Tab Bài giảng:** mục Giáo trình trống mà buổi có lesson theo kế hoạch thì hiện mờ "Theo giáo trình · mã · tên" kèm lời giải thích (phương án B), để hiểu vì sao "Xem bài" vẫn mở được bài.
+- **Hộp "Chọn từ Thư viện":** hàng chip loại gom thành dropdown "Loại: Tất cả (n)" cùng hàng với "Mới nhất"; nút "Xem" thành "Thêm vào" (thêm ngay mục đó, hộp vẫn mở; bấm vào dòng vẫn mở khung xem). Hộp "+ Nội dung" của Học vụ giữ nút "Xem".
+- **Tự quyết (hỏi lại khi duyệt):** (1) gỡ ô Thể loại nên buổi Ôn tập / Kiểm tra / Tự do / Chọn bài không còn chỗ đặt trên giao diện (API `PATCH lesson` còn), chưa chuyển sang tab Bài giảng; (2) `@` vẫn ghi lesson vào `info_refs` (không hiện); (3) bấm "Thêm vào" thêm ngay, chân hộp "Thêm N mục" và ô tích giữ; (4) dropdown dùng ô chọn gốc của trình duyệt, không có chấm màu như bản phác; (5) `previous` còn là prop nhưng tab không dùng.
+- **Đề nghị sửa đặc tả (§16.1, §11.8):** tab Thông tin theo bản phác nói trên; "Tên buổi học"; Nội dung buổi học là HTML; hộp Chọn từ Thư viện: dropdown Loại và nút "Thêm vào".
+- **E2e sửa (chưa chạy):** `m12-lich` (bỏ `sb-kind`), `m12-ui-dat-8-5` (màn 5 và nút xem), `m12-hop-chon` (`pick-view`).
+
 ## Đợt 0.13.1: màn đang dạy mốc 13a, cả năm đợt (04/12/2026; mức 3 đạt)
 - **Lệnh:** người dùng ra lệnh "code tất cả các đợt luôn đi": làm cả năm đợt trong một lần code, nên một số `0.13.1` cho cả năm đợt.
 - **Đợt 1, khung và công cụ vẽ:** thanh đáy tụt xuống, "tai" ở giữa mép đáy (hoặc Tab) kéo lên: trái lật trang, giữa công cụ, phải Thoát; tai thứ hai ở mép phải mở ngăn Quản lớp (hoặc Q). Con trỏ, bút (Shift thẳng, Shift+Ctrl chéo 45°), hình khối, dạ quang, tẩy, Xóa hết (hộp xác nhận nếu hơn 3 đối tượng), Ctrl+Z / Ctrl+Y theo trang (60 bước), chọn / kéo / Alt+kéo nhân đôi / đổi cỡ bốn góc, phím 1–5 đổi màu, bảng công cụ (nút ?). Nét lưu theo buổi và theo trang trong IndexedDB `storycraft-teach`, không vào course.

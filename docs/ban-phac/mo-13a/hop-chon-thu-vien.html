@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hộp Chọn từ Thư viện: lọc loại bằng dropdown</title>
+<style>
+:root{--bg:#d4d4d8;--sf:#fff;--alt:#f0f0f2;--bd:#e4e4e7;--bds:#d4d4d8;--tx:#18181b;--mu:#5f5f68;--pr:#18181b;--on:#fff;--ac:#0b8ce9;--sel:#e9e9ec}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.mock{background:#fffbeb;border-bottom:1px solid #fde68a;color:#713f12;padding:6px 10px;font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mock button{border:1px solid #fcd34d;background:#fff;border-radius:6px;padding:3px 10px;min-height:24px}
+.mock button[aria-pressed=true]{background:#713f12;color:#fff;border-color:#713f12}
+.dlg{width:min(980px,calc(100vw - 32px));height:640px;margin:16px auto;background:var(--sf);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0004}
+.dh{display:flex;align-items:center;gap:8px;padding:0 16px;height:56px;border-bottom:1px solid var(--bd);flex:none}
+.dh b{font-size:15px}.dh .mu{color:var(--mu)}.dh .sp{flex:1}
+.b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);font-weight:500;white-space:nowrap}
+.b:hover{background:var(--alt)}
+.b.p{background:var(--pr);border-color:var(--pr);color:var(--on)}
+.body{flex:1;min-height:0;display:flex}
+.src{width:140px;padding:12px;border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:4px;flex:none}
+.src button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:10px}
+.src button.on{background:var(--sel);font-weight:600}
+.main{flex:1;min-width:0;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.r1{display:flex;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--alt);border:1px solid var(--bd);border-radius:999px;padding:3px}
+.seg span{padding:6px 16px;border-radius:999px}.seg .on{background:var(--pr);color:var(--on);font-weight:600}
+.srch{flex:1;height:36px;border-radius:999px;border:0;background:var(--alt);padding:0 14px}
+/* hàng lọc: dropdown Loại + Sắp xếp cùng hàng */
+.r2{display:flex;gap:8px;align-items:center;position:relative}
+.dd{position:relative}
+.dd>button{height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 12px 0 14px;border-radius:999px;border:1px solid var(--bds);background:var(--sf);font-weight:500}
+.dd>button .mu{color:var(--mu);font-weight:400}
+.dd>button svg{width:12px;height:12px;transition:transform .15s}
+.dd.open>button svg{transform:rotate(180deg)}
+.menu{display:none;position:absolute;top:36px;left:0;z-index:5;min-width:190px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;box-shadow:0 10px 30px #0002;padding:6px}
+.dd.open .menu{display:block}
+.menu button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:7px 10px;border-radius:9px}
+.menu button:hover{background:var(--alt)}
+.menu button.on{background:var(--sel);font-weight:600}
+.menu button i{margin-left:auto;font-style:normal;color:var(--mu);font-size:12px}
+.menu .dot{width:10px;height:10px;border-radius:3px}
+.list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--bd);border-radius:14px;flex:none}
+.row.sel{border-color:var(--tx)}
+.ic{width:48px;height:48px;border-radius:12px;flex:none}
+.row .t{font-weight:600}.row .mu{color:var(--mu);font-size:12px}.row .g{flex:1;min-width:0}
+.dfoot{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--bd);flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:var(--alt);border:1px solid var(--bd)}
+.sp{flex:1}
+.note{max-width:980px;margin:0 auto 16px;padding:0 16px;color:#3f3f46;font-size:12px}
+</style>
+</head>
+<body>
+<div class="mock">Bản phác: hộp "Chọn từ Thư viện" · gom chip loại thành một dropdown, cùng hàng với "Mới nhất"
+  <button id="o" aria-pressed="false">Mở dropdown</button>
+  <button id="f" aria-pressed="false">Đang lọc: Audio</button>
+</div>
+
+<div class="dlg">
+  <div class="dh"><b>Chọn từ Thư viện</b><span class="mu">· Buổi 04-12 · Unit 2: Around me</span><span class="sp"></span><button class="b">Đóng</button></div>
+  <div class="body">
+    <nav class="src"><button>Giáo trình</button><button class="on">Thư viện</button><button>Học sinh</button></nav>
+    <div class="main">
+      <div class="r1">
+        <div class="seg"><span class="on">Chung</span><span>Của tôi</span><span>Của lớp</span></div>
+        <input class="srch" placeholder="Tìm theo tên, #tag, tác giả">
+      </div>
+      <div class="r2">
+        <div class="dd" id="dd">
+          <button id="ddb" aria-haspopup="listbox" aria-expanded="false"><span class="mu">Loại:</span><span id="ddv">Tất cả</span>
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.5 6 8.5 10 4.5"/></svg></button>
+          <div class="menu" role="listbox" id="menu"></div>
+        </div>
+        <div class="dd" style="margin-left:0">
+          <button><span class="mu">Sắp xếp:</span>Mới nhất
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.5 6 8.5 10 4.5"/></svg></button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+  <div class="dfoot">
+    <button class="b">+ Tạo mới</button>
+    <span class="chip">Song-Hello Puppy · Chung ✕</span>
+    <span class="sp"></span>
+    <button class="b">Hủy</button><button class="b p">Thêm 1 mục</button>
+  </div>
+</div>
+<p class="note">Nhãn nút trên mỗi dòng đổi từ "Xem" thành "Thêm vào" theo yêu cầu. Chưa chốt: bấm "Thêm vào" thì thêm ngay hay chỉ đánh dấu chọn; ô tích và chân hộp ("Thêm N mục") giữ lại hay bỏ. Dropdown dùng chung bộ lọc loại của Thư viện (Bài app, HTML, Reading, Audio, Hình ảnh, Map tour, Video, PDF, Link) kèm số lượng.</p>
+
+<script>
+const kinds=[["Tất cả",14,"#18181b"],["Bài app",4,"#5b4cc4"],["HTML",2,"#1d5fa8"],["Reading",1,"#0f766e"],["Audio",3,"#9b3358"],["Hình ảnh",1,"#3f6b12"],["Map tour",0,"#6b4f12"],["Video",1,"#a03c1c"],["PDF",1,"#a82a2a"],["Link",1,"#57534e"]];
+const items=[["Song-Hello Puppy","Nguyễn Thị Lan","Audio","#9b3358",1],["Bài của lesson","Giáo viên izoapa","Bài app","#5b4cc4"],["Bài hai 1ooytz","Giáo viên 5wr889","Bài app","#5b4cc4"],["Bài một 1ooytz","Giáo viên 5wr889","Bài app","#5b4cc4"],["Bài hát Hello (video)","Hoàng Thu Hà","Link","#57534e"],["Chant: Colors","Trần Minh","Audio","#9b3358"],["Story time: Pip","Lê Hoa","Audio","#9b3358"]];
+let cur="Tất cả";
+const dd=document.getElementById('dd'),menu=document.getElementById('menu'),list=document.getElementById('list');
+function drawMenu(){menu.innerHTML=kinds.map(k=>`<button role="option" class="${k[0]===cur?'on':''}" data-k="${k[0]}"><span class="dot" style="background:${k[2]}"></span>${k[0]}<i>${k[1]}</i></button>`).join('')}
+function drawList(){list.innerHTML=items.filter(i=>cur==="Tất cả"||i[2]===cur).map(i=>`<div class="row ${i[4]?'sel':''}"><input type="checkbox" ${i[4]?'checked':''}><div class="ic" style="background:${i[3]}"></div><div class="g"><div class="t">${i[0]}</div><div class="mu">${i[1]}</div></div><button class="b">Thêm vào</button></div>`).join('')}
+function set(k){cur=k;document.getElementById('ddv').textContent=k;drawMenu();drawList();dd.classList.remove('open');document.getElementById('o').setAttribute('aria-pressed','false')}
+function toggle(v){dd.classList.toggle('open',v);document.getElementById('ddb').setAttribute('aria-expanded',dd.classList.contains('open'));document.getElementById('o').setAttribute('aria-pressed',dd.classList.contains('open'))}
+document.getElementById('ddb').onclick=()=>toggle();
+document.getElementById('o').onclick=()=>toggle();
+document.getElementById('f').onclick=()=>set('Audio');
+menu.onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.k)};
+document.addEventListener('click',e=>{if(!dd.contains(e.target)&&e.target.id!=='o')toggle(false)});
+drawMenu();drawList();
+</script>
+</body>
+</html>

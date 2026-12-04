@@ -29,6 +29,13 @@ describe('lọc Lesson Plan', () => {
       '<span class="mention" data-student="st_1" contenteditable="false">@An</span>',
     );
   });
+  it('giữ tiêu đề H1–H3, gạch chân và chữ màu của ô Nội dung buổi học', () => {
+    const html =
+      '<h1>A</h1><h2>B</h2><h3>C</h3><p><u>d</u><span data-c="2" style="x:y">e</span><span data-c="9">f</span></p>';
+    expect(cleanHtml(html)).toBe(
+      '<h1>A</h1><h2>B</h2><h3>C</h3><p><u>d</u><span data-c="2">e</span><span>f</span></p>',
+    );
+  });
   it('đổi chữ thường và đọc chữ', () => {
     expect(textToHtml('In <phiếu>\n10 tờ')).toBe('<p>In &lt;phiếu&gt;<br>10 tờ</p>');
     expect(plainText('<p>Một</p><ul><li>Hai</li></ul>')).toBe('Một\nHai');

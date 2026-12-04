@@ -159,7 +159,7 @@ test('D màn 6a–6c: một khung chung, tiêu đề nêu buổi, cột nhóm; 6
   await expect(b.getByRole('button', { name: 'Xem trước' })).toHaveCount(0);
   const row = b.getByTestId('pick-row').first();
   if (await row.count()) {
-    await row.getByTestId('pick-view').click();
+    await row.locator('b').first().click();
     await expect(row).toHaveAttribute('aria-current', 'true');
     await expect(b.getByTestId('pick-preview')).toContainText(
       (await row.locator('b').textContent())!,
@@ -199,16 +199,18 @@ test('E màn 4: buổi sắp tới hiện ngay có nút Chuẩn bị; "Còn dang
   await expect(page.getByTestId('journey-next')).toBeVisible();
 });
 
-test('E màn 5: tab Thông tin có "Buổi trước" một khung và "Xem trang lớp"', async ({ page }) => {
+test('E màn 5: tab Thông tin có Thông tin chung, Tên buổi học và Lesson Plan; không còn "Buổi trước" và "Xem trang lớp"', async ({
+  page,
+}) => {
   const s = await freshSchool(['An']);
   const list = (await sessionsOn(s, [-1, 2])) as any[];
   await loginPage(page, s.teacher.email);
   await page.goto(`/#/truong/${s.sid}/lop/${s.classId}?buoi=${list[1].id}`);
-  await expect(page.getByTestId('prep-box-last')).toBeVisible();
-  await expect(page.getByTestId('prep-class-link')).toHaveAttribute(
-    'href',
-    `#/truong/${s.sid}/lop/${s.classId}`,
-  );
+  await expect(page.getByTestId('sb-title')).toBeVisible();
+  await expect(page.getByTestId('content-editor')).toBeVisible();
+  await expect(page.getByTestId('plan')).toBeVisible();
+  await expect(page.getByTestId('prep-box-last')).toHaveCount(0);
+  await expect(page.getByTestId('prep-class-link')).toHaveCount(0);
 });
 
 test('E màn 14: Lịch dạy một cột: Việc tồn → lịch; lịch chuyển tuần / tháng', async ({ page }) => {
