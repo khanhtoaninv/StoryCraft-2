@@ -1,0 +1,105 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin: Tạo tài khoản</title><style>:root{--bg:#d4d4d8;--sf:#fff;--page:#f4f4f5;--alt:#f0f0f2;--bd:#e4e4e7;--tx:#18181b;--mu:#5f5f68;--pr:#18181b;--on:#fff;--sel:#e9e9ec;--ac:#0b8ce9;--ok:#166534;--okb:#dcfce7;--wn:#92400e;--wnb:#fef3c7;--er:#b91c1c;--erb:#fee2e2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,sans-serif}
+.mock{background:#fffbeb;border-bottom:1px solid #fde68a;color:#713f12;padding:6px 10px;font-size:12px}
+h2.t{max-width:1100px;margin:18px auto 6px;font-size:14px;padding:0 4px}
+.frame{max-width:1100px;margin:0 auto 6px;background:var(--page);border-radius:18px;box-shadow:0 20px 60px #0004;overflow:hidden;position:relative;display:flex;min-height:300px}
+.nav{width:190px;background:var(--sf);margin:8px;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;flex:none}
+.nav .plus{background:var(--pr);color:var(--on);text-align:center;border-radius:999px;padding:7px;font-weight:600;margin-bottom:8px}
+.nav small{color:var(--mu);font-size:11px;font-weight:600;margin:8px 8px 2px}
+.nav div.i{padding:6px 12px;border-radius:999px}.nav div.on{background:var(--pr);color:var(--on)}
+.main{flex:1;padding:14px 16px;min-width:0;position:relative}
+.crumb{color:var(--mu);font-size:12px}.ttl{font-size:20px;font-weight:700;margin:2px 0 10px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.btn{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);font-weight:500;white-space:nowrap}
+.btn.p{background:var(--pr);color:var(--on);border-color:var(--pr);font-weight:600}.btn.d{color:var(--er);border-color:#fca5a5}.btn.s{height:26px;padding:0 10px;font-size:12px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.sum{color:var(--mu);font-size:12px}
+.inp{height:30px;border-radius:999px;background:var(--alt);padding:0 12px;display:inline-flex;align-items:center;color:var(--mu);min-width:200px}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--alt);font-size:12px}.chip.on{background:var(--pr);color:var(--on)}.chip.w{background:var(--wnb);color:var(--wn)}
+table{width:100%;border-collapse:collapse;margin-top:8px}th{text-align:left;font-size:11px;color:var(--mu);font-weight:600;padding:6px 8px}td{padding:9px 8px;border-top:1px solid var(--bd)}td.n,th.n{text-align:right}
+tr.sel td{background:var(--sel)}
+.badge{display:inline-flex;height:20px;padding:0 8px;border-radius:999px;font-size:11px;align-items:center;background:var(--okb);color:var(--ok)}.badge.w{background:var(--wnb);color:var(--wn)}.badge.g{background:var(--alt);color:var(--mu)}
+.drawer{width:380px;background:var(--sf);border-left:1px solid var(--bd);padding:14px;flex:none;display:flex;flex-direction:column;gap:12px}
+.sec h4{font-size:12px;margin-bottom:6px}.sec{border-top:1px solid var(--bd);padding-top:10px}
+.kv{display:flex;justify-content:space-between;padding:3px 0}.kv span:first-child{color:var(--mu)}
+.person{display:flex;align-items:center;gap:8px;padding:5px 0}.av{width:26px;height:26px;border-radius:50%;background:var(--pr);color:var(--on);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.warn{background:var(--wnb);color:var(--wn);border-radius:10px;padding:7px 10px;font-size:12px}
+.danger{border:1px solid #fca5a5;border-radius:12px;padding:10px;display:grid;gap:8px}.danger p{color:var(--mu);font-size:12px}
+.dim{position:absolute;inset:0;background:#18181b66;display:flex;align-items:center;justify-content:center}
+.dlg{width:460px;background:var(--sf);border-radius:18px;padding:16px;display:grid;gap:10px;box-shadow:0 20px 60px #0004}
+.lb{font-size:12px;margin-bottom:3px}.steps{display:flex;gap:6px;font-size:12px;color:var(--mu)}.steps b{color:var(--tx)}
+.sk{height:14px;border-radius:7px;background:linear-gradient(90deg,#ececef,#f7f7f9,#ececef)}
+.note{max-width:1100px;margin:6px auto 14px;padding:0 18px;font-size:12px;color:#3f3f46}.note li{margin:3px 0 3px 18px}
+.tabs{display:flex;gap:4px}.tabs span{height:28px;padding:0 12px;border-radius:999px;background:var(--alt);display:inline-flex;align-items:center;font-size:12px}.tabs .on{background:var(--pr);color:var(--on)}.kind{font-size:11px;color:var(--mu);border:1px solid var(--bd);border-radius:999px;padding:0 7px}.dim.rel{position:relative;inset:auto;padding:14px;min-height:150px}.dlg.sm{width:100%;max-width:460px}.link{color:var(--ac);text-decoration:underline}.box{border:1px dashed var(--bd);border-radius:10px;padding:8px 10px;background:var(--alt);word-break:break-all}.cols{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;padding:0 4px}.card.c{max-width:300px}.m{width:360px;margin:0 auto 6px;background:var(--page);border-radius:18px;box-shadow:0 20px 60px #0004;padding:12px}
+</style></head><body><div class="mock">Bản phác bổ sung: Admin › Tài khoản › Tạo tài khoản trực tiếp (chờ duyệt). Đăng nhập vẫn bằng email + mật khẩu (không thêm tên đăng nhập). Mật khẩu tạm do hệ thống sinh, hiện một lần, người dùng phải đổi ở lần đăng nhập đầu.</div>
+
+<h2 class="t">1. Trang Tài khoản: hai nút ở đầu trang</h2>
+<div class="frame"><div class="nav"><div class="plus">+ Tạo</div><small>HỆ THỐNG</small><div class="i">Quản trị</div><div class="i">Trường</div><div class="i on">Tài khoản</div><div class="i">Giáo trình</div></div>
+<div class="main"><div class="crumb">Hệ thống ›</div>
+<div class="row"><div class="ttl">Tài khoản</div><span class="sp"></span><span class="btn">+ Mời người dùng</span><span class="btn p">+ Tạo tài khoản</span></div>
+<div class="sum">48 tài khoản · 3 đang khóa · 2 Admin · 5 chưa đăng nhập lần nào</div>
+<div class="card" style="margin-top:8px"><div class="row"><span class="inp">🔍 Tìm tên hoặc email</span><span class="chip on">Đang dùng 45</span><span class="chip">Đang khóa 3</span><span class="chip">Tất cả</span><span class="chip w">Chưa đăng nhập 5</span><span class="chip">Lọc ▾</span></div>
+<table><tr><th>Người</th><th>Trường</th><th>Đăng nhập cuối</th><th>Trạng thái</th><th></th></tr>
+<tr><td><div class="person"><span class="av">GH</span><div><b>Gia Hân</b> <span class="kind">Mật khẩu</span> <span class="badge w">Chờ đổi mật khẩu</span><div class="sum">han@truong.vn</div></div></div></td><td>Sao Mai</td><td><span class="badge w">Chưa đăng nhập</span></td><td><span class="badge">Đang dùng</span></td><td>⋯</td></tr>
+<tr><td><div class="person"><span class="av">LH</span><div><b>Lan Hương</b> <span class="kind">Mật khẩu</span><div class="sum">lan@truong.vn</div></div></div></td><td>Sao Mai +2</td><td>3 ngày trước</td><td><span class="badge">Đang dùng</span></td><td>⋯</td></tr></table></div></div></div>
+<ul class="note"><li>"+ Tạo tài khoản" là nút chính, "+ Mời người dùng" là nút phụ. Dưới mỗi hộp có một câu phân biệt (màn 2).</li><li>Huy hiệu "Chờ đổi mật khẩu" hiện ở danh sách và hộp chi tiết cho tới khi người dùng đổi xong mật khẩu tạm.</li></ul>
+
+<h2 class="t">2. Hộp Tạo tài khoản</h2>
+<div class="cols">
+<div><div class="sum" style="margin:6px 2px"><b>2a. Nhập thông tin</b></div><div class="dim rel"><div class="dlg sm"><b style="font-size:16px">Tạo tài khoản</b>
+<div><div class="lb">Họ tên</div><span class="inp" style="display:flex">Gia Hân</span></div>
+<div><div class="lb">Email (dùng để đăng nhập)</div><span class="inp" style="display:flex">han@truong.vn</span></div>
+<div><div class="lb">Vai</div><div class="person"><span>☑</span>Học vụ (toàn hệ)</div><div class="sum">Vận hành các trường:</div><span class="inp" style="display:flex">🔍 Tìm tên trường</span><div class="person"><span>☑</span>Sao Mai</div><div class="person"><span>☐</span>Hoa Sen</div></div>
+<div class="sum">Hệ thống tạo mật khẩu tạm, hiện <b>một lần</b> sau khi tạo; người dùng phải đổi ở lần đăng nhập đầu. Muốn họ tự đặt ngay từ đầu, dùng <span class="link">Mời người dùng</span>.</div>
+<div class="row"><span class="sp"></span><span class="btn">Thôi</span><span class="btn p">Tạo tài khoản</span></div></div></div></div>
+<div><div class="sum" style="margin:6px 2px"><b>2b. Xong: mật khẩu tạm hiện một lần</b></div><div class="dim rel"><div class="dlg sm"><b style="font-size:16px">Đã tạo tài khoản cho Gia Hân</b>
+<div class="warn"><b>Mật khẩu chỉ hiện lúc này.</b> Đóng hộp là không xem lại được; cần thì cấp lại mật khẩu tạm ở hộp chi tiết.</div>
+<div class="box">han@truong.vn · Tx7-k9Qa-2m</div>
+<div class="sum">Gửi cho Gia Hân qua kênh riêng. App chưa gửi email.</div>
+<div class="row"><span class="sp"></span><span class="btn">Sao chép</span><span class="btn p">Đóng</span></div></div></div></div>
+<div><div class="sum" style="margin:6px 2px"><b>2c. Email đã có tài khoản</b></div><div class="dim rel"><div class="dlg sm"><b style="font-size:16px">Tạo tài khoản</b>
+<div><div class="lb">Email (dùng để đăng nhập)</div><span class="inp" style="display:flex">lan@truong.vn</span></div>
+<div class="sum" style="color:var(--er)">Email này đã có tài khoản (Lan Hương). <span class="link">Mở tài khoản</span> để thêm vai.</div>
+<div class="row"><span class="sp"></span><span class="btn">Thôi</span><span class="btn" style="opacity:.4">Tạo tài khoản</span></div></div></div></div>
+<div><div class="sum" style="margin:6px 2px"><b>2d. Đang tạo / lỗi</b></div><div class="dim rel"><div class="dlg sm"><b style="font-size:16px">Tạo tài khoản</b>
+<div class="sk" style="margin:4px 0"></div><div class="sk" style="width:70%"></div>
+<div class="warn" style="background:var(--erb);color:var(--er)">Chưa tạo được tài khoản (lỗi mạng). Chưa có gì thay đổi.</div>
+<div class="row"><span class="sp"></span><span class="btn">Thôi</span><span class="btn p">Thử lại</span></div></div></div></div></div>
+<ul class="note"><li>Nút "Tạo tài khoản" chỉ bật khi đủ họ tên, email hợp lệ chưa dùng (kiểm trùng khi gõ) và ít nhất một vai (Học vụ hoặc một trường Vận hành). Giáo viên không tạo ở đây: do Vận hành của trường tạo.</li><li>Mật khẩu tạm 12 ký tự dễ đọc, hiệu lực tới lần đăng nhập đầu. Hộp 2b giống hộp "mật khẩu hiện một lần" của hộp tạo trường (dùng chung).</li><li>Ghi nhật ký "tạo tài khoản" (không ghi mật khẩu).</li></ul>
+
+<h2 class="t">3. Lần đăng nhập đầu: bắt đổi mật khẩu</h2>
+<div class="cols">
+<div><div class="sum" style="margin:6px 2px"><b>3a. Màn đổi mật khẩu bắt buộc</b></div><div class="dim rel"><div class="dlg sm"><b style="font-size:16px">Đặt mật khẩu mới</b>
+<div class="sum">Bạn đang dùng mật khẩu tạm do quản trị cấp. Hãy đặt mật khẩu của riêng bạn để tiếp tục.</div>
+<div><div class="lb">Mật khẩu mới</div><span class="inp" style="display:flex">••••••••••</span></div>
+<div><div class="lb">Nhập lại mật khẩu mới</div><span class="inp" style="display:flex">••••••••••</span></div>
+<div class="sum">Ít nhất 8 ký tự, khác mật khẩu tạm.</div>
+<div class="row"><span class="sp"></span><span class="btn p">Lưu và vào app</span></div></div></div></div>
+<div><div class="sum" style="margin:6px 2px"><b>3b. Lỗi</b></div><div class="dim rel"><div class="dlg sm"><b style="font-size:16px">Đặt mật khẩu mới</b>
+<div><div class="lb">Mật khẩu mới</div><span class="inp" style="display:flex">abc</span></div>
+<div class="sum" style="color:var(--er)">Mật khẩu cần ít nhất 8 ký tự.</div>
+<div class="row"><span class="sp"></span><span class="btn" style="opacity:.4">Lưu và vào app</span></div></div></div></div></div>
+<ul class="note"><li>Không hỏi "mật khẩu hiện tại" (người dùng vừa đăng nhập bằng mật khẩu tạm): máy chủ bỏ qua <code>old</code> khi cờ đang bật; người dùng bình thường vẫn phải nhập mật khẩu cũ ở mục Đổi mật khẩu của hồ sơ. Máy chủ từ chối mật khẩu mới trùng mật khẩu tạm.</li><li>Chỉ gặp ở tài khoản Admin tạo hoặc cấp lại (Học vụ, Vận hành); giáo viên vào qua lời mời của Vận hành nên không gặp màn này.</li><li>Chưa đổi thì không vào được màn nào khác (mọi đường dẫn đều chuyển về màn này); có nút "Đăng xuất" nhỏ ở góc.</li><li>Đổi xong, huy hiệu "Chờ đổi mật khẩu" ở trang Tài khoản biến mất.</li></ul>
+
+<h2 class="t">4. Hộp chi tiết: tài khoản chờ đổi mật khẩu</h2>
+<div class="frame" style="min-height:420px"><div class="main" style="opacity:.35"><div class="ttl">Tài khoản</div></div><div class="dim"><div class="dlg" style="width:560px;gap:10px"><div class="row"><span class="av">GH</span><b style="font-size:16px">Gia Hân</b><span class="badge">Đang dùng</span><span class="badge w">Chờ đổi mật khẩu</span><span class="sp"></span><span class="btn s">✕</span></div>
+<div class="sec"><h4>Mật khẩu</h4><div class="row"><span class="btn s">Cấp lại mật khẩu tạm</span><span class="btn s">Tạo liên kết đặt lại</span></div><div class="sum">"Cấp lại mật khẩu tạm" sinh mật khẩu mới (hiện một lần) và bắt đổi lại. "Tạo liên kết đặt lại" là cách cũ: người dùng tự đặt qua liên kết.</div></div></div></div></div>
+<ul class="note"><li>Tài khoản đã tự đặt mật khẩu: chỉ có "Tạo liên kết đặt lại" như hiện nay. Chỉ tài khoản đang "Chờ đổi mật khẩu" mới có "Cấp lại mật khẩu tạm".</li></ul>
+
+<h2 class="t">5. Dùng lại ở trang Trường: tab "Tạo tài khoản"</h2>
+<div class="cols"><div><div class="dim rel"><div class="dlg sm"><b style="font-size:16px">Tạo trường · ② Người Vận hành</b><div class="tabs"><span>Tài khoản có sẵn</span><span>Mời bằng email</span><span class="on">Tạo tài khoản</span></div>
+<div><div class="lb">Họ tên</div><span class="inp" style="display:flex">Minh Khôi</span></div><div><div class="lb">Email (dùng để đăng nhập)</div><span class="inp" style="display:flex">khoi@truong.vn</span></div>
+<div class="sum">Mật khẩu tạm hiện một lần sau khi tạo, như hộp 2b.</div><div class="row"><span class="sp"></span><span class="btn">‹ Quay lại</span><span class="btn p">Tạo trường</span></div></div></div></div></div>
+<ul class="note"><li>Cùng thành phần, cùng quy tắc với hộp 2a; ở đây vai mặc định là Vận hành của trường vừa tạo.</li></ul>
+
+<h2 class="t">6. Hồ sơ do Admin mở (<code>#/ho-so/&lt;id&gt;</code>): thêm loại tài khoản và trạng thái mật khẩu</h2>
+<div class="cols"><div><div class="card c" style="max-width:420px"><b>Thông tin hệ thống</b>
+<div class="kv"><span>Email</span><span>han@truong.vn</span></div>
+<div class="kv"><span>Vai trò</span><span>Học vụ, Vận hành</span></div>
+<div class="kv"><span>Loại tài khoản</span><span><span class="kind">Mật khẩu</span></span></div>
+<div class="kv"><span>Mật khẩu</span><span><span class="badge w">Chờ đổi mật khẩu</span></span></div>
+<div class="kv"><span>Ngày tạo</span><span>04/12/2026 10:05</span></div>
+<div class="kv"><span>Đăng nhập gần nhất</span><span>—</span></div></div></div></div>
+<ul class="note"><li>Hai dòng mới: "Loại tài khoản" và "Mật khẩu" (hiện khi còn chờ đổi). Tài khoản giáo viên xem hồ sơ của chính mình (<code>#/tai-khoan</code>) cũng thấy hai dòng này; dòng "Mật khẩu" ẩn khi không còn chờ đổi.</li><li>Tên vai thống nhất: dùng "Vận hành" (bỏ "Vận hành / Quản lý" ở hồ sơ) cho khớp danh sách và hộp chi tiết.</li><li><b>Chưa làm lần này:</b> Admin sửa email của tài khoản gõ nhầm; tạm thời khóa rồi tạo lại. Để đợt sau.</li></ul>
+</body></html>
