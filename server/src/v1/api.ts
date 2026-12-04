@@ -118,6 +118,7 @@ interface UserRow {
   login_locked_until: number;
   display_name?: string | null;
   avatar?: string | null;
+  must_change_password?: number;
 }
 interface SchoolRow {
   id: string;
@@ -258,6 +259,7 @@ async function meOf(env: V1Env, u: UserRow) {
       academic: u.is_academic === 1,
       displayName: u.display_name ?? null,
       avatar: u.avatar ?? null,
+      mustChangePassword: u.must_change_password === 1,
     },
     schools: rows.results.map((s) => ({ ...s, roles: s.roles.split(',').sort() })),
   };
@@ -613,14 +615,17 @@ const BASE_H: Record<string, Handler> = {
 
   // Đổi mật khẩu hủy mọi phiên (KIEN-TRUC 6.1); máy đang dùng nhận phiên mới để không phải đăng nhập lại.
   password: async (c) => {
-    await checkPassword(c.env, me(c), str(c.body.old, 500));
+    // Mật khẩu tạm (0.13.8): người vừa đăng nhập bằng mật khẩu tạm không phải nhập lại mật khẩu cũ, nhưng không được đặt lại đúng mật khẩu tạm.
+    const pending = me(c).must_change_password === 1;
+    if (!pending) await checkPassword(c.env, me(c), str(c.body.old, 500));
     const next = str(c.body.new, 500);
     checkNewPassword(next);
+    if (pending && (await verifySecret(next, me(c).pass_hash)))
+      throw fail(400, 'password', 'Hãy đặt mật khẩu khác mật khẩu tạm.');
     await c.env.SYS.batch([
-      c.env.SYS.prepare('UPDATE users SET pass_hash = ? WHERE id = ?').bind(
-        await hashSecret(next),
-        me(c).id,
-      ),
+      c.env.SYS.prepare(
+        'UPDATE users SET pass_hash = ?, must_change_password = 0 WHERE id = ?',
+      ).bind(await hashSecret(next), me(c).id),
       c.env.SYS.prepare('DELETE FROM auth_sessions WHERE user_id = ?').bind(me(c).id),
     ]);
     const cookie = await newSession(c, me(c).id, c.shared);
@@ -1808,7 +1813,7 @@ const H: Record<string, Handler> = {
   ...PROFILE_H,
 };
 
-async function schoolIdsKnown(env: V1Env, ids: string[]): Promise<string[]> {
+export async function schoolIdsKnown(env: V1Env, ids: string[]): Promise<string[]> {
   if (!ids.length) return [];
   const rows = await env.SYS.prepare(
     `SELECT id FROM schools WHERE status != 'deleted' AND id IN (${ids.map(() => '?').join(',')})`,
@@ -2152,6 +2157,9 @@ export async function handleV1(req: Request, env: V1Env): Promise<Response | nul
     if (['user', 'sys', 'lib', 'school'].includes(route.scope)) {
       await loadUser(c);
       if (!c.user) throw fail(401, 'auth', 'Chưa đăng nhập, hoặc phiên đã hết.');
+      // Mật khẩu tạm: chỉ được xem /me, đổi mật khẩu, đăng xuất cho tới khi đặt mật khẩu mới.
+      if (c.user.must_change_password === 1 && !['me', 'password'].includes(route.key))
+        throw fail(403, 'must-change-password', 'Cần đặt mật khẩu mới trước khi dùng tiếp.');
       if (route.scope === 'sys' && c.user.sys_admin !== 1)
         throw fail(403, 'forbidden', MSG.forbidden);
       if (route.scope === 'lib') await prepareLib(c, route);

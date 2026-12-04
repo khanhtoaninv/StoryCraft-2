@@ -63,6 +63,8 @@ export interface Me {
     /** Tên hiển thị và ảnh đại diện (hồ sơ, 0.12.171). */
     displayName?: string | null;
     avatar?: string | null;
+    /** Đang dùng mật khẩu tạm: phải đặt mật khẩu mới trước khi dùng app (0.13.8). */
+    mustChangePassword?: boolean;
   };
   schools: { id: string; name: string; status: string; roles: SchoolRole[] }[];
 }

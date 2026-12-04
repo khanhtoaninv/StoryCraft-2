@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Avatar, Badge, Card, Drawer, Empty, MoreMenu } from './OpsKit';
-import { showLink } from './linkDialog';
+import { showLink, showTempPassword } from './linkDialog';
 
 export interface SchoolRow {
   id: string;
@@ -64,7 +64,11 @@ export function inviteLink(token: string) {
 
 /* ---------- Chọn người Vận hành: tài khoản có sẵn hoặc mời qua email ---------- */
 
-export type OpsChoice = { userId: string } | { email: string; name: string } | null;
+export type OpsChoice =
+  | { userId: string }
+  | { email: string; name: string }
+  | { create: true; email: string; name: string }
+  | null;
 
 function OpsPicker({
   exclude = [],
@@ -74,7 +78,7 @@ function OpsPicker({
   exclude?: string[];
   onChange: (c: OpsChoice) => void;
 }) {
-  const [mode, setMode] = useState<'have' | 'invite'>('have');
+  const [mode, setMode] = useState<'have' | 'invite' | 'new'>('have');
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<UserHit[] | null>(null);
   const [pick, setPick] = useState('');
@@ -89,15 +93,19 @@ function OpsPicker({
     }, 250);
     return () => clearTimeout(t);
   }, [q]);
-  const emit = (m: 'have' | 'invite', p: string, e: string, n: string) =>
+  const emit = (m: 'have' | 'invite' | 'new', p: string, e: string, n: string) =>
     onChange(
       m === 'have'
         ? p
           ? { userId: p }
           : null
-        : e.trim()
-          ? { email: e.trim(), name: n.trim() }
-          : null,
+        : m === 'new'
+          ? e.trim() && n.trim()
+            ? { create: true, email: e.trim(), name: n.trim() }
+            : null
+          : e.trim()
+            ? { email: e.trim(), name: n.trim() }
+            : null,
     );
   const searching = q.trim().length >= 2;
   const shown = (searching ? (hits ?? []) : []).filter((u) => !exclude.includes(u.id));
@@ -108,6 +116,7 @@ function OpsPicker({
           [
             ['have', 'Tài khoản có sẵn'],
             ['invite', 'Mời bằng email'],
+            ['new', 'Tạo tài khoản'],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -176,7 +185,7 @@ function OpsPicker({
               data-testid="new-school-ops"
               onChange={(e) => {
                 setEmail(e.target.value);
-                emit('invite', pick, e.target.value, name);
+                emit(mode, pick, e.target.value, name);
               }}
             />
           </label>
@@ -188,12 +197,14 @@ function OpsPicker({
               data-testid="new-school-opsname"
               onChange={(e) => {
                 setName(e.target.value);
-                emit('invite', pick, email, e.target.value);
+                emit(mode, pick, email, e.target.value);
               }}
             />
           </label>
           <p className="acc-muted">
-            Tạo liên kết mời (7 ngày, dùng một lần). Email đã có tài khoản thì giao vai ngay.
+            {mode === 'new'
+              ? 'Hệ thống tạo mật khẩu tạm, hiện một lần sau khi tạo; người dùng phải đổi ở lần đăng nhập đầu.'
+              : 'Tạo liên kết mời (7 ngày, dùng một lần). Email đã có tài khoản thì giao vai ngay.'}
           </p>
         </>
       )}
@@ -224,10 +235,18 @@ function CreateSchool({
     const body =
       'userId' in who
         ? { name: name.trim(), opsUserId: who.userId }
-        : { name: name.trim(), opsEmail: who.email, opsName: who.name };
+        : 'create' in who
+          ? { name: name.trim(), opsNew: { email: who.email, name: who.name } }
+          : { name: name.trim(), opsEmail: who.email, opsName: who.name };
     const r = await api<{
       school: { id: string; name: string };
-      invite: { existing: boolean; token?: string; email?: string } | null;
+      invite: {
+        existing?: boolean;
+        created?: boolean;
+        token?: string;
+        email?: string;
+        password?: string;
+      } | null;
     }>('POST', '/sys/schools', body);
     setBusy(false);
     if (!r.ok) {
@@ -246,6 +265,12 @@ function CreateSchool({
       return toast(r.message, 'error');
     }
     toast(`Đã tạo trường "${r.data.school.name}".`);
+    if (r.data.invite?.created && r.data.invite.password)
+      await showTempPassword(
+        `Đã tạo tài khoản cho ${r.data.invite.email}`,
+        r.data.invite.email ?? '',
+        r.data.invite.password,
+      );
     if (r.data.invite?.token)
       await showLink(
         'Lời mời Vận hành',

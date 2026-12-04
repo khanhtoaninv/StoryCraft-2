@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, ROLE_NAME, type SchoolRole } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Avatar, Badge, Card, Drawer, Empty, MoreMenu } from './OpsKit';
-import { showLink } from './linkDialog';
+import { showLink, showTempPassword } from './linkDialog';
 import { fold, inviteLink, kindOf, type SchoolRow } from './SchoolsAdmin';
 
 interface UserSchool {
@@ -24,6 +24,7 @@ export interface UserRow {
   academic: boolean;
   lastLoginAt: number | null;
   createdAt: number;
+  mustChange: boolean;
   schools: UserSchool[];
 }
 interface Counts {
@@ -98,6 +99,23 @@ async function resetPassword(u: UserRow) {
     `Gửi cho ${u.name} <${u.email}>. App chưa gửi email.`,
     `${location.origin}/#/dat-lai/${r.data.token}`,
   );
+}
+
+/** Cấp lại mật khẩu tạm cho tài khoản còn chờ đổi mật khẩu; hiện mật khẩu một lần. */
+async function reissueTemp(u: UserRow): Promise<boolean> {
+  const ok = await confirmDialog({
+    title: `Cấp lại mật khẩu tạm cho ${u.name}?`,
+    body: 'Tạo mật khẩu tạm mới (hiện một lần), mật khẩu tạm cũ hết dùng được và mọi phiên đăng nhập bị hủy. Người này vẫn phải đổi mật khẩu ở lần đăng nhập đầu.',
+    confirmLabel: 'Cấp lại',
+  });
+  if (!ok.ok) return false;
+  const r = await api<{ password: string }>('POST', `/sys/users/${u.id}/temp-password`);
+  if (!r.ok) {
+    toast(r.message, 'error');
+    return false;
+  }
+  await showTempPassword(`Mật khẩu tạm mới của ${u.name}`, u.email, r.data.password);
+  return true;
 }
 
 /** Khóa hoặc mở khóa; trả về true khi đã đổi. Khóa người có hậu quả (Admin, Vận hành duy nhất) bắt gõ lại tên. */
@@ -179,6 +197,7 @@ function UserDetail({
         <span className="acc-row">
           <Avatar name={user.name} userId={user.id} size={28} /> {user.name}{' '}
           <Badge tone={locked ? 'warn' : 'ok'}>{locked ? 'Đang khóa' : 'Đang dùng'}</Badge>
+          {user.mustChange && <Badge tone="warn">Chờ đổi mật khẩu</Badge>}
         </span>
       }
       label={`Tài khoản ${user.name}`}
@@ -263,19 +282,36 @@ function UserDetail({
       </Card>
       <Card title="Mật khẩu">
         {user.authKind === 'password' ? (
-          <p className="acc-row">
-            <button
-              type="button"
-              className="ui-btn ui-btn--line"
-              data-testid="sys-user-reset"
-              onClick={() => void resetPassword(user)}
-            >
-              Đặt lại mật khẩu
-            </button>
-            <span className="acc-muted">
-              Tạo liên kết dùng một lần (3 ngày); mật khẩu cũ dùng được tới khi người này đặt mới.
-            </span>
-          </p>
+          <>
+            {user.mustChange && (
+              <p className="acc-row">
+                <button
+                  type="button"
+                  className="ui-btn ui-btn--line"
+                  data-testid="sys-user-temp"
+                  onClick={() => void reissueTemp(user).then((ok) => ok && reload())}
+                >
+                  Cấp lại mật khẩu tạm
+                </button>
+                <span className="acc-muted">
+                  Sinh mật khẩu tạm mới (hiện một lần); người này phải đổi ở lần đăng nhập đầu.
+                </span>
+              </p>
+            )}
+            <p className="acc-row">
+              <button
+                type="button"
+                className="ui-btn ui-btn--line"
+                data-testid="sys-user-reset"
+                onClick={() => void resetPassword(user)}
+              >
+                Đặt lại mật khẩu
+              </button>
+              <span className="acc-muted">
+                Tạo liên kết dùng một lần (3 ngày); mật khẩu cũ dùng được tới khi người này đặt mới.
+              </span>
+            </p>
+          </>
         ) : (
           <p className="acc-muted">Đăng nhập bằng Google, không có mật khẩu.</p>
         )}
@@ -548,6 +584,164 @@ function InviteUser({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   );
 }
 
+/* ---------- Tạo tài khoản (mật khẩu tạm) ---------- */
+
+function CreateUser({
+  onClose,
+  onDone,
+  onOpenEmail,
+}: {
+  onClose: () => void;
+  onDone: () => void;
+  onOpenEmail: (email: string) => void;
+}) {
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [academic, setAcademic] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [schools, setSchools] = useState<SchoolRow[] | null>(null);
+  const [q, setQ] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<{ message: string; taken: boolean } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    void api<SchoolRow[]>('GET', '/sys/schools').then((r) => {
+      if (r.ok) setSchools(r.data.filter((s) => s.status === 'active'));
+    });
+  }, []);
+  const shown = useMemo(() => {
+    const needle = fold(q.trim());
+    return (schools ?? []).filter((s) => !needle || fold(s.name).includes(needle));
+  }, [schools, q]);
+  const ready =
+    /^\S+@\S+\.\S+$/.test(email.trim()) && name.trim() !== '' && (academic || picked.length > 0);
+  const submit = async () => {
+    if (!ready || busy) return;
+    setBusy(true);
+    setErr(null);
+    setFailed(false);
+    const r = await api<{ password: string }>('POST', '/sys/users', {
+      email: email.trim(),
+      name: name.trim(),
+      academic,
+      opsSchools: picked,
+    });
+    setBusy(false);
+    if (!r.ok) {
+      if (r.status === 0 || r.status >= 500) setFailed(true);
+      setErr({ message: r.message, taken: r.error === 'email-taken' });
+      return;
+    }
+    await showTempPassword(`Đã tạo tài khoản cho ${name.trim()}`, email.trim(), r.data.password);
+    onDone();
+  };
+  return (
+    <Drawer
+      title="Tạo tài khoản"
+      onClose={onClose}
+      testId="sys-create-dialog"
+      footer={
+        <>
+          <button type="button" className="ui-btn ui-btn--line" onClick={onClose}>
+            Thôi
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            disabled={!ready || busy}
+            data-testid="sys-create-submit"
+            onClick={() => void submit()}
+          >
+            {failed ? 'Thử lại' : 'Tạo tài khoản'}
+          </button>
+        </>
+      }
+    >
+      <label className="usr-field">
+        Họ tên
+        <input
+          className="ui-input"
+          value={name}
+          data-testid="sys-create-name"
+          onChange={(e) => setName(e.target.value)}
+        />
+      </label>
+      <label className="usr-field">
+        Email (dùng để đăng nhập)
+        <input
+          className="ui-input"
+          type="email"
+          value={email}
+          data-testid="sys-create-email"
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setErr(null);
+          }}
+        />
+      </label>
+      {err && (
+        <p className="acc-warn" role="alert" data-testid="sys-create-error">
+          {err.message}{' '}
+          {err.taken && (
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="sys-create-open"
+              onClick={() => onOpenEmail(email.trim())}
+            >
+              Mở tài khoản
+            </button>
+          )}
+        </p>
+      )}
+      <fieldset className="usr-field">
+        <legend>Vai</legend>
+        <label className="acc-row">
+          <input
+            type="checkbox"
+            checked={academic}
+            data-testid="sys-create-academic"
+            onChange={(e) => setAcademic(e.target.checked)}
+          />
+          Học vụ (toàn hệ)
+        </label>
+        <p className="acc-muted">Vận hành các trường:</p>
+        <input
+          className="ui-input"
+          placeholder="Tìm tên trường"
+          aria-label="Tìm tên trường"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <ul className="acc-list usr-pick">
+          {shown.map((s) => (
+            <li key={s.id}>
+              <label className="acc-row">
+                <input
+                  type="checkbox"
+                  checked={picked.includes(s.id)}
+                  data-testid="sys-create-school"
+                  onChange={(e) =>
+                    setPicked(
+                      e.target.checked ? [...picked, s.id] : picked.filter((x) => x !== s.id),
+                    )
+                  }
+                />
+                {s.name}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+      <p className="acc-muted">
+        Hệ thống tạo mật khẩu tạm, hiện một lần sau khi tạo; người dùng phải đổi ở lần đăng nhập
+        đầu. Muốn họ tự đặt mật khẩu ngay từ đầu, dùng "Mời người dùng". Giáo viên do Vận hành của
+        trường tạo.
+      </p>
+    </Drawer>
+  );
+}
+
 /* ---------- Danh sách ---------- */
 
 export function Users({ meId }: { meId: string }) {
@@ -565,6 +759,7 @@ export function Users({ meId }: { meId: string }) {
   const [failKey, setFailKey] = useState<string | null>(null);
   const [openUser, setOpenUser] = useState<UserRow | null>(null);
   const [inviting, setInviting] = useState(false);
+  const [creating, setCreating] = useState(false);
 
   const enc = encodeURIComponent;
   const url =
@@ -636,14 +831,24 @@ export function Users({ meId }: { meId: string }) {
             ? `${c.all} tài khoản · ${c.locked} đang khóa · ${c.admin} Admin · ${c.never} chưa đăng nhập lần nào`
             : ' '}
         </p>
-        <button
-          type="button"
-          className="ui-btn ui-btn--primary"
-          data-testid="sys-invite"
-          onClick={() => setInviting(true)}
-        >
-          + Mời người dùng
-        </button>
+        <span className="acc-row">
+          <button
+            type="button"
+            className="ui-btn ui-btn--line"
+            data-testid="sys-invite"
+            onClick={() => setInviting(true)}
+          >
+            + Mời người dùng
+          </button>
+          <button
+            type="button"
+            className="ui-btn ui-btn--primary"
+            data-testid="sys-create"
+            onClick={() => setCreating(true)}
+          >
+            + Tạo tài khoản
+          </button>
+        </span>
       </div>
       <Card title="Tài khoản" testId="sys-users">
         <div className="acc-row usr-bar">
@@ -787,6 +992,7 @@ export function Users({ meId }: { meId: string }) {
                             <b>{u.name}</b> <Badge>{kindOf(u.authKind)}</Badge>
                             {u.admin && <Badge>Admin</Badge>}
                             {u.academic && <Badge>Học vụ</Badge>}
+                            {u.mustChange && <Badge tone="warn">Chờ đổi mật khẩu</Badge>}
                             <br />
                             <span className="acc-muted">{u.email}</span>
                           </span>
@@ -898,6 +1104,24 @@ export function Users({ meId }: { meId: string }) {
           </div>
         )}
       </Card>
+      {creating && (
+        <CreateUser
+          onClose={() => setCreating(false)}
+          onDone={() => {
+            setCreating(false);
+            reload();
+          }}
+          onOpenEmail={(email) => {
+            setCreating(false);
+            void api<PageData>('GET', `/sys/users?q=${enc(email)}&page=0&size=5`).then((r) => {
+              const hit = r.ok
+                ? r.data.rows.find((x) => x.email === email.toLowerCase())
+                : undefined;
+              if (hit) setOpenUser(hit);
+            });
+          }}
+        />
+      )}
       {inviting && (
         <InviteUser
           onClose={() => setInviting(false)}

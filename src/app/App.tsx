@@ -14,6 +14,7 @@ import { goBack, replaceHash } from './navBack';
 import { PlayLayer } from './PlayLayer';
 import { homeOf, parseAccountHash, type AccountRoute } from './accountRoutes';
 import { useAccount } from './accountState';
+import { ForcePassword } from './ForcePassword';
 
 // Màn tài khoản / quản trị trường (mốc 11) tải riêng khi mở.
 const AccountPages = lazy(() =>
@@ -152,6 +153,15 @@ export function App() {
     const root = !location.hash || location.hash === '#' || location.hash === '#/';
     if (root && acc.status === 'in' && !acc.offline) replaceHash(homeOf(acc.me));
   }, [acc]);
+
+  // Mật khẩu tạm: chỉ màn đặt mật khẩu mới cho tới khi đổi xong.
+  if (acc.status === 'in' && acc.me.user.mustChangePassword)
+    return (
+      <>
+        <ForcePassword />
+        <OverlayHost />
+      </>
+    );
 
   return (
     <>

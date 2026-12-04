@@ -19,6 +19,8 @@ export interface Profile {
   bio: string;
   avatar: string | null;
   status: string;
+  authKind: string;
+  mustChange: boolean;
   admin: boolean;
   academic: boolean;
   createdAt: number;
@@ -58,7 +60,7 @@ export function roleLabels(p: Pick<Profile, 'admin' | 'academic' | 'schools'>): 
   if (p.admin) out.push('Admin');
   if (p.academic) out.push('Học vụ');
   const roles = new Set(p.schools.flatMap((s) => s.roles));
-  if (roles.has('ops')) out.push('Vận hành / Quản lý');
+  if (roles.has('ops')) out.push('Vận hành');
   if (roles.has('teacher')) out.push('Giáo viên');
   return out;
 }
@@ -296,6 +298,14 @@ export function ProfileBody({
             <dd>{p.email}</dd>
             <dt>Vai trò</dt>
             <dd>{roleLabels(p).join(', ') || '—'}</dd>
+            <dt>Loại tài khoản</dt>
+            <dd>{p.authKind === 'google' ? 'Google' : 'Mật khẩu'}</dd>
+            {p.mustChange && (
+              <>
+                <dt>Mật khẩu</dt>
+                <dd data-testid="profile-must-change">Chờ đổi mật khẩu</dd>
+              </>
+            )}
             <dt>Ngày tạo</dt>
             <dd>{when(p.createdAt)}</dd>
             <dt>Đăng nhập gần nhất</dt>

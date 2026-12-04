@@ -5,10 +5,54 @@
 import { atLocal, localDate, mondayOf } from '../../../src/core/schedule';
 import { schoolDb } from '../schoolDb';
 import { hashSecret, randomHex, sha256 } from '../secret';
-import { checkNewPassword, createSchool, type Ctx, type Handler } from './api';
+import { checkNewPassword, createSchool, schoolIdsKnown, type Ctx, type Handler } from './api';
+import { cleanName, isEmail } from '../../../src/core/rosterRules';
 import { fail, str } from './http';
 
 const now = () => Date.now();
+
+/** Bảng ký tự dễ đọc cho mật khẩu tạm (bỏ 0 O 1 l I). */
+const TEMP_CHARS = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/** Mật khẩu tạm 12 ký tự chia ba nhóm (ví dụ Tx7k-9QaE-2mRw). */
+export function tempPassword(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  const s = [...bytes].map((b) => TEMP_CHARS[b % TEMP_CHARS.length]).join('');
+  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
+}
+
+/**
+ * Tạo tài khoản kèm mật khẩu tạm (cờ phải đổi ở lần đăng nhập đầu), giao vai Học vụ và / hoặc Vận hành các trường.
+ * Email đã có tài khoản thì 409 kèm mã người đó.
+ */
+async function makeTempUser(
+  c: Ctx,
+  who: { name: string; email: string; academic: boolean; schools: string[] },
+): Promise<{ id: string; password: string }> {
+  const old = await c.env.SYS.prepare('SELECT id, name FROM users WHERE email = ?')
+    .bind(who.email)
+    .first<{ id: string; name: string }>();
+  if (old)
+    throw fail(409, 'email-taken', `Email này đã có tài khoản (${old.name}).`, { userId: old.id });
+  const id = `usr_${randomHex(8)}`;
+  const password = tempPassword();
+  await c.env.SYS.batch([
+    c.env.SYS.prepare(
+      'INSERT INTO users (id, email, name, pass_hash, created_at, is_academic, must_change_password) VALUES (?, ?, ?, ?, ?, ?, 1)',
+    ).bind(id, who.email, who.name, await hashSecret(password), Date.now(), who.academic ? 1 : 0),
+    ...who.schools.map((sid) =>
+      c.env.SYS.prepare(
+        "INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, 'ops')",
+      ).bind(id, sid),
+    ),
+  ]);
+  await sysLog(
+    c,
+    'user.create',
+    { kind: 'user', id },
+    { academic: who.academic, schools: who.schools },
+  );
+  return { id, password };
+}
 /** Chữ thường, bỏ dấu tiếng Việt (đ → d) để tìm không phân biệt dấu. */
 const foldVi = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
@@ -112,8 +156,38 @@ export const SYS2_H: Record<string, Handler> = {
   sysSchoolNew: async (c) => {
     const name = str(c.body.name).trim();
     if (!name) throw fail(400, 'name', 'Thiếu tên trường.');
+    // Tạo tài khoản mới làm Vận hành (mật khẩu tạm): kiểm email trước khi tạo trường để không để lại trường dở dang.
+    const opsNew = c.body.opsNew as { email?: unknown; name?: unknown } | undefined;
+    const newEmail = opsNew ? str(opsNew.email).trim().toLowerCase() : '';
+    const newName = opsNew ? cleanName(str(opsNew.name)) : '';
+    if (opsNew) {
+      if (!isEmail(newEmail)) throw fail(400, 'email', 'Email không hợp lệ.');
+      if (!newName) throw fail(400, 'name', 'Thiếu họ tên.');
+      const taken = await c.env.SYS.prepare('SELECT id FROM users WHERE email = ?')
+        .bind(newEmail)
+        .first();
+      if (taken) throw fail(409, 'email-taken', 'Email này đã có tài khoản.');
+    }
     const school = await createSchool(c.env, name);
     await sysLog(c, 'school.create', { kind: 'school', id: school.id }, { name });
+    if (opsNew) {
+      const made = await makeTempUser(c, {
+        name: newName,
+        email: newEmail,
+        academic: false,
+        schools: [school.id],
+      });
+      return {
+        school,
+        invite: {
+          created: true,
+          userId: made.id,
+          email: newEmail,
+          name: newName,
+          password: made.password,
+        },
+      };
+    }
     // Giao Vận hành cho tài khoản có sẵn (chọn từ danh sách) thay vì mời qua email.
     const opsUserId = str(c.body.opsUserId, 64);
     if (opsUserId) {
@@ -320,7 +394,7 @@ export const SYS2_H: Record<string, Handler> = {
     const fSort = p.get('sort') ?? 'name';
     const all = (
       await c.env.SYS.prepare(
-        `SELECT id, email, name, status, auth_kind, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar FROM users ORDER BY name`,
+        `SELECT id, email, name, status, auth_kind, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar, must_change_password FROM users ORDER BY name`,
       ).all<{
         id: string;
         email: string;
@@ -332,6 +406,7 @@ export const SYS2_H: Record<string, Handler> = {
         last_login_at: number | null;
         created_at: number;
         has_avatar: number;
+        must_change_password: number;
       }>()
     ).results;
     // 0.13.7: một lượt lấy mọi vai trường (không hỏi từng người), kèm số người Vận hành mỗi trường để biết ai là Vận hành duy nhất.
@@ -377,6 +452,7 @@ export const SYS2_H: Record<string, Handler> = {
       lastLoginAt: u.last_login_at,
       createdAt: u.created_at,
       hasAvatar: u.has_avatar === 1,
+      mustChange: u.must_change_password === 1,
       schools: (byUser.get(u.id) ?? []).map((x) => ({
         id: x.id,
         name: x.name,
@@ -394,6 +470,46 @@ export const SYS2_H: Record<string, Handler> = {
       google: all.filter((u) => u.auth_kind === 'google').length,
     };
     return paged ? { rows: out, total, page, size, counts } : out;
+  },
+
+  /** Tạo tài khoản kèm mật khẩu tạm (hiện một lần). Cần ít nhất một vai: Học vụ hoặc Vận hành một trường. */
+  sysUserCreate: async (c) => {
+    const email = str(c.body.email).trim().toLowerCase();
+    const name = cleanName(str(c.body.name));
+    const academic = c.body.academic === true;
+    const schools = Array.isArray(c.body.opsSchools)
+      ? [...new Set(c.body.opsSchools.map((x) => str(x, 64)).filter(Boolean))]
+      : [];
+    if (!isEmail(email)) throw fail(400, 'email', 'Email không hợp lệ.');
+    if (!name) throw fail(400, 'name', 'Thiếu họ tên.');
+    if (!academic && !schools.length)
+      throw fail(400, 'role', 'Chọn vai Học vụ hoặc ít nhất một trường làm Vận hành.');
+    if ((await schoolIdsKnown(c.env, schools)).length !== schools.length)
+      throw fail(400, 'school', 'Có trường không tồn tại.');
+    const made = await makeTempUser(c, { name, email, academic, schools });
+    return { ok: true, id: made.id, name, email, password: made.password };
+  },
+
+  /** Cấp lại mật khẩu tạm cho tài khoản còn chờ đổi mật khẩu: mật khẩu mới, hủy mọi phiên. */
+  sysUserTemp: async (c) => {
+    const uid = c.params.uid;
+    const u = await c.env.SYS.prepare(
+      'SELECT id, name, email, must_change_password FROM users WHERE id = ?',
+    )
+      .bind(uid)
+      .first<{ id: string; name: string; email: string; must_change_password: number }>();
+    if (!u) throw fail(404, 'user', 'Không có người dùng này.');
+    if (u.must_change_password !== 1)
+      throw fail(409, 'not-pending', 'Tài khoản này đã tự đặt mật khẩu; dùng liên kết đặt lại.');
+    const password = tempPassword();
+    await c.env.SYS.batch([
+      c.env.SYS.prepare(
+        'UPDATE users SET pass_hash = ?, login_fail = 0, login_locked_until = 0 WHERE id = ?',
+      ).bind(await hashSecret(password), uid),
+      c.env.SYS.prepare('DELETE FROM auth_sessions WHERE user_id = ?').bind(uid),
+    ]);
+    await sysLog(c, 'user.temp', { kind: 'user', id: uid });
+    return { ok: true, name: u.name, email: u.email, password };
   },
 
   /** Khóa / mở khóa tài khoản. Khóa: hủy mọi phiên đăng nhập ngay. Không tự khóa mình. */
@@ -512,7 +628,7 @@ export const SYS2_H: Record<string, Handler> = {
     checkNewPassword(next);
     await c.env.SYS.batch([
       c.env.SYS.prepare(
-        'UPDATE users SET pass_hash = ?, login_fail = 0, login_locked_until = 0 WHERE id = ?',
+        'UPDATE users SET pass_hash = ?, login_fail = 0, login_locked_until = 0, must_change_password = 0 WHERE id = ?',
       ).bind(await hashSecret(next), r.user_id),
       c.env.SYS.prepare('UPDATE password_resets SET used_at = ? WHERE token_hash = ?').bind(
         now(),

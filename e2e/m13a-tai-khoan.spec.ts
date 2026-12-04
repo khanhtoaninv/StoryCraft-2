@@ -60,3 +60,47 @@ test('Tài khoản: tìm, mở chi tiết, Vận hành duy nhất, khóa và m�
   await page.getByRole('alertdialog').getByRole('button', { name: 'Đóng' }).click();
   await expect(page.getByTestId('sys-invite-dialog')).toHaveCount(0);
 });
+
+test('Tạo tài khoản: mật khẩu tạm hiện một lần; đăng nhập lần đầu phải đặt mật khẩu mới', async ({
+  page,
+}) => {
+  await freshSchool();
+  const tag = Math.random().toString(36).slice(2, 8);
+  const email = `tt-${tag}@e2e.local`;
+  await loginPage(page, 'admin@thu.local');
+  await page.goto('/#/he-thong/tai-khoan');
+  await page.getByTestId('sys-create').click();
+  const submit = page.getByTestId('sys-create-submit');
+  await expect(submit).toBeDisabled();
+  await page.getByTestId('sys-create-name').fill('Cô Mật Khẩu Tạm');
+  await page.getByTestId('sys-create-email').fill(email);
+  await page.getByTestId('sys-create-academic').check();
+  await expect(submit).toBeEnabled();
+  await submit.click();
+  const box = page.getByRole('alertdialog').getByLabel('Mật khẩu tạm');
+  await expect(box).toHaveValue(/^[A-Za-z2-9]{4}-[A-Za-z2-9]{4}-[A-Za-z2-9]{4}$/, {
+    timeout: 20_000,
+  });
+  const temp = await box.inputValue();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Đóng' }).click();
+
+  // Danh sách: dòng mới có huy hiệu "Chờ đổi mật khẩu".
+  await page.getByTestId('sys-user-q').fill(email);
+  const row = page.getByTestId('sys-user').filter({ hasText: email });
+  await expect(row).toContainText('Chờ đổi mật khẩu', { timeout: 20_000 });
+
+  // Đăng nhập bằng mật khẩu tạm: chỉ thấy màn đặt mật khẩu mới.
+  await page.context().clearCookies();
+  const res = await page.request.post('/api/v1/auth/login', { data: { email, password: temp } });
+  expect(res.ok()).toBe(true);
+  await page.goto('/#/he-thong');
+  await page.reload();
+  await expect(page.getByTestId('force-password')).toBeVisible({ timeout: 20_000 });
+  const save = page.getByTestId('force-submit');
+  await page.getByTestId('force-new').fill('ngan');
+  await expect(save).toBeDisabled();
+  await page.getByTestId('force-new').fill('matkhau-rieng-9');
+  await page.getByTestId('force-again').fill('matkhau-rieng-9');
+  await save.click();
+  await expect(page.getByTestId('force-password')).toHaveCount(0, { timeout: 20_000 });
+});

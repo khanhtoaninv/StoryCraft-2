@@ -2,6 +2,15 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.8: Admin tạo tài khoản kèm mật khẩu tạm (04/12/2026; chưa chạy test)
+- **Lệnh:** "Code các nội dung vừa thảo luận đi", sau khi duyệt bản phác `docs/ban-phac/admin-tai-khoan/tao-tai-khoan.html` (đã chỉnh 4 chỗ sau khi kiểm hồ sơ giáo viên; sửa email để đợt sau).
+- **Máy chủ:** migration `sys/0023_mat_khau_tam` (cột `users.must_change_password`); `POST /sys/users` (họ tên, email, `academic`, `opsSchools`; ít nhất một vai; sinh mật khẩu tạm 12 ký tự dạng xxxx-xxxx-xxxx, trả một lần; trùng email 409 `email-taken` kèm `userId`); `POST /sys/users/:uid/temp-password` (cấp lại, chỉ cho tài khoản còn chờ đổi, hủy phiên); `POST /sys/schools` nhận `opsNew {email,name}` (kiểm email trước khi tạo trường). Cổng chặn trong `handleV1`: còn cờ thì chỉ `GET /me` và `POST /auth/password` (403 `must-change-password` cho các đường khác). `/auth/password`: còn cờ thì không cần `old`, từ chối mật khẩu trùng mật khẩu tạm, gỡ cờ khi xong; đặt lại bằng liên kết cũng gỡ cờ. `/me`, `/sys/users`, `/profile` trả thêm `mustChangePassword` / `mustChange`, hồ sơ trả `authKind`. Nhật ký: `user.create`, `user.temp`.
+- **Giao diện:** nút "+ Tạo tài khoản" (chính) cạnh "+ Mời người dùng" (phụ); hộp tạo (họ tên, email, Học vụ, Vận hành các trường; báo trùng email kèm "Mở tài khoản"); hộp mật khẩu tạm hiện một lần (`linkDialog.ts`); huy hiệu "Chờ đổi mật khẩu" ở dòng và hộp chi tiết; "Cấp lại mật khẩu tạm"; màn "Đặt mật khẩu mới" bắt buộc (`ForcePassword.tsx`, chặn toàn app ở `App.tsx`, không hỏi mật khẩu cũ); tab "Tạo tài khoản" ở hộp tạo trường; hồ sơ thêm dòng Loại tài khoản và Mật khẩu; tên vai "Vận hành" thay "Vận hành / Quản lý".
+- **Tự quyết:** (1) mật khẩu tạm không hết hạn, dùng tới lần đăng nhập đầu; (2) cấp lại chỉ cho tài khoản còn chờ đổi; (3) đăng nhập vẫn bằng email, không thêm tên đăng nhập; (4) màn đổi bắt buộc không có hộp "Mật khẩu hiện tại" (máy chủ bỏ qua `old` khi còn cờ).
+- **Chưa làm:** Admin sửa email tài khoản gõ nhầm; chống đoán mật khẩu tạm riêng (dùng khóa đăng nhập sẵn có); màn đổi bắt buộc bản hẹp chưa chụp.
+- **Đề nghị sửa đặc tả:** §15 (tạo tài khoản kèm mật khẩu tạm, cờ phải đổi, cổng chặn).
+- **Kiểm:** `tsc -b`, build, eslint sạch; chưa chạy test. Tệp test mới: `server/test/m13a-mat-khau-tam.test.ts` (cổng 8866), ca thứ hai trong `e2e/m13a-tai-khoan.spec.ts`.
+
 ## Đợt 0.13.7: trang Admin › Tài khoản làm lại (04/12/2026; chưa chạy test)
 - **Lệnh:** "Đồng ý, code", sau khi duyệt bản phác `docs/ban-phac/admin-tai-khoan/tai-khoan.html` (đánh giá cũ 4,5/10; bản phác ≈ 8,9) và kiểm máy chủ.
 - **Kiểm máy chủ:** đã có khóa (không tự khóa), đặt lại mật khẩu, thêm / gỡ Vận hành theo trường, `/sys/invites` (Vận hành, Học vụ). Thiếu: lọc, sắp xếp, số đếm ở `GET /sys/users`; cờ "Vận hành duy nhất"; không có đường nào cho Admin giao / gỡ vai Giáo viên (thuộc Vận hành của trường, K4).

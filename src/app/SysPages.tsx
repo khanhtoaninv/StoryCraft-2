@@ -52,6 +52,8 @@ const LOG_VERB: Record<string, string> = {
   'role.ops.add': 'giao Vận hành cho',
   'invite.ops': 'mời Vận hành cho trường',
   'user.reset': 'tạo liên kết đặt lại mật khẩu cho',
+  'user.create': 'tạo tài khoản',
+  'user.temp': 'cấp lại mật khẩu tạm cho',
   'user.lock': 'khóa tài khoản',
   'user.unlock': 'mở khóa tài khoản',
   'user.profile': 'sửa hồ sơ của',

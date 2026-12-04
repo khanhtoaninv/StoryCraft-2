@@ -24,6 +24,8 @@ interface Row {
   timezone: string | null;
   bio: string | null;
   avatar: string | null;
+  auth_kind: string;
+  must_change_password: number;
 }
 
 async function target(c: Parameters<Handler>[0]): Promise<Row> {
@@ -32,7 +34,7 @@ async function target(c: Parameters<Handler>[0]): Promise<Row> {
     throw fail(403, 'profile', 'Chỉ xem được hồ sơ của chính bạn.');
   const u = await c.env.SYS.prepare(
     `SELECT id, email, name, status, sys_admin, is_academic, created_at, last_login_at, phone,
-            display_name, timezone, bio, avatar FROM users WHERE id = ?`,
+            display_name, timezone, bio, avatar, auth_kind, must_change_password FROM users WHERE id = ?`,
   )
     .bind(uid)
     .first<Row>();
@@ -69,6 +71,8 @@ async function view(c: Parameters<Handler>[0], u: Row) {
     bio: u.bio ?? '',
     avatar: u.avatar,
     status: u.status,
+    authKind: u.auth_kind,
+    mustChange: u.must_change_password === 1,
     admin: u.sys_admin === 1,
     academic: u.is_academic === 1,
     createdAt: u.created_at,
