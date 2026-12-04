@@ -38,6 +38,25 @@ export async function sysLog(
     .run();
 }
 
+/** Mã trường trong `extra` của lời mời. */
+function inviteSchools(raw: string | null): string[] {
+  try {
+    const v = JSON.parse(raw ?? '{}') as { schools?: unknown };
+    return Array.isArray(v.schools) ? v.schools.map((x) => str(x, 64)).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Trường chưa xóa, hoặc 404. */
+async function schoolOf(c: Ctx, sid: string) {
+  const r = await c.env.SYS.prepare("SELECT id FROM schools WHERE id = ? AND status != 'deleted'")
+    .bind(sid)
+    .first<{ id: string }>();
+  if (!r) throw fail(404, 'school', 'Không có trường này.');
+  return r;
+}
+
 export const SYS2_H: Record<string, Handler> = {
   /** Trường kèm số đếm: lớp đang mở, giáo viên, học sinh, buổi tuần này, người Vận hành. */
   sysSchools: async (c) => {
@@ -95,6 +114,21 @@ export const SYS2_H: Record<string, Handler> = {
     if (!name) throw fail(400, 'name', 'Thiếu tên trường.');
     const school = await createSchool(c.env, name);
     await sysLog(c, 'school.create', { kind: 'school', id: school.id }, { name });
+    // Giao Vận hành cho tài khoản có sẵn (chọn từ danh sách) thay vì mời qua email.
+    const opsUserId = str(c.body.opsUserId, 64);
+    if (opsUserId) {
+      const u = await c.env.SYS.prepare('SELECT id FROM users WHERE id = ?')
+        .bind(opsUserId)
+        .first<{ id: string }>();
+      if (!u) throw fail(404, 'user', 'Không có người dùng này.');
+      await c.env.SYS.prepare(
+        "INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, 'ops')",
+      )
+        .bind(u.id, school.id)
+        .run();
+      await sysLog(c, 'role.ops.add', { kind: 'user', id: u.id }, { school: school.id });
+      return { school, invite: { existing: true } };
+    }
     const email = str(c.body.opsEmail).trim().toLowerCase();
     if (!email) return { school, invite: null };
     // Mời Vận hành qua đường mời người quản có sẵn (cùng luật: email đã có tài khoản thì gán ngay).
@@ -159,6 +193,115 @@ export const SYS2_H: Record<string, Handler> = {
     return { ok: true };
   },
 
+  /** Người Vận hành của một trường (kèm loại tài khoản) và lời mời Vận hành còn chờ cho trường này. */
+  sysSchoolOps: async (c) => {
+    const sid = c.params.sid;
+    await schoolOf(c, sid);
+    const people = (
+      await c.env.SYS.prepare(
+        `SELECT u.id, u.name, u.email, u.status, u.auth_kind FROM memberships m JOIN users u ON u.id = m.user_id
+         WHERE m.school_id = ? AND m.role = 'ops' ORDER BY u.name`,
+      )
+        .bind(sid)
+        .all<{ id: string; name: string; email: string; status: string; auth_kind: string }>()
+    ).results.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      status: u.status,
+      authKind: u.auth_kind,
+    }));
+    const invites = (
+      await c.env.SYS.prepare(
+        `SELECT token_hash, email, name, school_id, extra, expires_at FROM invites
+         WHERE used_at IS NULL AND expires_at > ? AND (school_id = ? OR extra LIKE ?) ORDER BY created_at DESC`,
+      )
+        .bind(now(), sid, `%"${sid}"%`)
+        .all<{
+          token_hash: string;
+          email: string;
+          name: string;
+          school_id: string;
+          extra: string | null;
+          expires_at: number;
+        }>()
+    ).results
+      .filter((i) => i.school_id === sid || inviteSchools(i.extra).includes(sid))
+      .map((i) => ({ id: i.token_hash, email: i.email, name: i.name, expiresAt: i.expires_at }));
+    return { people, invites };
+  },
+
+  /** Giao vai Vận hành của trường cho một tài khoản có sẵn. */
+  sysSchoolOpsAdd: async (c) => {
+    const sid = c.params.sid;
+    await schoolOf(c, sid);
+    const uid = str(c.body.userId, 64);
+    const u = await c.env.SYS.prepare('SELECT id FROM users WHERE id = ?')
+      .bind(uid)
+      .first<{ id: string }>();
+    if (!u) throw fail(404, 'user', 'Không có người dùng này.');
+    await c.env.SYS.prepare(
+      "INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, 'ops')",
+    )
+      .bind(uid, sid)
+      .run();
+    await sysLog(c, 'role.ops.add', { kind: 'user', id: uid }, { school: sid });
+    return { ok: true };
+  },
+
+  /** Gỡ vai Vận hành của trường (không xóa tài khoản). Trường phải còn ít nhất một người Vận hành. */
+  sysSchoolOpsRemove: async (c) => {
+    const sid = c.params.sid;
+    await schoolOf(c, sid);
+    const uid = c.params.uid;
+    const has = await c.env.SYS.prepare(
+      "SELECT 1 AS x FROM memberships WHERE user_id = ? AND school_id = ? AND role = 'ops'",
+    )
+      .bind(uid, sid)
+      .first();
+    if (!has) throw fail(404, 'user', 'Người này không phải Vận hành của trường.');
+    const n = await c.env.SYS.prepare(
+      "SELECT count(*) AS n FROM memberships WHERE school_id = ? AND role = 'ops'",
+    )
+      .bind(sid)
+      .first<{ n: number }>();
+    if ((n?.n ?? 0) <= 1)
+      throw fail(409, 'last-admin', 'Trường phải còn ít nhất một người Vận hành.');
+    await c.env.SYS.prepare(
+      "DELETE FROM memberships WHERE user_id = ? AND school_id = ? AND role = 'ops'",
+    )
+      .bind(uid, sid)
+      .run();
+    await sysLog(c, 'role.ops.remove', { kind: 'user', id: uid }, { school: sid });
+    return { ok: true };
+  },
+
+  /** Hủy lời mời Vận hành còn chờ của trường. Lời mời mời cả trường khác thì chỉ bỏ trường này khỏi lời mời. */
+  sysSchoolInviteCancel: async (c) => {
+    const sid = c.params.sid;
+    const row = await c.env.SYS.prepare(
+      'SELECT token_hash, school_id, role, extra FROM invites WHERE token_hash = ? AND used_at IS NULL',
+    )
+      .bind(c.params.iid)
+      .first<{ token_hash: string; school_id: string; role: string; extra: string | null }>();
+    const schools = row ? inviteSchools(row.extra) : [];
+    if (!row || !(row.school_id === sid || schools.includes(sid)))
+      throw fail(404, 'invite', 'Không có lời mời này.');
+    const rest = schools.filter((x) => x !== sid);
+    if (rest.length || (row.school_id && row.school_id !== sid)) {
+      const ex = JSON.parse(row.extra ?? '{}') as Record<string, unknown>;
+      await c.env.SYS.prepare('UPDATE invites SET extra = ? WHERE token_hash = ?')
+        .bind(JSON.stringify({ ...ex, schools: rest }), row.token_hash)
+        .run();
+    } else {
+      await c.env.SYS.prepare('DELETE FROM invites WHERE token_hash = ?')
+        .bind(row.token_hash)
+        .run();
+    }
+    await sysLog(c, 'invite.ops.cancel', { kind: 'school', id: sid });
+    return { ok: true };
+  },
+
   /** Tìm tài khoản theo email hoặc tên (cả giáo viên): trường, vai, lần đăng nhập cuối. */
   sysUsers: async (c) => {
     const q = (c.url.searchParams.get('q') ?? '').trim().toLowerCase();
@@ -171,12 +314,13 @@ export const SYS2_H: Record<string, Handler> = {
     const needle = foldVi(q);
     const every = (
       await c.env.SYS.prepare(
-        `SELECT id, email, name, status, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar FROM users ORDER BY name`,
+        `SELECT id, email, name, status, auth_kind, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar FROM users ORDER BY name`,
       ).all<{
         id: string;
         email: string;
         name: string;
         status: string;
+        auth_kind: string;
         sys_admin: number;
         is_academic: number;
         last_login_at: number | null;
@@ -203,6 +347,7 @@ export const SYS2_H: Record<string, Handler> = {
         email: u.email,
         name: u.name,
         status: u.status,
+        authKind: u.auth_kind,
         admin: u.sys_admin === 1,
         academic: u.is_academic === 1,
         lastLoginAt: u.last_login_at,

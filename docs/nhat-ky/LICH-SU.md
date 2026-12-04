@@ -2,6 +2,16 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.6: trang Admin › Trường làm lại (04/12/2026; chưa chạy test)
+- **Lệnh:** "Kiểm máy chủ rồi code", sau khi duyệt bản phác `docs/ban-phac/admin-truong/truong.html` (đánh giá cũ 4,8/10; mục tiêu 9).
+- **Kiểm máy chủ:** đăng nhập chỉ email + mật khẩu (`users.email` là tên đăng nhập, không có cột riêng; `auth_kind` mặc định `password`); Google chưa có (`KIEN-TRUC.md` K10: để sau). Đã có `sysUsers`, `sysUserSet`, `sysInvite`, `sysUserReset`; thiếu danh sách Vận hành theo trường, hủy lời mời.
+- **Máy chủ:** `GET /sys/schools/:sid/ops` (người Vận hành kèm `authKind`, lời mời chờ); `POST /sys/schools/:sid/ops` (giao cho tài khoản có sẵn); `DELETE /sys/schools/:sid/ops/:uid` (gỡ; 409 nếu là người cuối); `DELETE /sys/schools/:sid/invites/:iid` (hủy; lời mời nhiều trường thì chỉ bỏ trường này). `POST /sys/schools` nhận thêm `opsUserId`. `GET /sys/users` trả thêm `authKind`. Nhật ký: `role.ops.add`, `role.ops.remove`, `invite.ops.cancel`.
+- **Giao diện** (`src/app/SchoolsAdmin.tsx`, tách khỏi `SysPages.tsx`; `showLink` sang `linkDialog.ts`): danh sách gọn (một dòng tóm tắt thay 4 ô số liệu, ô tìm, chip trạng thái chọn một, chip "Chưa có người Vận hành", sắp xếp Tên / Mới tạo / Nhiều học sinh, menu "⋯"; khung xương chưa làm, hiện chữ "Đang tải…" kèm lỗi có nút Thử lại; rỗng có "+ Tạo trường đầu tiên"); bấm hàng mở hộp chi tiết (Thông tin sửa tên, Người Vận hành: Thêm / Gỡ / Gửi lại / Hủy mời / Đặt lại mật khẩu, Số liệu, Vùng nguy hiểm: Khóa, Lưu trữ gõ lại tên, Mở lại); "+ Tạo trường" mở hộp hai bước (tên có kiểm trùng; người Vận hành: Tài khoản có sẵn hoặc Mời bằng email).
+- **Tự quyết:** (1) hộp chi tiết là hộp giữa màn 560px như các màn khác, không phải ngăn bên; (2) giữ luật "trường còn ít nhất một người Vận hành": không cho gỡ người cuối (bản phác từng vẽ cho gỡ kèm cảnh báo); (3) "Gửi lại" lời mời = hủy rồi tạo link mới; (4) chưa có đường dẫn riêng `#/…/<id>` cho hộp chi tiết; (5) lỗi giữa chừng khi tạo (trường đã tạo, mời lỗi) báo kèm nút "Mở trường".
+- **Không làm lần này (chờ duyệt):** tab Mời Gmail (Google SSO), tab Tạo tài khoản mật khẩu (tên đăng nhập riêng, mật khẩu tạm, bắt đổi lần đầu), khung xương khi tải.
+- **Đề nghị sửa đặc tả:** §15 (Admin › Trường: bố cục, hộp chi tiết, hộp tạo hai bước, người Vận hành; Google SSO, tên đăng nhập, mật khẩu tạm là phần mới cần duyệt riêng).
+- **Kiểm:** `tsc -b` và eslint sạch; chưa chạy test. Tệp test mới: `server/test/m13a-truong-van-hanh.test.ts`; `e2e/m12-admin.spec.ts` KB4.1 viết lại theo luồng mới.
+
 ## Đợt 0.13.5: ô soạn Thông tin buổi: toàn khung, khung ảnh, chip @, @ bài giảng (04/12/2026; chưa chạy test)
 - **Kết quả mức 2 của 0.13.4:** đơn vị 1084/1084 (`countries.test` thiếu `world-atlas`), máy chủ 231/231, trình duyệt 32 đạt, 2 bỏ qua, 3 đỏ. Chạy riêng: `m12-lich` đạt; hai ca `m12-giao-trinh-unit` chỉ do máy chủ thử ghi lần đầu chậm (~7 s, quá ngưỡng 10 s), chạy với ngưỡng 15 s thì đạt. Không phải lỗi mã; đã nới ngưỡng chờ lên 40 s.
 - **Nút toàn khung** (icon, cuối thanh công cụ, cả "Nội dung buổi học" và Lesson Plan): ô phủ kín hộp chi tiết (`.ops-drawer__panel`), Esc hoặc bấm lại để thu (Esc chỉ thu ô, không thoát trang). Mã chung ở `richKit.tsx`.

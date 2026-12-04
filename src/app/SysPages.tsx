@@ -1,12 +1,14 @@
 // Admin chi tiết (S4 phiên 47): Trường (số đếm, đổi tên, khóa, lưu trữ, tạo trường kèm mời Vận hành), Tài khoản
 // người dùng (tìm theo email / tên, trường, vai, lần đăng nhập cuối, đặt lại mật khẩu, khóa / mở khóa), Nhật ký
 // hệ thống. Đặt lại mật khẩu bằng liên kết (màn công khai). Chỉ số đếm, không dữ liệu học sinh (K4).
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api, ROLE_NAME, type SchoolRole } from '../core/apiClient';
 import { confirmDialog, toast } from '../ui/overlay';
 import { Denied, NeedLogin, Shell } from './AccountShell';
 import { go, type SysTab } from './accountRoutes';
-import { Avatar, Badge, Card, Empty, Stat, Stats } from './OpsKit';
+import { Avatar, Badge, Card, Empty } from './OpsKit';
+import { showLink } from './linkDialog';
+import { Schools } from './SchoolsAdmin';
 import { Settings } from './SysSettings';
 
 const TITLE: Record<SysTab, string> = {
@@ -15,13 +17,9 @@ const TITLE: Record<SysTab, string> = {
   'nhat-ky': 'Nhật ký hệ thống',
   'cai-dat': 'Cài đặt',
 };
-const STATUS_NAME: Record<string, string> = {
-  active: 'Đang hoạt động',
-  locked: 'Đang khóa',
-  archived: 'Đã lưu trữ',
-  maintenance: 'Đang khôi phục',
-};
 const dt = (t: number | null) => (t ? new Date(t).toLocaleString('vi-VN') : '—');
+
+export { showLink };
 
 export function SysPages({ tab }: { tab: SysTab }) {
   return (
@@ -39,229 +37,6 @@ export function SysPages({ tab }: { tab: SysTab }) {
         )
       }
     </NeedLogin>
-  );
-}
-
-interface SchoolRow {
-  id: string;
-  name: string;
-  status: string;
-  classes: number;
-  students: number;
-  week: number;
-  teachers: number;
-  ops: string[];
-  invites: number;
-}
-
-/** Hiện link để Admin gửi tay (chưa gửi email, K9). */
-export async function showLink(title: string, body: string, link: string) {
-  const r = await confirmDialog({
-    title,
-    body,
-    input: { label: 'Liên kết', value: link },
-    confirmLabel: 'Đóng',
-    cancelLabel: 'Sao chép',
-  });
-  if (!r.ok) {
-    await navigator.clipboard?.writeText(link).catch(() => undefined);
-    toast('Đã sao chép liên kết.');
-  }
-}
-
-function Schools() {
-  const [list, setList] = useState<SchoolRow[] | null>(null);
-  const [all, setAll] = useState(false);
-  const [f, setF] = useState({ name: '', opsName: '', opsEmail: '' });
-  const load = useCallback(
-    () => void api<SchoolRow[]>('GET', '/sys/schools').then((r) => setList(r.ok ? r.data : [])),
-    [],
-  );
-  useEffect(load, [load]);
-  const create = async (e: FormEvent) => {
-    e.preventDefault();
-    const r = await api<{
-      school: { id: string; name: string };
-      invite: { existing: boolean; token?: string; email?: string } | null;
-    }>('POST', '/sys/schools', f);
-    if (!r.ok) return toast(r.message, 'error');
-    setF({ name: '', opsName: '', opsEmail: '' });
-    toast(`Đã tạo trường "${r.data.school.name}".`);
-    if (r.data.invite?.token)
-      await showLink(
-        'Lời mời Vận hành',
-        `Gửi link cho ${r.data.invite.email} (hết hạn sau 7 ngày, dùng một lần).`,
-        `${location.origin}/#/moi/${r.data.invite.token}`,
-      );
-    else if (r.data.invite?.existing) toast(`${f.opsEmail} đã có tài khoản: đã giao Vận hành.`);
-    load();
-  };
-  const rename = async (s: SchoolRow) => {
-    const d = await confirmDialog({
-      title: 'Đổi tên trường',
-      input: { label: 'Tên trường', value: s.name },
-      confirmLabel: 'Lưu',
-    });
-    if (!d.ok || !d.value?.trim()) return;
-    const r = await api('PATCH', `/sys/schools/${s.id}`, { name: d.value });
-    if (!r.ok) return toast(r.message, 'error');
-    load();
-  };
-  const setStatus = async (s: SchoolRow, status: 'active' | 'locked' | 'archived') => {
-    if (status !== 'active') {
-      const ok = await confirmDialog({
-        title: status === 'locked' ? `Khóa trường "${s.name}"?` : `Lưu trữ trường "${s.name}"?`,
-        body:
-          status === 'locked'
-            ? 'Không ai trong trường (Vận hành, giáo viên) vào được dữ liệu trường cho tới khi mở lại. Dữ liệu giữ nguyên.'
-            : 'Trường ẩn khỏi danh sách thường, không ai trong trường vào được. Dữ liệu giữ nguyên, mở lại được.',
-        confirmLabel: status === 'locked' ? 'Khóa trường' : 'Lưu trữ',
-        danger: true,
-      });
-      if (!ok.ok) return;
-    }
-    const r = await api('PATCH', `/sys/schools/${s.id}`, { status });
-    if (!r.ok) return toast(r.message, 'error');
-    load();
-  };
-  const shown = (list ?? []).filter((s) => all || s.status !== 'archived');
-  return (
-    <>
-      <Stats>
-        <Stat label="Trường" value={list?.filter((s) => s.status === 'active').length ?? '…'} />
-        <Stat label="Lớp đang mở" value={list?.reduce((t, s) => t + s.classes, 0) ?? '…'} />
-        <Stat label="Học sinh" value={list?.reduce((t, s) => t + s.students, 0) ?? '…'} />
-        <Stat label="Buổi tuần này" value={list?.reduce((t, s) => t + s.week, 0) ?? '…'} />
-      </Stats>
-      <Card
-        title={`Trường (${shown.length})`}
-        testId="sys-school-table"
-        actions={
-          <label className="ui-check acc-check">
-            <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
-            <span>Hiện cả trường đã lưu trữ</span>
-          </label>
-        }
-      >
-        {list === null && <p className="acc-muted">Đang tải…</p>}
-        {list && shown.length === 0 && <Empty title="Chưa có trường" />}
-        {shown.length > 0 && (
-          <div className="acc-scroll">
-            <table className="acc-table">
-              <thead>
-                <tr>
-                  <th>Trường</th>
-                  <th>Lớp</th>
-                  <th>Giáo viên</th>
-                  <th>Học sinh</th>
-                  <th>Buổi tuần này</th>
-                  <th>Vận hành</th>
-                  <th>Trạng thái</th>
-                  <th aria-label="Thao tác" />
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((s) => (
-                  <tr key={s.id} data-testid="sys-school">
-                    <td>
-                      <b>{s.name}</b>
-                    </td>
-                    <td className="acc-nums">{s.classes}</td>
-                    <td className="acc-nums">{s.teachers}</td>
-                    <td className="acc-nums">{s.students}</td>
-                    <td className="acc-nums">{s.week}</td>
-                    <td>
-                      {s.ops.join(', ') || <Badge tone="warn">Chưa có</Badge>}
-                      {s.invites > 0 && (
-                        <span className="acc-muted"> · {s.invites} lời mời chờ</span>
-                      )}
-                    </td>
-                    <td>
-                      <Badge tone={s.status === 'active' ? 'ok' : 'warn'}>
-                        {STATUS_NAME[s.status] ?? s.status}
-                      </Badge>
-                    </td>
-                    <td className="acc-actions">
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--line"
-                        onClick={() => void rename(s)}
-                      >
-                        Đổi tên
-                      </button>
-                      {s.status === 'active' ? (
-                        <>
-                          <button
-                            type="button"
-                            className="ui-btn ui-btn--danger-line"
-                            onClick={() => void setStatus(s, 'locked')}
-                          >
-                            Khóa…
-                          </button>
-                          <button
-                            type="button"
-                            className="ui-btn ui-btn--line"
-                            onClick={() => void setStatus(s, 'archived')}
-                          >
-                            Lưu trữ…
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          className="ui-btn ui-btn--line"
-                          onClick={() => void setStatus(s, 'active')}
-                        >
-                          Mở lại
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="acc-muted">Chỉ số đếm. Admin không mở dữ liệu học sinh của trường (K4).</p>
-      </Card>
-      <Card title="Tạo trường (kèm mời Vận hành)" testId="sys-school-new">
-        <form className="ops-form-grid" onSubmit={(e) => void create(e)}>
-          <label className="ops-field">
-            <span className="ops-field__label">Tên trường</span>
-            <input
-              className="ui-input"
-              value={f.name}
-              required
-              onChange={(e) => setF({ ...f, name: e.target.value })}
-              data-testid="new-school-name"
-            />
-          </label>
-          <label className="ops-field">
-            <span className="ops-field__label">Họ tên người Vận hành (tùy chọn)</span>
-            <input
-              className="ui-input"
-              value={f.opsName}
-              onChange={(e) => setF({ ...f, opsName: e.target.value })}
-            />
-          </label>
-          <label className="ops-field">
-            <span className="ops-field__label">Email người Vận hành (tùy chọn)</span>
-            <input
-              className="ui-input"
-              type="email"
-              value={f.opsEmail}
-              onChange={(e) => setF({ ...f, opsEmail: e.target.value })}
-              data-testid="new-school-ops"
-            />
-          </label>
-          <span className="acc-row">
-            <button type="submit" className="ui-btn ui-btn--primary">
-              Tạo trường
-            </button>
-          </span>
-        </form>
-      </Card>
-    </>
   );
 }
 

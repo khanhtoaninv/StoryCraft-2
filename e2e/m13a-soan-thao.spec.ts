@@ -21,9 +21,9 @@ test('Thông tin buổi: nút toàn khung và thẻ @ học sinh, ngày ở cả
     const full = scope.getByTestId('rich-full');
     await expect(full).toBeVisible();
     await full.click();
-    await expect(scope.locator('.rich--full')).toHaveCount(1);
+    await expect(page.locator('.rich--full')).toHaveCount(1);
     await page.keyboard.press('Escape');
-    await expect(scope.locator('.rich--full')).toHaveCount(0);
+    await expect(page.locator('.rich--full')).toHaveCount(0);
     await expect(page.getByTestId('tab-info')).toBeVisible();
   }
 

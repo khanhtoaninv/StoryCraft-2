@@ -75,6 +75,11 @@ export const ROUTES: RouteDef[] = [
   d('sysSchools', 'GET', '/sys/schools', 'sys', 'school.create'),
   d('sysSchoolNew', 'POST', '/sys/schools', 'sys', 'school.create'),
   d('sysSchoolPatch', 'PATCH', '/sys/schools/:sid', 'sys', 'school.create'),
+  // Hộp chi tiết trường: người Vận hành (có sẵn), giao / gỡ, hủy lời mời chờ.
+  d('sysSchoolOps', 'GET', '/sys/schools/:sid/ops', 'sys', 'school.create'),
+  d('sysSchoolOpsAdd', 'POST', '/sys/schools/:sid/ops', 'sys', 'school.create'),
+  d('sysSchoolOpsRemove', 'DELETE', '/sys/schools/:sid/ops/:uid', 'sys', 'school.create'),
+  d('sysSchoolInviteCancel', 'DELETE', '/sys/schools/:sid/invites/:iid', 'sys', 'school.create'),
   d('sysUsers', 'GET', '/sys/users', 'sys', 'school.create'),
   // Hồ sơ tài khoản (0.12.171): `:uid` là mã tài khoản hoặc `me`; mình xem / sửa hồ sơ mình, Admin xem / sửa mọi người.
   d('avatarsGet', 'GET', '/avatars', 'user'),

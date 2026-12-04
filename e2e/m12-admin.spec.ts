@@ -9,18 +9,30 @@ test('KB4.1 tạo trường kèm email Vận hành → lời mời chờ', async
   const tag = Math.random().toString(36).slice(2, 8);
   await loginPage(page, 'admin@thu.local');
   await page.goto('/#/he-thong/truong');
+  await page.getByTestId('school-new').click();
   await page.getByTestId('new-school-name').fill(`Trường Admin ${tag}`);
-  await page.getByLabel(/Họ tên người Vận hành/).fill('Cô Điều');
+  await page.getByTestId('new-school-next').click();
+  await page.getByTestId('ops-tab-invite').click();
+  await page.getByTestId('new-school-opsname').fill('Cô Điều');
   await page.getByTestId('new-school-ops').fill(`dh-${tag}@e2e.local`);
-  await page.getByRole('button', { name: 'Tạo trường' }).click();
-  await expect(page.getByRole('alertdialog').getByLabel('Liên kết')).toHaveValue(/#\/moi\//, {
+  await page.getByTestId('new-school-submit').click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByLabel('Liên kết')).toHaveValue(/#\/moi\//, { timeout: 20_000 });
+  await dialog.getByRole('button', { name: 'Đóng' }).click();
+  // Xong thì mở hộp chi tiết của trường: có lời mời chờ, cảnh báo chưa có người Vận hành.
+  const invite = page.getByTestId('school-invite');
+  await expect(invite).toContainText(`dh-${tag}@e2e.local`, { timeout: 20_000 });
+  await expect(page.getByTestId('school-no-ops')).toBeVisible();
+  // Hủy lời mời; danh sách ngoài ghi 0 lời mời chờ.
+  await page.getByTestId('school-invite-cancel').click();
+  await expect(invite).toHaveCount(0, { timeout: 20_000 });
+  await page
+    .getByRole('dialog', { name: `Trường Trường Admin ${tag}` })
+    .getByRole('button', { name: 'Đóng' })
+    .click();
+  await expect(page.getByTestId('sys-school').filter({ hasText: tag })).toContainText('Chưa có', {
     timeout: 20_000,
   });
-  await page.getByRole('button', { name: 'Đóng' }).click();
-  await expect(page.getByTestId('sys-school').filter({ hasText: tag })).toContainText(
-    '1 lời mời chờ',
-    { timeout: 20_000 },
-  );
 });
 
 test('KB4.2 tìm giáo viên → đặt lại mật khẩu → liên kết dùng được; nhật ký ghi lại', async ({

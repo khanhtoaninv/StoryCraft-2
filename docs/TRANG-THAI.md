@@ -4,19 +4,19 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.13.5` (mốc 13a; `0.13.5` = ô soạn: toàn khung, khung ảnh, chip @; chưa chạy test; `0.13.1` = cả năm đợt). **Mức 3 của `0.13.1` đạt (04/12/2026):** đơn vị 1082/1082 (tệp `countries.test` không nạp vì worktree thiếu `world-atlas`, chạy `npm install`), máy chủ 231/231, trình duyệt 785 đạt + 24 ca hết giờ lượt đầu, chạy lại tuần tự 29/29 đạt.
+- **Phiên bản app:** `0.13.6` (mốc 13a; `0.13.6` = trang Admin › Trường làm lại; `0.13.5` = ô soạn toàn khung, khung ảnh, chip @; cả hai chưa chạy test hết; `0.13.1` = cả năm đợt). **Mức 3 của `0.13.1` đạt (04/12/2026):** đơn vị 1082/1082 (tệp `countries.test` không nạp vì worktree thiếu `world-atlas`, chạy `npm install`), máy chủ 231/231, trình duyệt 785 đạt + 24 ca hết giờ lượt đầu, chạy lại tuần tự 29/29 đạt.
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.13.5` chưa chạy test.** Mức 2 của `0.13.4`: đơn vị 1084/1084, máy chủ 231/231, trình duyệt 32 đạt, 3 đỏ do máy chủ thử ghi chậm (~7 s; đã nới ngưỡng chờ). `countries.test` thiếu `world-atlas`. Chi tiết `LICH-SU.md` "Đợt 0.13.5".
+0. **`0.13.6` chưa chạy test** (trang Trường: `SchoolsAdmin.tsx`; test mới `m13a-truong-van-hanh`; `m12-admin` KB4.1 viết lại). **`0.13.5` mức 2:** đơn vị 1086/1086, máy chủ 231/231, `m13a-soan-thao` đạt sau khi sửa bộ chọn; 7 ca hết giờ chưa chạy lại tuần tự (`m12-giao-trinh-unit`, `m12-hanh-trinh`, `m12-ui-dat-8-5`). `countries.test` thiếu `world-atlas`.
 1. **Xem tay 13a** theo danh sách ở mục Bàn giao; hạn chế đã biết ở `LICH-SU.md` "Đợt 0.13.1".
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch. PDF ở máy thử từng báo `Invalid workerSrc type` (nghi do môi trường).
 3. **Còn hạn chế:** từ trang một mục vào "Sửa" rồi thoát ra Thư viện thì mất chữ tìm.
 - `.156`–`.164` (`LICH-SU.md`): chờ xem tay; trang Unit / tổng quan Giáo trình chưa chuẩn hóa; `WeekGrid` còn nút chữ.
 - **Chuẩn UX** (làm bước mới mới đọc `BAN-GIAO-CHUAN-UX.md`): `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md`. Bước 1, 2 đã duyệt; bước 3, 4, 6, 7 (`.119`–`.137`) chờ xem tay. Bước 9–11 (`.138`–`.142`): chưa mức 3 / chưa chạy test, chưa chụp `pdf.html`, chưa xem tay; PDF ⋯ chưa có Chia sẻ, Xóa. Kế: bước 8 Map tour (vẽ bản phác trước).
 - `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
-- Xem tay cũ (Map tour, Ảnh tương tác, PDF, HTML, Thư mục, Reading, chấm lại 18 màn, `KIEM-TAY-MOC-12.md`): `LICH-SU.md` "Bản lưu mục cũ của TRANG-THAI.md".
+- Xem tay cũ (Map tour, Ảnh tương tác, PDF, HTML, Thư mục, Reading, `KIEM-TAY-MOC-12.md`): `LICH-SU.md` "Bản lưu mục cũ".
 - **E2e phải chạy cổng riêng** (`playwright.tam.config.ts`, 4173 / 8887, xem `docs/CHUP-CHAM-LAI-UI.md`): cấu hình gốc dùng lại máy chủ 8787 của người dùng và ghi dữ liệu thử vào đó (phiên 03/12/2026 đã lỡ chạy hai lượt như vậy).
 - Không commit `*.tam.config.ts`.
 
