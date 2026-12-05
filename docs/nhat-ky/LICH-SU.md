@@ -5433,3 +5433,8 @@ Nguyên văn các mục đã rút khỏi `TRANG-THAI.md`, không mất thông ti
 - Lần đầu sau khi nâng cấp (sổ trống) vẫn phải đọc mọi trường một lần (~cả chục giây với 166 trường nguội), các lần sau đọc từ sổ cho tới khi trường ghi vào các bảng trên.
 - Kiểm: `server/test/m13b-so-dem.test.ts` (mới: số khớp, đổi theo thao tác, Thùng rác gộp). Chưa chạy test; typecheck, lint sạch.
 - Tự quyết: hạn 24 giờ cho dòng sổ (giống `school_refs`); mục Thùng rác quá hạn vẫn được tính vào số đếm nhưng bị lọc khi hiện.
+
+## Kiểm đợt 0.13.18–0.13.20 và đóng phiên (05/12/2026)
+- Mức 2 `0.13.20`: đơn vị 1086/1086 (lượt đầu 2 ca đỏ: `process.test` do `TRANG-THAI.md` 6342 byte, đã rút gọn; `sync.test` #4 chập chờn +20,4%, chạy lại đạt), máy chủ 242/242, trình duyệt 10/10 (`m11-quan-tri`, `m12-admin`, `m13b-admin-thung-rac`). Chưa mức 3.
+- Phát hiện khi gỡ lỗi: khung Demo ở trang đăng nhập không tải khi máy chủ `dev:server` (8787) không chạy; chạy lại là hết.
+- Chưa đo trên dữ liệu thật của người dùng; còn nghi vấn "vài phút khi quay lại" (xem `TRANG-THAI.md`).

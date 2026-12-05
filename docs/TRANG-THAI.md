@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.13.15` đã code (đợt A, B1–B4); mức 3 đạt (05/12/2026; e2e chạy 4 phần, mỗi phần máy chủ và DB mới)** (`LICH-SU.md` "Đợt 0.13.13" đến "0.13.15"). Lỗi sẵn: `countries.test.ts` (thiếu `world-atlas`). Chờ duyệt: bản phác `docs/ban-phac/admin-tai-khoan/giao-vien-hoc-sinh.html`; các "Đề nghị sửa đặc tả" của 3 đợt. Kế: xem tay giao diện Admin. Chạy e2e đầy đủ phải chia phần (một máy chủ chạy liền hơn ~350 ca thì quá hạn 30 giây hàng loạt).
+0. **Admin tải chậm (`0.13.18`–`0.13.20`, đã code; mức 2 đạt, chưa mức 3).** Số đo: Quản trị / Tài khoản 5–10 ms; quét 166 trường nguội ~26 giây (mỗi trường là một Durable Object, nguội ~150 ms); đã sửa bằng đường gộp, mặc định một trường, hủy yêu cầu, sổ `school_stats`. **Chưa xem tay trên dữ liệu thật:** lần đầu màn Trường / Thùng rác vẫn chậm một lần (sổ trống), mục "vài phút khi quay lại" chưa giải thích hết (có thể do dữ liệu thật nặng hơn, StrictMode gọi đôi); nếu còn chậm, đo bằng `node server/scripts/do-admin.mjs` trên máy chủ riêng (đầu tệp có cách chạy). Chờ duyệt: bản phác `docs/ban-phac/admin-tai-khoan/giao-vien-hoc-sinh.html`; "Đề nghị sửa đặc tả" các đợt `0.13.13`–`0.13.19`. Lỗi sẵn: `countries.test.ts` (thiếu `world-atlas`). E2e đầy đủ phải chia phần (liền hơn ~350 ca thì quá hạn 30 giây).
 1. **Xem tay 13a** theo danh sách ở mục Bàn giao; hạn chế đã biết ở `LICH-SU.md` "Đợt 0.13.1".
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch.
 3. **Còn hạn chế:** từ trang một mục vào "Sửa" rồi thoát ra Thư viện thì mất chữ tìm.
@@ -44,4 +44,4 @@
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Git
-- Làm trực tiếp trên `main` cục bộ (`0.13.20`), chưa đẩy `origin/main`.
+- Làm trực tiếp trên `main` (`0.13.20`), đã đẩy `origin/main` khi đóng phiên 05/12/2026. `package-lock.json` còn sửa dở, chưa commit.
