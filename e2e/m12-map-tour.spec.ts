@@ -83,6 +83,8 @@ test('màn sửa: thêm, sắp thứ tự, xóa phải hỏi, hoàn tác, xem kh
   await expect(page.getByTestId('tedit-stop').nth(1)).toContainText('Giếng');
   await page.getByTestId('edit-teach').click();
   await expect(page.getByTestId('player').getByTestId('tour-pin')).toHaveCount(3);
+  if ((await page.getByTestId('teach-ear').getAttribute('aria-expanded')) !== 'true')
+    await page.getByTestId('teach-ear').click();
   await page.getByTestId('bar-exit').click();
   await page.getByTestId('edit-save').click();
   await expect(page.getByTestId('edit-state')).toHaveText('Đã lưu');

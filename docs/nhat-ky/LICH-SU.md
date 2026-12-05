@@ -2,6 +2,10 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.12: sửa bố cục lớp phủ Dạy thử (05/12/2026)
+- **Nguyên nhân:** trong lớp phủ, `.pl--inline` bị luật `.teach-shell__stage .pl` đặt `position: absolute` với `inset: auto`, nên khung dạy co về 0×0 (ẩn `track-bar`, `reading-box`). Sửa ở `ops.css`: `.teach-shell__draft` là cột flex; `.teach-shell__stage .teach-shell__draft > .pl` phủ kín.
+- **Thanh Trình chiếu đóng sẵn (`tw-foot` trượt xuống):** các ca thoát bằng `bar-exit` phải kéo thanh lên bằng `teach-ear` trước; ca PDF kiểm hai tai không bị che, rồi kéo thanh lên và kiểm `teach-bar`.
+- **Test:** `m12-anh`, `m12-audio`, `m12-video`, `m12-map-tour`, `m12-pdf`, `m12-reading`, `m12-link-html`, `m12-mot-loi-day` đạt (sau sửa). Chưa chạy mức 3.
 ## Đợt 0.13.11: nút Dạy thử thay Xem thử ở mọi màn sửa, tạo PDF vào thẳng màn sửa (04/12/2026; chưa chạy test)
 - **Lệnh:** "code các nội dung đi", sau khi người dùng chốt cách A: Dạy thử hiện đúng nội dung màn sửa đang có, không đổi bản lớp đang dùng.
 - **Dạy thử:** mọi nút "Xem thử" / "Xem khi dạy" ở màn sửa (Audio, Video, Hình ảnh, Link, HTML ở `DraftEdit`; Reading, Map tour ở `ResourceEdit`; PDF ở `PdfHead`) đổi thành "Dạy thử". Loại lưu bản nháp, Reading, Map tour: mở `TeachShell` dạng lớp phủ ngay trên màn sửa (`trial.onClose`, `trial.draft`), nội dung dựng từ bản đang sửa (các `*Preview` có thêm `bare`), nên có đủ Trình chiếu, Quản lớp, không rời màn sửa, không áp dụng bản nháp. PDF, mục lưu thẳng khác: `trialPage()` ở `KhoBai.tsx` đi tới `#/day-thu/<mã>?ve=<màn sửa>`; Thoát quay lại màn sửa. Giữ nguyên `fx-try` (thử hiệu ứng ở trình soạn bài).

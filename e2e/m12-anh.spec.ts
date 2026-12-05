@@ -114,6 +114,8 @@ test('màn sửa: đặt icon, tự lưu, hoàn tác, xem thử, xóa phải h�
   await expect(page.getByTestId('edit-state')).toContainText('Thoát để áp dụng');
   await page.getByTestId('edit-teach').click();
   await expect(page.getByTestId('teach-shell').getByTestId('pin')).toHaveCount(4);
+  if ((await page.getByTestId('teach-ear').getAttribute('aria-expanded')) !== 'true')
+    await page.getByTestId('teach-ear').click();
   await page.getByTestId('bar-exit').click();
   await page.getByTestId('image-pin-remove').last().click();
   await expect(page.getByRole('alertdialog')).toContainText('Hoàn tác được');

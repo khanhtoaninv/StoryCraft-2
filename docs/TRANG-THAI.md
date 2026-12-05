@@ -4,12 +4,12 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.13.11` (mốc 13a; `0.13.11` = nút Dạy thử thay Xem thử ở màn sửa, tạo PDF vào thẳng màn sửa; `0.13.10` = thanh PDF mới + dạy thử PDF có Trình chiếu / Quản lớp, Link YouTube nhúng; `0.13.9` = Chốt buổi / khóa, tab Live, bỏ tự gán bài; `0.13.1` = cả năm đợt). Mức 3 `0.13.1` đạt (`LICH-SU.md` "Đợt 0.13.1").
+- **Phiên bản app:** `0.13.12` (mốc 13a; `0.13.12` = sửa bố cục lớp phủ Dạy thử; `0.13.11` = nút Dạy thử thay Xem thử ở màn sửa, tạo PDF vào thẳng màn sửa; `0.13.10` = thanh PDF mới + dạy thử PDF có Trình chiếu / Quản lớp, Link YouTube nhúng; `0.13.9` = Chốt buổi / khóa, tab Live, bỏ tự gán bài; `0.13.1` = cả năm đợt). Mức 3 `0.13.1` đạt (`LICH-SU.md` "Đợt 0.13.1").
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.13.11` đã code, chưa chạy test** (`LICH-SU.md` "Đợt 0.13.11"). Mức 2 gần nhất (`0.13.10`): e2e 37/39, đỏ: `m12-pdf` dạy thử (test, đã sửa), `m12-mot-loi-day` KB1c.2 (chạy lại riêng). Kế: chạy lại mức 2, rồi mức 3 trước khi đẩy. Bản phác `docs/ban-phac/mo-13a/man-day-pdf.html`.
+0. **`0.13.12` đã code, chạy lại 8 tệp e2e mức 2 của phần Dạy thử đạt (xem `LICH-SU.md` "Đợt 0.13.12"); chưa chạy đủ mức 2 / 3.** Lỗi có sẵn ngoài vùng sửa: `countries.test.ts` (thiếu `world-atlas`), `m12-demo` (máy chủ). Kế: chạy mức 3 trước khi đẩy. Bản phác `docs/ban-phac/mo-13a/man-day-pdf.html`.
 0b. `0.13.8` mức 2 đạt; nên mức 3 trước khi đẩy (cổng mật khẩu tạm ở `handleV1`). `countries.test` thiếu `world-atlas` (môi trường).
 1. **Xem tay 13a** theo danh sách ở mục Bàn giao; hạn chế đã biết ở `LICH-SU.md` "Đợt 0.13.1".
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch.

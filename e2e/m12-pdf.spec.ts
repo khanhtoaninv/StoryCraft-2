@@ -197,17 +197,19 @@ test('dạy thử PDF (0.13.10): có thanh Trình chiếu và ngăn Quản lớp
   await gv.put(`/lib/items/${id}/interactive`, { data: DATA });
   await page.goto(`/#/day-thu/${id}`);
   await expect(page.getByTestId('pdf-play')).toBeVisible();
-  // Thanh Trình chiếu (đáy) và tai Quản lớp không bị trang PDF che (kiểm điểm giữa phần tử là chính nó).
-  await expect(page.getByTestId('teach-bar')).toBeVisible();
+  // Hai tai (Trình chiếu, Quản lớp) không bị trang PDF che; kéo thanh lên thì thanh Trình chiếu cũng không bị che.
+  await expect(page.getByTestId('teach-ear')).toBeVisible();
   await expect(page.getByTestId('teach-ear2')).toBeVisible();
-  for (const tid of ['teach-bar', 'teach-ear2']) {
-    const onTop = await page.getByTestId(tid).evaluate((el) => {
+  const covered = (tid: string) =>
+    page.getByTestId(tid).evaluate((el) => {
       const r = el.getBoundingClientRect();
       const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-      return !!hit && el.contains(hit);
+      return !(hit && el.contains(hit));
     });
-    expect(onTop, `${tid} bị che`).toBe(true);
-  }
+  for (const tid of ['teach-ear', 'teach-ear2'])
+    expect(await covered(tid), `${tid} bị che`).toBe(false);
+  await page.getByTestId('teach-ear').click();
+  await expect.poll(() => covered('teach-bar'), { message: 'teach-bar bị che' }).toBe(false);
   await page.getByTestId('teach-ear2').click();
   await expect(page.getByTestId('teach-drawer')).toBeVisible();
   const bar = page.getByTestId('pdf-bar');
@@ -654,6 +656,8 @@ test('Sửa PDF: vào thẳng màn đặt ô, thanh đầu có tên sửa ngay, 
   await page.getByTestId('pdf-teach').click();
   await expect(page.getByTestId('pdf-play')).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`#/day-thu/${id}`));
+  if ((await page.getByTestId('teach-ear').getAttribute('aria-expanded')) !== 'true')
+    await page.getByTestId('teach-ear').click();
   await page.getByTestId('bar-exit').click();
   await expect(page).toHaveURL(new RegExp(`#/thu-vien/${id}/phieu$`));
   await expect(page.getByTestId('pdf-ptab-2')).toHaveAttribute('aria-selected', 'true');

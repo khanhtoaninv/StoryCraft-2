@@ -484,6 +484,8 @@ test('"Dạy thử" ở màn sửa: khung dạy có Trình chiếu, Quản lớp
   await expect(page.getByTestId('play-bar')).toHaveCount(0);
   await expect(page.getByTestId('track-bar')).toBeVisible();
   // Thoát về màn sửa, không đổi màn.
+  if ((await page.getByTestId('teach-ear').getAttribute('aria-expanded')) !== 'true')
+    await page.getByTestId('teach-ear').click();
   await page.getByTestId('bar-exit').click();
   await expect(page.getByTestId('teach-shell')).toHaveCount(0);
   await expect(page.getByTestId('audio-editor')).toBeVisible();
@@ -575,6 +577,8 @@ test('sửa ngay trên khung: quick menu, che chữ, quiz 2 đáp án, Esc từn
   await tab(page, 'Quiz');
   await page.getByTestId('edit-teach').click();
   await expect(page.locator('.lq-opt')).toHaveCount(2);
+  if ((await page.getByTestId('teach-ear').getAttribute('aria-expanded')) !== 'true')
+    await page.getByTestId('teach-ear').click();
   await page.getByTestId('bar-exit').click();
   await leave(page);
   const data = (await page.request.get(`/api/v1/lib/items/${id}/interactive`).then((r) => r.json()))

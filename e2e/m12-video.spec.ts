@@ -223,6 +223,8 @@ test('soạn script, phụ đề, mốc rồi dạy ở Quiz trên video và Qui
   await expect(page.getByTestId('video-question')).toHaveCount(3);
   await page.getByTestId('edit-teach').click();
   await expect(page.getByTestId('teach-shell')).toBeVisible();
+  if ((await page.getByTestId('teach-ear').getAttribute('aria-expanded')) !== 'true')
+    await page.getByTestId('teach-ear').click();
   await page.getByTestId('bar-exit').click();
   await leave(page);
   await page.goto(`/#/vd/${id}`);

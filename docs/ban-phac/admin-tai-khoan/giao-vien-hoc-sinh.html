@@ -1,0 +1,141 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin: trang Giáo viên và Học sinh</title><style>
+:root{--bg:#d4d4d8;--sf:#fff;--page:#f4f4f5;--alt:#f0f0f2;--bd:#e4e4e7;--tx:#18181b;--mu:#5f5f68;--pr:#18181b;--on:#fff;--sel:#e9e9ec;--ac:#0b8ce9;--ok:#166534;--okb:#dcfce7;--wn:#92400e;--wnb:#fef3c7;--er:#b91c1c;--erb:#fee2e2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,sans-serif}
+.mock{background:#fffbeb;border-bottom:1px solid #fde68a;color:#713f12;padding:6px 10px;font-size:12px}
+h2.t{max-width:1180px;margin:18px auto 6px;font-size:14px;padding:0 4px}
+.frame{max-width:1180px;margin:0 auto 6px;background:var(--page);border-radius:18px;box-shadow:0 20px 60px #0004;overflow:hidden;position:relative;display:flex;min-height:300px}
+.nav{width:190px;background:var(--sf);margin:8px;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;flex:none}
+.nav .plus{background:var(--pr);color:var(--on);text-align:center;border-radius:999px;padding:7px;font-weight:600;margin-bottom:8px}
+.nav small{color:var(--mu);font-size:12px;font-weight:500;margin:8px 8px 2px}
+.nav div.i{padding:6px 12px;border-radius:999px;min-height:32px;display:flex;align-items:center}.nav div.on{background:var(--pr);color:var(--on);font-weight:600}
+.main{flex:1;padding:14px 16px;min-width:0;position:relative}
+.crumb{color:var(--mu);font-size:12px}.ttl{font-size:20px;font-weight:700;margin:2px 0 10px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}.wrap{flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);font-weight:500;white-space:nowrap}
+.btn.p{background:var(--pr);color:var(--on);border-color:var(--pr);font-weight:600}.btn.d{color:var(--er);border-color:#fca5a5}.btn.s{height:28px;padding:0 10px;font-size:12px}.btn.dis{opacity:.4}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.sum{color:var(--mu);font-size:12px}
+.inp{height:32px;border-radius:999px;background:var(--alt);padding:0 12px;display:inline-flex;align-items:center;gap:6px;color:var(--mu);min-width:220px}
+.sel{height:32px;border-radius:999px;background:var(--alt);padding:0 12px;display:inline-flex;align-items:center;gap:6px}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--alt);font-size:12px}.chip.on{background:var(--pr);color:var(--on)}.chip.w{background:var(--wnb);color:var(--wn)}
+table{width:100%;border-collapse:collapse;margin-top:8px}th{text-align:left;font-size:12px;color:var(--mu);font-weight:500;padding:6px 8px}td{padding:8px;border-top:1px solid var(--bd);vertical-align:middle}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.rs td{background:var(--sel)}tr.off td{opacity:.6}
+.cb{width:16px;height:16px;border-radius:4px;border:1.5px solid #d4d4d8;display:inline-block;vertical-align:middle}.cb.on{background:var(--pr);border-color:var(--pr)}
+.badge{display:inline-flex;height:20px;padding:0 8px;border-radius:999px;font-size:12px;align-items:center;background:var(--okb);color:var(--ok)}.badge.w{background:var(--wnb);color:var(--wn)}.badge.g{background:var(--alt);color:var(--mu)}.badge.e{background:var(--erb);color:var(--er)}
+.kind{display:inline-flex;height:20px;padding:0 8px;border-radius:999px;font-size:12px;align-items:center;background:var(--alt);color:var(--mu);font-weight:500}.kind.dk{background:var(--pr);color:var(--on)}
+.person{display:flex;align-items:center;gap:8px}.av{width:28px;height:28px;border-radius:50%;background:var(--pr);color:var(--on);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}.av.lg{width:48px;height:48px;font-size:16px}.av.g{background:#6b6b74}
+.bulk{background:var(--pr);color:var(--on);border-radius:999px;padding:4px 6px 4px 14px;display:flex;align-items:center;gap:8px;margin:8px 0 2px}.bulk .btn{background:transparent;color:var(--on);border-color:#ffffff55;height:28px;font-size:12px}.bulk .btn.d{color:#fecaca}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.stat{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}.stat b{font-size:20px;font-variant-numeric:tabular-nums;display:block}
+.two{display:grid;grid-template-columns:300px 1fr;gap:10px;align-items:start}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--bd)}.kv:first-of-type{border-top:0}.kv span:first-child{color:var(--mu)}
+.sec h4{font-size:12px;color:var(--mu);font-weight:500;margin-bottom:6px}.sec{border-top:1px solid var(--bd);padding-top:10px;margin-top:10px}
+.lb{font-size:12px;color:var(--mu);font-weight:500;margin-bottom:6px}.fld{background:var(--alt);border-radius:10px;height:32px;padding:0 12px;display:flex;align-items:center}.fld.ta{height:64px;align-items:flex-start;padding-top:7px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs span{height:30px;padding:0 14px;border-radius:999px;background:var(--alt);display:inline-flex;align-items:center;font-size:12px}.tabs .on{background:var(--pr);color:var(--on);font-weight:600}
+.dim{position:absolute;inset:0;background:#18181b66;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{width:520px;background:var(--sf);border-radius:18px;padding:18px;display:grid;gap:12px;box-shadow:0 20px 60px #0004;max-height:100%;overflow:hidden}.dlg h3{font-size:16px;font-weight:600}
+.dlg.sm{width:400px}.foot{display:flex;justify-content:flex-end;gap:8px}
+.warn{background:var(--wnb);color:var(--wn);border-radius:10px;padding:8px 10px;font-size:12px}.info{background:var(--alt);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mu)}
+.danger{border:1px solid #fca5a5;border-radius:12px;padding:10px;display:grid;gap:8px}.danger p{color:var(--mu);font-size:12px}
+.wk{display:grid;grid-template-columns:100px repeat(7,1fr);gap:0;font-size:12px;margin-top:6px}.wk>div{border-top:1px solid var(--bd);padding:6px 4px;min-height:34px}.wk .h{color:var(--mu);font-weight:500;border-top:0;padding-bottom:4px}
+.ev{background:var(--alt);border-radius:8px;padding:3px 6px;font-size:12px;display:block;margin-bottom:2px}.ev.sub{background:var(--wnb);color:var(--wn)}.ev.lat{background:var(--erb);color:var(--er)}
+.sk{height:14px;border-radius:7px;background:linear-gradient(90deg,#ececef,#f7f7f9,#ececef)}
+.cols{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 4px}.rel{position:relative;border-radius:14px;overflow:hidden;min-height:360px}
+.note{max-width:1180px;margin:6px auto 14px;padding:0 18px;font-size:12px;color:#3f3f46}.note li{margin:3px 0 3px 18px}
+.m{max-width:390px;margin:0 auto;background:var(--page);border-radius:18px;padding:12px;box-shadow:0 20px 60px #0004}
+svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}
+table.sc{width:100%;max-width:1180px;margin:6px auto;background:var(--sf);border-radius:14px;overflow:hidden}table.sc td,table.sc th{padding:7px 10px;font-size:12px}
+</style></head><body>
+<div class="mock">Bản phác (chờ duyệt): Admin › Giáo viên và Học sinh. Admin làm được tất cả ở mọi trường; xóa là vào Thùng rác (khôi phục được); ngừng học giữ hồ sơ. Bám SPEC §9 / skill Soft Mono; cột "Đề nghị sửa đặc tả" ở cuối. Ký hiệu ✔ chỉ là chữ trong bản phác.</div>
+
+<h2 class="t">1. Giáo viên: danh sách (tất cả trường)</h2>
+<div class="frame"><div class="nav"><div class="plus">+ Tạo</div><small>Hệ thống</small><div class="i">Quản trị</div><div class="i">Trường</div><div class="i">Tài khoản</div><div class="i on">Giáo viên</div><div class="i">Học sinh</div><div class="i">Lớp</div><div class="i">Thùng rác</div><div class="i">Nhật ký</div><div class="i">Cài đặt</div></div>
+<div class="main"><div class="crumb">Hệ thống ›</div>
+<div class="row"><div class="ttl">Giáo viên</div><span class="sp"></span><span class="btn">Nhập từ Excel</span><span class="btn p">+ Tạo giáo viên</span></div>
+<div class="sum">36 giáo viên · 4 trường · 3 đã ngừng dạy · 6 buổi chưa chốt</div>
+<div class="card" style="margin-top:8px"><div class="row wrap"><span class="inp"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tìm tên, email, username</span><span class="sel">Trường: Tất cả ▾</span><span class="chip on">Đang dạy 33</span><span class="chip">Đã ngừng 3</span><span class="chip">Tất cả</span><span class="chip w">Buổi chưa chốt 6</span><span class="sp"></span><span class="sel">Sắp xếp: Tên ▾</span></div>
+<div class="bulk"><span><b>2</b> giáo viên đã chọn</span><span class="sp"></span><span class="btn">Thêm vào trường</span><span class="btn">Ngừng dạy</span><span class="btn d">Chuyển vào Thùng rác…</span><span class="btn">Bỏ chọn</span></div>
+<table><tr><th style="width:28px"><span class="cb"></span></th><th>Giáo viên</th><th>Trường</th><th>Lớp chủ nhiệm</th><th class="n">Buổi tuần này</th><th class="n">Chưa chốt</th><th>Đăng nhập cuối</th><th>Trạng thái</th></tr>
+<tr class="rs"><td><span class="cb on"></span></td><td><div class="person"><span class="av">LH</span><div><b>Lan Hương</b> <span class="kind">Vận hành</span><div class="sum">lanhuong · lan@truong.vn</div></div></div></td><td>Sao Mai +1</td><td>Starters 3, Movers 1</td><td class="n">7</td><td class="n">2</td><td>Hôm nay</td><td><span class="badge">Đang dạy</span></td></tr>
+<tr class="rs"><td><span class="cb on"></span></td><td><div class="person"><span class="av">MK</span><div><b>Minh Khôi</b><div class="sum">minhkhoi · khoi@truong.vn</div></div></div></td><td>Ánh Dương</td><td>Flyers 2</td><td class="n">4</td><td class="n">0</td><td>Hôm qua</td><td><span class="badge">Đang dạy</span></td></tr>
+<tr><td><span class="cb"></span></td><td><div class="person"><span class="av g">TB</span><div><b>Thu Bình</b><div class="sum">thubinh · binh@truong.vn</div></div></div></td><td>Hoa Sen</td><td>Chưa có</td><td class="n">0</td><td class="n">0</td><td>2 tháng trước</td><td><span class="badge g">Đã ngừng</span></td></tr></table>
+<div class="row" style="margin-top:8px"><span class="btn s">‹ Trước</span><span class="sum">Trang 1 / 2</span><span class="btn s">Sau ›</span></div></div>
+<ul class="note"><li>Một nút chính "+ Tạo giáo viên". Thanh thao tác hàng loạt chỉ hiện khi có mục chọn; nút xóa ghi rõ "Chuyển vào Thùng rác…" và luôn hỏi.</li><li>Hàng mở trang giáo viên khi bấm tên (cả hàng bấm được, ô tick không mở). Ô tick có nhãn cho đọc màn hình ("Chọn Lan Hương").</li><li>Cột "Chưa chốt" nhuộm vàng khi &gt; 0; bấm chip "Buổi chưa chốt" lọc nhanh.</li></ul></div></div>
+
+<h2 class="t">2. Giáo viên: trang một người</h2>
+<div class="frame"><div class="nav"><div class="plus">+ Tạo</div><small>Hệ thống</small><div class="i">Tài khoản</div><div class="i on">Giáo viên</div><div class="i">Học sinh</div><div class="i">Lớp</div></div>
+<div class="main"><div class="crumb">Hệ thống › Giáo viên ›</div>
+<div class="row"><span class="av lg">LH</span><div><div class="ttl" style="margin:0">Lan Hương</div><div class="sum">Vận hành Sao Mai · Giáo viên Sao Mai, Hoa Sen · đăng nhập hôm nay</div></div><span class="sp"></span><span class="btn">Xếp dạy thay</span><span class="btn p">Sửa thông tin</span><span class="btn">⋯</span></div>
+<div class="stats" style="margin-top:10px"><div class="stat"><b>2</b><span class="sum">Lớp chủ nhiệm</span></div><div class="stat"><b>7</b><span class="sum">Buổi tuần này</span></div><div class="stat"><b>1</b><span class="sum">Đang dạy thay</span></div><div class="stat" style="background:var(--wnb)"><b>2</b><span class="sum" style="color:var(--wn)">Buổi chưa chốt</span></div></div>
+<div class="two"><div><div class="card"><div class="sec" style="border:0;margin:0;padding:0"><h4>Tài khoản</h4><div class="kv"><span>Username</span><span>lanhuong</span></div><div class="kv"><span>Email</span><span>lan@truong.vn</span></div><div class="kv"><span>Tên hiển thị</span><span>Cô Hương</span></div><div class="kv"><span>Điện thoại</span><span>0901 234 567</span></div><div class="kv"><span>Múi giờ</span><span>Hà Nội (UTC+7)</span></div></div><div class="sec"><h4>Mật khẩu</h4><div class="row"><span class="btn s">Đặt mật khẩu mới…</span><span class="btn s">Tạo liên kết đặt lại</span></div></div></div>
+<div class="card"><div class="lb">Vùng nguy hiểm</div><div class="danger"><div class="row"><span class="btn s">Ngừng dạy…</span><span class="sum">Giữ hồ sơ và lịch sử; không đăng nhập, không xếp lớp mới.</span></div><div class="row"><span class="btn d s">Chuyển vào Thùng rác…</span><span class="sum">Khôi phục được trong Thùng rác 30 ngày.</span></div></div></div></div>
+<div><div class="card"><div class="row"><b>Lịch tuần này</b><span class="sp"></span><span class="btn s">‹</span><span class="btn s">Tuần này</span><span class="btn s">›</span></div>
+<div class="wk"><div class="h">Lớp</div><div class="h">T2</div><div class="h">T3</div><div class="h">T4</div><div class="h">T5</div><div class="h">T6</div><div class="h">T7</div><div class="h">CN</div>
+<div><b>Starters 3</b></div><div><span class="ev">17:30</span></div><div></div><div><span class="ev lat">17:30 chưa chốt</span></div><div></div><div></div><div></div><div></div>
+<div><b>Movers 1</b></div><div></div><div><span class="ev">18:00</span></div><div></div><div><span class="ev sub">18:00 dạy thay</span></div><div></div><div></div><div></div></div></div>
+<div class="card"><div class="row"><b>Buổi chưa chốt</b><span class="sp"></span><span class="sum">2 buổi</span></div><table><tr><td>Starters 3 · Thứ 4, 03/12</td><td class="n"><span class="btn s">Mở buổi</span></td></tr><tr><td>Movers 1 · Thứ 2, 01/12</td><td class="n"><span class="btn s">Mở buổi</span></td></tr></table></div></div></div></div></div>
+<ul class="note"><li>Tái dùng trang giáo viên của Vận hành, thêm cho Admin: Sửa thông tin, Đặt mật khẩu mới, Ngừng dạy, Chuyển vào Thùng rác. Thanh đầu có tên, vai, đăng nhập cuối; một nút chính "Sửa thông tin".</li><li>"Mở buổi" của Admin mở đúng buổi như giáo viên, ghi nhật ký "Admin thao tác".</li></ul>
+
+<h2 class="t">3. Tạo giáo viên (và dùng chung cho Tạo tài khoản)</h2>
+<div class="frame" style="min-height:640px"><div class="main" style="opacity:.3"><div class="ttl">Giáo viên</div></div><div class="dim"><div class="dlg"><div class="row"><h3>Tạo giáo viên</h3><span class="sp"></span><span class="btn s">✕</span></div>
+<div class="sec" style="border:0;margin:0;padding:0"><h4>Đăng nhập</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="lb">Username</div><div class="fld">lanhuong</div><div class="sum" style="margin-top:4px">Chữ thường, số, dấu chấm, gạch dưới; 4–30 ký tự.</div></div><div><div class="lb">Email</div><div class="fld">lan@truong.vn</div></div></div>
+<div style="margin-top:10px"><div class="lb">Mật khẩu</div><div class="row"><div class="fld" style="flex:1">••••••••••</div><span class="btn s">Hiện</span><span class="btn s">Sinh ngẫu nhiên</span></div><div class="sum" style="margin-top:4px">Từ 8 ký tự. Người dùng phải đổi ở lần đăng nhập đầu.</div></div></div>
+<div class="sec"><h4>Thông tin</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="lb">Họ tên</div><div class="fld">Nguyễn Lan Hương</div></div><div><div class="lb">Tên hiển thị</div><div class="fld">Cô Hương</div></div><div><div class="lb">Số điện thoại</div><div class="fld">0901 234 567</div></div><div><div class="lb">Múi giờ</div><div class="fld">Hà Nội (UTC+7)</div></div></div><div style="margin-top:10px"><div class="lb">Giới thiệu ngắn</div><div class="fld ta">Dạy Starters, Movers; chủ nhiệm Starters 3.</div></div></div>
+<div class="sec"><h4>Trường và vai</h4><div class="row wrap"><span class="chip on">Sao Mai ✕</span><span class="chip">+ Thêm trường</span><span class="sp"></span><span class="row"><span class="cb on"></span>Cũng là Vận hành</span></div></div>
+<div class="foot"><span class="btn">Thôi</span><span class="btn p">Tạo giáo viên</span></div></div></div></div>
+<ul class="note"><li>Nút chính chỉ sáng khi đủ username, email, mật khẩu, họ tên, ít nhất một trường. Lỗi hiện ngay dưới ô ("Username đã có", "Mật khẩu dưới 8 ký tự"), không chờ bấm tạo.</li><li>Sau khi tạo: hộp "Đã tạo tài khoản" hiện username + mật khẩu một lần, có nút Sao chép.</li></ul>
+
+<h2 class="t">4. Học sinh: danh sách (tất cả trường)</h2>
+<div class="frame"><div class="nav"><div class="plus">+ Tạo</div><small>Hệ thống</small><div class="i">Tài khoản</div><div class="i">Giáo viên</div><div class="i on">Học sinh</div><div class="i">Lớp</div><div class="i">Thùng rác</div></div>
+<div class="main"><div class="crumb">Hệ thống ›</div>
+<div class="row"><div class="ttl">Học sinh</div><span class="sp"></span><span class="btn">Nhập từ Excel</span><span class="btn p">+ Thêm học sinh</span></div>
+<div class="sum">512 học sinh · 41 chưa có lớp · 18 đã ngừng học · 9 bảo lưu</div>
+<div class="card" style="margin-top:8px"><div class="row wrap"><span class="inp"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tìm tên, mã, phụ huynh</span><span class="sel">Trường: Sao Mai ▾</span><span class="sel">Lớp: Tất cả ▾</span><span class="chip on">Đang học 485</span><span class="chip">Bảo lưu 9</span><span class="chip">Đã ngừng học 18</span><span class="chip w">Chưa có lớp 41</span></div>
+<div class="bulk"><span><b>3</b> học sinh đã chọn</span><span class="sp"></span><span class="btn">Gán lớp</span><span class="btn">Chuyển lớp</span><span class="btn">Bảo lưu</span><span class="btn">Ngừng học</span><span class="btn d">Chuyển vào Thùng rác…</span></div>
+<table><tr><th style="width:28px"><span class="cb"></span></th><th>Học sinh</th><th>Trường</th><th>Lớp</th><th>Phụ huynh</th><th>Trạng thái</th><th style="width:140px"></th></tr>
+<tr class="rs"><td><span class="cb on"></span></td><td><div class="person"><span class="av">BA</span><div><b>Bảo An</b><div class="sum">HS0142 · 2016</div></div></div></td><td>Sao Mai</td><td>Starters 3</td><td>Chị Mai · 0912 000 111</td><td><span class="badge">Đang học</span></td><td class="n"><span class="btn s">Chuyển lớp</span></td></tr>
+<tr class="rs"><td><span class="cb on"></span></td><td><div class="person"><span class="av">GH</span><div><b>Gia Hân</b><div class="sum">HS0143 · 2015</div></div></div></td><td>Sao Mai</td><td><span class="badge w">Chưa có lớp</span></td><td>Anh Nam · 0912 000 222</td><td><span class="badge">Đang học</span></td><td class="n"><span class="btn s">Gán lớp</span></td></tr>
+<tr class="rs"><td><span class="cb on"></span></td><td><div class="person"><span class="av">QM</span><div><b>Quốc Minh</b><div class="sum">HS0098 · 2014</div></div></div></td><td>Sao Mai</td><td>Movers 1</td><td>Chị Thảo · 0912 000 333</td><td><span class="badge">Đang học</span></td><td class="n"><span class="btn s">Chuyển lớp</span></td></tr>
+<tr class="off"><td><span class="cb"></span></td><td><div class="person"><span class="av g">TL</span><div><b>Tuệ Lâm</b><div class="sum">HS0071 · 2013</div></div></div></td><td>Sao Mai</td><td>Flyers 2 (cũ)</td><td>Chị Hà · 0912 000 444</td><td><span class="badge g">Đã ngừng học</span></td><td class="n"><span class="btn s">Mở lại</span></td></tr></table></div>
+<ul class="note"><li>Giữ đúng §16.0: bốn thao tác Gán lớp, Chuyển lớp, Bảo lưu, Ngừng học ở hàng và ở thanh hàng loạt. Thêm duy nhất "Chuyển vào Thùng rác…" cho Admin; "Ngừng học" khác với xóa.</li><li>Chọn "tất cả N kết quả" khi lọc đã khớp nhiều trang: nút "Chọn cả 41 học sinh đang lọc" hiện trên thanh hàng loạt.</li></ul></div></div>
+
+<h2 class="t">5. Hồ sơ học sinh (hộp giữa màn hình)</h2>
+<div class="frame" style="min-height:560px"><div class="main" style="opacity:.3"><div class="ttl">Học sinh</div></div><div class="dim"><div class="dlg" style="width:820px;grid-template-columns:260px 1fr;align-items:start;column-gap:16px">
+<div style="grid-column:1/-1" class="row"><span class="av lg">BA</span><div><h3 style="font-size:18px">Bảo An</h3><div class="sum">HS0142 · Sao Mai · Starters 3 · <span class="badge">Đang học</span></div></div><span class="sp"></span><span class="btn">Chuyển lớp</span><span class="btn p">Sửa hồ sơ</span><span class="btn">⋯</span><span class="btn s">✕</span></div>
+<div><div class="sec" style="border:0;margin:0;padding:0"><h4>Thông tin cơ bản</h4><div class="kv"><span>Họ tên</span><span>Nguyễn Bảo An</span></div><div class="kv"><span>Biệt danh</span><span>Bin</span></div><div class="kv"><span>Năm sinh</span><span>2016</span></div></div><div class="sec"><h4>Phụ huynh</h4><div class="kv"><span>Liên hệ</span><span>Chị Mai</span></div><div class="kv"><span>Điện thoại</span><span>0912 000 111</span></div></div><div class="sec"><div class="danger"><div class="row"><span class="btn s">Ngừng học…</span></div><p>Giữ hồ sơ, điểm danh, sản phẩm; dừng gán lớp mới.</p><div class="row"><span class="btn d s">Chuyển vào Thùng rác…</span></div></div></div></div>
+<div><div class="tabs"><span class="on">Tổng quan</span><span>Chuyên cần</span><span>Học tập</span><span>Ghi chú</span><span>Phụ đạo</span><span>Báo cáo</span><span>Lớp</span></div>
+<div class="stats" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="stat"><b>92%</b><span class="sum">Chuyên cần</span></div><div class="stat"><b>14</b><span class="sum">Sản phẩm</span></div><div class="stat"><b>2</b><span class="sum">Lớp đang học</span></div></div>
+<div class="card" style="margin:0"><b>Cần chú ý</b><div class="sum" style="margin-top:4px">Vắng 2 buổi liên tiếp (T4, T6). Chưa nộp sản phẩm buổi 03/12.</div></div></div></div></div></div>
+<ul class="note"><li>Tái dùng 7 tab hiện có. Admin xem và sửa như Vận hành, thêm hai thao tác trong vùng nguy hiểm; nút chính một: "Sửa hồ sơ".</li></ul>
+
+<h2 class="t">6. Hộp xác nhận: Ngừng học, Chuyển vào Thùng rác, Khôi phục</h2>
+<div class="cols">
+<div><div class="sum" style="margin:6px 2px"><b>6a. Ngừng học</b></div><div class="dim rel"><div class="dlg sm"><h3>Ngừng học cho Bảo An?</h3><div class="info">Giữ nguyên hồ sơ, điểm danh và sản phẩm. Em rời lớp Starters 3 từ ngày hiệu lực; dữ liệu buổi cũ giữ nguyên. Mở lại được bất cứ lúc nào.</div><div><div class="lb">Ngày hiệu lực</div><div class="fld">05/12/2026</div></div><div class="foot"><span class="btn">Thôi</span><span class="btn p">Ngừng học</span></div></div></div></div>
+<div><div class="sum" style="margin:6px 2px"><b>6b. Chuyển vào Thùng rác (hàng loạt)</b></div><div class="dim rel"><div class="dlg sm"><h3>Chuyển 3 học sinh vào Thùng rác?</h3><div class="warn">Bảo An, Gia Hân, Quốc Minh sẽ biến khỏi danh sách và lớp. Hồ sơ, điểm danh, sản phẩm giữ trong Thùng rác 30 ngày; khôi phục được.</div><div class="foot"><span class="btn">Thôi</span><span class="btn p" style="background:var(--er);border-color:var(--er)">Chuyển vào Thùng rác</span></div></div></div></div>
+<div><div class="sum" style="margin:6px 2px"><b>6c. Thùng rác của Admin</b></div><div class="dim rel" style="align-items:flex-start;background:var(--page)"><div style="width:100%"><div class="row"><b style="font-size:16px">Thùng rác</b><span class="sp"></span><span class="btn s d">Xóa hẳn…</span></div><div class="row wrap" style="margin:8px 0"><span class="chip on">Tất cả 7</span><span class="chip">Giáo viên 2</span><span class="chip">Học sinh 3</span><span class="chip">Lớp 2</span></div><table><tr><td><b>Bảo An</b><div class="sum">Học sinh · Sao Mai · còn 29 ngày</div></td><td class="n"><span class="btn s">Khôi phục</span></td></tr><tr><td><b>Starters 2</b><div class="sum">Lớp · Hoa Sen · còn 12 ngày</div></td><td class="n"><span class="btn s">Khôi phục</span></td></tr></table></div></div></div></div>
+<ul class="note"><li>Hộp xóa có nút xác nhận đỏ (danger) và nêu số mục, tên, hậu quả, thời hạn khôi phục (SPEC §8.8). Sau khi chuyển: thông báo nhanh "Đã chuyển 3 học sinh vào Thùng rác" kèm "Hoàn tác" 8 giây.</li><li>"Xóa hẳn" (làm rỗng Thùng rác) hỏi riêng, gõ chữ "XÓA" khi hơn 1 mục, nêu "không hoàn lại được". Ngừng học và Xóa là hai thao tác khác nhau, hai hộp khác nhau.</li></ul>
+
+<h2 class="t">7. Trạng thái và màn hẹp</h2>
+<div class="frame" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px">
+<div class="card"><b>Đang tải</b><div class="sk" style="margin:10px 0"></div><div class="sk" style="margin:8px 0;width:80%"></div><div class="sk" style="margin:8px 0;width:90%"></div><div class="sum">Khung giả dòng, giữ chiều cao</div></div>
+<div class="card"><b>Lỗi tải</b><div class="warn" style="margin:10px 0;background:var(--erb);color:var(--er)">Không tải được danh sách học sinh.</div><span class="btn s">Thử lại</span></div>
+<div class="card"><b>Không có kết quả</b><div style="margin:10px 0" class="sum">Không có học sinh khớp "xyz" với bộ lọc hiện tại.</div><span class="btn s">Xóa bộ lọc</span></div>
+<div class="card"><b>Chưa có học sinh</b><div style="margin:10px 0" class="sum">Trường này chưa có học sinh.</div><span class="btn p s">+ Thêm học sinh</span></div></div>
+<div class="m" style="margin-top:12px"><div class="row"><b style="font-size:18px">Học sinh</b><span class="sp"></span><span class="btn p s">+ Thêm</span></div><div class="sum" style="margin:4px 0 8px">512 học sinh · 41 chưa có lớp</div><div class="row" style="overflow:auto;margin-bottom:8px"><span class="chip on">Đang học</span><span class="chip">Bảo lưu</span><span class="chip">Đã ngừng</span><span class="chip w">Chưa có lớp</span></div>
+<div class="card"><div class="row"><span class="cb on"></span><span class="av">BA</span><b>Bảo An</b><span class="sp"></span><span class="badge">Đang học</span></div><div class="sum">HS0142 · Sao Mai · Starters 3</div><div class="row" style="margin-top:8px"><span class="btn s">Chuyển lớp</span><span class="btn s">⋯</span></div></div></div>
+<ul class="note"><li>Màn hẹp: hàng thành thẻ, thao tác hàng loạt thành thanh dính dưới màn; vùng bấm ≥ 44 px ở cảm ứng.</li></ul>
+
+<h2 class="t">8. Tự chấm theo tiêu chí (ước lượng của tôi, chưa có người duyệt)</h2>
+<table class="sc"><tr><th style="width:230px">Tiêu chí</th><th style="width:60px">Điểm</th><th>Căn cứ trong bản phác / còn thiếu để giữ ≥ 9</th></tr>
+<tr><td>Đúng hệ Soft Mono (SPEC §9)</td><td>9</td><td>Khối nổi trên nền xám, nút pill, một nút chính mỗi vùng, màu đỏ chỉ cho xóa; xanh nhấn chỉ ở vòng tiêu điểm khi làm thật. Cần kiểm token khi code.</td></tr>
+<tr><td>Phân cấp thông tin</td><td>9</td><td>Tiêu đề → dòng tóm tắt → bộ lọc → bảng; trang giáo viên: số liệu rồi lịch rồi việc tồn.</td></tr>
+<tr><td>Nhất quán với màn Tài khoản, Trường</td><td>9</td><td>Cùng khung, chip lọc, hộp chi tiết, vùng nguy hiểm, thông báo.</td></tr>
+<tr><td>Ngăn lỗi, xóa an toàn (§8.8)</td><td>9</td><td>Xóa vào Thùng rác, hỏi có hậu quả, hoàn tác 8 giây; xóa hẳn hỏi riêng; ngừng học tách khỏi xóa.</td></tr>
+<tr><td>Làm việc hàng loạt</td><td>9</td><td>Tick nhiều, thanh hàng loạt, chọn cả kết quả đã lọc.</td></tr>
+<tr><td>Trạng thái (tải, lỗi, rỗng, hẹp)</td><td>9</td><td>Đủ bốn trạng thái và màn hẹp.</td></tr>
+<tr><td>Truy cập (tương phản, bàn phím, nhãn)</td><td>9</td><td>Chữ ≥ 12 px, nhãn ô tick, vùng bấm; cần Tab và vòng tiêu điểm khi code, xem bằng tay.</td></tr>
+<tr><td>Biểu mẫu tạo tài khoản</td><td>9</td><td>Nhóm Đăng nhập, Thông tin, Trường và vai; kiểm lỗi tức thì; mật khẩu có Sinh, Hiện.</td></tr>
+<tr><td>Dùng thật (quy mô, tốc độ)</td><td>8</td><td>Chưa đo: 500+ học sinh cần phân trang và tìm chờ 300 ms; sẽ chốt khi có dữ liệu thật. Điểm này chưa đạt 9 cho tới khi thử.</td></tr></table>
+<h2 class="t">9. Đề nghị sửa đặc tả</h2>
+<ul class="note"><li>§15: Admin làm được mọi việc ở mọi trường (bỏ K4), mọi thao tác ghi nhật ký; đăng nhập bằng username hoặc email; Admin tạo tài khoản với username, mật khẩu, thông tin hồ sơ.</li><li>§15 Admin chi tiết: thêm hai màn "Giáo viên" và "Học sinh" (cùng "Lớp" và "Thùng rác") cho Admin.</li><li>Thùng rác cho giáo viên, học sinh, lớp: 30 ngày, khôi phục được (course đã có theo §5; mở rộng).</li></ul>
+</body></html>
