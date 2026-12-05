@@ -50,43 +50,81 @@ const fold = (s: string) =>
 const KIND_NAME = { class: 'Lớp', student: 'Học sinh', teacher: 'Giáo viên' } as const;
 const daysLeft = (t: number) => Math.max(0, Math.ceil((t - Date.now()) / 86_400_000));
 
-/** Danh sách trường đang dùng (bản nhẹ: chỉ mã, tên, trạng thái). */
+/** Danh sách trường đang dùng (bản nhẹ: chỉ mã, tên, trạng thái). Rời màn thì hủy yêu cầu đang chờ. */
 function useSchools() {
   const [schools, setSchools] = useState<SchoolLite[] | null>(null);
   useEffect(() => {
-    void api<SchoolLite[]>('GET', '/sys/schools?lite=1').then((r) =>
-      setSchools(r.ok ? r.data.filter((s) => s.status !== 'deleted') : []),
-    );
+    const ac = new AbortController();
+    void api<SchoolLite[]>('GET', '/sys/schools?lite=1', undefined, {}, ac.signal).then((r) => {
+      if (ac.signal.aborted) return;
+      setSchools(r.ok ? r.data.filter((s) => s.status !== 'deleted') : []);
+    });
+    return () => ac.abort();
   }, []);
   return schools;
 }
 
-/** Đọc danh sách của mọi trường (hoặc một trường) trong một lượt gọi; máy chủ gắn mã và tên trường vào từng dòng. */
+/** Giá trị "Tất cả trường": đọc mọi trường (chậm khi nhiều trường, mỗi trường là một kho riêng). */
+const ALL = '*';
+const PICK_KEY = 'sc.sys.roster.school';
+
+/**
+ * Trường đang xem. Mặc định là trường đã chọn lần trước (còn tồn tại) hoặc trường đầu danh sách, không phải "Tất cả":
+ * đọc 166 trường mất cả chục giây (0.13.19). Rỗng = chưa biết (chờ danh sách trường).
+ */
+function useSchoolChoice(schools: SchoolLite[] | null): [string, (v: string) => void] {
+  const [picked, setPicked] = useState(() => {
+    try {
+      return sessionStorage.getItem(PICK_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const only = !schools
+    ? ''
+    : picked === ALL || schools.some((s) => s.id === picked)
+      ? picked
+      : (schools[0]?.id ?? ALL);
+  const choose = (v: string) => {
+    try {
+      sessionStorage.setItem(PICK_KEY, v);
+    } catch {
+      /* bỏ qua */
+    }
+    setPicked(v);
+  };
+  return [only, choose];
+}
+
+/** Đọc danh sách của một trường (hoặc mọi trường) trong một lượt gọi; máy chủ gắn mã và tên trường vào từng dòng. */
 function useAcross<T>(
   schools: SchoolLite[] | null,
   only: string,
   kind: 'members' | 'students' | 'classes',
   rev: number,
 ) {
-  const [rows, setRows] = useState<(T & { sid: string; school: string })[] | null>(null);
-  const [failed, setFailed] = useState(0);
+  type Row = T & { sid: string; school: string };
+  const key = `${kind}|${only}|${rev}`;
+  const [res, setRes] = useState<{ key: string; rows: Row[]; failed: number } | null>(null);
   useEffect(() => {
-    if (!schools) return;
-    let off = false;
-    const q = only ? `?school=${encodeURIComponent(only)}` : '';
-    void api<{ rows: (T & { sid: string; school: string })[]; failed: number }>(
+    if (!schools || !only) return;
+    const ac = new AbortController();
+    const q = only === ALL ? '' : `?school=${encodeURIComponent(only)}`;
+    void api<{ rows: Row[]; failed: number }>(
       'GET',
       `/sys/across/${kind}${q}`,
+      undefined,
+      {},
+      ac.signal,
     ).then((r) => {
-      if (off) return;
-      setFailed(r.ok ? r.data.failed : 1);
-      setRows(r.ok ? r.data.rows : []);
+      if (ac.signal.aborted) return;
+      setRes({ key, rows: r.ok ? r.data.rows : [], failed: r.ok ? r.data.failed : 1 });
     });
-    return () => {
-      off = true;
-    };
-  }, [schools, only, kind, rev]);
-  return { rows, failed };
+    return () => ac.abort();
+  }, [schools, only, kind, rev, key]);
+  // Kết quả của lần chọn trước không hiện cho lần chọn mới (đang tải thì `rows` là null).
+  const cur = res && res.key === key ? res : null;
+  return { rows: cur?.rows ?? null, failed: cur?.failed ?? 0 };
 }
 
 function SchoolPick({
@@ -108,7 +146,7 @@ function SchoolPick({
         data-testid="roster-school"
         onChange={(e) => onChange(e.target.value)}
       >
-        <option value="">Tất cả</option>
+        <option value={ALL}>Tất cả trường (chậm)</option>
         {(schools ?? []).map((s) => (
           <option key={s.id} value={s.id}>
             {s.name}
@@ -192,7 +230,7 @@ function useSel() {
 
 export function SysTeachers({ onCreate }: { onCreate: () => void }) {
   const schools = useSchools();
-  const [only, setOnly] = useState('');
+  const [only, setOnly] = useSchoolChoice(schools);
   const [q, setQ] = useState('');
   const [state, setState] = useState<'active' | 'stopped' | 'all'>('active');
   const [rev, setRev] = useState(0);
@@ -382,7 +420,7 @@ export function SysTeachers({ onCreate }: { onCreate: () => void }) {
 
 export function SysStudents() {
   const schools = useSchools();
-  const [only, setOnly] = useState('');
+  const [only, setOnly] = useSchoolChoice(schools);
   const [q, setQ] = useState('');
   const [state, setState] = useState<'active' | 'none' | 'stopped' | 'all'>('active');
   const [rev, setRev] = useState(0);
@@ -437,7 +475,7 @@ export function SysStudents() {
             : ' '}
         </p>
         <span className="acc-row">
-          {only && (
+          {only && only !== ALL && (
             <a
               className="ui-btn ui-btn--line"
               href={`#/truong/${only}/hoc-sinh`}
@@ -565,7 +603,7 @@ export function SysStudents() {
 
 export function SysClasses() {
   const schools = useSchools();
-  const [only, setOnly] = useState('');
+  const [only, setOnly] = useSchoolChoice(schools);
   const [q, setQ] = useState('');
   const [rev, setRev] = useState(0);
   const { rows, failed } = useAcross<ClassLite>(
@@ -603,7 +641,7 @@ export function SysClasses() {
         <p className="acc-muted" data-testid="roster-sum">
           {rows ? `${classes.length} lớp${failed ? ` · ${failed} trường chưa đọc được` : ''}` : ' '}
         </p>
-        {only && (
+        {only && only !== ALL && (
           <a
             className="ui-btn ui-btn--primary"
             href={`#/truong/${only}/lap-lop`}
@@ -702,13 +740,18 @@ export function SysTrash() {
   const [rows, setRows] = useState<TrashRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [kind, setKind] = useState<'all' | TrashRow['kind']>('all');
-  const load = useCallback(() => {
-    void api<TrashRow[]>('GET', '/sys/trash').then((r) => {
+  const load = useCallback((signal?: AbortSignal) => {
+    void api<TrashRow[]>('GET', '/sys/trash', undefined, {}, signal).then((r) => {
+      if (signal?.aborted) return;
       setFailed(!r.ok);
       setRows(r.ok ? r.data : []);
     });
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => {
+    const ac = new AbortController();
+    load(ac.signal);
+    return () => ac.abort();
+  }, [load]);
   const shown = (rows ?? []).filter((r) => kind === 'all' || r.kind === kind);
   const count = (k: TrashRow['kind']) => (rows ?? []).filter((r) => r.kind === k).length;
   const restore = async (r: TrashRow) => {

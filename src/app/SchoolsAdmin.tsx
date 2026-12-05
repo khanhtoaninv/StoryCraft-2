@@ -752,13 +752,18 @@ export function Schools() {
   const [sort, setSort] = useState<SortId>('name');
   const [openId, setOpenId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const load = useCallback(() => {
-    void api<SchoolRow[]>('GET', '/sys/schools').then((r) => {
+  const load = useCallback((signal?: AbortSignal) => {
+    void api<SchoolRow[]>('GET', '/sys/schools', undefined, {}, signal).then((r) => {
+      if (signal?.aborted) return;
       setFailed(!r.ok);
       if (r.ok) setList(r.data);
     });
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => {
+    const ac = new AbortController();
+    load(ac.signal);
+    return () => ac.abort();
+  }, [load]);
   const count = (s: Status) => (list ?? []).filter((x) => x.status === s).length;
   const noOpsCount = (list ?? []).filter((x) => x.status === 'active' && x.ops.length === 0).length;
   const shown = useMemo(() => {
@@ -851,7 +856,7 @@ export function Schools() {
         {failed && (
           <p className="acc-warn">
             Không tải được danh sách trường.{' '}
-            <button type="button" className="ui-btn ui-btn--line" onClick={load}>
+            <button type="button" className="ui-btn ui-btn--line" onClick={() => load()}>
               Thử lại
             </button>
           </p>

@@ -5417,3 +5417,11 @@ Nguyên văn các mục đã rút khỏi `TRANG-THAI.md`, không mất thông ti
 - Bước 3: `GET /sys/trash` đọc theo lô 8, lọc mục còn hạn trong câu SELECT, bỏ `DELETE` khỏi đường GET.
 - Tự quyết: mục Thùng rác quá hạn không còn bị xóa khi Admin xem danh sách gộp (vẫn xóa ở đường Thùng rác của từng trường); chỉ ẩn khỏi danh sách.
 - Chưa đo thời gian thật (cần đăng nhập Admin). Chưa chạy test.
+
+## Đợt 0.13.19: Admin xem một trường mặc định, hủy yêu cầu khi rời màn (05/12/2026)
+- Số đo (`server/scripts/do-admin.mjs`, 166 trường rỗng, máy chủ riêng): Quản trị / Tài khoản 5–10 ms; Trường, Giáo viên, Học sinh, Lớp, Thùng rác 23–30 giây (kiểu cũ 55 giây). Nguyên nhân: mỗi trường là một Durable Object, nghỉ vài giây thì đóng; gọi nguội ~110–150 ms, nóng 11–30 ms; quét 166 trường nên lần nào cũng nguội, máy chủ cục bộ xử lý gần nối tiếp. Nghỉ 2,5 phút không làm máy chủ đứng. Khi bỏ mục nặng giữa chừng, Quản trị chậm ~450 ms vì yêu cầu cũ còn chạy.
+- Bước 1: màn Giáo viên, Học sinh, Lớp mặc định xem **một trường** (trường chọn lần trước còn tồn tại trong phiên, không thì trường đầu danh sách); "Tất cả trường (chậm)" là lựa chọn có chủ ý. `SysRoster.tsx`.
+- Bước 4: hủy yêu cầu đang chờ khi rời màn (`AbortController`) ở `SysRoster.tsx` (danh sách trường, danh sách gộp, Thùng rác), `SchoolsAdmin.tsx` (màn Trường), 3 hộp chọn trường của `UsersAdmin.tsx`. Kết quả của lần chọn trước không hiện cho lần chọn mới.
+- Kiểm: `e2e/m13b-admin-thung-rac.spec.ts` thêm một khẳng định (mặc định không phải "Tất cả"). Chưa chạy test.
+- Đề nghị sửa đặc tả: màn Giáo viên / Học sinh / Lớp của Admin mặc định một trường. Chưa làm: Thùng rác, số đếm màn Trường vẫn quét mọi trường (cần chỉ báo ở kho chung; đề xuất 2 và 3 của phiên).
+- Tệp mới `server/scripts/do-admin.mjs` (kịch bản đo; chạy trên máy chủ riêng).

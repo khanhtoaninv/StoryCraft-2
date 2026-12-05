@@ -12,6 +12,8 @@ test('Admin: học sinh, giáo viên, lớp vào Thùng rác, khôi phục, xóa
 
   // Học sinh: lọc theo trường, chọn hai em, chuyển vào Thùng rác (có hỏi).
   await page.goto('/#/he-thong/hoc-sinh');
+  // 0.13.19: mặc định xem một trường, không đọc "Tất cả" (nhiều trường thì chậm).
+  await expect(page.getByTestId('roster-school')).not.toHaveValue('*');
   await page.getByTestId('roster-school').selectOption(s.sid);
   await expect(page.getByTestId('roster-student')).toHaveCount(2, { timeout: 30_000 });
   await page.getByRole('checkbox', { name: `Chọn Bảo An ${tag}` }).check();

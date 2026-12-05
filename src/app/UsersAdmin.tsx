@@ -385,10 +385,13 @@ function AddToSchool({
   const [pick, setPick] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    void api<SchoolRow[]>('GET', '/sys/schools').then((r) => {
+    const ac = new AbortController();
+    void api<SchoolRow[]>('GET', '/sys/schools', undefined, {}, ac.signal).then((r) => {
+      if (ac.signal.aborted) return;
       setFailed(!r.ok);
       if (r.ok) setSchools(r.data);
     });
+    return () => ac.abort();
   }, []);
   const shown = useMemo(() => {
     const needle = fold(q.trim());
@@ -474,9 +477,12 @@ function InviteUser({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    void api<SchoolRow[]>('GET', '/sys/schools?lite=1').then((r) => {
+    const ac = new AbortController();
+    void api<SchoolRow[]>('GET', '/sys/schools?lite=1', undefined, {}, ac.signal).then((r) => {
+      if (ac.signal.aborted) return;
       if (r.ok) setSchools(r.data.filter((s) => s.status === 'active'));
     });
+    return () => ac.abort();
   }, []);
   const shown = useMemo(() => {
     const needle = fold(q.trim());
@@ -622,9 +628,12 @@ export function CreateUser({
   const [err, setErr] = useState<{ message: string; taken: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    void api<SchoolRow[]>('GET', '/sys/schools?lite=1').then((r) => {
+    const ac = new AbortController();
+    void api<SchoolRow[]>('GET', '/sys/schools?lite=1', undefined, {}, ac.signal).then((r) => {
+      if (ac.signal.aborted) return;
       if (r.ok) setSchools(r.data.filter((s) => s.status === 'active'));
     });
+    return () => ac.abort();
   }, []);
   const shown = useMemo(() => {
     const needle = fold(q.trim());
