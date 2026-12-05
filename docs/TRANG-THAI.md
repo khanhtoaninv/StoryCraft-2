@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.13.20` (mốc 13a; `0.13.20` = số đếm trường và Thùng rác Admin đọc ở sổ `school_stats`, không hỏi mọi kho trường; `0.13.19` = Giáo viên / Học sinh / Lớp mặc định xem một trường, hủy yêu cầu khi rời màn; `0.13.18` = Admin gộp danh sách ở máy chủ (bớt 166 yêu cầu), Thùng rác đọc theo lô; `0.13.17` = `dev:server` tắt kho truy vết; `0.13.16` = dữ liệu demo; `0.13.15` = Thùng rác, màn Admin Giáo viên / Học sinh / Lớp; `0.13.14` = Admin làm tất (quyền); `0.13.1` = cả năm đợt). Mức 3 `0.13.1` đạt (`LICH-SU.md` "Đợt 0.13.1"). Gộp từ main: `dev:lan` (HTTPS cho máy cùng mạng, VAN-HANH mục 1) và cấu hình triển khai Cloudflare môi trường Thử (VAN-HANH mục 6) đã có trong main.
+- **Phiên bản app:** `0.13.20` (mốc 13a; `0.13.18`–`0.13.20` = Admin tải nhanh: danh sách gộp ở máy chủ, Giáo viên / Học sinh / Lớp mặc định một trường, hủy yêu cầu khi rời màn, số đếm trường và Thùng rác ở sổ `school_stats`; `0.13.17` = `dev:server` tắt kho truy vết; `0.13.16` = dữ liệu demo; `0.13.15` = Thùng rác, màn Admin; `0.13.1` = cả năm đợt). Mức 3 `0.13.1` đạt (`LICH-SU.md` "Đợt 0.13.1"). Mức 2 `0.13.20` đạt trừ `sync.test #4` (chập chờn).
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
@@ -44,4 +44,4 @@
 - sinceRev: 5675 (doc gốc `https://claude.ai/artifact/QU5p2pjJRR5U6N1PaQxXyr`); checklist `Fj36KZwdsp5pqiPnWZwAwm` rev 2174. Đồng bộ gần nhất: lần 11 (17/11/2026), `docs/Y-KIEN-DUNG-THU.md`.
 
 ## Git
-- `main` cục bộ ở `0.13.8` (chưa đẩy); nhánh phiên có bản phác và mã `0.13.9`.
+- Làm trực tiếp trên `main` cục bộ (`0.13.20`), chưa đẩy `origin/main`.
