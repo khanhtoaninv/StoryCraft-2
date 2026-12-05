@@ -4,6 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { migrateSql, SCHOOL_MIGRATIONS } from './migrate';
 import { dropRefs, writesRefs } from './schoolRefs';
+import { dropStats, writesStats } from './schoolStats';
 
 export type SqlValue = string | number | null;
 export type Row = Record<string, SqlValue>;
@@ -113,30 +114,37 @@ export function schoolDb(
   schoolId: string,
 ): SchoolStore {
   const stub = env.SCHOOL_DB.get(env.SCHOOL_DB.idFromName(`school:${schoolId}`));
-  // Ghi đụng con trỏ mục / giáo trình: bỏ bộ đệm "Đang dùng ở" của trường, trước và sau khi ghi (lượt đọc chen
-  // giữa không để lại dữ liệu cũ).
-  const guard = async <T>(touches: boolean, op: () => Promise<T>): Promise<T> => {
-    if (!touches) return op();
-    await dropRefs(env.SYS, schoolId);
+  // Ghi đụng con trỏ mục / giáo trình hoặc bảng số đếm: bỏ bộ đệm tương ứng ("Đang dùng ở", số đếm của Admin) của
+  // trường, trước và sau khi ghi (lượt đọc chen giữa không để lại dữ liệu cũ).
+  const guard = async <T>(sql: string[], op: () => Promise<T>, all = false): Promise<T> => {
+    const refs = all || sql.some(writesRefs);
+    const stats = all || sql.some(writesStats);
+    if (!refs && !stats) return op();
+    const drop = () =>
+      Promise.all([
+        refs ? dropRefs(env.SYS, schoolId) : null,
+        stats ? dropStats(env.SYS, schoolId) : null,
+      ]);
+    await drop();
     try {
       return await op();
     } finally {
-      await dropRefs(env.SYS, schoolId);
+      await drop();
     }
   };
   return {
     all: <T>(sql: string, params: SqlValue[] = []) =>
-      guard(writesRefs(sql), async () => (await stub.all(sql, params)) as unknown as T[]),
+      guard([sql], async () => (await stub.all(sql, params)) as unknown as T[]),
     first: <T>(sql: string, params: SqlValue[] = []) =>
-      guard(writesRefs(sql), async () => (await stub.first(sql, params)) as unknown as T | null),
-    run: (sql, params = []) => guard(writesRefs(sql), async () => await stub.run(sql, params)),
+      guard([sql], async () => (await stub.first(sql, params)) as unknown as T | null),
+    run: (sql, params = []) => guard([sql], async () => await stub.run(sql, params)),
     batch: (list) =>
       guard(
-        list.some((s) => writesRefs(s.sql)),
+        list.map((x) => x.sql),
         async () => await stub.batch(list),
       ),
     migrations: async () => await stub.migrations(),
     dump: () => stub.dump() as Promise<Dump>,
-    restore: (d, keep = []) => guard(true, async () => await stub.restore(d, keep)),
+    restore: (d, keep = []) => guard([], async () => await stub.restore(d, keep), true),
   };
 }

@@ -4,6 +4,7 @@
 // khóa / mở khóa tài khoản; nhật ký hệ thống. Chỉ số đếm, không mở dữ liệu học sinh (K4).
 import { atLocal, localDate, mondayOf } from '../../../src/core/schedule';
 import { schoolDb } from '../schoolDb';
+import { schoolStats } from '../schoolStats';
 import { hashSecret, randomHex, sha256 } from '../secret';
 import { checkNewPassword, createSchool, schoolIdsKnown, type Ctx, type Handler } from './api';
 import { cleanName, isEmail } from '../../../src/core/rosterRules';
@@ -138,6 +139,12 @@ async function schoolOf(c: Ctx, sid: string) {
   return r;
 }
 
+/** Số đếm (lớp, học sinh, buổi tuần này, mục Thùng rác) của các trường, qua sổ `school_stats`. */
+export function schoolStatsOf(env: Ctx['env'], schools: { id: string }[]) {
+  const lo = atLocal(mondayOf(localDate(now())), '00:00');
+  return schoolStats(env.SYS, (id) => schoolDb(env, id), schools, lo, lo + 7 * DAY);
+}
+
 export const SYS2_H: Record<string, Handler> = {
   /** Trường kèm số đếm: lớp đang mở, giáo viên, học sinh, buổi tuần này, người Vận hành. */
   sysSchools: async (c) => {
@@ -149,47 +156,39 @@ export const SYS2_H: Record<string, Handler> = {
     // Bản nhẹ cho hộp chọn trường: không hỏi kho từng trường (0.13.18).
     if (c.url.searchParams.get('lite') === '1')
       return rows.map((r) => ({ id: r.id, name: r.name, status: r.status }));
-    const lo = atLocal(mondayOf(localDate(now())), '00:00');
-    // Mỗi trường là một Durable Object riêng: đọc song song theo lô 8 để danh sách không chậm dần khi có nhiều trường.
-    const one = async (r: (typeof rows)[number]) => {
-      const m = (
-        await c.env.SYS.prepare(
-          `SELECT m.role, u.name FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.school_id = ?`,
-        )
-          .bind(r.id)
-          .all<{ role: string; name: string }>()
-      ).results;
-      const store = schoolDb(c.env, r.id);
-      const n = async (sql: string, p: (string | number)[] = []) =>
-        (await store.first<{ n: number }>(sql, p))?.n ?? 0;
+    // Số đếm lấy ở sổ `school_stats` (bộ đệm; trường chưa có số mới hỏi kho trường, theo lô 8). Người Vận hành,
+    // giáo viên, lời mời đọc một lượt ở kho chung, không hỏi từng trường.
+    const stats = await schoolStatsOf(c.env, rows);
+    const members = (
+      await c.env.SYS.prepare(
+        `SELECT m.school_id, m.role, u.name FROM memberships m JOIN users u ON u.id = m.user_id`,
+      ).all<{ school_id: string; role: string; name: string }>()
+    ).results;
+    const invites = (
+      await c.env.SYS.prepare(
+        'SELECT school_id, extra FROM invites WHERE used_at IS NULL AND expires_at > ?',
+      )
+        .bind(now())
+        .all<{ school_id: string | null; extra: string | null }>()
+    ).results;
+    return rows.map((r) => {
+      const m = members.filter((x) => x.school_id === r.id);
+      const st = stats.get(r.id);
       return {
         id: r.id,
         name: r.name,
         status: r.status,
         createdAt: r.created_at,
-        classes: await n("SELECT count(*) AS n FROM classes WHERE status = 'open'"),
-        students: await n("SELECT count(*) AS n FROM students WHERE status = 'active'"),
-        week: await n(
-          "SELECT count(*) AS n FROM sessions WHERE status != 'cancelled' AND scheduled_at >= ? AND scheduled_at < ?",
-          [lo, lo + 7 * DAY],
-        ),
+        classes: st?.classes ?? 0,
+        students: st?.students ?? 0,
+        week: st?.week ?? 0,
         teachers: m.filter((x) => x.role === 'teacher').length,
         ops: m.filter((x) => x.role === 'ops').map((x) => x.name),
-        invites:
-          (
-            await c.env.SYS.prepare(
-              `SELECT count(*) AS n FROM invites
-               WHERE (school_id = ? OR extra LIKE ?) AND used_at IS NULL AND expires_at > ?`,
-            )
-              .bind(r.id, `%"${r.id}"%`, now())
-              .first<{ n: number }>()
-          )?.n ?? 0,
+        invites: invites.filter(
+          (i) => i.school_id === r.id || (i.extra ?? '').includes(`"${r.id}"`),
+        ).length,
       };
-    };
-    const out = [];
-    for (let i = 0; i < rows.length; i += 8)
-      out.push(...(await Promise.all(rows.slice(i, i + 8).map(one))));
-    return out;
+    });
   },
 
   /** Tạo trường kèm mời Vận hành trong một bước (`opsName`, `opsEmail` tùy chọn). */

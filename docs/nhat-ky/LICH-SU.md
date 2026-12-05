@@ -5425,3 +5425,11 @@ Nguyên văn các mục đã rút khỏi `TRANG-THAI.md`, không mất thông ti
 - Kiểm: `e2e/m13b-admin-thung-rac.spec.ts` thêm một khẳng định (mặc định không phải "Tất cả"). Chưa chạy test.
 - Đề nghị sửa đặc tả: màn Giáo viên / Học sinh / Lớp của Admin mặc định một trường. Chưa làm: Thùng rác, số đếm màn Trường vẫn quét mọi trường (cần chỉ báo ở kho chung; đề xuất 2 và 3 của phiên).
 - Tệp mới `server/scripts/do-admin.mjs` (kịch bản đo; chạy trên máy chủ riêng).
+
+## Đợt 0.13.20: số đếm trường và Thùng rác Admin không quét mọi kho trường (05/12/2026)
+- Bước 3 (màn Trường): bảng `school_stats` ở `sys` (`server/migrations/sys/0025_so_dem.sql`, `server/src/schoolStats.ts`) giữ số lớp đang mở, học sinh, buổi tuần này, mục Thùng rác của từng trường. Cùng khuôn `school_refs`: là bộ đệm, nguồn thật là kho trường; `schoolDb` bỏ dòng của trường khi ghi vào `classes`, `students`, `sessions`, `trash` (và khi khôi phục bản sao lưu), lần hỏi sau đọc lại một lượt gọi mỗi trường, theo lô 8. `gen` chặn lượt đọc dở ghi đè số cũ; dòng quá 24 giờ hoặc sang tuần khác thì đọc lại.
+- `/sys/schools` đọc số ở sổ; số Vận hành, giáo viên, lời mời đọc một lượt ở kho chung (trước: 2 truy vấn mỗi trường).
+- Bước 2 (Thùng rác): `/sys/trash` chỉ hỏi trường có mục trong Thùng rác (`school_stats.trash > 0`).
+- Lần đầu sau khi nâng cấp (sổ trống) vẫn phải đọc mọi trường một lần (~cả chục giây với 166 trường nguội), các lần sau đọc từ sổ cho tới khi trường ghi vào các bảng trên.
+- Kiểm: `server/test/m13b-so-dem.test.ts` (mới: số khớp, đổi theo thao tác, Thùng rác gộp). Chưa chạy test; typecheck, lint sạch.
+- Tự quyết: hạn 24 giờ cho dòng sổ (giống `school_refs`); mục Thùng rác quá hạn vẫn được tính vào số đếm nhưng bị lọc khi hiện.

@@ -4,7 +4,7 @@ import { schoolDb } from '../schoolDb';
 import { randomHex } from '../secret';
 import { type Ctx, type Handler } from './api';
 import { fail } from './http';
-import { sysLog } from './sysAdmin';
+import { schoolStatsOf, sysLog } from './sysAdmin';
 
 export const TRASH_DAYS = 30;
 const DAY = 86_400_000;
@@ -218,6 +218,9 @@ export const TRASH_H: Record<string, Handler> = {
     ).results;
     // Đọc song song theo lô 8; chỉ lấy mục còn hạn (việc xóa mục quá hạn làm ở đường Thùng rác của từng trường, không ghi
     // trong đường GET này).
+    // Chỉ hỏi trường có mục trong Thùng rác (số ở `school_stats`; ghi vào bảng `trash` thì số bị bỏ và đọc lại).
+    const stats = await schoolStatsOf(c.env, schools);
+    const withTrash = schools.filter((s) => (stats.get(s.id)?.trash ?? 0) > 0);
     const keep = Date.now() - TRASH_DAYS * DAY;
     const one = async (s: (typeof schools)[number]) => {
       const rows = await schoolDb(c.env, s.id).all<{
@@ -242,8 +245,8 @@ export const TRASH_H: Record<string, Handler> = {
       }));
     };
     const out: unknown[] = [];
-    for (let i = 0; i < schools.length; i += 8)
-      out.push(...(await Promise.all(schools.slice(i, i + 8).map(one))).flat());
+    for (let i = 0; i < withTrash.length; i += 8)
+      out.push(...(await Promise.all(withTrash.slice(i, i + 8).map(one))).flat());
     return out;
   },
 };
