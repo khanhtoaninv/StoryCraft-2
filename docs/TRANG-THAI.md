@@ -10,14 +10,12 @@
 
 ## Việc dở dang (bước kế tiếp)
 0. **`0.13.15` đã code (đợt A, B1–B4); mức 3 đạt (05/12/2026; e2e chạy 4 phần, mỗi phần máy chủ và DB mới)** (`LICH-SU.md` "Đợt 0.13.13" đến "0.13.15"). Lỗi sẵn: `countries.test.ts` (thiếu `world-atlas`). Chờ duyệt: bản phác `docs/ban-phac/admin-tai-khoan/giao-vien-hoc-sinh.html`; các "Đề nghị sửa đặc tả" của 3 đợt. Kế: xem tay giao diện Admin. Chạy e2e đầy đủ phải chia phần (một máy chủ chạy liền hơn ~350 ca thì quá hạn 30 giây hàng loạt).
-0b. `0.13.8` mức 2 đạt; nên mức 3 trước khi đẩy (cổng mật khẩu tạm ở `handleV1`). `countries.test` thiếu `world-atlas` (môi trường).
 1. **Xem tay 13a** theo danh sách ở mục Bàn giao; hạn chế đã biết ở `LICH-SU.md` "Đợt 0.13.1".
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch.
 3. **Còn hạn chế:** từ trang một mục vào "Sửa" rồi thoát ra Thư viện thì mất chữ tìm.
 - `.156`–`.164` (`LICH-SU.md`): chờ xem tay; trang Unit / tổng quan Giáo trình chưa chuẩn hóa; `WeekGrid` còn nút chữ.
 - **Chuẩn UX** (làm bước mới mới đọc `BAN-GIAO-CHUAN-UX.md`): `SPEC.md` §11.8, `KE-HOACH-CHUAN-UX.md`. Bước 1, 2 đã duyệt; bước 3, 4, 6, 7 (`.119`–`.137`) chờ xem tay. Bước 9–11 (`.138`–`.142`): chưa mức 3 / chưa chạy test, chưa chụp `pdf.html`, chưa xem tay; PDF ⋯ chưa có Chia sẻ, Xóa. Kế: bước 8 Map tour (vẽ bản phác trước).
 - `sys/0020`, `0021`: sao lưu trước khi lên dữ liệu thật.
-- Xem tay cũ (Map tour, Ảnh tương tác, PDF, HTML, Thư mục, Reading, `KIEM-TAY-MOC-12.md`): `LICH-SU.md` "Bản lưu mục cũ".
 - **E2e phải chạy cổng riêng** (`playwright.tam.config.ts`, 4173 / 8887, xem `docs/CHUP-CHAM-LAI-UI.md`): cấu hình gốc dùng lại máy chủ 8787 của người dùng và ghi dữ liệu thử vào đó (phiên 03/12/2026 đã lỡ chạy hai lượt như vậy).
 - Không commit `*.tam.config.ts`, `.claude/launch.json`.
 
