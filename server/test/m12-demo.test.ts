@@ -99,6 +99,23 @@ describe('dữ liệu demo theo tình huống', () => {
     expect(r.data.counts.sessionsPlanned).toBe(0);
   });
 
+  it('0.13.16: hồ sơ học sinh, username giáo viên, Thùng rác và nhật ký có dữ liệu', async () => {
+    expect((await run(3)).status).toBe(200);
+    const admin = await login(srv, 'admin@demo.local');
+    const sts = (await admin.get(`/schools/${SID}/students`)).data as any[];
+    expect(sts.length).toBe(24);
+    expect(sts.filter((x) => x.birth).length).toBeGreaterThanOrEqual(18);
+    expect(sts.filter((x) => x.parent && x.phone).length).toBeGreaterThanOrEqual(18);
+    expect(sts.some((x) => !x.parent)).toBe(true);
+    const lan = await new V1(srv.base).post('/auth/login', { email: 'co.lan', password: PASSWORD });
+    expect(lan.status, lan.text).toBe(200);
+    const trash = (await admin.get('/sys/trash')).data as any[];
+    expect(trash.map((t) => t.kind).sort()).toEqual(['class', 'student', 'teacher']);
+    const log = (await admin.get('/sys/log')).data as any[];
+    expect(log.some((l) => l.action === 'admin.act')).toBe(true);
+    expect(log.some((l) => l.action === 'user.profile')).toBe(true);
+  });
+
   it('bước 4: bài đã duyệt, giáo trình gán lớp, buổi theo lịch; giáo viên thấy lịch của mình', async () => {
     const r = await run(4);
     expect(r.status, r.text).toBe(200);

@@ -72,6 +72,19 @@ type Who = keyof typeof PEOPLE;
 /** Giáo viên được mời, chưa nhận lời (không đăng nhập được). */
 const INVITED = { email: `gv.tu${DEMO_DOMAIN}`, name: 'Hà Minh Tú' };
 
+/** Username và số điện thoại demo (0.13.16): Admin đặt qua `PATCH /profile/:uid`, để thử đăng nhập bằng username. */
+const HANDLES: Record<Who, { username: string; phone: string }> = {
+  admin: { username: 'admin.demo', phone: '' },
+  academic: { username: 'hocvu.thuha', phone: '0903 111 001' },
+  ops: { username: 'vanhanh.ducanh', phone: '0903 111 002' },
+  boss: { username: 'quanly.quynh', phone: '0903 111 003' },
+  lan: { username: 'co.lan', phone: '0903 111 004' },
+  minh: { username: 'thay.minh', phone: '0903 111 005' },
+  hoa: { username: 'co.hoa', phone: '0903 111 006' },
+  nam: { username: 'thay.nam', phone: '' },
+};
+const PARENTS = ['Chị Hạnh', 'Anh Dũng', 'Chị Thủy', 'Anh Tuấn', 'Chị Lụa', 'Anh Hải', 'Chị Mai', 'Chị Oanh'];
+
 const GRADES = ['Khối 3', 'Khối 4'];
 const CLASSES: { name: string; grade: number; teacher: Who; students: string[] }[] = [
   {
@@ -245,8 +258,19 @@ async function wipe(env: V1Env) {
   await schoolDb(env, DEMO_SCHOOL_ID).restore({});
 }
 
+/** Admin đặt username, số điện thoại cho các tài khoản demo đã có (ghi nhật ký `user.profile`). */
+async function setHandles(env: V1Env, list: Who[]) {
+  const admin = await login(env, 'admin');
+  const idOf = await userIds(env);
+  for (const w of list) {
+    const h = HANDLES[w];
+    await admin.patch(`/profile/${idOf(w)}`, { username: h.username, ...(h.phone ? { phone: h.phone } : {}) });
+  }
+}
+
 async function step1(env: V1Env) {
   await upsertUser(env, PEOPLE.admin.email, PEOPLE.admin.name, { sys: true });
+  await setHandles(env, ['admin']);
 }
 
 async function step2(env: V1Env) {
@@ -275,6 +299,7 @@ async function step2(env: V1Env) {
   // Một giáo viên Vận hành đã mời, chưa nhận lời (hàng "Chờ nhận lời mời").
   const ops = await login(env, 'ops');
   await ops.post(`${S}/invites`, { name: INVITED.name, email: INVITED.email, role: 'teacher' });
+  await setHandles(env, ['academic', 'ops', 'boss', 'lan', 'minh', 'hoa', 'nam']);
 }
 
 const S = `/schools/${DEMO_SCHOOL_ID}`;
@@ -352,6 +377,42 @@ async function step3(env: V1Env) {
     date: dateAt(-10),
     reason: 'Chuyển trường.',
   });
+  await step3Extra(env, classId['3A']);
+}
+
+/**
+ * 0.13.16: hồ sơ học sinh (ngày sinh, phụ huynh, điện thoại; vài em để trống), và mục trong Thùng rác (lớp,
+ * học sinh, giáo viên đã xóa). Admin làm các việc này nên nhật ký hệ thống có dòng `admin.act`.
+ */
+async function step3Extra(env: V1Env, classA: string) {
+  const admin = await login(env, 'admin');
+  const list = (await admin.get(`${S}/students`)) as { id: string; name: string }[];
+  for (let i = 0; i < list.length; i++) {
+    if (i % 6 === 5) continue; // vài em chưa có thông tin liên hệ
+    const day = 1 + (i % 27);
+    const month = 1 + ((i * 5) % 12);
+    await admin.patch(`${S}/students/${list[i].id}`, {
+      profile: { birth: `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${2016 - (i % 2)}` },
+      parentContact: {
+        name: `${PARENTS[i % PARENTS.length]} (phụ huynh)`,
+        phone: `09${String(10000000 + i * 7919).slice(0, 8)}`,
+      },
+    });
+  }
+  // Thùng rác: một lớp, một học sinh, một giáo viên đã xóa (khôi phục được trong 30 ngày).
+  const ops = await login(env, 'ops');
+  const made = await ops.post(`${S}/classes`, { name: '3C (lớp thử, đã xóa)' });
+  await admin.call('DELETE', `${S}/classes/${made.id}`);
+  await ops.post(`${S}/classes/${classA}/students`, { names: ['Em Thử Xóa'] });
+  const gone = ((await admin.get(`${S}/students`)) as { id: string; name: string }[]).find(
+    (x) => x.name === 'Em Thử Xóa',
+  )!;
+  await admin.call('DELETE', `${S}/students/${gone.id}`);
+  const tid = await upsertUser(env, `gv.cu${DEMO_DOMAIN}`, 'Đoàn Văn Cũ');
+  await env.SYS.prepare('INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, ?)')
+    .bind(tid, DEMO_SCHOOL_ID, 'teacher')
+    .run();
+  await admin.call('DELETE', `${S}/teachers/${tid}`);
 }
 
 async function putCourse(a: Agent, id: string, title: string) {

@@ -5396,3 +5396,10 @@ Nguyên văn các mục đã rút khỏi `TRANG-THAI.md`, không mất thông ti
 - Chạy liền một máy chủ hơn ~350 ca thì quá hạn 30 giây hàng loạt (chạy riêng thì đạt): chia e2e thành 4 phần, mỗi phần máy chủ và DB mới.
 - Sửa ca cũ: `m12-admin` K4 (Admin làm tất từ 0.13.14), `m12-van-hanh` mã buổi ở tab Live (0.13.9), `m12-ui-thu-vien` PDF tải lên mở màn sửa (0.13.11), `m12-lich` hộp nghỉ buổi bỏ câu "Bài không dời" (0.13.9).
 - Sửa mã: `.wk` min-width 800 → 640 (lịch dạy ở màn 1280 bị cuộn ngang 128px).
+
+## Đợt 0.13.16: bổ sung dữ liệu demo (05/12/2026)
+- `server/src/v1/demo.ts`: Admin đặt username, số điện thoại cho nhân sự (bước 1, 2); hồ sơ học sinh (ngày sinh, phụ huynh, điện thoại) và Thùng rác (lớp, học sinh, giáo viên đã xóa) ở cuối bước 3; việc do Admin làm nên nhật ký có `admin.act`, `user.profile`.
+- `DemoPanel.tsx`: hiện số giây đã chờ khi nạp.
+- Kiểm: `server/test/m12-demo.test.ts` thêm 1 ca (12/12 đạt). Chưa chạy e2e.
+- Chưa làm: điểm cho 3 em còn trống; kiểm tab Live, Hoạt động, btvn của demo.
+- Tự quyết: username kiểu `co.lan` (4–30 ký tự); hồ sơ để trống ở 1 trong 6 em để thấy trạng thái chưa có thông tin.

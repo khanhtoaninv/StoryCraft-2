@@ -22,3 +22,4 @@ Thầy Phạm Quốc Nam (`gv.nam@`) không chủ nhiệm lớp nào, dùng đ�
 - Chỉ có khi máy chủ chạy với `DEV_TOOLS=1` (mặc định của `dev:server`); bản thật không có đường demo, nút không hiện.
 - Bước 6 không có đề nghị chuyển lớp (trường chưa có lớp); đề nghị chờ duyệt có ở bước 3–5.
 - Mã: `server/src/v1/demo.ts`; giao diện: `src/app/DemoPanel.tsx`, `src/app/RehearsalGuide.tsx`; kiểm: `server/test/m12-demo.test.ts`.
+- 0.13.16: demo có username (ví dụ `co.lan`, `thay.minh`, `admin.demo`) và số điện thoại cho nhân sự; học sinh có ngày sinh, phụ huynh, điện thoại (vài em để trống); từ bước 3 Thùng rác có 1 lớp, 1 học sinh, 1 giáo viên đã xóa; nhật ký hệ thống có dòng `user.profile` và `admin.act`. Nút nạp hiện số giây đã chờ (bước 5 mất 30–50 giây).

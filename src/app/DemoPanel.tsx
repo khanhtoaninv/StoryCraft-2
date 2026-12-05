@@ -36,6 +36,13 @@ export function DemoPanel({
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [pick, setPick] = useState(1);
   const [busy, setBusy] = useState(false);
+  // Giây đã chờ khi đang nạp (bước 5 lâu), để người dùng biết máy không treo.
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    if (!busy) return setSecs(0);
+    const t = setInterval(() => setSecs((v) => v + 1), 1000);
+    return () => clearInterval(t);
+  }, [busy]);
   const [res, setRes] = useState<Result | null>(null);
   const [accounts, setAccounts] = useState<Acc[]>([]);
   const [password, setPassword] = useState('matkhau123');
@@ -168,7 +175,11 @@ export function DemoPanel({
         </button>
       </div>
       <p className="acc-demo__hint">{steps[pick - 1].note}</p>
-      {busy && <p className="acc-demo__hint">Đang nạp, chờ chút…</p>}
+      {busy && (
+        <p className="acc-demo__hint" role="status">
+          Đang nạp, đã {secs} giây. Bước 5 thường mất 30–50 giây, đừng đóng trang.
+        </p>
+      )}
       <p className="acc-demo__hint">
         Bấm "Vào" ở một tài khoản để đăng nhập luôn (cần đã nạp dữ liệu).
       </p>
