@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
 ## Việc dở dang (bước kế tiếp)
-0. **`0.13.15` đã code (đợt A, B1–B4); máy chủ 7 tệp và e2e Admin / Dạy thử / Thoát đạt, chưa chạy mức 3** (`LICH-SU.md` "Đợt 0.13.13" đến "0.13.15"). Lỗi sẵn: `countries.test.ts` (thiếu `world-atlas`). Chờ duyệt: bản phác `docs/ban-phac/admin-tai-khoan/giao-vien-hoc-sinh.html`; các "Đề nghị sửa đặc tả" của 3 đợt. Kế: chạy mức 3, xem tay giao diện Admin.
+0. **`0.13.15` đã code (đợt A, B1–B4); mức 3 đạt (05/12/2026; e2e chạy 4 phần, mỗi phần máy chủ và DB mới)** (`LICH-SU.md` "Đợt 0.13.13" đến "0.13.15"). Lỗi sẵn: `countries.test.ts` (thiếu `world-atlas`). Chờ duyệt: bản phác `docs/ban-phac/admin-tai-khoan/giao-vien-hoc-sinh.html`; các "Đề nghị sửa đặc tả" của 3 đợt. Kế: xem tay giao diện Admin. Chạy e2e đầy đủ phải chia phần (một máy chủ chạy liền hơn ~350 ca thì quá hạn 30 giây hàng loạt).
 0b. `0.13.8` mức 2 đạt; nên mức 3 trước khi đẩy (cổng mật khẩu tạm ở `handleV1`). `countries.test` thiếu `world-atlas` (môi trường).
 1. **Xem tay 13a** theo danh sách ở mục Bàn giao; hạn chế đã biết ở `LICH-SU.md` "Đợt 0.13.1".
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch.

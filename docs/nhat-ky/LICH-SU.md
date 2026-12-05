@@ -5391,3 +5391,8 @@ Nguyên văn các mục đã rút khỏi `TRANG-THAI.md`, không mất thông ti
 - **7 điểm tự quyết đã ghi vào SPEC 3.3**, cần xác nhận (`LICH-SU.md` "Sửa đặc tả bản 3.3").
 - Tự quyết: `0.12.58` (1 và 1 ở "Bàn giao sang phiên mới"), `.57` (10), `.55` (8), `.52` (13), `.51` (12), `.50` (16), `.43`–`.47` ("Đợt B–F"). `.140`: "Đợt 0.12.140".
 - Tự quyết `0.12.1`–`0.12.8`, `.15`, `.17`, `.22`–`.30`, `.35`–`.39`, `.42`.
+
+## Mức 3 sau 0.13.15 (05/12/2026)
+- Chạy liền một máy chủ hơn ~350 ca thì quá hạn 30 giây hàng loạt (chạy riêng thì đạt): chia e2e thành 4 phần, mỗi phần máy chủ và DB mới.
+- Sửa ca cũ: `m12-admin` K4 (Admin làm tất từ 0.13.14), `m12-van-hanh` mã buổi ở tab Live (0.13.9), `m12-ui-thu-vien` PDF tải lên mở màn sửa (0.13.11), `m12-lich` hộp nghỉ buổi bỏ câu "Bài không dời" (0.13.9).
+- Sửa mã: `.wk` min-width 800 → 640 (lịch dạy ở màn 1280 bị cuộn ngang 128px).

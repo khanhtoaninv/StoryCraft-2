@@ -69,9 +69,9 @@ test('KB4.2 tìm giáo viên → đặt lại mật khẩu → liên kết dùng
   expect(r.ok()).toBe(true);
 });
 
-test('K4: Admin không đọc được hồ sơ học sinh của trường', async () => {
+test('Admin làm tất (0.13.14): Admin đọc được hồ sơ học sinh của trường', async () => {
   const s = await freshSchool(['An']);
   const ad = await as('admin@thu.local');
-  expect(await ad.status('GET', `/schools/${s.sid}/students/${s.students[0].id}`)).toBe(404);
+  expect(await ad.status('GET', `/schools/${s.sid}/students/${s.students[0].id}`)).toBe(200);
   await ad.dispose();
 });

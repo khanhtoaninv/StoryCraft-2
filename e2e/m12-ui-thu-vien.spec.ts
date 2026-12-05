@@ -13,6 +13,9 @@ test('thẻ có ảnh theo loại; bấm thẻ mở trang chi tiết của mục
     mimeType: 'application/pdf',
     buffer: Buffer.from('%PDF-1.4 1 0 obj<</Type/Catalog>>endobj trailer<</Root 1 0 R>> %%EOF'),
   });
+  // Từ 0.13.11 PDF tải lên mở thẳng màn sửa; về Thư viện để thấy thẻ.
+  await expect(page).not.toHaveURL(/#\/kho\/?$/);
+  await page.goto('/#/kho/cua-toi');
   const first = page
     .locator('[data-testid="kho-item"][data-kind="pdf"]')
     .filter({ hasText: name })

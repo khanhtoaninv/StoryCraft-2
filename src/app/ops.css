@@ -4180,7 +4180,8 @@ button.vid-group__head {
 }
 .wk {
   width: 100%;
-  min-width: 800px;
+  /* 640 để lịch ở màn 1280 (cột Việc tồn 300px) không cuộn ngang. */
+  min-width: 640px;
   table-layout: fixed;
   border-collapse: collapse;
   font-size: var(--ui-size-xs);
