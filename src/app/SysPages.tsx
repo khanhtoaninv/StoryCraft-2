@@ -57,6 +57,7 @@ const LOG_VERB: Record<string, string> = {
   'user.lock': 'khóa tài khoản',
   'user.unlock': 'mở khóa tài khoản',
   'user.profile': 'sửa hồ sơ của',
+  'admin.act': 'làm việc trong trường',
   'settings.openai.save': 'lưu khóa dịch vụ',
   'settings.openai.remove': 'gỡ khóa dịch vụ',
   'settings.theme.save': 'đổi theme chung thành',

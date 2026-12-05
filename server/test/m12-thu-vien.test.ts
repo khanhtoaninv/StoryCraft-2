@@ -221,11 +221,14 @@ describe('luồng duyệt và thư viện chung', () => {
     }
   });
 
-  it('Học vụ, Admin không đọc dữ liệu học sinh (K4); Học vụ không vào được trường', async () => {
-    for (const who of [data.academic, data.sysAdmin]) {
+  it('Học vụ không đọc dữ liệu học sinh (K4) và không vào được trường; Admin vào được (bản 3.21)', async () => {
+    for (const [who, want] of [
+      [data.academic, 404],
+      [data.sysAdmin, 200],
+    ] as const) {
       const c = await login(srv, who);
-      expect((await c.get(`/schools/${A.id}/classes/${A.classId}/students`)).status).toBe(404);
-      expect((await c.get(`/schools/${A.id}/classes/${A.classId}/consents`)).status).toBe(404);
+      expect((await c.get(`/schools/${A.id}/classes/${A.classId}/students`)).status).toBe(want);
+      expect((await c.get(`/schools/${A.id}/classes/${A.classId}/consents`)).status).toBe(want);
     }
   });
 });

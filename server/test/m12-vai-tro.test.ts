@@ -80,16 +80,19 @@ describe('vai trò bản 3.0 qua API', () => {
     expect(m2.data.schools).toEqual([]);
   });
 
-  it('Học vụ và Admin không vào được dữ liệu trường (K4); Vận hành không gọi được đường Admin', async () => {
+  it('Học vụ không vào được dữ liệu trường (K4), Admin vào được (bản 3.21); Vận hành không gọi được đường Admin', async () => {
     const [A] = data.schools;
-    for (const who of [data.academic, data.sysAdmin]) {
+    for (const [who, want] of [
+      [data.academic, 404],
+      [data.sysAdmin, 200],
+    ] as const) {
       const c = await login(srv, who);
       for (const p of [
         `/schools/${A.id}/classes`,
         `/schools/${A.id}/classes/${A.classId}/students`,
         `/schools/${A.id}/members`,
       ])
-        expect((await c.get(p)).status, `${who} ${p}`).toBe(404);
+        expect((await c.get(p)).status, `${who} ${p}`).toBe(want);
     }
     const qt = await login(srv, A.users.ops);
     expect((await qt.get('/sys/people')).status).toBe(403);

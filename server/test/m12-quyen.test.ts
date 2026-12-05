@@ -56,7 +56,7 @@ describe('bảng 12.4 ↔ can.ts', () => {
     for (const a of ['consent.status', 'students.read'] as const) {
       expect(EXTRA[a].ops, a).toBe('T');
       expect(EXTRA[a].teacher, a).toBe('LB');
-      expect(EXTRA[a].admin, a).toBe('none');
+      expect(EXTRA[a].admin, a).toBe('T');
       expect(EXTRA[a].academic, a).toBe('none');
     }
     expect(EXTRA['curriculum.edit'].academic).toBe('H');
@@ -108,14 +108,23 @@ describe('can() theo phạm vi', () => {
     expect(can(ops, 'note.own', { ownerId: 'u1' })).toBe(false);
     expect(can(ops, 'library.manage')).toBe(false);
   });
-  it('Học vụ, Admin: thư viện và giáo trình; không xem dữ liệu học sinh (K4)', () => {
+  it('Học vụ: thư viện và giáo trình, không xem dữ liệu học sinh (K4); Admin làm được tất (bản 3.21)', () => {
     for (const p of [academic, admin]) {
       expect(can(p, 'library.manage')).toBe(true);
       expect(can(p, 'curriculum.edit')).toBe(true);
-      expect(can(p, 'students.read', { classId: 'c1' })).toBe(false);
-      expect(can(p, 'students.data', { classId: 'c1' })).toBe(false);
-      expect(can(p, 'school.read')).toBe(false);
     }
+    expect(can(academic, 'students.read', { classId: 'c1' })).toBe(false);
+    expect(can(academic, 'students.data', { classId: 'c1' })).toBe(false);
+    expect(can(academic, 'school.read')).toBe(false);
+    for (const a of [
+      'students.read',
+      'students.data',
+      'school.read',
+      'class.manage',
+      'people.manage',
+      'session.teach',
+    ] as const)
+      expect(can(admin, a, { classId: 'c1' }), a).toBe(true);
     expect(can(admin, 'school.create')).toBe(true);
     expect(can(academic, 'school.create')).toBe(false);
   });

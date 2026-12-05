@@ -75,52 +75,52 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
     action: 'people.manage',
     label:
       'Tạo, sửa, ngừng, xóa giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh (không xóa học sinh)',
-    cells: r('none', 'none', 'T', 'none', 'none'),
+    cells: r('T', 'none', 'T', 'none', 'none'),
   },
   {
     action: 'class.manage',
     label: 'Lập lớp, gán giáo trình, lập lịch, phân công chủ nhiệm / dạy thay',
-    cells: r('none', 'none', 'T', 'none', 'none'),
+    cells: r('T', 'none', 'T', 'none', 'none'),
   },
   {
     action: 'remedial.manage',
     label: 'Lập, sửa, xóa phiên phụ đạo; quản sổ phụ đạo',
-    cells: r('none', 'none', 'T', 'none', 'none'),
+    cells: r('T', 'none', 'T', 'none', 'none'),
   },
   {
     action: 'class.viewAll',
     label: 'Xem mọi lớp trong trường',
-    cells: r('none', 'none', 'T', 'none', 'none'),
+    cells: r('T', 'none', 'T', 'none', 'none'),
   },
   {
     action: 'session.teach',
     label: 'Dạy, nhập, sửa buổi',
-    cells: r('none', 'none', 'none', 'LB', 'none'),
+    cells: r('T', 'none', 'none', 'LB', 'none'),
   },
   {
     action: 'class.log',
     label: 'Xem nhật ký giảng dạy, hồ sơ học sinh của lớp',
-    cells: r('none', 'none', 'T', 'LB', 'none'),
+    cells: r('T', 'none', 'T', 'LB', 'none'),
   },
   {
     action: 'student.note',
     label: 'Ghi chú học sinh (chỉ thêm)',
-    cells: r('none', 'none', 'none', 'LB', 'none'),
+    cells: r('T', 'none', 'none', 'LB', 'none'),
   },
   {
     action: 'report.make',
     label: 'Làm báo cáo, nhận xét, gửi phụ huynh',
-    cells: r('none', 'none', 'preview', 'LB', 'none'),
+    cells: r('T', 'none', 'preview', 'LB', 'none'),
   },
   {
     action: 'remedial.nominate',
     label: 'Đề cử phụ đạo',
-    cells: r('none', 'none', 'T', 'L', 'none'),
+    cells: r('T', 'none', 'T', 'L', 'none'),
   },
   {
     action: 'remedial.view',
     label: 'Xem mạch phụ đạo của em',
-    cells: r('none', 'none', 'T', 'LB', 'none'),
+    cells: r('T', 'none', 'T', 'LB', 'none'),
   },
   {
     action: 'session.join',
@@ -130,12 +130,12 @@ export const PERMS: { action: Action; label: string; cells: Row }[] = [
   {
     action: 'privacy',
     label: 'Ghi nhận đồng ý; xem nhật ký truy cập; mở bản ghi lớp',
-    cells: r('none', 'none', 'T', 'M', 'none'),
+    cells: r('T', 'none', 'T', 'M', 'none'),
   },
   {
     action: 'students.data',
     label: 'Xem dữ liệu học sinh',
-    cells: r('none', 'none', 'T_log', 'LB', 'none'),
+    cells: r('T_log', 'none', 'T_log', 'LB', 'none'),
   },
 ];
 
@@ -162,14 +162,14 @@ export type ExtraAction =
   | 'recording.open'
   | 'note.own';
 export const EXTRA: Record<ExtraAction, Row> = {
-  'school.read': r('none', 'none', 'T', 'T', 'none'),
+  'school.read': r('T', 'none', 'T', 'T', 'none'),
   'library.read': r('H', 'H', 'T', 'T', 'none'),
-  'students.read': r('none', 'none', 'T', 'LB', 'none'),
-  'consent.status': r('none', 'none', 'T', 'LB', 'none'),
+  'students.read': r('T', 'none', 'T', 'LB', 'none'),
+  'consent.status': r('T', 'none', 'T', 'LB', 'none'),
   'curriculum.edit': r('H', 'H', 'none', 'none', 'none'),
-  'consent.record': r('none', 'none', 'T', 'none', 'none'),
-  'accesslog.view': r('none', 'none', 'T', 'self', 'none'),
-  'recording.open': r('none', 'none', 'T_log', 'M', 'none'),
+  'consent.record': r('T', 'none', 'T', 'none', 'none'),
+  'accesslog.view': r('T', 'none', 'T', 'self', 'none'),
+  'recording.open': r('T_log', 'none', 'T_log', 'M', 'none'),
   'note.own': r('none', 'none', 'none', 'M', 'none'),
 };
 

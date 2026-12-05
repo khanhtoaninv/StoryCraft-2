@@ -146,7 +146,8 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
       made[B.id].title,
     ];
     let cells = 0;
-    for (const [who, c] of Object.entries(ids))
+    // Bản 3.21 (0.13.14): Admin vào được mọi trường (làm tất), nên không nằm trong ma trận từ chối.
+    for (const [who, c] of Object.entries(ids).filter(([k]) => k !== 'Admin'))
       for (const r of schoolRoutes) {
         const res = await c.call(r.method, fill(r.path, B), BODY);
         const tag = `${who}: ${r.method} ${r.path} → ${res.status}`;
@@ -154,7 +155,7 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
         for (const s of secrets) expect(res.text.includes(s), `${tag} lộ "${s}"`).toBe(false);
         cells++;
       }
-    expect(cells).toBe(Object.keys(ids).length * schoolRoutes.length);
+    expect(cells).toBe((Object.keys(ids).length - 1) * schoolRoutes.length);
     expect(await snapshotB()).toEqual(before);
   });
 
@@ -173,14 +174,14 @@ describe('cách ly trường (ma trận vai trò × đường dẫn)', () => {
     expect(roster.text.includes(A.students[1].name)).toBe(false);
   });
 
-  it('Admin không đọc dữ liệu học sinh của trường (K4)', async () => {
+  it('Admin đọc được dữ liệu của trường (bản 3.21: bỏ K4 cho Admin)', async () => {
     const sys = await login(srv, data.sysAdmin);
     for (const p of [
       `/schools/${A.id}/classes`,
       `/schools/${A.id}/classes/${A.classId}/students`,
       `/schools/${A.id}/members`,
     ])
-      expect((await sys.get(p)).status, p).toBe(404);
+      expect((await sys.get(p)).status, p).toBe(200);
     // Nhưng thấy danh sách trường và mời được Vận hành.
     expect((await sys.get('/schools')).data.length).toBeGreaterThanOrEqual(2);
     const inv = await sys.post(`/schools/${A.id}/invites`, {

@@ -456,23 +456,23 @@ Phạm vi: **T** = cả trường (các trường được giao), **L** = lớp 
 | Lập trường, gán vai Học vụ / Vận hành | H | — | — | — | — |
 | Duyệt bài, quản thư viện chung, giáo trình, mẫu báo cáo | H (thay khi cần) | H | — | — | — |
 | Soạn bài, tạo nháp, trình duyệt | M | M | — | M | — |
-| Tạo, sửa, ngừng, xóa giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh (không xóa học sinh) | — | — | T | — | — |
-| Lập lớp, gán giáo trình, lập lịch, phân công chủ nhiệm / dạy thay | — | — | T | — | — |
-| Lập, sửa, xóa phiên phụ đạo; quản sổ phụ đạo | — | — | T | — | — |
-| Xem mọi lớp trong trường | — | — | T | — | — |
-| Dạy, nhập, sửa buổi | — | — | — | L, B (dạy thay: tới 3 ngày sau buổi cuối) | — |
-| Xem nhật ký giảng dạy, hồ sơ học sinh của lớp | — | — | T | L, B (hết hạn như trên) | — |
-| Ghi chú học sinh (chỉ thêm) | — | — | — | L, B | — |
-| Làm báo cáo, nhận xét, gửi phụ huynh | — | — | Xem trước báo cáo giữa / cuối kỳ | L, B | — |
-| Đề cử phụ đạo | — | — | T | L | — |
-| Xem mạch phụ đạo của em | — | — | T | L (em mình), B (em trong phiên) | — |
+| Tạo, sửa, ngừng, xóa giáo viên; quản hồ sơ học sinh và liên hệ phụ huynh (không xóa học sinh) | T | — | T | — | — |
+| Lập lớp, gán giáo trình, lập lịch, phân công chủ nhiệm / dạy thay | T | — | T | — | — |
+| Lập, sửa, xóa phiên phụ đạo; quản sổ phụ đạo | T | — | T | — | — |
+| Xem mọi lớp trong trường | T | — | T | — | — |
+| Dạy, nhập, sửa buổi | T | — | — | L, B (dạy thay: tới 3 ngày sau buổi cuối) | — |
+| Xem nhật ký giảng dạy, hồ sơ học sinh của lớp | T | — | T | L, B (hết hạn như trên) | — |
+| Ghi chú học sinh (chỉ thêm) | T | — | — | L, B | — |
+| Làm báo cáo, nhận xét, gửi phụ huynh | T | — | Xem trước báo cáo giữa / cuối kỳ | L, B | — |
+| Đề cử phụ đạo | T | — | T | L | — |
+| Xem mạch phụ đạo của em | T | — | T | L (em mình), B (em trong phiên) | — |
 | Vào buổi, làm bài | — | — | — | — | Buổi / phiên có tên mình, khi `live` |
-| Ghi nhận đồng ý; xem nhật ký truy cập; mở bản ghi lớp | — | — | T (như quản trị trường ở bản 2) | M (bản ghi của mình) | — |
-| Xem dữ liệu học sinh | — | — | T (ghi nhật ký) | L, B | — |
+| Ghi nhận đồng ý; xem nhật ký truy cập; mở bản ghi lớp | T | — | T (như quản trị trường ở bản 2) | M (bản ghi của mình) | — |
+| Xem dữ liệu học sinh | T (ghi nhật ký) | — | T (ghi nhật ký) | L, B | — |
 
 **Bản 3.20 (`0.12.155`):** dòng "Soạn bài, tạo nháp, trình duyệt" của Admin và Học vụ gồm **mọi loại tài nguyên, kể cả Bài app và Bài HTML** (trước đây chỉ giáo viên soạn hai loại này); bài soạn ở "Của tôi" (M), duyệt như cũ. Máy chủ: `m11-bai-giang` kiểm theo quyền này.
 
-Giữ K4: Admin và Học vụ **không** xem dữ liệu học sinh; chỉ chỉ số ẩn danh.
+**Bản 3.21 (`0.13.14`, đề nghị):** Admin làm được mọi việc của Vận hành và giáo viên ở mọi trường (cột Admin = T), kể cả xem dữ liệu học sinh (ghi nhật ký). Bỏ K4 cho Admin; Học vụ vẫn **không** xem dữ liệu học sinh. Mọi thao tác Admin làm trong trường mình không thuộc được ghi vào nhật ký hệ thống (`admin.act`).
 
 ### 12.5 Không có dạy ngoại tuyến
 Bỏ khỏi thiết kế: tải trước tài nguyên buổi, chạy bài khi mất mạng. Giữ: hàng đợi gửi lại khi **soạn** mất mạng (mục 5.2), máy học sinh giữ câu trả lời và gửi lại khi mất kết nối ngắn (mục 8.2).

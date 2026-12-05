@@ -2,6 +2,12 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.14: Admin làm tất, quyền (05/12/2026)
+- **Lệnh:** "code lần lượt tất cả các đợt"; B1. Quyết định của người dùng: Admin mở hoàn toàn mọi dữ liệu và thao tác, luôn ghi nhật ký.
+- **Quyền:** `server/src/can.ts`: cột Admin của bảng PERMS và EXTRA thành `T` (như Vận hành) ở mọi hàng của Vận hành và của giáo viên (dạy, ghi chú, báo cáo); `students.data` và `recording.open` `T_log`; `note.own` giữ `none`. `KIEN-TRUC.md` 12.4 cập nhật cột Admin và ghi bản 3.21 thay K4 (Học vụ vẫn K4).
+- **Vào trường:** `prepareSchool` cho Admin vào mọi trường, kể cả khóa / lưu trữ, không cần thuộc trường; khi Admin không thuộc trường mà ghi (không phải GET) thì thêm dòng `admin.act` vào `sys_log` (đối tượng là trường, `note.route` là tên đường). Màn Nhật ký hiện "làm việc trong trường".
+- **Test:** thêm `server/test/m13b-admin-lam-tat.test.ts`; sửa `m11-cach-ly`, `m12-quyen`, `m12-thu-vien`, `m12-vai-tro` (Admin 200 thay 404; Học vụ vẫn 404).
+- **Đề nghị sửa đặc tả:** §15 "Admin chi tiết": bỏ "không mở dữ liệu học sinh (K4)" cho Admin; Admin làm mọi việc của Vận hành và giáo viên ở mọi trường, ghi nhật ký `admin.act`.
 ## Đợt 0.13.13: Thoát màn sửa về Thư viện, tạo tài khoản kèm username, mật khẩu, hồ sơ (05/12/2026)
 - **Lệnh:** "code lần lượt tất cả các đợt"; đợt A của kế hoạch.
 - **Thoát về Thư viện (đúng thư mục):** "Thoát" và nút ← ở màn sửa (Audio, Video, Hình ảnh, Link, HTML, Reading, Map tour, PDF) về tab và thư mục của mục (`openFolderNext` + `TAB_HASH`), không về màn xem; mở từ buổi thì về buổi. Cửa rời màn giữ nguyên các bước hỏi. Khác §11.8 (xem "Đề nghị sửa đặc tả").

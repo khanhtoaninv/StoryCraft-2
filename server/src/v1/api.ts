@@ -2028,9 +2028,12 @@ async function prepareSchool(c: Ctx, route: RouteDef) {
     .first<SchoolRow>();
   const roles = school ? await memberRoles(c.env, u.id, school.id) : [];
   const sysCall = route.sysToo === true && u.sys_admin === 1;
-  if (!school || (!roles.length && !sysCall)) throw fail(404, 'school', MSG.noSchool);
+  // Bản 3.21 (0.13.14): Admin vào mọi trường, làm mọi việc của Vận hành và giáo viên (quyền ở bảng PERMS); thao tác ghi
+  // vào nhật ký hệ thống khi Admin không thuộc trường đó (`admin.act`).
+  const adminIn = u.sys_admin === 1;
+  if (!school || (!roles.length && !sysCall && !adminIn)) throw fail(404, 'school', MSG.noSchool);
   // S4: trường bị Admin khóa / lưu trữ: không ai trong trường vào được (Admin vẫn mời được Vận hành).
-  if ((school.status === 'locked' || school.status === 'archived') && !sysCall)
+  if ((school.status === 'locked' || school.status === 'archived') && !sysCall && !adminIn)
     throw fail(423, 'school-locked', 'Trường đang bị khóa hoặc đã lưu trữ. Liên hệ Admin.');
   if (school.status === 'maintenance' && c.req.method !== 'GET')
     throw fail(503, 'maintenance', 'Trường đang được khôi phục dữ liệu. Thử lại sau.');
@@ -2169,6 +2172,27 @@ export async function handleV1(req: Request, env: V1Env): Promise<Response | nul
       if (route.scope === 'school') await prepareSchool(c, route);
     }
     const out = await H[route.key](c);
+    if (
+      route.scope === 'school' &&
+      c.school &&
+      c.user?.sys_admin === 1 &&
+      !c.principal?.roles.length &&
+      req.method !== 'GET' &&
+      (!(out instanceof Response) || out.ok)
+    )
+      await c.env.SYS.prepare(
+        'INSERT INTO sys_log (id, at, user_id, action, target_kind, target_id, note) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      )
+        .bind(
+          `sl_${randomHex(8)}`,
+          now(),
+          c.user.id,
+          'admin.act',
+          'school',
+          c.school.id,
+          JSON.stringify({ route: route.key }),
+        )
+        .run();
     const log = LOGGED[route.key];
     if (log && c.db && (!(out instanceof Response) || out.ok))
       await logAccess(c.db, c.user!.id, route.key, { kind: log.kind, id: c.params[log.param] });
