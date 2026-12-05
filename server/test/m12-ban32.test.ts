@@ -65,14 +65,23 @@ describe('đợt 1 · Vận hành quản giáo viên (D10)', () => {
     expect((await t.get(`/schools/${b.id}`)).status).toBe(200);
   });
 
-  it('xóa giáo viên đã có buổi dạy bị từ chối; chỉ ngừng được', async () => {
+  it('xóa giáo viên đã có buổi dạy vào Thùng rác (0.13.15), lịch sử dạy giữ nguyên', async () => {
     const teacher = await login(srv, A().users.teacher);
     await openLive(teacher, A().id, A().classId);
     await teacher.post(`/schools/${A().id}/classes/${A().classId}/live/end`);
     const ops = await login(srv, A().users.ops);
     const r = await call(ops, 'DELETE', `/schools/${A().id}/teachers/${A().userIds.teacher}`);
-    expect(r.status).toBe(409);
-    expect(r.data.error).toBe('has-sessions');
+    expect(r.status).toBe(200);
+    expect(r.data.taught).toBeGreaterThan(0);
+    // Khôi phục từ Thùng rác để các ca sau vẫn có giáo viên này.
+    const trash = (await ops.get(`/schools/${A().id}/trash`)).data as {
+      id: string;
+      kind: string;
+    }[];
+    const back = await ops.post(
+      `/schools/${A().id}/trash/${trash.find((t) => t.kind === 'teacher')!.id}/restore`,
+    );
+    expect(back.status).toBe(200);
   });
 
   it('giáo viên và Học vụ gọi các đường quản giáo viên bị 403', async () => {
@@ -373,7 +382,7 @@ describe('đợt 4 · xếp lớp ở mục Học sinh (D3, D4)', () => {
     expect(all.find((x) => x.id === s1.id)!.classes).toEqual([]);
   });
 
-  it('giáo viên đăng ký chuyển lớp thì chờ Vận hành duyệt; không còn đường xóa học sinh', async () => {
+  it('giáo viên đăng ký chuyển lớp thì chờ Vận hành duyệt; xóa học sinh vào Thùng rác', async () => {
     const gv = await login(srv, A().users.teacher);
     const ops = await login(srv, A().users.ops);
     const k = (await ops.post(`/schools/${A().id}/classes`, { name: 'Lớp nhận' })).data
@@ -397,7 +406,16 @@ describe('đợt 4 · xếp lớp ở mục Học sinh (D3, D4)', () => {
       id: string;
     }[];
     expect(roster.some((x) => x.id === st.id)).toBe(true);
-    expect((await ops.call('DELETE', `/schools/${A().id}/students/${st.id}`)).status).toBe(405);
+    // 0.13.15: xóa học sinh là chuyển vào Thùng rác (khôi phục được), không mất hồ sơ.
+    expect((await ops.call('DELETE', `/schools/${A().id}/students/${st.id}`)).status).toBe(200);
+    const tr = (await ops.get(`/schools/${A().id}/trash`)).data as { id: string; kind: string }[];
+    expect(
+      (
+        await ops.post(
+          `/schools/${A().id}/trash/${tr.find((t) => t.kind === 'student')!.id}/restore`,
+        )
+      ).status,
+    ).toBe(200);
   });
 });
 

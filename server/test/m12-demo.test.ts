@@ -90,7 +90,10 @@ describe('dữ liệu demo theo tình huống', () => {
     expect(JSON.stringify(r.data.classes)).not.toContain('pin');
     const st = (await qt.get(`/schools/${SID}/students`)).data as any[];
     expect(st.find((x) => x.name === 'Lâm Việt Hùng').status).toBe('stopped');
-    expect((await qt.call('DELETE', `/schools/${SID}/students/${st[0].id}`)).status).toBe(405);
+    // 0.13.15: xóa học sinh vào Thùng rác, khôi phục lại để các ca sau giữ nguyên số liệu.
+    expect((await qt.call('DELETE', `/schools/${SID}/students/${st[0].id}`)).status).toBe(200);
+    const tr = (await qt.get(`/schools/${SID}/trash`)).data as any[];
+    expect((await qt.post(`/schools/${SID}/trash/${tr[0].id}/restore`)).status).toBe(200);
     expect((await qt.get(`/schools/${SID}/grades`)).data).toHaveLength(2);
     // Chưa có buổi nào (lịch đến ở bước 4).
     expect(r.data.counts.sessionsPlanned).toBe(0);

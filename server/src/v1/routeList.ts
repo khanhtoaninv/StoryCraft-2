@@ -90,6 +90,7 @@ export const ROUTES: RouteDef[] = [
   d('sysUserLock', 'POST', '/sys/users/:uid/lock', 'sys', 'school.create'),
   d('sysUserReset', 'POST', '/sys/users/:uid/reset', 'sys', 'school.create'),
   d('sysLogList', 'GET', '/sys/log', 'sys', 'school.create'),
+  d('sysTrash', 'GET', '/sys/trash', 'sys', 'school.create'),
   // Cài đặt của hệ thống (SPEC §15): khóa dịch vụ.
   d('sysApiGet', 'GET', '/sys/settings/api', 'sys', 'school.create'),
   d('sysApiPut', 'PUT', '/sys/settings/api', 'sys', 'school.create'),
@@ -130,6 +131,11 @@ export const ROUTES: RouteDef[] = [
   d('schoolStudents', 'GET', '/schools/:sid/students', 'school', 'people.manage'),
   d('studentImport', 'POST', '/schools/:sid/students/import', 'school', 'people.manage'),
   d('studentGet', 'GET', '/schools/:sid/students/:stid', 'school', 'students.read'),
+  // 0.13.15: xóa là chuyển vào Thùng rác của trường (khôi phục trong 30 ngày).
+  d('studentDelete', 'DELETE', '/schools/:sid/students/:stid', 'school', 'people.manage'),
+  d('trashList', 'GET', '/schools/:sid/trash', 'school', 'people.manage'),
+  d('trashRestore', 'POST', '/schools/:sid/trash/:tid/restore', 'school', 'people.manage'),
+  d('trashPurge', 'DELETE', '/schools/:sid/trash/:tid', 'school', 'people.manage'),
   d('studentMove', 'POST', '/schools/:sid/students/:stid/move', 'school', 'class.manage'),
   d('studentEnroll', 'POST', '/schools/:sid/students/:stid/classes', 'school', 'class.manage'),
   d('studentUpdate', 'PATCH', '/schools/:sid/students/:stid', 'school', 'people.manage'),

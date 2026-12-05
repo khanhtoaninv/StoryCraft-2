@@ -31,6 +31,7 @@ async function makeTempUser(
     email: string;
     academic: boolean;
     schools: string[];
+    teacherSchools?: string[];
     username?: string;
     password?: string;
     displayName?: string;
@@ -71,6 +72,11 @@ async function makeTempUser(
     ...who.schools.map((sid) =>
       c.env.SYS.prepare(
         "INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, 'ops')",
+      ).bind(id, sid),
+    ),
+    ...(who.teacherSchools ?? []).map((sid) =>
+      c.env.SYS.prepare(
+        "INSERT OR IGNORE INTO memberships (user_id, school_id, role, status) VALUES (?, ?, 'teacher', 'active')",
       ).bind(id, sid),
     ),
   ]);
@@ -518,9 +524,17 @@ export const SYS2_H: Record<string, Handler> = {
       : [];
     if (!isEmail(email)) throw fail(400, 'email', 'Email không hợp lệ.');
     if (!name) throw fail(400, 'name', 'Thiếu họ tên.');
-    if (!academic && !schools.length)
-      throw fail(400, 'role', 'Chọn vai Học vụ hoặc ít nhất một trường làm Vận hành.');
-    if ((await schoolIdsKnown(c.env, schools)).length !== schools.length)
+    const teacherSchools = Array.isArray(c.body.teacherSchools)
+      ? [...new Set(c.body.teacherSchools.map((x) => str(x, 64)).filter(Boolean))]
+      : [];
+    if (!academic && !schools.length && !teacherSchools.length)
+      throw fail(
+        400,
+        'role',
+        'Chọn vai Học vụ, hoặc ít nhất một trường làm Vận hành hay giáo viên.',
+      );
+    const known = (await schoolIdsKnown(c.env, [...schools, ...teacherSchools])).length;
+    if (known !== new Set([...schools, ...teacherSchools]).size)
       throw fail(400, 'school', 'Có trường không tồn tại.');
     const username = str(c.body.username, 60).trim().toLowerCase();
     if (username && !USERNAME_RE.test(username))
@@ -542,6 +556,7 @@ export const SYS2_H: Record<string, Handler> = {
       email,
       academic,
       schools,
+      teacherSchools,
       username: username || undefined,
       password: given || undefined,
       displayName: str(c.body.displayName, 40).trim(),

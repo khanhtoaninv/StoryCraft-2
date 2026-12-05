@@ -48,6 +48,7 @@ import { RECORD_H } from './records';
 import { JOURNEY_H } from './journey';
 import { OPS2_H } from './dieuhanh';
 import { TEACHER_H } from './teachers';
+import { classSnap, studentSnap, TRASH_H, trashPut } from './trash';
 import { PROGRESS_H } from './progressApi';
 import { changeMany, dayOf, ENROLL_H, moveAt } from './enroll';
 import { activeSql } from '../../../src/core/rosterAt';
@@ -958,7 +959,8 @@ const BASE_H: Record<string, Handler> = {
     id: c.school!.id,
     name: c.school!.name,
     status: c.school!.status,
-    roles: c.principal!.roles,
+    // Admin không thuộc trường vẫn làm việc của Vận hành (bản 3.21): màn trường coi như có vai Vận hành.
+    roles: c.principal!.admin && !c.principal!.roles.length ? ['ops'] : c.principal!.roles,
     homeroom: c.principal!.homeroom,
     subs: c.principal!.subs,
   }),
@@ -1159,6 +1161,8 @@ const BASE_H: Record<string, Handler> = {
   classDelete: async (c) => {
     const cls = await classOf(c, c.params.cid);
     await endClassLive(c, cls.id, 'class-deleted');
+    // 0.13.15: vào Thùng rác trước khi bỏ các dòng (khôi phục được trong 30 ngày).
+    await trashPut(c, 'class', cls.id, cls.name, await classSnap(c, cls.id));
     await db(c).batch([
       { sql: 'DELETE FROM student_classes WHERE class_id = ?', params: [cls.id] },
       { sql: 'DELETE FROM class_curricula WHERE class_id = ?', params: [cls.id] },
@@ -1357,6 +1361,16 @@ const BASE_H: Record<string, Handler> = {
           to: l.to_at,
         })),
     };
+  },
+
+  studentDelete: async (c) => {
+    const st = await studentOf(c);
+    await trashPut(c, 'student', st.id, st.display_name, await studentSnap(c, st.id));
+    await db(c).batch([
+      { sql: 'DELETE FROM student_classes WHERE student_id = ?', params: [st.id] },
+      { sql: 'DELETE FROM students WHERE id = ?', params: [st.id] },
+    ]);
+    return { ok: true };
   },
 
   studentUpdate: async (c) => {
@@ -1810,6 +1824,7 @@ const H: Record<string, Handler> = {
   ...JOURNEY_H,
   ...OPS2_H,
   ...TEACHER_H,
+  ...TRASH_H,
   ...PROGRESS_H,
   ...ENROLL_H,
   ...SYS2_H,

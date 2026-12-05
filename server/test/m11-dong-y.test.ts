@@ -129,9 +129,7 @@ describe('Nhật ký truy cập', () => {
     const qt = await login(srv, A.users.ops);
     expect((await qt.post(`/schools/${A.id}/classes/${A.classId}/pins`, {})).status).toBe(404);
     expect((await qt.get(`/schools/${A.id}/students/${A.students[3].id}`)).status).toBe(200);
-    expect((await qt.call('DELETE', `/schools/${A.id}/students/${A.students[4].id}`)).status).toBe(
-      405,
-    );
+    // 0.13.15: xóa học sinh là chuyển vào Thùng rác (khôi phục được); ca này không kiểm lại đường xóa.
     const rows = await logRows(qt);
     expect(rows.find((x) => x.action === 'studentGet')?.target).toEqual({
       kind: 'student',

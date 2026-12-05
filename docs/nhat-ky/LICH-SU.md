@@ -2,6 +2,13 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.15: Thùng rác, màn Admin Giáo viên, Học sinh, Lớp (05/12/2026)
+- **Lệnh:** "code lần lượt tất cả các đợt"; B2, B3, B4. Quyết định của người dùng: xóa là chuyển vào Thùng rác; ngừng học là nghỉ nhưng giữ hồ sơ.
+- **Thùng rác (máy chủ):** migration `sch/0018_thung_rac` (bảng `trash`: ảnh chụp các dòng đã bỏ, 30 ngày); `server/src/v1/trash.ts`. `DELETE /schools/:sid/classes/:cid`, `DELETE .../teachers/:uid` và đường mới `DELETE .../students/:stid` chụp rồi bỏ; `GET /schools/:sid/trash`, `POST .../trash/:tid/restore`, `DELETE .../trash/:tid` (xóa hẳn); `GET /sys/trash` gộp mọi trường (Admin). Dữ liệu buổi (điểm danh, sản phẩm, báo cáo) không bị xóa theo. Xóa giáo viên đã dạy không còn bị chặn (lịch sử dạy giữ). Nhật ký hệ thống: `trash.put`, `trash.restore`, `trash.purge`.
+- **Màn Admin** (`src/app/SysRoster.tsx`; menu Hệ thống thêm Giáo viên, Học sinh, Lớp, Thùng rác): danh sách gộp mọi trường (chọn một trường để lọc), tìm, chip trạng thái, chọn nhiều, thanh hàng loạt (Ngừng dạy; Chuyển vào Thùng rác… có hỏi nêu số mục và thời hạn); Thùng rác có Khôi phục và Xóa hẳn (hỏi riêng). Bấm hàng mở trang giáo viên, hồ sơ học sinh, trang lớp có sẵn của Vận hành (Admin vào được: `GET /schools/:sid` trả vai `ops` cho Admin không thuộc trường). "+ Tạo giáo viên" mở form Tạo tài khoản kèm danh sách "Giáo viên của các trường" (`teacherSchools`).
+- **Tự quyết:** (1) danh sách gộp bằng cách đọc từng trường ở máy khách (mỗi trường một kho riêng), chưa có phân trang chung; (2) Gán lớp, Chuyển lớp, Bảo lưu, Ngừng học, nhập Excel dùng trang Học sinh của trường (liên kết từ màn Admin) thay vì làm lại; (3) bản phác ghi "Bảo lưu / Ngừng học" ở hàng, chưa có ở màn Admin gộp.
+- **Test:** `server/test/m13b-thung-rac.test.ts`, `m13b-admin-lam-tat.test.ts`; sửa `m12-ban32`, `m11-dong-y`, `m12-demo` (xóa học sinh vào Thùng rác, giáo viên đã dạy xóa được); e2e `m13b-admin-thung-rac.spec.ts`.
+- **Đề nghị sửa đặc tả:** §15: Thùng rác 30 ngày cho lớp, học sinh, giáo viên (bỏ "không xóa học sinh"; ngừng học vẫn giữ hồ sơ); Admin có màn Giáo viên, Học sinh, Lớp, Thùng rác.
 ## Đợt 0.13.14: Admin làm tất, quyền (05/12/2026)
 - **Lệnh:** "code lần lượt tất cả các đợt"; B1. Quyết định của người dùng: Admin mở hoàn toàn mọi dữ liệu và thao tác, luôn ghi nhật ký.
 - **Quyền:** `server/src/can.ts`: cột Admin của bảng PERMS và EXTRA thành `T` (như Vận hành) ở mọi hàng của Vận hành và của giáo viên (dạy, ghi chú, báo cáo); `students.data` và `recording.open` `T_log`; `note.own` giữ `none`. `KIEN-TRUC.md` 12.4 cập nhật cột Admin và ghi bản 3.21 thay K4 (Học vụ vẫn K4).

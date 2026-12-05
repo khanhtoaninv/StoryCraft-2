@@ -9,17 +9,44 @@ import { Card, Empty } from './OpsKit';
 import { showLink } from './linkDialog';
 import { Schools } from './SchoolsAdmin';
 import { Settings } from './SysSettings';
-import { Users } from './UsersAdmin';
+import { SysClasses, SysStudents, SysTeachers, SysTrash } from './SysRoster';
+import { CreateUser, Users } from './UsersAdmin';
 
 const TITLE: Record<SysTab, string> = {
   truong: 'Trường',
   'tai-khoan': 'Tài khoản người dùng',
+  'giao-vien': 'Giáo viên',
+  'hoc-sinh': 'Học sinh',
+  lop: 'Lớp',
+  'thung-rac': 'Thùng rác',
   'nhat-ky': 'Nhật ký hệ thống',
   'cai-dat': 'Cài đặt',
 };
 const dt = (t: number | null) => (t ? new Date(t).toLocaleString('vi-VN') : '—');
 
 export { showLink };
+
+/** Giáo viên: danh sách các trường; "+ Tạo giáo viên" mở form tạo tài khoản (chọn trường làm giáo viên). */
+function TeachersTab() {
+  const [creating, setCreating] = useState(false);
+  const [rev, setRev] = useState(0);
+  return (
+    <>
+      <SysTeachers key={rev} onCreate={() => setCreating(true)} />
+      {creating && (
+        <CreateUser
+          title="Tạo giáo viên"
+          onClose={() => setCreating(false)}
+          onDone={() => {
+            setCreating(false);
+            setRev((v) => v + 1);
+          }}
+          onOpenEmail={() => setCreating(false)}
+        />
+      )}
+    </>
+  );
+}
 
 export function SysPages({ tab }: { tab: SysTab }) {
   return (
@@ -31,6 +58,10 @@ export function SysPages({ tab }: { tab: SysTab }) {
           <Shell title={TITLE[tab]} crumbs={[{ label: 'Hệ thống', href: '#/he-thong' }]}>
             {tab === 'truong' && <Schools />}
             {tab === 'tai-khoan' && <Users meId={me.user.id} />}
+            {tab === 'giao-vien' && <TeachersTab />}
+            {tab === 'hoc-sinh' && <SysStudents />}
+            {tab === 'lop' && <SysClasses />}
+            {tab === 'thung-rac' && <SysTrash />}
             {tab === 'nhat-ky' && <SysLog />}
             {tab === 'cai-dat' && <Settings />}
           </Shell>

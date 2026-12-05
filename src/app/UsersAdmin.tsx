@@ -593,14 +593,16 @@ function InviteUser({ onClose, onDone }: { onClose: () => void; onDone: () => vo
 
 /* ---------- Tạo tài khoản (mật khẩu tạm) ---------- */
 
-function CreateUser({
+export function CreateUser({
   onClose,
   onDone,
   onOpenEmail,
+  title = 'Tạo tài khoản',
 }: {
   onClose: () => void;
   onDone: () => void;
   onOpenEmail: (email: string) => void;
+  title?: string;
 }) {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -613,6 +615,7 @@ function CreateUser({
   const [bio, setBio] = useState('');
   const [academic, setAcademic] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
+  const [teach, setTeach] = useState<string[]>([]);
   const [schools, setSchools] = useState<SchoolRow[] | null>(null);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
@@ -634,7 +637,7 @@ function CreateUser({
   const ready =
     /^\S+@\S+\.\S+$/.test(email.trim()) &&
     name.trim() !== '' &&
-    (academic || picked.length > 0) &&
+    (academic || picked.length > 0 || teach.length > 0) &&
     !userBad &&
     !passBad &&
     !phoneBad;
@@ -654,6 +657,7 @@ function CreateUser({
       bio: bio.trim(),
       academic,
       opsSchools: picked,
+      teacherSchools: teach,
     });
     setBusy(false);
     if (!r.ok) {
@@ -671,7 +675,7 @@ function CreateUser({
   };
   return (
     <Drawer
-      title="Tạo tài khoản"
+      title={title}
       onClose={onClose}
       testId="sys-create-dialog"
       footer={
@@ -860,6 +864,26 @@ function CreateUser({
                   }
                 />
                 {s.name}
+              </label>
+            </li>
+          ))}
+        </ul>
+        <p className="acc-muted">Giáo viên của các trường:</p>
+        <ul className="acc-list usr-pick">
+          {shown.map((sc) => (
+            <li key={sc.id}>
+              <label className="acc-row">
+                <input
+                  type="checkbox"
+                  checked={teach.includes(sc.id)}
+                  data-testid="sys-create-teach"
+                  onChange={(e) =>
+                    setTeach(
+                      e.target.checked ? [...teach, sc.id] : teach.filter((x) => x !== sc.id),
+                    )
+                  }
+                />
+                {sc.name}
               </label>
             </li>
           ))}

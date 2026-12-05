@@ -22,6 +22,20 @@ describe('Admin làm tất', () => {
     for (const p of ['/classes', '/students', '/members', `/classes/${A.classId}/students`])
       expect((await sys.get(`/schools/${A.id}${p}`)).status, p).toBe(200);
 
+    // Màn trường coi Admin có vai Vận hành; tạo giáo viên của trường qua form Tạo tài khoản.
+    expect((await sys.get(`/schools/${A.id}`)).data.roles).toEqual(['ops']);
+    const gv = await sys.post('/sys/users', {
+      name: 'Cô Giáo Mới',
+      email: 'gv-moi@e2e.local',
+      teacherSchools: [A.id],
+    });
+    expect(gv.status, gv.text).toBe(200);
+    const members = (await sys.get(`/schools/${A.id}/members`)).data as {
+      id: string;
+      roles: string[];
+    }[];
+    expect(members.find((m) => m.id === gv.data.id)?.roles).toEqual(['teacher']);
+
     // Ghi: lập lớp mới (việc của Vận hành); Học vụ không làm được.
     const made = await sys.post(`/schools/${A.id}/classes`, { name: 'Lớp do Admin lập' });
     expect(made.status, made.text).toBe(200);

@@ -2,11 +2,12 @@
 // - Tạo: email đã có tài khoản thì thành giáo viên ngay; chưa có thì tạo lời mời ("Chờ nhận lời mời").
 // - Sửa: họ tên, số điện thoại. Ngừng / mở lại: dòng thành viên `teacher` đổi `status` (vai khác của người đó giữ nguyên);
 //   lớp người đó chủ nhiệm thành "chưa có chủ nhiệm", buổi chưa dạy được phân dạy thay bỏ phân công.
-// - Xóa: chỉ khi chưa có buổi đã dạy (kể cả dạy thay); có buổi thì từ chối, chỉ ngừng được.
+// - Xóa (0.13.15): chuyển vào Thùng rác của trường (khôi phục trong 30 ngày); lịch sử dạy giữ nguyên.
 import { cleanName, isEmail } from '../../../src/core/rosterRules';
 import { createInvites, type Ctx, type Handler } from './api';
 import { fail, str } from './http';
 import { sysLog } from './sysAdmin';
+import { teacherSnap, trashPut } from './trash';
 
 async function teacherRow(c: Ctx, uid: string) {
   const r = await c.env.SYS.prepare(
@@ -94,14 +95,9 @@ export const TEACHER_H: Record<string, Handler> = {
 
   teacherDelete: async (c) => {
     const t = await teacherRow(c, c.params.uid);
-    const n = await taughtCount(c, t.id);
-    if (n > 0)
-      throw fail(
-        409,
-        'has-sessions',
-        `Giáo viên đã dạy ${n} buổi nên không xóa được (giữ lịch sử dạy). Dùng "Ngừng" thay cho xóa.`,
-        { taught: n },
-      );
+    // 0.13.15: xóa là vào Thùng rác (khôi phục được); lịch sử dạy vẫn giữ nên không còn chặn khi đã có buổi.
+    const taught = await taughtCount(c, t.id);
+    await trashPut(c, 'teacher', t.id, t.name, await teacherSnap(c, t.id));
     await c.env.SYS.prepare(
       "DELETE FROM memberships WHERE user_id = ? AND school_id = ? AND role = 'teacher'",
     )
@@ -109,6 +105,6 @@ export const TEACHER_H: Record<string, Handler> = {
       .run();
     await releaseClasses(c, t.id);
     await sysLog(c, 'teacher.delete', { kind: 'user', id: t.id }, { school: c.school!.id });
-    return { ok: true };
+    return { ok: true, taught };
   },
 };
