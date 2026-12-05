@@ -4,7 +4,7 @@
 > Lịch sử: `docs/nhat-ky/LICH-SU.md` (tra `grep -n "^## "`). Đặc tả: `docs/SPEC.md` **bản 3.20**. Mốc: `KE-HOACH-DUNG.md`. Kiến trúc: `KIEN-TRUC.md` 12.8–9. Vận hành: `MO-HINH-VAN-HANH.md` (rev 25; `SPEC.md` thắng).
 
 ## Bàn giao
-- **Phiên bản app:** `0.13.15` (mốc 13a; `0.13.15` = Thùng rác, màn Admin Giáo viên / Học sinh / Lớp; `0.13.14` = Admin làm tất (quyền); `0.13.13` = Thoát về Thư viện, tạo tài khoản kèm username; `0.13.12` = bố cục lớp phủ Dạy thử; `0.13.1` = cả năm đợt). Mức 3 `0.13.1` đạt (`LICH-SU.md` "Đợt 0.13.1").
+- **Phiên bản app:** `0.13.15` (mốc 13a; `0.13.15` = Thùng rác, màn Admin Giáo viên / Học sinh / Lớp; `0.13.14` = Admin làm tất (quyền); `0.13.13` = Thoát về Thư viện, tạo tài khoản kèm username; `0.13.12` = bố cục lớp phủ Dạy thử; `0.13.1` = cả năm đợt). Mức 3 `0.13.1` đạt (`LICH-SU.md` "Đợt 0.13.1"). Gộp từ main: `dev:lan` (HTTPS cho máy cùng mạng, VAN-HANH mục 1) và cấu hình triển khai Cloudflare môi trường Thử (VAN-HANH mục 6) đã có trong main.
 - Course: `formatVersion` 14.
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
