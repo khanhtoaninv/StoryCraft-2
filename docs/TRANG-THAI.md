@@ -9,7 +9,7 @@
 - **Mốc:** 0–10 xong. Mốc 11: duyệt phần nền. **Mốc 12: đã chốt (03/12/2026, `0.12.175`)**, kèm nợ xem tay (`LICH-SU.md` "Chốt mốc 12"). **Mốc 13a (màn đang dạy): đã code `0.13.1`** theo bản phác đã duyệt (`docs/ban-phac/mo-13a/man-dang-day.html`): mã ở `src/teach/`, đối chiếu và chỗ lệch ở `LICH-SU.md` "Đợt 0.13.1". **Kế: xem tay (âm thanh, hoạt ảnh quay, Alt+kéo nhân đôi, kéo góc, bảng nhỏ, thư viện + Thêm, điểm danh thật), rồi duyệt 13a.**
 
 ## Việc dở dang (bước kế tiếp)
-0. **Admin tải chậm (`0.13.18`–`0.13.20`, đã code; mức 2 đạt, chưa mức 3).** Số đo: Quản trị / Tài khoản 5–10 ms; quét 166 trường nguội ~26 giây (mỗi trường là một Durable Object, nguội ~150 ms); đã sửa bằng đường gộp, mặc định một trường, hủy yêu cầu, sổ `school_stats`. **Chưa xem tay trên dữ liệu thật:** lần đầu màn Trường / Thùng rác vẫn chậm một lần (sổ trống), mục "vài phút khi quay lại" chưa giải thích hết (có thể do dữ liệu thật nặng hơn, StrictMode gọi đôi); nếu còn chậm, đo bằng `node server/scripts/do-admin.mjs` trên máy chủ riêng (đầu tệp có cách chạy). Chờ duyệt: bản phác `docs/ban-phac/admin-tai-khoan/giao-vien-hoc-sinh.html`; "Đề nghị sửa đặc tả" các đợt `0.13.13`–`0.13.19`. Lỗi sẵn: `countries.test.ts` (thiếu `world-atlas`). E2e đầy đủ phải chia phần (liền hơn ~350 ca thì quá hạn 30 giây).
+0. **Admin tải chậm (`0.13.18`–`0.13.20`): đã code, mức 2 đạt, chưa mức 3, chưa xem tay trên dữ liệu thật.** Nguyên nhân: quét 166 trường nguội ~26 giây (mỗi trường một Durable Object). Đã sửa: đường gộp, mặc định một trường, hủy yêu cầu, sổ `school_stats`. Lần đầu màn Trường / Thùng rác vẫn chậm một lần (sổ trống). "Vài phút khi quay lại" chưa giải thích hết: nếu còn chậm, đo bằng `server/scripts/do-admin.mjs` (cách chạy ở đầu tệp). Chờ duyệt: bản phác `docs/ban-phac/admin-tai-khoan/giao-vien-hoc-sinh.html`; "Đề nghị sửa đặc tả" `0.13.13`–`0.13.19`. Lỗi sẵn: `countries.test.ts` (thiếu `world-atlas`).
 1. **Xem tay 13a** theo danh sách ở mục Bàn giao; hạn chế đã biết ở `LICH-SU.md` "Đợt 0.13.1".
 2. **Xem tay `.165`** (chưa xem bằng mắt): lớp xem đè (bài App, PDF, Video, Audio), phím Esc thật khi toàn màn hình, hộp Chọn từ giáo trình, "+ Tạo" → Bài HTML trong buổi, đường "Thoát" từ Hôm nay / lịch.
 3. **Còn hạn chế:** từ trang một mục vào "Sửa" rồi thoát ra Thư viện thì mất chữ tìm.
@@ -28,7 +28,7 @@
 
 ## Chờ duyệt
 - Ảnh tương tác `.108`–`.113`; 7 điểm tự quyết ở SPEC 3.3.
-- Đề nghị sửa SPEC (mới nhất: "Thảo luận: Xong / Chưa xong" ở `LICH-SU.md`): §11.8 (`.162`, `.164`, `.165`: "+ Tạo" trong buổi bớt loại; "Xem" / "Dạy" mở đè; vòng đời buổi theo giờ), §11.5 (`.160`), §11.7 / §11.8 (`.168`: Link YouTube xem trong app; bỏ dòng gợi ý lesson; nút Xem; thanh Thư viện một hàng), định nghĩa và bố cục Set (`.169`: Set chỉ cùng chủ, cha dẫn đầu; ✕ trên cha giải tán; bìa phẳng), `.170` (ô Loại thay chip, tên và thứ tự menu Admin, bìa thẻ màu theo loại, khối cây Giáo trình 36px), `.171`–`.173` (chi tiết ở `LICH-SU.md`). Chưa làm ở hồ sơ: cột trái "lớp phụ trách", "buổi sắp tới", thống kê buổi (mới có trường, vai, số tài nguyên).
+- Đề nghị sửa SPEC: §11.8 (`.162`–`.165`), §11.5 (`.160`), §11.7 / §11.8 (`.168`), Set (`.169`), `.170`–`.173`, `0.13.13`–`0.13.19` (chi tiết ở `LICH-SU.md`, mục "Thảo luận: Xong / Chưa xong"). Chưa làm ở hồ sơ: cột trái "lớp phụ trách", "buổi sắp tới", thống kê buổi.
 - "Tự quyết", "Đề nghị sửa đặc tả" của các đợt `.1`–`.72`, `.140`: "Bản lưu mục cũ" trong `LICH-SU.md`.
 
 ## Thảo luận chưa chốt
