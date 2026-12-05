@@ -216,29 +216,34 @@ export const TRASH_H: Record<string, Handler> = {
         name: string;
       }>()
     ).results;
-    const out: unknown[] = [];
-    for (const s of schools) {
-      const store = schoolDb(c.env, s.id);
-      await store.run('DELETE FROM trash WHERE deleted_at < ?', [Date.now() - TRASH_DAYS * DAY]);
-      const rows = await store.all<{
+    // Đọc song song theo lô 8; chỉ lấy mục còn hạn (việc xóa mục quá hạn làm ở đường Thùng rác của từng trường, không ghi
+    // trong đường GET này).
+    const keep = Date.now() - TRASH_DAYS * DAY;
+    const one = async (s: (typeof schools)[number]) => {
+      const rows = await schoolDb(c.env, s.id).all<{
         id: string;
         kind: string;
         ref_id: string;
         name: string;
         deleted_at: number;
-      }>('SELECT id, kind, ref_id, name, deleted_at FROM trash ORDER BY deleted_at DESC');
-      for (const r of rows)
-        out.push({
-          id: r.id,
-          schoolId: s.id,
-          schoolName: s.name,
-          kind: r.kind,
-          refId: r.ref_id,
-          name: r.name,
-          deletedAt: r.deleted_at,
-          expiresAt: r.deleted_at + TRASH_DAYS * DAY,
-        });
-    }
+      }>(
+        'SELECT id, kind, ref_id, name, deleted_at FROM trash WHERE deleted_at >= ? ORDER BY deleted_at DESC',
+        [keep],
+      );
+      return rows.map((r) => ({
+        id: r.id,
+        schoolId: s.id,
+        schoolName: s.name,
+        kind: r.kind,
+        refId: r.ref_id,
+        name: r.name,
+        deletedAt: r.deleted_at,
+        expiresAt: r.deleted_at + TRASH_DAYS * DAY,
+      }));
+    };
+    const out: unknown[] = [];
+    for (let i = 0; i < schools.length; i += 8)
+      out.push(...(await Promise.all(schools.slice(i, i + 8).map(one))).flat());
     return out;
   },
 };

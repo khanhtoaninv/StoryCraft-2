@@ -474,7 +474,7 @@ function InviteUser({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    void api<SchoolRow[]>('GET', '/sys/schools').then((r) => {
+    void api<SchoolRow[]>('GET', '/sys/schools?lite=1').then((r) => {
       if (r.ok) setSchools(r.data.filter((s) => s.status === 'active'));
     });
   }, []);
@@ -622,7 +622,7 @@ export function CreateUser({
   const [err, setErr] = useState<{ message: string; taken: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    void api<SchoolRow[]>('GET', '/sys/schools').then((r) => {
+    void api<SchoolRow[]>('GET', '/sys/schools?lite=1').then((r) => {
       if (r.ok) setSchools(r.data.filter((s) => s.status === 'active'));
     });
   }, []);

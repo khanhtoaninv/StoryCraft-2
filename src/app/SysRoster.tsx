@@ -50,22 +50,22 @@ const fold = (s: string) =>
 const KIND_NAME = { class: 'Lớp', student: 'Học sinh', teacher: 'Giáo viên' } as const;
 const daysLeft = (t: number) => Math.max(0, Math.ceil((t - Date.now()) / 86_400_000));
 
-/** Danh sách trường đang dùng. */
+/** Danh sách trường đang dùng (bản nhẹ: chỉ mã, tên, trạng thái). */
 function useSchools() {
   const [schools, setSchools] = useState<SchoolLite[] | null>(null);
   useEffect(() => {
-    void api<SchoolLite[]>('GET', '/sys/schools').then((r) =>
+    void api<SchoolLite[]>('GET', '/sys/schools?lite=1').then((r) =>
       setSchools(r.ok ? r.data.filter((s) => s.status !== 'deleted') : []),
     );
   }, []);
   return schools;
 }
 
-/** Đọc cùng một đường của từng trường (hoặc một trường) rồi gắn mã trường vào từng dòng. */
+/** Đọc danh sách của mọi trường (hoặc một trường) trong một lượt gọi; máy chủ gắn mã và tên trường vào từng dòng. */
 function useAcross<T>(
   schools: SchoolLite[] | null,
   only: string,
-  path: (sid: string) => string,
+  kind: 'members' | 'students' | 'classes',
   rev: number,
 ) {
   const [rows, setRows] = useState<(T & { sid: string; school: string })[] | null>(null);
@@ -73,28 +73,19 @@ function useAcross<T>(
   useEffect(() => {
     if (!schools) return;
     let off = false;
-    const list = only ? schools.filter((s) => s.id === only) : schools;
-    void Promise.all(
-      list.map(async (s) => {
-        const r = await api<T[] | { students: T[] }>('GET', path(s.id));
-        if (!r.ok)
-          return { ok: false as const, rows: [] as (T & { sid: string; school: string })[] };
-        const data = Array.isArray(r.data) ? r.data : r.data.students;
-        return {
-          ok: true as const,
-          rows: data.map((x) => ({ ...x, sid: s.id, school: s.name })),
-        };
-      }),
-    ).then((parts) => {
+    const q = only ? `?school=${encodeURIComponent(only)}` : '';
+    void api<{ rows: (T & { sid: string; school: string })[]; failed: number }>(
+      'GET',
+      `/sys/across/${kind}${q}`,
+    ).then((r) => {
       if (off) return;
-      setFailed(parts.filter((p) => !p.ok).length);
-      setRows(parts.flatMap((p) => p.rows));
+      setFailed(r.ok ? r.data.failed : 1);
+      setRows(r.ok ? r.data.rows : []);
     });
     return () => {
       off = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `path` chỉ đổi theo hàm cố định của từng màn
-  }, [schools, only, rev]);
+  }, [schools, only, kind, rev]);
   return { rows, failed };
 }
 
@@ -208,7 +199,7 @@ export function SysTeachers({ onCreate }: { onCreate: () => void }) {
   const { rows, failed } = useAcross<Member>(
     schools,
     only,
-    (sid) => `/schools/${sid}/members`,
+    'members',
     rev,
   );
   const s = useSel();
@@ -398,7 +389,7 @@ export function SysStudents() {
   const { rows, failed } = useAcross<SchoolStudent>(
     schools,
     only,
-    (sid) => `/schools/${sid}/students`,
+    'students',
     rev,
   );
   const s = useSel();
@@ -580,7 +571,7 @@ export function SysClasses() {
   const { rows, failed } = useAcross<ClassLite>(
     schools,
     only,
-    (sid) => `/schools/${sid}/classes`,
+    'classes',
     rev,
   );
   const s = useSel();

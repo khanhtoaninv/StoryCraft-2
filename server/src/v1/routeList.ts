@@ -91,6 +91,7 @@ export const ROUTES: RouteDef[] = [
   d('sysUserReset', 'POST', '/sys/users/:uid/reset', 'sys', 'school.create'),
   d('sysLogList', 'GET', '/sys/log', 'sys', 'school.create'),
   d('sysTrash', 'GET', '/sys/trash', 'sys', 'school.create'),
+  d('sysAcross', 'GET', '/sys/across/:kind', 'sys', 'school.create'),
   // Cài đặt của hệ thống (SPEC §15): khóa dịch vụ.
   d('sysApiGet', 'GET', '/sys/settings/api', 'sys', 'school.create'),
   d('sysApiPut', 'PUT', '/sys/settings/api', 'sys', 'school.create'),

@@ -1797,7 +1797,41 @@ const BASE_H: Record<string, Handler> = {
       );
     return { ok: true };
   },
+
+  /**
+   * Admin: danh sách giáo viên / học sinh / lớp của mọi trường trong một lượt (0.13.18). Dùng lại đúng hàm xử lý
+   * của từng trường, đọc song song theo lô 8 (mỗi trường là một Durable Object riêng). `?school=` chỉ đọc một trường.
+   */
+  sysAcross: async (c) => {
+    const key = ACROSS[c.params.kind];
+    if (!key) throw fail(404, 'path', 'Không có đường này.');
+    const only = c.url.searchParams.get('school') ?? '';
+    const schools = (
+      await c.env.SYS.prepare(
+        "SELECT id, name, status FROM schools WHERE status != 'deleted' ORDER BY name",
+      ).all<SchoolRow>()
+    ).results.filter((s) => !only || s.id === only);
+    const principal = { ...userPrincipal(c.user!), roles: [] as SchoolRole[] };
+    let failed = 0;
+    const one = async (s: SchoolRow) => {
+      try {
+        const sub: Ctx = { ...c, params: { sid: s.id }, school: s, db: schoolDb(c.env, s.id), principal };
+        const list = (await H[key](sub)) as Record<string, unknown>[];
+        return list.map((x) => ({ ...x, sid: s.id, school: s.name }));
+      } catch {
+        failed++;
+        return [];
+      }
+    };
+    const rows: unknown[] = [];
+    for (let i = 0; i < schools.length; i += 8)
+      rows.push(...(await Promise.all(schools.slice(i, i + 8).map(one))).flat());
+    return { rows, failed };
+  },
 };
+
+/** Loại danh sách gộp của Admin → hàm xử lý của từng trường. */
+const ACROSS: Record<string, string> = { members: 'members', students: 'schoolStudents', classes: 'classes' };
 
 const H: Record<string, Handler> = {
   ...BASE_H,

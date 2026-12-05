@@ -5409,3 +5409,11 @@ Nguyên văn các mục đã rút khỏi `TRANG-THAI.md`, không mất thông ti
 - `npm run dev:server` chạy qua `server/scripts/dev-server.mjs` đặt `X_LOCAL_OBSERVABILITY=false` (tệp `.env` không có tác dụng). Đo: yêu cầu đọc từ ~100 ms xuống ~10 ms; thư mục `observability` không còn được tạo.
 - Mỗi màn Admin gọi 4–14 yêu cầu, bị gọi đôi ở bản dev do React StrictMode; bản build không bị. Chưa tối ưu thêm.
 - Chưa chạy test.
+
+## Đợt 0.13.18: Admin tải nhanh hơn, không quét từng trường từ trình duyệt (05/12/2026)
+- Nguyên nhân: dữ liệu cục bộ có 166 trường. Màn Giáo viên / Học sinh / Lớp gọi `/sys/schools` (đếm từng trường) rồi bắn 166 yêu cầu song song; Thùng rác đọc tuần tự 166 trường và chạy `DELETE` trong đường GET.
+- Bước 1: `GET /sys/schools?lite=1` chỉ trả mã, tên, trạng thái (không hỏi kho từng trường). Các hộp chọn trường của `UsersAdmin.tsx` (2 hộp) và `SysRoster.tsx` dùng bản nhẹ; hộp "thêm Vận hành" và màn Trường giữ bản đầy đủ vì hiện số lớp, Vận hành.
+- Bước 2: đường mới `GET /sys/across/:kind` (`members`, `students`, `classes`; `?school=` lọc một trường) tái dùng hàm xử lý của từng trường, đọc song song theo lô 8, trả `{rows, failed}`. `SysRoster.tsx` gọi một lượt thay cho N lượt.
+- Bước 3: `GET /sys/trash` đọc theo lô 8, lọc mục còn hạn trong câu SELECT, bỏ `DELETE` khỏi đường GET.
+- Tự quyết: mục Thùng rác quá hạn không còn bị xóa khi Admin xem danh sách gộp (vẫn xóa ở đường Thùng rác của từng trường); chỉ ẩn khỏi danh sách.
+- Chưa đo thời gian thật (cần đăng nhập Admin). Chưa chạy test.

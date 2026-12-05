@@ -146,6 +146,9 @@ export const SYS2_H: Record<string, Handler> = {
         "SELECT id, name, status, created_at FROM schools WHERE status != 'deleted' ORDER BY name",
       ).all<{ id: string; name: string; status: string; created_at: number }>()
     ).results;
+    // Bản nhẹ cho hộp chọn trường: không hỏi kho từng trường (0.13.18).
+    if (c.url.searchParams.get('lite') === '1')
+      return rows.map((r) => ({ id: r.id, name: r.name, status: r.status }));
     const lo = atLocal(mondayOf(localDate(now())), '00:00');
     // Mỗi trường là một Durable Object riêng: đọc song song theo lô 8 để danh sách không chậm dần khi có nhiều trường.
     const one = async (r: (typeof rows)[number]) => {
