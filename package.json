@@ -1,7 +1,7 @@
 {
   "name": "storycraft",
   "private": true,
-  "version": "0.13.16",
+  "version": "0.13.17",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "dev:server": "wrangler dev --config server/wrangler.toml --ip 127.0.0.1 --port 8787",
+    "dev:server": "node server/scripts/dev-server.mjs",
     "seed:server": "node server/scripts/seed.mjs",
     "demo": "node server/scripts/demo.mjs",
     "gen:server": "node server/scripts/gen-course-check.mjs",

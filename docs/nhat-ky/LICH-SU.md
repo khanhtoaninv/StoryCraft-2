@@ -5403,3 +5403,9 @@ Nguyên văn các mục đã rút khỏi `TRANG-THAI.md`, không mất thông ti
 - Kiểm: `server/test/m12-demo.test.ts` thêm 1 ca (12/12 đạt). Chưa chạy e2e.
 - Chưa làm: điểm cho 3 em còn trống; kiểm tab Live, Hoạt động, btvn của demo.
 - Tự quyết: username kiểu `co.lan` (4–30 ký tự); hồ sơ để trống ở 1 trong 6 em để thấy trạng thái chưa có thông tin.
+
+## Đợt 0.13.17: máy chủ thử không ghi truy vết (05/12/2026)
+- Nguyên nhân tải chậm: kho truy vết cục bộ của wrangler (`server/.wrangler/state/v3/observability`, sqlite) phình tới 546 MB (khoảng 1,5 MB mỗi phút khi dùng); dữ liệu D1 chỉ 1,2 MB. Đã xóa kho cũ.
+- `npm run dev:server` chạy qua `server/scripts/dev-server.mjs` đặt `X_LOCAL_OBSERVABILITY=false` (tệp `.env` không có tác dụng). Đo: yêu cầu đọc từ ~100 ms xuống ~10 ms; thư mục `observability` không còn được tạo.
+- Mỗi màn Admin gọi 4–14 yêu cầu, bị gọi đôi ở bản dev do React StrictMode; bản build không bị. Chưa tối ưu thêm.
+- Chưa chạy test.
