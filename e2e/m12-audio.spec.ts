@@ -5,6 +5,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__scPlay */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { exitToLibrary } from './leaveKit';
 import { freshSchool, loginPage } from './m11Kit';
 
 /** Tệp WAV thật (đơn kênh 8 kHz, tiếng rất nhỏ) dài `sec` giây. */
@@ -90,8 +91,7 @@ async function save(page: Page) {
 }
 /** "Thoát": áp dụng bản đang sửa rồi về trang Chi tiết. */
 async function leave(page: Page) {
-  await page.getByTestId('edit-exit').click();
-  await expect(page).toHaveURL(/#\/thu-vien\/[\w-]+$/);
+  await exitToLibrary(page);
 }
 
 const audioState = (page: Page) =>

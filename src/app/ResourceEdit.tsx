@@ -42,7 +42,7 @@ import { NeedSchool, trialPage } from './KhoBai';
 import { TeachShell } from './TeachShell';
 import { useLeaveGate, useLeaveGuard } from './leaveGuard';
 import { useReadingSave } from './useReadingSave';
-import { placeCrumbs } from './libPlace';
+import { openFolderNext, placeCrumbs, TAB_HASH } from './libPlace';
 import { ScreenHead } from './ScreenHead';
 import { useLibPlace } from './useLibPlace';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
@@ -387,6 +387,7 @@ function Form({
   const leaveRead = async (to: string) => {
     const out = () => {
       release();
+      if (to === TAB_HASH[place.tab]) openFolderNext(place.tab, place.folder);
       location.hash = to;
     };
     if (!dirty) return out();
@@ -422,10 +423,16 @@ function Form({
     gate.current = (to) => void guard(() => leaveRead(to));
   });
 
-  /** Thanh đầu chung: "Thoát" về trang Chi tiết. Loại chưa chuyển không gắn Esc (giữ cách sửa cũ). */
+  /** Về Thư viện, đúng tab và thư mục của mục. */
+  const goLib = () => {
+    openFolderNext(place.tab, place.folder);
+    go(TAB_HASH[place.tab]);
+  };
+
+  /** Thanh đầu chung: "Thoát" về Thư viện (đúng thư mục). Loại chưa chuyển không gắn Esc (giữ cách sửa cũ). */
   const head = (leaf: ReactNode, backTest?: string) => (
     <ScreenHead
-      back={() => go(resourceHash(item.id))}
+      back={() => goLib()}
       backTest={backTest}
       esc={false}
       crumbs={placeCrumbs(place)}
@@ -608,7 +615,7 @@ function Form({
     return (
       <div className="rd-screen" data-testid="resource-edit">
         <ScreenHead
-          back={() => void guard(() => leaveRead(resourceHash(item.id)))}
+          back={() => void guard(() => leaveRead(TAB_HASH[place.tab]))}
           backTest="edit-back"
           esc={!preview}
           crumbs={placeCrumbs(place)}

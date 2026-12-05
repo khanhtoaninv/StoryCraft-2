@@ -2,6 +2,7 @@
 // buổi; học sinh vào bằng mã + chọn tên (số "đã vào" tăng), thấy tên bài, tự gửi link sản phẩm; Kết thúc → Sau buổi: em đã vào có mặt; giáo viên
 // dán sản phẩm, khớp tên, hồ sơ em có link.
 import { expect, test } from './fixtures';
+import { exitToLibrary } from './leaveKit';
 import { freshSchool, loginPage } from './m11Kit';
 import { endTeach, sessionsOn, setLiveMode, startFromSchedule } from './m12Ux';
 
@@ -75,8 +76,7 @@ test('dạy Audio: mã buổi ở thanh đầu, bấm hiện QR, Esc đóng QR t
     .setInputFiles({ name: 'nghe.wav', mimeType: 'audio/wav', buffer: wav });
   await expect(page.getByTestId('audio-editor')).toBeVisible();
   const id = /#\/thu-vien\/([\w-]+)\/sua$/.exec(page.url())![1];
-  await page.getByTestId('edit-exit').click();
-  await expect(page).toHaveURL(/#\/thu-vien\/[\w-]+$/);
+  await exitToLibrary(page, false);
   const base = `/api/v1/schools/${s.sid}/classes/${s.classId}/sessions/${ses.id}`;
   const added = await page.request.post(`${base}/items`, {
     data: { kind: 'item', ref: id, title: 'nghe', group: 'library', only: true },

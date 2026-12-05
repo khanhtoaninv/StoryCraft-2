@@ -23,6 +23,7 @@ import sys0020 from '../migrations/sys/0020_ban_dang_sua.sql';
 import sys0021 from '../migrations/sys/0021_bai_moi.sql';
 import sys0022 from '../migrations/sys/0022_ho_so.sql';
 import sys0023 from '../migrations/sys/0023_mat_khau_tam.sql';
+import sys0024 from '../migrations/sys/0024_ten_dang_nhap.sql';
 import sch0001 from '../migrations/sch/0001_init.sql';
 import sch0002 from '../migrations/sch/0002_courses.sql';
 import sch0003 from '../migrations/sch/0003_kho.sql';
@@ -70,6 +71,7 @@ export const SYS_MIGRATIONS: Migration[] = [
   { id: '0021_bai_moi', sql: sys0021 },
   { id: '0022_ho_so', sql: sys0022 },
   { id: '0023_mat_khau_tam', sql: sys0023 },
+  { id: '0024_ten_dang_nhap', sql: sys0024 },
 ];
 export const SCHOOL_MIGRATIONS: Migration[] = [
   { id: '0001_init', sql: sch0001 },

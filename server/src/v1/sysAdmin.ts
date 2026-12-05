@@ -26,19 +26,48 @@ export function tempPassword(): string {
  */
 async function makeTempUser(
   c: Ctx,
-  who: { name: string; email: string; academic: boolean; schools: string[] },
+  who: {
+    name: string;
+    email: string;
+    academic: boolean;
+    schools: string[];
+    username?: string;
+    password?: string;
+    displayName?: string;
+    phone?: string;
+    timezone?: string;
+    bio?: string;
+  },
 ): Promise<{ id: string; password: string }> {
   const old = await c.env.SYS.prepare('SELECT id, name FROM users WHERE email = ?')
     .bind(who.email)
     .first<{ id: string; name: string }>();
   if (old)
     throw fail(409, 'email-taken', `Email này đã có tài khoản (${old.name}).`, { userId: old.id });
+  if (who.username) {
+    const taken = await c.env.SYS.prepare('SELECT id FROM users WHERE username = ?')
+      .bind(who.username)
+      .first();
+    if (taken) throw fail(409, 'username-taken', 'Username này đã có người dùng.');
+  }
   const id = `usr_${randomHex(8)}`;
-  const password = tempPassword();
+  const password = who.password ?? tempPassword();
   await c.env.SYS.batch([
     c.env.SYS.prepare(
-      'INSERT INTO users (id, email, name, pass_hash, created_at, is_academic, must_change_password) VALUES (?, ?, ?, ?, ?, ?, 1)',
-    ).bind(id, who.email, who.name, await hashSecret(password), Date.now(), who.academic ? 1 : 0),
+      'INSERT INTO users (id, email, name, pass_hash, created_at, is_academic, must_change_password, username, display_name, phone, timezone, bio) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)',
+    ).bind(
+      id,
+      who.email,
+      who.name,
+      await hashSecret(password),
+      Date.now(),
+      who.academic ? 1 : 0,
+      who.username ?? null,
+      who.displayName || null,
+      who.phone || null,
+      who.timezone || null,
+      who.bio || null,
+    ),
     ...who.schools.map((sid) =>
       c.env.SYS.prepare(
         "INSERT OR IGNORE INTO memberships (user_id, school_id, role) VALUES (?, ?, 'ops')",
@@ -57,6 +86,8 @@ async function makeTempUser(
 const foldVi = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 const DAY = 86_400_000;
+/** Username: chữ thường, số, dấu chấm, gạch dưới; 4–30 ký tự, bắt đầu bằng chữ (không có @ để không lẫn email). */
+export const USERNAME_RE = /^[a-z][a-z0-9._]{3,29}$/;
 const RESET_DAYS = 3;
 export const SCHOOL_STATES = ['active', 'locked', 'archived'] as const;
 
@@ -394,10 +425,11 @@ export const SYS2_H: Record<string, Handler> = {
     const fSort = p.get('sort') ?? 'name';
     const all = (
       await c.env.SYS.prepare(
-        `SELECT id, email, name, status, auth_kind, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar, must_change_password FROM users ORDER BY name`,
+        `SELECT id, email, username, name, status, auth_kind, sys_admin, is_academic, last_login_at, created_at, avatar IS NOT NULL AS has_avatar, must_change_password FROM users ORDER BY name`,
       ).all<{
         id: string;
         email: string;
+        username: string | null;
         name: string;
         status: string;
         auth_kind: string;
@@ -430,7 +462,10 @@ export const SYS2_H: Record<string, Handler> = {
           : (byUser.get(u.id) ?? []).some((m) => m.role === r);
     const every = all.filter(
       (u) =>
-        (!needle || foldVi(u.email).includes(needle) || foldVi(u.name).includes(needle)) &&
+        (!needle ||
+          foldVi(u.email).includes(needle) ||
+          foldVi(u.name).includes(needle) ||
+          foldVi(u.username ?? '').includes(needle)) &&
         (!fStatus || u.status === fStatus) &&
         (!fRole || hasRole(u, fRole)) &&
         (!fKind || u.auth_kind === fKind) &&
@@ -444,6 +479,7 @@ export const SYS2_H: Record<string, Handler> = {
     const out = rows.map((u) => ({
       id: u.id,
       email: u.email,
+      username: u.username ?? '',
       name: u.name,
       status: u.status,
       authKind: u.auth_kind,
@@ -486,8 +522,34 @@ export const SYS2_H: Record<string, Handler> = {
       throw fail(400, 'role', 'Chọn vai Học vụ hoặc ít nhất một trường làm Vận hành.');
     if ((await schoolIdsKnown(c.env, schools)).length !== schools.length)
       throw fail(400, 'school', 'Có trường không tồn tại.');
-    const made = await makeTempUser(c, { name, email, academic, schools });
-    return { ok: true, id: made.id, name, email, password: made.password };
+    const username = str(c.body.username, 60).trim().toLowerCase();
+    if (username && !USERNAME_RE.test(username))
+      throw fail(
+        400,
+        'username',
+        'Username gồm chữ thường, số, dấu chấm, gạch dưới; 4–30 ký tự, bắt đầu bằng chữ.',
+      );
+    const given = str(c.body.password, 500);
+    if (given) checkNewPassword(given);
+    const phone = str(c.body.phone, 30).trim();
+    if (phone && !/^[0-9+ ().-]{6,30}$/.test(phone))
+      throw fail(400, 'phone', 'Số điện thoại chỉ gồm số, dấu cách và + ( ) . -');
+    const timezone = str(c.body.timezone, 50).trim();
+    if (timezone && !/^[A-Za-z][A-Za-z_]*(\/[A-Za-z0-9_+-]+){0,2}$/.test(timezone))
+      throw fail(400, 'timezone', 'Múi giờ không đúng (ví dụ Asia/Ho_Chi_Minh).');
+    const made = await makeTempUser(c, {
+      name,
+      email,
+      academic,
+      schools,
+      username: username || undefined,
+      password: given || undefined,
+      displayName: str(c.body.displayName, 40).trim(),
+      phone,
+      timezone,
+      bio: str(c.body.bio, 300).trim(),
+    });
+    return { ok: true, id: made.id, name, email, username, password: made.password };
   },
 
   /** Cấp lại mật khẩu tạm cho tài khoản còn chờ đổi mật khẩu: mật khẩu mới, hủy mọi phiên. */

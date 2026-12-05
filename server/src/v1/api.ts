@@ -587,10 +587,13 @@ const BASE_H: Record<string, Handler> = {
   },
 
   login: async (c) => {
-    const email = str(c.body.email).trim().toLowerCase();
+    // Ô nhập nhận email hoặc username (0.13.13); gửi bằng `email` như trước, hoặc `login`.
+    const who = str(c.body.login ?? c.body.email, 320)
+      .trim()
+      .toLowerCase();
     const password = str(c.body.password, 500);
-    const u = await c.env.SYS.prepare('SELECT * FROM users WHERE email = ?')
-      .bind(email)
+    const u = await c.env.SYS.prepare('SELECT * FROM users WHERE email = ? OR username = ?')
+      .bind(who, who)
       .first<UserRow>();
     if (!u || u.status !== 'active') throw fail(401, 'login', MSG.login);
     await checkPassword(c.env, u, password);

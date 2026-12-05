@@ -3,7 +3,7 @@
 // đăng nhập gần nhất. Quyền: người dùng xem / sửa hồ sơ của chính mình; Admin xem / sửa mọi người (kiểm ở máy chủ).
 import type { Handler } from './api';
 import { fail, str } from './http';
-import { sysLog } from './sysAdmin';
+import { sysLog, USERNAME_RE } from './sysAdmin';
 
 /** Ảnh đại diện: ảnh nhỏ dạng data URL (app thu về cỡ vuông trước khi gửi), tối đa ~120 KB. */
 const AVATAR_MAX = 120_000;
@@ -21,6 +21,7 @@ interface Row {
   last_login_at: number | null;
   phone: string | null;
   display_name: string | null;
+  username?: string | null;
   timezone: string | null;
   bio: string | null;
   avatar: string | null;
@@ -34,7 +35,7 @@ async function target(c: Parameters<Handler>[0]): Promise<Row> {
     throw fail(403, 'profile', 'Chỉ xem được hồ sơ của chính bạn.');
   const u = await c.env.SYS.prepare(
     `SELECT id, email, name, status, sys_admin, is_academic, created_at, last_login_at, phone,
-            display_name, timezone, bio, avatar, auth_kind, must_change_password FROM users WHERE id = ?`,
+            display_name, timezone, bio, avatar, auth_kind, must_change_password, username FROM users WHERE id = ?`,
   )
     .bind(uid)
     .first<Row>();
@@ -65,6 +66,7 @@ async function view(c: Parameters<Handler>[0], u: Row) {
     id: u.id,
     email: u.email,
     name: u.name,
+    username: u.username ?? '',
     displayName: u.display_name ?? '',
     phone: u.phone ?? '',
     timezone: u.timezone ?? '',
@@ -122,6 +124,23 @@ export const PROFILE_H: Record<string, Handler> = {
       const name = str(b.name, 80).trim().replace(/\s+/g, ' ');
       if (!name) throw fail(400, 'name', 'Thiếu họ tên.');
       put('name', name);
+    }
+    if (b.username !== undefined) {
+      if (c.user!.sys_admin !== 1) throw fail(403, 'username', 'Chỉ Admin đổi được username.');
+      const un = str(b.username, 60).trim().toLowerCase();
+      if (un && !USERNAME_RE.test(un))
+        throw fail(
+          400,
+          'username',
+          'Username gồm chữ thường, số, dấu chấm, gạch dưới; 4–30 ký tự, bắt đầu bằng chữ.',
+        );
+      if (un) {
+        const dup = await c.env.SYS.prepare('SELECT id FROM users WHERE username = ? AND id != ?')
+          .bind(un, u.id)
+          .first();
+        if (dup) throw fail(409, 'username-taken', 'Username này đã có người dùng.');
+      }
+      put('username', un || null);
     }
     if (b.displayName !== undefined) put('display_name', str(b.displayName, 40).trim() || null);
     if (b.phone !== undefined) {

@@ -17,6 +17,7 @@ interface UserSchool {
 export interface UserRow {
   id: string;
   email: string;
+  username?: string;
   name: string;
   status: string;
   authKind: string;
@@ -213,6 +214,12 @@ function UserDetail({
         <dl className="usr-dl">
           <dt>Email đăng nhập</dt>
           <dd>{user.email}</dd>
+          {user.username && (
+            <>
+              <dt>Username</dt>
+              <dd data-testid="sys-user-username">{user.username}</dd>
+            </>
+          )}
           <dt>Loại</dt>
           <dd>
             <Badge>{kindOf(user.authKind)}</Badge>
@@ -595,8 +602,15 @@ function CreateUser({
   onDone: () => void;
   onOpenEmail: (email: string) => void;
 }) {
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [name, setName] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [timezone, setTimezone] = useState('Asia/Ho_Chi_Minh');
+  const [bio, setBio] = useState('');
   const [academic, setAcademic] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [schools, setSchools] = useState<SchoolRow[] | null>(null);
@@ -613,16 +627,31 @@ function CreateUser({
     const needle = fold(q.trim());
     return (schools ?? []).filter((s) => !needle || fold(s.name).includes(needle));
   }, [schools, q]);
+  // Lỗi từng ô hiện ngay dưới ô, không chờ bấm tạo.
+  const userBad = username !== '' && !USERNAME_OK.test(username.trim().toLowerCase());
+  const passBad = password !== '' && password.length < 8;
+  const phoneBad = phone.trim() !== '' && !/^[0-9+ ().-]{6,30}$/.test(phone.trim());
   const ready =
-    /^\S+@\S+\.\S+$/.test(email.trim()) && name.trim() !== '' && (academic || picked.length > 0);
+    /^\S+@\S+\.\S+$/.test(email.trim()) &&
+    name.trim() !== '' &&
+    (academic || picked.length > 0) &&
+    !userBad &&
+    !passBad &&
+    !phoneBad;
   const submit = async () => {
     if (!ready || busy) return;
     setBusy(true);
     setErr(null);
     setFailed(false);
-    const r = await api<{ password: string }>('POST', '/sys/users', {
+    const r = await api<{ password: string; username: string }>('POST', '/sys/users', {
       email: email.trim(),
       name: name.trim(),
+      username: username.trim(),
+      password,
+      displayName: displayName.trim(),
+      phone: phone.trim(),
+      timezone: timezone.trim(),
+      bio: bio.trim(),
       academic,
       opsSchools: picked,
     });
@@ -632,7 +661,12 @@ function CreateUser({
       setErr({ message: r.message, taken: r.error === 'email-taken' });
       return;
     }
-    await showTempPassword(`Đã tạo tài khoản cho ${name.trim()}`, email.trim(), r.data.password);
+    await showTempPassword(
+      `Đã tạo tài khoản cho ${name.trim()}`,
+      email.trim(),
+      r.data.password,
+      r.data.username,
+    );
     onDone();
   };
   return (
@@ -657,28 +691,73 @@ function CreateUser({
         </>
       }
     >
-      <label className="usr-field">
-        Họ tên
-        <input
-          className="ui-input"
-          value={name}
-          data-testid="sys-create-name"
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <label className="usr-field">
-        Email (dùng để đăng nhập)
-        <input
-          className="ui-input"
-          type="email"
-          value={email}
-          data-testid="sys-create-email"
-          onChange={(e) => {
-            setEmail(e.target.value);
-            setErr(null);
-          }}
-        />
-      </label>
+      <fieldset className="usr-field">
+        <legend>Đăng nhập</legend>
+        <label className="usr-field">
+          Username (không bắt buộc)
+          <input
+            className="ui-input"
+            value={username}
+            autoComplete="off"
+            aria-invalid={userBad}
+            data-testid="sys-create-username"
+            onChange={(e) => {
+              setUsername(e.target.value);
+              setErr(null);
+            }}
+          />
+          <span className={userBad ? 'acc-warn' : 'acc-muted'}>
+            Chữ thường, số, dấu chấm, gạch dưới; 4–30 ký tự, bắt đầu bằng chữ.
+          </span>
+        </label>
+        <label className="usr-field">
+          Email
+          <input
+            className="ui-input"
+            type="email"
+            value={email}
+            data-testid="sys-create-email"
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setErr(null);
+            }}
+          />
+        </label>
+        <label className="usr-field">
+          Mật khẩu
+          <span className="acc-row">
+            <input
+              className="ui-input"
+              type={show ? 'text' : 'password'}
+              value={password}
+              autoComplete="new-password"
+              placeholder="Để trống: hệ thống sinh mật khẩu tạm"
+              aria-invalid={passBad}
+              data-testid="sys-create-password"
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              onClick={() => setShow((v) => !v)}
+            >
+              {show ? 'Ẩn' : 'Hiện'}
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--line"
+              data-testid="sys-create-gen"
+              onClick={() => {
+                setPassword(genPassword());
+                setShow(true);
+              }}
+            >
+              Sinh
+            </button>
+          </span>
+          {passBad && <span className="acc-warn">Mật khẩu cần ít nhất 8 ký tự.</span>}
+        </label>
+      </fieldset>
       {err && (
         <p className="acc-warn" role="alert" data-testid="sys-create-error">
           {err.message}{' '}
@@ -694,6 +773,59 @@ function CreateUser({
           )}
         </p>
       )}
+      <fieldset className="usr-field">
+        <legend>Thông tin</legend>
+        <label className="usr-field">
+          Họ tên
+          <input
+            className="ui-input"
+            value={name}
+            data-testid="sys-create-name"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label className="usr-field">
+          Tên hiển thị
+          <input
+            className="ui-input"
+            value={displayName}
+            maxLength={40}
+            data-testid="sys-create-display"
+            onChange={(e) => setDisplayName(e.target.value)}
+          />
+        </label>
+        <label className="usr-field">
+          Số điện thoại
+          <input
+            className="ui-input"
+            value={phone}
+            aria-invalid={phoneBad}
+            data-testid="sys-create-phone"
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          {phoneBad && <span className="acc-warn">Chỉ gồm số, dấu cách và + ( ) . -</span>}
+        </label>
+        <label className="usr-field">
+          Múi giờ
+          <input
+            className="ui-input"
+            value={timezone}
+            data-testid="sys-create-tz"
+            onChange={(e) => setTimezone(e.target.value)}
+          />
+        </label>
+        <label className="usr-field">
+          Giới thiệu ngắn
+          <textarea
+            className="ui-input"
+            rows={3}
+            maxLength={300}
+            value={bio}
+            data-testid="sys-create-bio"
+            onChange={(e) => setBio(e.target.value)}
+          />
+        </label>
+      </fieldset>
       <fieldset className="usr-field">
         <legend>Vai</legend>
         <label className="acc-row">
@@ -734,12 +866,19 @@ function CreateUser({
         </ul>
       </fieldset>
       <p className="acc-muted">
-        Hệ thống tạo mật khẩu tạm, hiện một lần sau khi tạo; người dùng phải đổi ở lần đăng nhập
-        đầu. Muốn họ tự đặt mật khẩu ngay từ đầu, dùng "Mời người dùng". Giáo viên do Vận hành của
-        trường tạo.
+        Người dùng phải đổi mật khẩu ở lần đăng nhập đầu. Mật khẩu hiện một lần sau khi tạo. Muốn họ
+        tự đặt mật khẩu ngay từ đầu, dùng "Mời người dùng". Giáo viên do Vận hành của trường tạo.
       </p>
     </Drawer>
   );
+}
+
+const USERNAME_OK = /^[a-z][a-z0-9._]{3,29}$/;
+const PASS_CHARS = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+/** Mật khẩu ngẫu nhiên 12 ký tự (bỏ ký tự dễ nhầm), sinh trên máy Admin. */
+function genPassword() {
+  const b = crypto.getRandomValues(new Uint8Array(12));
+  return [...b].map((x) => PASS_CHARS[x % PASS_CHARS.length]).join('');
 }
 
 /* ---------- Danh sách ---------- */

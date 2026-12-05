@@ -3,6 +3,7 @@
 // riêng; tự lưu, "Thoát" áp dụng; gỡ video. Dịch vụ ngoài được giả ở trình duyệt, máy chủ thật.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { exitToLibrary } from './leaveKit';
 import { freshSchool, loginPage } from './m11Kit';
 import { webm } from './webm';
 
@@ -57,8 +58,7 @@ async function upload(page: Page, email: string) {
 }
 /** "Thoát": áp dụng bản đang sửa, về màn xem. */
 async function leave(page: Page) {
-  await page.getByTestId('edit-exit').click();
-  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await exitToLibrary(page);
 }
 const consent = (page: Page) => page.getByRole('button', { name: 'Đồng ý gửi' }).click();
 const fill = async (page: Page, card: string, q: string) => {

@@ -104,3 +104,53 @@ test('Tạo tài khoản: mật khẩu tạm hiện một lần; đăng nhập l
   await save.click();
   await expect(page.getByTestId('force-password')).toHaveCount(0, { timeout: 20_000 });
 });
+
+test('Tạo tài khoản kèm username, mật khẩu Admin đặt, thông tin; đăng nhập bằng username', async ({
+  page,
+}) => {
+  await freshSchool();
+  const tag = Math.random().toString(36).slice(2, 8);
+  const username = `gv.${tag}`;
+  const email = `un-${tag}@e2e.local`;
+  await loginPage(page, 'admin@thu.local');
+  await page.goto('/#/he-thong/tai-khoan');
+  await page.getByTestId('sys-create').click();
+  const submit = page.getByTestId('sys-create-submit');
+  // Lỗi hiện ngay dưới ô, nút tạo mờ.
+  await page.getByTestId('sys-create-name').fill('Cô Username');
+  await page.getByTestId('sys-create-email').fill(email);
+  await page.getByTestId('sys-create-academic').check();
+  await page.getByTestId('sys-create-username').fill('Ab');
+  await expect(submit).toBeDisabled();
+  await page.getByTestId('sys-create-username').fill(username);
+  await page.getByTestId('sys-create-password').fill('ngan');
+  await expect(submit).toBeDisabled();
+  await page.getByTestId('sys-create-gen').click();
+  const given = await page.getByTestId('sys-create-password').inputValue();
+  expect(given).toHaveLength(12);
+  await page.getByTestId('sys-create-display').fill('Cô Hương');
+  await page.getByTestId('sys-create-phone').fill('0901 234 567');
+  await page.getByTestId('sys-create-bio').fill('Dạy Starters');
+  await expect(submit).toBeEnabled();
+  await submit.click();
+  await expect(page.getByRole('alertdialog').getByLabel('Mật khẩu tạm')).toHaveValue(given, {
+    timeout: 60_000,
+  });
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Đóng' }).click();
+
+  // Danh sách tìm được theo username; hộp chi tiết hiện username.
+  await page.getByTestId('sys-user-q').fill(username);
+  const row = page.getByTestId('sys-user').filter({ hasText: email });
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  await row.click();
+  await expect(page.getByTestId('sys-user-username')).toHaveText(username);
+
+  // Đăng nhập bằng username qua màn đăng nhập.
+  await page.context().clearCookies();
+  await page.goto('/#/dang-nhap');
+  await page.reload();
+  await page.getByLabel('Email hoặc username').fill(username.toUpperCase());
+  await page.getByLabel('Mật khẩu').fill(given);
+  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  await expect(page.getByTestId('force-password')).toBeVisible({ timeout: 20_000 });
+});

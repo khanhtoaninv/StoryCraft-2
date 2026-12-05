@@ -2,6 +2,14 @@
 
 Tệp này là toàn bộ lịch sử từ trước khi tách. Trạng thái hiện hành ở `docs/TRANG-THAI.md`. Mục mới thêm ở đầu tệp, ngay dưới dòng này.
 
+## Đợt 0.13.13: Thoát màn sửa về Thư viện, tạo tài khoản kèm username, mật khẩu, hồ sơ (05/12/2026)
+- **Lệnh:** "code lần lượt tất cả các đợt"; đợt A của kế hoạch.
+- **Thoát về Thư viện (đúng thư mục):** "Thoát" và nút ← ở màn sửa (Audio, Video, Hình ảnh, Link, HTML, Reading, Map tour, PDF) về tab và thư mục của mục (`openFolderNext` + `TAB_HASH`), không về màn xem; mở từ buổi thì về buổi. Cửa rời màn giữ nguyên các bước hỏi. Khác §11.8 (xem "Đề nghị sửa đặc tả").
+- **Tạo tài khoản:** máy chủ `POST /sys/users` nhận thêm `username`, `password` (Admin đặt; để trống thì sinh mật khẩu tạm), `displayName`, `phone`, `timezone`, `bio`; vẫn bắt đổi mật khẩu lần đầu. Migration `sys/0024_ten_dang_nhap` (cột `users.username`, chỉ mục duy nhất; lưu chữ thường; 4–30 ký tự, bắt đầu bằng chữ). Đăng nhập nhận email hoặc username (`login`, hoặc `email` như cũ). `GET /sys/users` trả và tìm theo username; Admin đổi username qua `PATCH /profile/:uid`. Giao diện: form chia Đăng nhập / Thông tin / Vai, lỗi hiện ngay dưới ô, nút Sinh và Hiện mật khẩu; ô đăng nhập "Email hoặc username".
+- **Tự quyết:** username và mật khẩu **không bắt buộc** (để trống: đăng nhập bằng email, mật khẩu tạm) để các luồng cũ vẫn chạy; bản phác ghi bắt buộc, chỉnh khi duyệt.
+- **Test:** thêm `server/test/m13b-ten-dang-nhap.test.ts`, ca e2e trong `m13a-tai-khoan`; sửa các ca `m12-*` mong về màn xem sau Thoát (dùng `e2e/leaveKit.ts`).
+- **Bài học test:** CSDL e2e dùng lại giữa các lần chạy phình (254 MB, hàng trăm trường) làm máy chủ giả lập trả chậm, ca `m13a-tai-khoan` và vài ca khác hết giờ. Chạy với thư mục `--persist-to` mới thì đạt; nên dùng thư mục mới cho mỗi mốc.
+- **Đề nghị sửa đặc tả:** (1) "Thoát" màn sửa về Thư viện, đúng thư mục (thay §11.8 "ở màn xem"); (2) §15: đăng nhập bằng username hoặc email; Admin tạo tài khoản kèm username, mật khẩu, thông tin hồ sơ.
 ## Đợt 0.13.12: sửa bố cục lớp phủ Dạy thử (05/12/2026)
 - **Nguyên nhân:** trong lớp phủ, `.pl--inline` bị luật `.teach-shell__stage .pl` đặt `position: absolute` với `inset: auto`, nên khung dạy co về 0×0 (ẩn `track-bar`, `reading-box`). Sửa ở `ops.css`: `.teach-shell__draft` là cột flex; `.teach-shell__stage .teach-shell__draft > .pl` phủ kín.
 - **Thanh Trình chiếu đóng sẵn (`tw-foot` trượt xuống):** các ca thoát bằng `bar-exit` phải kéo thanh lên bằng `teach-ear` trước; ca PDF kiểm hai tai không bị che, rồi kéo thanh lên và kiểm `teach-bar`.

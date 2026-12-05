@@ -7,7 +7,7 @@ import { IconButton } from '../ui/IconButton';
 import { confirmDialog, toast } from '../ui/overlay';
 import { go } from './accountRoutes';
 import { MoreMenu } from './OpsKit';
-import { placeCrumbs, type Place } from './libPlace';
+import { openFolderNext, placeCrumbs, TAB_HASH, type Place } from './libPlace';
 import { ACCEPT, kindOfFile, uploadBlob } from './libUpload';
 import { guard } from './resourceActions';
 import { ScreenHead } from './ScreenHead';
@@ -159,7 +159,8 @@ export function PdfHead({
   return (
     <ScreenHead
       back={() => {
-        location.hash = `#/thu-vien/${encodeURIComponent(id)}`;
+        openFolderNext(place.tab, place.folder);
+        location.hash = TAB_HASH[place.tab];
       }}
       backTest="pdf-back"
       esc={false}

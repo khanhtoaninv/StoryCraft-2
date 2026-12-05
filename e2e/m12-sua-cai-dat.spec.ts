@@ -2,6 +2,7 @@
 // dịch vụ chỉ hiện 4 ký tự cuối, theme chung đổi mọi bài.
 /* eslint-disable @typescript-eslint/no-explicit-any -- cửa kiểm tự động window.__sc */
 import { expect, test } from './fixtures';
+import { exitToLibrary } from './leaveKit';
 import { createCourse } from './helpers';
 import { as, freshSchool, loginPage } from './m11Kit';
 
@@ -27,7 +28,7 @@ test('Sửa Link đang chia sẻ: sửa thẳng không khóa, "Thoát" áp dụn
   await expect(page.getByTestId('edit-state')).toContainText('Thoát để áp dụng');
   // Chưa áp dụng thì bản đang dùng vẫn là link cũ.
   expect((await gv.get(`/lib/items/${item.id}`)).url).toBe('https://example.com/a');
-  await page.getByTestId('edit-exit').click();
+  await exitToLibrary(page);
   await expect(page.getByTestId('resource-detail')).toBeVisible();
   await expect
     .poll(async () => (await gv.get(`/lib/items/${item.id}`)).url)

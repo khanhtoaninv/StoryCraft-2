@@ -23,7 +23,7 @@ import { record, redo, startHistory, undo, type History } from './editHistory';
 import { dropKept, readKept } from './keepLocal';
 import { useLeaveGate } from './leaveGuard';
 import { Card } from './OpsKit';
-import { goPlace, placeCrumbs } from './libPlace';
+import { goPlace, openFolderNext, placeCrumbs, TAB_HASH } from './libPlace';
 import { ScreenHead, type Crumb } from './ScreenHead';
 import { TeachShell } from './TeachShell';
 import { dropSessionLink, readSessionLink, takeSelectName } from './newItem';
@@ -377,6 +377,7 @@ function Screen<V extends DraftBase, D>({
     if (leaving) return;
     const out = () => {
       release();
+      if (to === TAB_HASH[place.tab]) openFolderNext(place.tab, place.folder);
       location.hash = to;
     };
     const offline = async () => {
@@ -454,7 +455,7 @@ function Screen<V extends DraftBase, D>({
         if (added.ok) toast('Đã tạo, lưu ở Của tôi và thêm vào buổi.');
         else toast(`Đã tạo, lưu ở Của tôi. Chưa thêm được vào buổi: ${added.message}`, 'error');
         // "Thoát" về buổi; bấm đường dẫn thì đi theo đường dẫn.
-        if (to === resourceHash(id)) to = inSession.back;
+        if (to === TAB_HASH[place.tab]) to = inSession.back;
       }
       out();
     } catch (e) {
@@ -495,7 +496,7 @@ function Screen<V extends DraftBase, D>({
     keys.current = {
       step,
       flush: sync.flush,
-      exit: () => void guard(() => leave(resourceHash(id))),
+      exit: () => void guard(() => leave(TAB_HASH[place.tab])),
     };
   });
   const listening = own && !preview && !leaving;

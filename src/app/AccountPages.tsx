@@ -124,7 +124,7 @@ function Login() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const r = await api<Me>('POST', '/auth/login', { email, password, shared });
+    const r = await api<Me>('POST', '/auth/login', { login: email, password, shared });
     setBusy(false);
     if (!r.ok) return setMsg(r.message);
     setMe(r.data);
@@ -142,10 +142,10 @@ function Login() {
     <Shell title="Đăng nhập">
       <form className="acc-card acc-form" onSubmit={(e) => void submit(e)} data-testid="login-form">
         <label className="acc-field">
-          <span>Email</span>
+          <span>Email hoặc username</span>
           <input
             className="ui-input"
-            type="email"
+            type="text"
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

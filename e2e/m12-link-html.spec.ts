@@ -3,6 +3,7 @@
 import { strToU8, zipSync } from 'fflate';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { exitToLibrary } from './leaveKit';
 import { as, freshSchool, loginPage } from './m11Kit';
 
 async function home(page: Page, email: string) {
@@ -42,7 +43,7 @@ test('HTML: "Đổi tệp" đặt gói mới chưa áp dụng; "Thoát" thì bà
   // Gói mới chưa áp dụng thì chưa xem thử được.
   await expect(page.getByTestId('edit-teach')).toBeDisabled();
   await expect(page.getByTestId('edit-state')).toContainText('Thoát để áp dụng');
-  await page.getByTestId('edit-exit').click();
+  await exitToLibrary(page);
   await expect(page.getByTestId('resource-detail')).toBeVisible();
   const sl = (await mine(s.teacher.email)).find((x) => x.kind === 'storyline');
   const gv = await as(s.teacher.email);

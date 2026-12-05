@@ -3,6 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- dữ liệu JSON trả về */
 import { createHash } from 'node:crypto';
 import { expect, test, type Page } from './fixtures';
+import { exitToLibrary } from './leaveKit';
 import { as, freshSchool, loginPage } from './m11Kit';
 
 const PNG = Buffer.from(
@@ -123,8 +124,7 @@ test('màn sửa: đặt icon, tự lưu, hoàn tác, xem thử, xóa phải h�
   await expect(page.getByTestId('image-pin-row')).toHaveCount(1);
   await page.getByTestId('edit-undo').click();
   await expect(page.getByTestId('image-pin-row')).toHaveCount(2);
-  await page.getByTestId('edit-exit').click();
-  await expect(page.getByTestId('resource-detail')).toBeVisible();
+  await exitToLibrary(page);
   const saved = (await gv.get(`/lib/items/${id}/interactive`)) as any;
   expect(saved.data.v).toBe(2);
   expect(saved.data.images[0].pins).toHaveLength(4);
